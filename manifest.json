@@ -1,0 +1,16 @@
+{
+  "name": "Petit Héros",
+  "short_name": "Petit Héros",
+  "description": "Un petit jeu de héros à faire évoluer : combats, village à défendre et cartes à collectionner.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#4a2c18",
+  "theme_color": "#7a4a26",
+  "lang": "fr",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
