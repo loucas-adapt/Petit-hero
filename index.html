@@ -321,6 +321,7 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 #pets .pet:nth-child(2n) img{animation-delay:-.7s}#pets .pet:nth-child(3n) img{animation-delay:-1.2s}
 .chest img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px #ffc93c)}
 .i3d{width:100%;height:100%;object-fit:contain;display:block}
+.i3s,.ph3{overflow:visible}.mpk3{display:inline-block;width:22px;height:22px;vertical-align:-5px}.mpk3 svg{width:100%;height:100%}.dqb .mpk3{width:34px;height:34px}
 .sk .i3d{width:36px;height:36px;position:relative;z-index:1}
 #dsk .i3d{width:44px;height:44px;position:relative;z-index:1}
 .ic .i3d{width:42px;height:42px}
@@ -333,6 +334,7 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 .bh .i3d{width:28px;height:28px}
 .perk .i3d{width:52px;height:52px}
 .lootr .i3d{width:30px;height:30px}
+#weak:not(.k3){visibility:hidden}
 #weak.k3{border:0;box-shadow:none;background:none;width:58px;height:58px;margin:-29px 0 0 -29px}
 #weak.k3 img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px #ffc93c)}
 .met.m3{background:center/contain no-repeat;border:0;box-shadow:0 0 26px #ff7a3d;border-radius:50%}
@@ -640,30 +642,16 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
 <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
-<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs id="dd">
-  <filter id="stk" x="-25%" y="-25%" width="150%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.4" result="d"/><feFlood flood-color="#24122e"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <radialGradient id="bossglow"><stop offset="0" stop-color="#ff4d6d" stop-opacity=".55"/><stop offset="1" stop-color="#ff4d6d" stop-opacity="0"/></radialGradient>
-</defs></svg>
 <div id="app">
   <header id="top">
-    <div class="res" aria-label="Or"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f" stroke="#c9961a" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#c9961a" stroke-width="1.6"/></svg><b id="gold">0</b></div>
-    <div class="res" aria-label="Étoiles"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="#ff5d73" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg><b id="stars">0</b></div>
+    <div class="res" aria-label="Or"><svg data-ic="coin" viewBox="0 0 1 1"></svg><b id="gold">0</b></div>
+    <div class="res" aria-label="Étoiles"><svg data-ic="star" viewBox="0 0 1 1"></svg><b id="stars">0</b></div>
     <div id="lvlbox"><span>Niveau <b id="lvl">1</b></span><div class="xp"><i id="xpf"></i></div></div>
     <button id="snd" aria-label="Couper ou remettre le son"></button>
-    <button id="gear" aria-label="Réglages"></button>
+    <button id="gear" aria-label="Réglages"><svg data-ic="ui_gear" viewBox="0 0 1 1"></svg></button>
   </header>
 
   <section id="scene" aria-label="Zone de combat : tape pour attaquer">
-    <svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <circle class="sunc" cx="320" cy="70" r="34" stroke="#24122e" stroke-width="3"/>
-      <g class="cl" fill="#fff" stroke="#24122e" stroke-width="3"><path d="M20 60q4-16 20-12q8-12 22-2q14-2 14 12q0 8-10 8h-40q-10 0-6-6z"/></g>
-      <g class="cl2" fill="#fff" stroke="#24122e" stroke-width="3" opacity=".9"><path d="M-60 100q3-12 16-9q7-10 18-2q11-1 11 9q0 6-8 6h-32q-8 0-5-4z"/></g>
-      <path class="far" d="M0 190 Q60 130 130 175 T260 160 T400 170 V300 H0Z"/>
-      <path class="near" d="M0 225 Q90 185 180 215 T400 205 V300 H0Z"/>
-      <path class="gr" d="M0 252 Q200 238 400 252 V300 H0Z"/>
-      <g fill="none" stroke="#24122e" stroke-width="2.5" stroke-linecap="round" opacity=".5"><path d="M30 264q-3-7-7-9M33 264q0-9 2-12M36 264q3-6 7-8M122 272q-3-7-7-9M125 272q0-9 2-12M128 272q3-6 7-8M262 268q-3-7-7-9M265 268q0-9 2-12M268 268q3-6 7-8"/></g>
-      <g fill="#24122e" opacity=".18"><ellipse cx="80" cy="282" rx="14" ry="3"/><ellipse cx="300" cy="288" rx="18" ry="3"/><ellipse cx="200" cy="294" rx="10" ry="2"/></g>
-    </svg>
     <div id="zbar">
       <button id="zprev" aria-label="Zone précédente">‹</button>
       <div class="zt"><b>Zone <span id="zn">1</span></b> · <span id="biome">Prairie</span><br><span id="killc">0 / 10</span></div>
@@ -735,22 +723,22 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
   </main>
 
   <nav id="tabs">
-    <button data-t="hero" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 19l9-9M14 4l6 6-3 1-4-4zM4 16l4 4"/></svg>Héros</button>
-    <button data-t="comp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="9" r="3.5"/><circle cx="17" cy="10" r="2.6"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 15c3 0 6 1.6 6 5"/></svg>Alliés</button>
-    <button data-t="mis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l2 2 4-4M8 16h8"/></svg>Missions<span class="badge" id="misbadge"></span></button>
-    <button data-t="evo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6L12 16.4 6.6 19.4l1.3-6L3.4 9.3l6-.7z"/></svg>Évolution<span class="badge" id="evobadge">!</span></button>
-    <button data-t="vil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 21V11l5-4 5 4v10M13 21V13l4-3 4 3v8M2 21h20M7 21v-4h2v4"/></svg>Village</button>
-    <button data-t="best"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21V5M9 8h6"/></svg>Cartes<span class="badge" id="pkbadge"></span></button>
+    <button data-t="hero" class="on"><svg data-ic="tab_hero" viewBox="0 0 1 1"></svg>Héros</button>
+    <button data-t="comp"><svg data-ic="tab_comp" viewBox="0 0 1 1"></svg>Alliés</button>
+    <button data-t="mis"><svg data-ic="tab_mis" viewBox="0 0 1 1"></svg>Missions<span class="badge" id="misbadge"></span></button>
+    <button data-t="evo"><svg data-ic="tab_evo" viewBox="0 0 1 1"></svg>Évolution<span class="badge" id="evobadge">!</span></button>
+    <button data-t="vil"><svg data-ic="tab_vil" viewBox="0 0 1 1"></svg>Village</button>
+    <button data-t="best"><svg data-ic="tab_best" viewBox="0 0 1 1"></svg>Cartes<span class="badge" id="pkbadge"></span></button>
   </nav>
 
 <div id="vill" aria-label="Village">
-  <div id="vtop"><div class="res"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f" stroke="#c9961a" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#c9961a" stroke-width="1.6"/></svg><b id="vgold">0</b></div><div class="res"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="#ff5d73" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg><b id="vstars">0</b></div><h3 id="vtitle">Village</h3></div>
+  <div id="vtop"><div class="res"><svg data-ic="coin" viewBox="0 0 1 1"></svg><b id="vgold">0</b></div><div class="res"><svg data-ic="star" viewBox="0 0 1 1"></svg><b id="vstars">0</b></div><h3 id="vtitle">Village</h3></div>
   <div id="vmapw"><div id="v3d"></div><div id="vbubs"></div><div id="vload"><span id="vloadt">Chargement du village…</span></div>
-    <div id="vhint"><span id="vhintt"></span><button id="vring">Entourer</button><button id="vcancel">Annuler</button></div><div id="vraidui"></div><button id="vraidb"></button><button id="vwarb"><svg viewBox="0 0 24 24"><path d="M4 20l7-7M6 4l14 14M14 4h6v6M4 14v6h6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Amis</button><div id="vraidhud"></div><div id="warui"></div><div id="vtoasts"></div></div>
+    <div id="vhint"><span id="vhintt"></span><button id="vring">Entourer</button><button id="vcancel">Annuler</button></div><div id="vraidui"></div><button id="vraidb"></button><button id="vwarb"><svg data-ic="v_war" viewBox="0 0 1 1"></svg>Amis</button><div id="vraidhud"></div><div id="warui"></div><div id="vtoasts"></div></div>
   <div id="vsheet"></div>
-  <div id="vbar"><button id="vadv" class="vbb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 19l9-9M14 4l6 6-3 1-4-4zM4 16l4 4"/></svg>Aventure</button>
-    <button id="vshop" class="vbb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 21V11l5-4 5 4v10M13 21V13l4-3 4 3v8M2 21h20"/><path d="M17 3v4M15 5h4" stroke-linecap="round"/></svg>Construire</button>
-    <button id="varm" class="vbb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 18L18 6M15 4l5 5M4 15l5 5M14 14l5 5"/></svg>Armurerie</button>
+  <div id="vbar"><button id="vadv" class="vbb"><svg data-ic="v_adv" viewBox="0 0 1 1"></svg>Aventure</button>
+    <button id="vshop" class="vbb"><svg data-ic="v_shop" viewBox="0 0 1 1"></svg>Construire</button>
+    <button id="varm" class="vbb"><svg data-ic="v_arm" viewBox="0 0 1 1"></svg>Armurerie</button>
     <button id="vdef" class="big">Défendre<small id="vdefn">Vague 1</small></button></div>
 </div>
 <div id="duel" aria-label="Duel"></div>
@@ -765,20 +753,40 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
   <div id="perks"><h2>Caisse ouverte !</h2><p>Choisis un bonus pour cette vague</p><div id="perkl"></div></div></div>
 </div>
 <div id="tutb"><p></p><button id="tutskip">Passer le tutoriel</button></div><div id="tutr"></div>
-<div id="title"><svg class="tbg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><path d="M0 80Q80 20 170 60T400 50V200H0Z" fill="#7ccf7f" stroke="#24122e" stroke-width="4"/><path d="M0 130Q120 90 230 120T400 110V200H0Z" fill="#4fa35e" stroke="#24122e" stroke-width="4"/><path d="M0 170Q200 150 400 170V200H0Z" fill="#9b6a3e" stroke="#24122e" stroke-width="4"/></svg>
+<div id="title">
   <div class="logo">Petit<span>Héros</span></div><div id="tart"></div><div class="sub">La légende de Lumi</div>
   <button class="big" id="play">Jouer</button><small>Le son est activé · touche l'enceinte en haut pour le couper</small><small id="tload">Chargement…</small><small class="ver">Version 1.2</small></div>
 </div>
 <div id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
 
-<script src="art.js"></script>
 <script>
 {
-const GI=window.GI||{};
 const $=id=>document.getElementById(id);
-let COIN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f" stroke="#c9961a" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#c9961a" stroke-width="1.6"/></svg>';
-let STAR='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="#ff5d73" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>';
-
+/* Every picture in the game is a render of a free 3D model from the KayKit and Kenney libraries.
+   Until the renders are ready an empty slot (PH) is shown. GI2M maps the game's icon names to those models. */
+const ICN={};
+const PH='<svg class="ph3" viewBox="0 0 1 1"></svg>';
+const img3=(src,f)=>`<svg class="i3s" viewBox="0 0 1 1"${f?` style="filter:${f}"`:''}><image href="${src}" width="1" height="1"/></svg>`;
+const GI2M={
+'crystal-wand':['wp_wand'],'lightning-helix':['dg_potion_brown','sepia(1) hue-rotate(-30deg) saturate(4)'],'burning-meteor':['projectile_catapult','sepia(1) hue-rotate(-25deg) saturate(5)'],
+'broadsword':['wp_sword_2handed'],'bow-arrow':['wp_crossbow_1handed'],'village':['building_home_A_blue'],'stone-tower':['building_tower_A_blue'],
+'ice-bolt':['rock_single_C','sepia(1) hue-rotate(160deg) saturate(3) brightness(1.3)'],'flame':['dg_torch'],'crossbow':['wp_crossbow_2handed'],'coins-pile':['dg_coin_stack'],
+'battle-axe':['wp_axe_2handed'],'wizard-staff':['wp_staff'],'templar-shield':['wp_shield_badge'],'sword-spin':['wp_sword_2handed'],'star-cycle':['hw_lantern_standing','hue-rotate(200deg) saturate(1.8)'],
+'spell-book':['wp_spellbook_closed'],'shining-claw':['w_Skeleton_Blade'],'ninja-star':['wp_axe_1handed'],'gems':['dg_potion_green','hue-rotate(120deg) saturate(1.6)'],
+'flamed-leaf':['trees_A_small'],'evil-moon':['hw_skull','brightness(.75) hue-rotate(230deg) saturate(2)'],'zeus-sword':['wp_sword_2handed','sepia(.9) saturate(3.5) brightness(1.15)'],
+'war-axe':['wp_axe_1handed'],'two-coins':['dg_coin'],'totem-head':['dg_banner_blue'],'thor-hammer':['wp_shield_spikes_color'],'sunbeams':['dg_candle_lit'],
+'star-swirl':['wp_spellbook_open','hue-rotate(200deg) saturate(2.5)'],'slingshot':['wp_sword_1handed'],'skeleton-key':['dg_key'],'pocket-bow':['wp_crossbow_1handed'],
+'plain-dagger':['wp_dagger'],'orb-wand':['wp_spellbook_open','hue-rotate(220deg) saturate(2)'],'open-treasure-chest':['dg_chest_gold'],'magic-trident':['wp_staff','hue-rotate(150deg) saturate(2)'],
+'lightning-shout':['dg_banner_red'],'lightning-saber':['wp_sword_1handed','sepia(1) saturate(4) brightness(1.3)'],'lightning-bow':['wp_crossbow_2handed','sepia(.8) saturate(3) brightness(1.1)'],
+'hourglass':['hw_lantern_standing'],'empty-hourglass':['hw_lantern_standing','grayscale(1)'],'flying-dagger':['wp_dagger'],'fluffy-flame':['dg_torch','sepia(.5) saturate(3) brightness(1.15)'],
+'floating-crystal':['dg_potion_green','hue-rotate(200deg) saturate(2.5) brightness(1.1)'],'feather':['wp_wand','grayscale(.6) brightness(1.2)'],'energy-sword':['wp_sword_2handed_color'],
+'crystal-eye':['wp_crossbow_1handed'],'crown-coin':['dg_coin_stack'],'brutal-helm':['w_Skeleton_Shield_Small_A'],'boomerang':['wp_smokebomb'],'cog':['dg_keyring'],'key':['dg_key'],
+'locked-chest':['dg_chest'],'round-shield':['wp_shield_round_color'],'wooden-crate':['crate_A_small']
+};
+function icon(n,fill){const k='gi_'+(GI2M[n]?n:'locked-chest'),src=ICN[k];if(!src)return PH;const lk=typeof fill==='string'&&fill.length===9&&/33$/.test(fill);return img3(src,lk?'brightness(0) opacity(.3)':(GI2M[n]||[])[1]||'')}
+let COIN=PH,STAR=PH,SOUL='<span class="soul">'+PH+'</span>';
+const mpk=(ep)=>`<span class="mpk3">${ICN.pack?img3(ICN.pack,ep?'hue-rotate(200deg) saturate(1.6)':''):PH}</span>`;
+function fillIcons(){document.querySelectorAll('[data-ic]').forEach(e=>{const k=e.dataset.ic;if(ICN[k]&&e.dataset.done!==k){const d=ICONDEF[k];e.innerHTML=`<image href="${ICN[k]}" width="1" height="1"/>`;if(d&&d[1])e.style.filter=d[1];e.dataset.done=k}})}
 /* ---------- helpers ---------- */
 const UNITS=['K','M','Md','Bn','Bd','Tn','Td','Qa','Qi','Sx','Sp','Oc','No','Dc'];
 function fmt(n){
@@ -795,14 +803,6 @@ function shade(hex,a){
 }
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const dd=$('dd');
-dd.insertAdjacentHTML('beforeend',Object.keys(GI).map(k=>`<symbol id="gi-${k}" viewBox="0 0 512 512">${GI[k]}</symbol>`).join(''));
-const grads=new Set();
-function grad(a,b){const id='g'+a.slice(1)+b.slice(1);if(!grads.has(id)){grads.add(id);dd.insertAdjacentHTML('beforeend',`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`)}return id}
-const gi=(n,fill,x=0,y=0,w=512,extra='')=>`<use href="#gi-${n}" x="${x}" y="${y}" width="${w}" height="${w}" fill="${fill}" ${extra}/>`;
-const icon=(n,fill,stroke='#24122e')=>`<svg viewBox="-24 -24 560 560">${gi(n,fill,0,0,512,`stroke="${stroke}" stroke-width="26" stroke-linejoin="round" paint-order="stroke"`)}</svg>`;
-$('gear').innerHTML=icon('cog','#fff','#2a1f3d');
-
 /* ---------- data ---------- */
 const EL={nature:{n:'Nature',i:'flamed-leaf',c:'#4fd18b'},feu:{n:'Feu',i:'flame',c:'#ff7a3d'},glace:{n:'Glace',i:'ice-bolt',c:'#5bb8ff'},ombre:{n:'Ombre',i:'evil-moon',c:'#9b7bff'},astral:{n:'Astral',i:'star-swirl',c:'#ffd23f'}};
 const ELK=Object.keys(EL);
@@ -1012,7 +1012,6 @@ const rebZ0=()=>S.reb.z0!==undefined?S.reb.z0:S.reb.n?1+5*rbT('depart')+(S.reb.n
 const rebNeed=()=>Math.max(REBZ,rebZ0()+10);
 /* souls only count the zones climbed since the last rebirth, so a shortcut start gives none by itself */
 const soulsFor=()=>S.maxZone>=rebNeed()?Math.max(0,soulF(S.maxZone)-soulF(rebZ0())):0;
-const SOUL='<span class="soul"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3-1-5 1-8z" fill="#b06bff" stroke="#24122e" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 13c1.5 1.5 2.5 2.5 2.5 4a2.5 2.5 0 01-5 0c0-1.5 1-2.5 2.5-4z" fill="#f3e2ff"/></svg></span>';
 const curForm=()=>S.path[S.path.length-1];
 const rl=k=>S.relics[k]||0;
 function P(){
@@ -1150,86 +1149,10 @@ function musicTick(){
 setInterval(musicTick,60);
 
 /* ---------- art ---------- */
-function heroSVG(id,col,cls=''){
-  const f=FORMS[id],dk=shade(col,-70),lt=shade(col,70);
-  let back='',s='';
-  if(f.aura)back+=`<circle class="aura" cx="60" cy="66" r="58" fill="${f.aura}" opacity=".4"/>`;
-  if(f.rings)for(let i=0;i<f.rings;i++)back+=`<g class="orb" style="animation-duration:${6+i*3}s${i?';animation-direction:reverse':''}"><ellipse cx="60" cy="62" rx="${54-i*8}" ry="${16+i*6}" fill="none" stroke="#ffd23f" stroke-width="2.5" stroke-dasharray="6 5" transform="rotate(${-18+i*36} 60 62)"/><circle cx="${114-i*8}" cy="62" r="5" fill="#ffd23f" stroke="#c9961a"/></g>`;
-  if(f.coins)back+=`<g class="orb">${[0,72,144,216,288].map(a=>`<circle cx="${(60+52*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(62+30*Math.sin(a*Math.PI/180)).toFixed(1)}" r="6" fill="#ffd23f" stroke="#c9961a" stroke-width="2"/>`).join('')}</g>`;
-  if(f.wings==='angel')back+=`<path d="M44 80Q-2 74 2 28Q16 48 28 46Q18 60 30 62Q22 70 44 70Z" fill="#fff" stroke="#c9d4e0" stroke-width="2"/><path d="M76 80Q122 74 118 28Q104 48 92 46Q102 60 90 62Q98 70 76 70Z" fill="#fff" stroke="#c9d4e0" stroke-width="2"/>`;
-  if(f.wings==='fire')back+=`<path d="M44 82Q-4 74 0 24Q14 44 24 40Q16 58 30 60Q20 70 44 70Z" fill="#ff7a3d"/><path d="M44 78Q12 70 14 42Q24 56 34 56Q28 66 44 70Z" fill="#ffd23f"/><path d="M76 82Q124 74 120 24Q106 44 96 40Q104 58 90 60Q100 70 76 70Z" fill="#ff7a3d"/><path d="M76 78Q108 70 106 42Q96 56 86 56Q92 66 76 70Z" fill="#ffd23f"/>`;
-  if(f.cape)back+=`<path d="M40 76Q60 70 80 76L94 112Q60 120 26 112Z" fill="${f.cape}" stroke="${shade(f.cape,-60)}" stroke-width="2"/>`;
-  if(f.smoke)back+=`<g opacity=".55" fill="#5b2d8a"><circle cx="30" cy="106" r="12"/><circle cx="90" cy="104" r="14"/><circle cx="60" cy="112" r="14"/></g>`;
-  s+=`<ellipse cx="60" cy="113" rx="30" ry="5" fill="#0003"/>`;
-  if(id==='egg'){
-    s+=`<g filter="url(#stk)"><ellipse cx="60" cy="72" rx="31" ry="39" fill="#fff3dc" stroke="#d9bf8c" stroke-width="2.5"/>
-    <path d="M38 40Q44 30 52 34L50 44Z" fill="${col}" opacity=".8"/><path d="M82 40Q76 30 68 34L70 44Z" fill="${col}" opacity=".8"/>
-    <circle cx="46" cy="92" r="6" fill="${col}" opacity=".6"/><circle cx="74" cy="98" r="4.5" fill="${col}" opacity=".6"/>
-    <path d="M32 64l9 6 7-8 8 7 8-8 7 7 8-6 7 6" fill="none" stroke="#a58a5c" stroke-width="2.5" stroke-linejoin="round"/>
-    <circle cx="50" cy="76" r="4" fill="#2a1f3d"/><circle cx="70" cy="76" r="4" fill="#2a1f3d"/><circle cx="51.5" cy="74.5" r="1.4" fill="#fff"/><circle cx="71.5" cy="74.5" r="1.4" fill="#fff"/></g>`;
-    return `<svg viewBox="-6 -22 132 140" class="${cls}">${back}${s}</svg>`;
-  }
-  const ec=f.eyes||'#2a1f3d';
-  let b=`<path d="M74 102Q110 104 110 74Q110 56 98 48Q103 66 92 72Q101 82 86 88Q80 94 74 102Z" fill="${col}" stroke="${dk}" stroke-width="1.5"/><path d="M98 48Q114 58 108 76Q100 64 98 48Z" fill="#fff8ea"/>
-  <ellipse cx="50" cy="106" rx="8" ry="6" fill="${dk}"/><ellipse cx="70" cy="106" rx="8" ry="6" fill="${dk}"/>
-  <ellipse cx="60" cy="90" rx="20" ry="17" fill="${col}"/><ellipse cx="60" cy="94" rx="12" ry="10" fill="${lt}"/>
-  <path d="M37 48L31 16L55 38Z" fill="${col}"/><path d="M83 48L89 16L65 38Z" fill="${col}"/><path d="M39 42L35 25L50 37Z" fill="#ff9fb4"/><path d="M81 42L85 25L70 37Z" fill="#ff9fb4"/>
-  <ellipse cx="60" cy="58" rx="27" ry="24" fill="${col}"/><ellipse cx="60" cy="68" rx="14" ry="9.5" fill="${lt}"/>
-  <ellipse cx="48.5" cy="56" rx="5.6" ry="7.2" fill="${ec}"/><ellipse cx="71.5" cy="56" rx="5.6" ry="7.2" fill="${ec}"/><circle cx="50.5" cy="53" r="2.1" fill="#fff"/><circle cx="73.5" cy="53" r="2.1" fill="#fff"/>
-  <ellipse cx="60" cy="64" rx="3.2" ry="2.3" fill="#2a1f3d"/><path d="M56 69Q60 72.5 64 69" fill="none" stroke="#2a1f3d" stroke-width="2" stroke-linecap="round"/>
-  <ellipse cx="39" cy="66" rx="4.5" ry="2.8" fill="#ff7a9a" opacity=".55"/><ellipse cx="81" cy="66" rx="4.5" ry="2.8" fill="#ff7a9a" opacity=".55"/>`;
-  if(f.paint)b+=`<path d="M36 58l9 2M36 63l9 1M84 58l-9 2M84 63l-9 1" stroke="#e8434f" stroke-width="2.6" stroke-linecap="round"/>`;
-  const H={
-    scarf:`<path d="M40 76Q60 86 80 76L80 83Q60 93 40 83Z" fill="#ff5d73"/><path d="M70 82l5 15 7-3-6-13z" fill="#ff5d73"/>`,
-    bandana:`<path d="M33 47Q60 34 87 47L88 54Q60 42 32 54Z" fill="#e8434f"/><path d="M34 50l-14-3 4 9z" fill="#e8434f"/><path d="M40 76Q60 84 80 76L80 82Q60 90 40 82Z" fill="#8a5a34"/>`,
-    wizard:`<ellipse cx="60" cy="40" rx="36" ry="7" fill="#3b3aa8"/><path d="M37 40L83 40L66 -2Q58 -6 56 8Z" fill="#4a48c8"/><circle cx="62" cy="20" r="2.5" fill="#ffd23f"/><circle cx="55" cy="32" r="2" fill="#ffd23f"/>`,
-    hood:`<path d="M25 66Q20 22 60 8Q100 22 95 66Q88 44 60 42Q32 44 25 66Z" fill="${f.hood}"/><path d="M40 78Q60 86 80 78L80 84Q60 92 40 84Z" fill="${f.hood}"/>`,
-    helm:`<path d="M31 56Q29 22 60 20Q91 22 89 56L80 52Q60 44 40 52Z" fill="#dfe6ee" stroke="#7b8794" stroke-width="2"/><path d="M60 20Q64 4 78 4Q70 12 66 22Z" fill="#3b6fd8"/><path d="M58 22h4v24h-4z" fill="#b8c2cc"/>`,
-    halohelm:`<ellipse cx="60" cy="6" rx="20" ry="5" fill="none" stroke="#ffd23f" stroke-width="3.5"/><path d="M31 56Q29 22 60 20Q91 22 89 56L80 52Q60 44 40 52Z" fill="#ffe680" stroke="#c9961a" stroke-width="2"/><path d="M60 20Q64 4 78 4Q70 12 66 22Z" fill="#fff"/>`,
-    horns:`<path d="M34 44Q12 38 14 12Q24 30 42 34Z" fill="#f6e7cf" stroke="#b9a27a" stroke-width="2"/><path d="M86 44Q108 38 106 12Q96 30 78 34Z" fill="#f6e7cf" stroke="#b9a27a" stroke-width="2"/><path d="M32 52Q32 26 60 26Q88 26 88 52Q60 42 32 52Z" fill="#8a5a34" stroke="#5b3b26" stroke-width="2"/>`,
-    spikecrown:`<path d="M34 46L36 20L45 34L52 12L60 30L68 12L75 34L84 20L86 46Q60 36 34 46Z" fill="#3a3a44" stroke="#e8434f" stroke-width="2.5" stroke-linejoin="round"/>`,
-    flamehat:`<ellipse cx="60" cy="40" rx="36" ry="7" fill="#a3242f"/><path d="M37 40L83 40L66 0Q58 -4 56 10Z" fill="#e8434f"/><path d="M62 4Q50 -8 60 -18Q60 -8 68 -12Q70 -2 62 4Z" fill="#ffd23f"/>`,
-    flamecrest:`<path d="M40 42Q34 12 52 0Q50 18 60 20Q62 2 76 -4Q72 16 82 20Q88 34 80 44Z" fill="#ff7a3d"/><path d="M50 42Q50 22 60 14Q60 28 70 26Q74 36 68 44Z" fill="#ffd23f"/>`,
-    chood:`<path d="M25 66Q20 18 60 14Q100 18 95 66Q88 44 60 42Q32 44 25 66Z" fill="#6b4bd8"/><circle cx="60" cy="30" r="7" fill="#fff" stroke="#ffd23f" stroke-width="2"/><path d="M60 26v4h3" stroke="#2a1f3d" stroke-width="1.6" fill="none"/>`,
-    starhood:`<path d="M25 66Q20 14 60 8Q100 14 95 66Q88 44 60 42Q32 44 25 66Z" fill="#2a2160"/><circle cx="48" cy="26" r="2" fill="#fff"/><circle cx="70" cy="20" r="2.5" fill="#ffd23f"/><circle cx="62" cy="34" r="1.6" fill="#fff"/><circle cx="80" cy="36" r="1.6" fill="#fff"/>`,
-    mask:`<path d="M25 66Q20 18 60 12Q100 18 95 66Q88 44 60 42Q32 44 25 66Z" fill="${f.hood}"/><path d="M36 64Q60 76 84 64L84 76Q60 92 36 76Z" fill="${f.hood}"/>`,
-    fedora:`<ellipse cx="60" cy="40" rx="36" ry="7" fill="#6b4a2a"/><path d="M42 40Q40 16 60 18Q80 16 78 40Z" fill="#8a5a34"/><rect x="42" y="32" width="36" height="5" fill="#2a1f3d"/>`,
-    crown:`<path d="M40 40L43 16L51 28L60 8L69 28L77 16L80 40Z" fill="#ffd23f" stroke="#c9961a" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="28" r="3.2" fill="#ff5d73"/><circle cx="47" cy="34" r="2" fill="#5bb8ff"/><circle cx="73" cy="34" r="2" fill="#4fd18b"/>`
-  };
-  b+=H[f.hat]||'';
-  b+=`<circle cx="41" cy="88" r="6" fill="${col}" stroke="${dk}" stroke-width="1.2"/>`;
-  if(f.off)b+=gi(f.off[0],f.off[1],12,70,36,'stroke="#2a1f3d" stroke-width="30" paint-order="stroke" stroke-linejoin="round"');
-  if(f.wpn)b+=`<g class="wpn">${gi(f.wpn[0],f.wpn[1],66,30,54,'stroke="#2a1f3d" stroke-width="26" paint-order="stroke" stroke-linejoin="round"')}</g>`;
-  b+=`<circle cx="80" cy="88" r="6" fill="${col}" stroke="${dk}" stroke-width="1.2"/>`;
-  return `<svg viewBox="-6 -22 132 140" class="${cls}">${back}${s}<g filter="url(#stk)">${b}</g></svg>`;
-}
-function monSVG(m,col,o={}){
-  if(o.sil)return `<svg viewBox="-50 -80 612 640">${gi(m,'#2a1f3d',0,0,512,'opacity=".25"')}</svg>`;
-  const top=o.gold?'#fff6b0':shade(col,60),bot=o.gold?'#e8a91a':col,out=o.out||shade(col,-95);
-  let s=`<ellipse cx="256" cy="530" rx="200" ry="28" fill="#0003"/>`;
-  if(o.boss)s+=`<circle cx="256" cy="270" r="300" fill="url(#bossglow)"/>`;
-  s+=gi(m,'#24122e',0,0,512,'stroke="#24122e" stroke-width="44" stroke-linejoin="round"');
-  s+=gi(m,`url(#${grad(top,bot)})`,0,0,512,`stroke="${o.armor||o.out?out:'#24122e'}" stroke-width="${o.armor?16:6}" stroke-linejoin="round"`);
-  if(o.boss)s+=gi('crown','#ffd23f',181,-78,150,'stroke="#8a5a0a" stroke-width="26" paint-order="stroke"');
-  return `<svg viewBox="-50 -80 612 640">${s}</svg>`;
-}
-function compSVG(i){
-  const c=COMPS[i].col,dk=shade(c,-60);
-  const e=(y,x1=15,x2=25)=>`<circle cx="${x1}" cy="${y}" r="2.6" fill="#2a1f3d"/><circle cx="${x2}" cy="${y}" r="2.6" fill="#2a1f3d"/><circle cx="${x1+.8}" cy="${y-.8}" r=".9" fill="#fff"/><circle cx="${x2+.8}" cy="${y-.8}" r=".9" fill="#fff"/>`;
-  const art=[
-    `<ellipse cx="11" cy="14" rx="8" ry="5" fill="#fff" opacity=".85"/><ellipse cx="29" cy="14" rx="8" ry="5" fill="#fff" opacity=".85"/><circle cx="20" cy="22" r="10" fill="${c}"/>${e(21,16,24)}`,
-    `<path d="M8 8l8 10M32 8l-8 10" stroke="${c}" stroke-width="6" stroke-linecap="round"/><path d="M6 18Q20 8 34 18L20 36Z" fill="${c}"/><path d="M14 28L20 36L26 28Z" fill="#fff"/>${e(21)}`,
-    `<rect x="6" y="8" width="28" height="28" rx="7" fill="${c}"/><path d="M6 14Q20 4 34 14" stroke="#4fa35e" stroke-width="5" fill="none"/>${e(22)}`,
-    `<circle cx="20" cy="22" r="14" fill="${c}"/><circle cx="14" cy="19" r="6" fill="#fff"/><circle cx="26" cy="19" r="6" fill="#fff"/>${e(19,14,26)}<path d="M18 25l2 4 2-4z" fill="#ffd23f"/>`,
-    `<path d="M10 10l4 8M30 10l-4 8" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><ellipse cx="20" cy="24" rx="14" ry="12" fill="${c}"/>${e(22)}<path d="M15 29h10" stroke="${dk}" stroke-width="2"/>`,
-    `<path d="M8 36V20Q8 6 20 6Q32 6 32 20V36L26 32L20 37L14 32Z" fill="${c}" opacity=".9"/>${e(19)}`,
-    `<path d="M2 22Q10 10 20 20Q30 10 38 22Q30 18 20 30Q10 18 2 22Z" fill="#ffd23f"/><circle cx="20" cy="18" r="9" fill="${c}"/>${e(17,16,24)}<path d="M18 4Q20 10 22 4" stroke="${c}" stroke-width="3" fill="none"/>`,
-    `<path d="M8 24q-4 10 2 14M14 26q-2 10 4 12M26 26q2 10-4 12M32 24q4 10-2 14" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="20" cy="17" rx="13" ry="13" fill="${c}"/>${e(18)}`,
-    `<path d="M20 2L34 14L28 36H12L6 14Z" fill="${c}" stroke="#fff" stroke-width="1.5"/><path d="M20 2V36M6 14h28" stroke="#fff" stroke-width="1" opacity=".6"/>${e(20)}`,
-    `<path d="M8 12L4 2L14 8M32 12L36 2L26 8" fill="${dk}"/><path d="M6 14Q20 4 34 14L32 30Q20 40 8 30Z" fill="${c}"/>${e(19)}<path d="M14 30l3 4 3-4 3 4 3-4" stroke="#fff" stroke-width="1.5" fill="none"/>`
-  ];
-  return `<svg viewBox="0 0 40 40">${art[i]}</svg>`;
-}
+/* the hero, monsters and companions are only shown as 3D renders; PH holds their place while those load */
+function heroSVG(){return PH}
+function monSVG(){return PH}
+function compSVG(){return PH}
 
 /* ---------- missions ---------- */
 function newMission(exclude){
@@ -1427,7 +1350,7 @@ function chEnd(win){
   if(!CH)return;const c=CH.c,z=CH.z;S.zone=CH.prev;S.auto=CH.prevAuto;S.kills=0;CH=null;$('chbar').classList.remove('on');applyBiome();spawn();full=true;dirty=true;
   if(!win){sfx('fail');showModal(`<h2>Défi raté</h2><p><b>${c.n}</b> : ${c.d}</p><p class="note">Renforce-toi et retente-le : tu as jusqu'à minuit.</p><button class="big" data-close>D'accord</button>`);return}
   const rw=chReward({...c,zo:z-S.maxZone});S.chd.done[c.k]=1;S.stars+=rw.stars;S.gold+=rw.gold;S.stats.earned+=rw.gold;S.dust=(S.dust||0)+rw.dust;
-  let extra='';if(!S.chd.bonus&&S.chd.list.every(k=>S.chd.done[k])){S.chd.bonus=true;S.epacks=(S.epacks||0)+1;extra='<span><i class="mpk ep"></i>Paquet épique (3 défis)</span>'}
+  let extra='';if(!S.chd.bonus&&S.chd.list.every(k=>S.chd.done[k])){S.chd.bonus=true;S.epacks=(S.epacks||0)+1;extra=`<span>${mpk(1)}Paquet épique (3 défis)</span>`}
   sfx('evolve');vib(60);giveGear('du défi');save();
   showModal(`<h2>Défi réussi !</h2><p><b>${c.n}</b></p><div class="chips" style="justify-content:center;margin:8px 0"><span>${STAR}+${rw.stars}</span><span>${COIN}+${fmt(rw.gold)}</span><span><i class="dusti" style="width:16px;height:16px;display:inline-block"></i>+${rw.dust}</span>${extra}</div><button class="big" data-close>Super !</button>`);
 }
@@ -1754,7 +1677,7 @@ const dBase=()=>Math.max(50,goldOf(S.maxZone)*goldMult());
 const DCH=[
   {r:[['g',60]]},{r:[['s',3],['g',30]]},{r:[['p',1]]},{r:[['e',3],['g',40]]},{r:[['s',5]]},{r:[['g',150],['e',2]]},{r:[['p',2],['s',10],['rl',1]],big:1}
 ];
-function rewIc(t,n){const el=biome(S.maxZone).el;return t==='g'?`${COIN}`:t==='s'?STAR:t==='p'?'<i class="mpk"></i>'.repeat(Math.min(n,2)):t==='e'?elIcon(el):i3('rl_cle',icon('key','#ffd23f'))}
+function rewIc(t,n){const el=biome(S.maxZone).el;return t==='g'?`${COIN}`:t==='s'?STAR:t==='p'?mpk().repeat(Math.min(n,2)):t==='e'?elIcon(el):i3('rl_cle',icon('key','#ffd23f'))}
 function rewTxt(t,n){return t==='g'?fmt(Math.round(dBase()*n)):t==='s'?'+'+n:t==='p'?(n>1?n+' paquets':'Paquet'):t==='e'?'+'+n:'Relique'}
 function chestImg(){return ICN.sk_tresors||(SPR&&SPR.p_chest?(SPR.p_chest.url||(SPR.p_chest.url=SPR.p_chest.cv.toDataURL())):'')}
 function showChest(){
@@ -1812,10 +1735,10 @@ function dailyHtml(){
     <div class="ft"><div class="chips"><span>${STAR}${q.st}</span><span>${COIN}${fmt(dqGold())}</span></div>${q.c?'<span>Récupérée ✓</span>':d?`<button class="claim" data-dq="${i}">Récupérer</button>`:`<span>${fmt(p)} / ${fmt(q.n)}</span>`}</div></div>`}).join('');
   const all=S.dly.q.every(q=>q.c);
   return `<div class="ph"><div><h2>Quêtes du jour</h2><p>Nouvelles quêtes dans ${toMidnight()}</p></div></div>${qs}
-  <div class="dqb"><i class="mpk" style="width:22px;height:30px"></i><p>${S.dly.bonus?'Bonus du jour récupéré. À demain !':'Termine les 3 quêtes : un paquet de cartes et 5 étoiles en plus.'}</p>${S.dly.bonus?'':`<button class="claim" data-dbonus ${all?'':'disabled'}>Bonus</button>`}</div>`;
+  <div class="dqb">${mpk()}<p>${S.dly.bonus?'Bonus du jour récupéré. À demain !':'Termine les 3 quêtes : un paquet de cartes et 5 étoiles en plus.'}</p>${S.dly.bonus?'':`<button class="claim" data-dbonus ${all?'':'disabled'}>Bonus</button>`}</div>`;
 }
 function setFull(on){S.opt.full=!!on;$('app').classList.toggle('full',S.opt.full);
-  $('hudb').innerHTML=S.opt.full?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+  $('hudb').innerHTML=ICN.ui_full?img3(ICN.ui_full,S.opt.full?'grayscale(.4)':''):PH;
   $('hudb').setAttribute('aria-label',S.opt.full?'Afficher le menu':'Agrandir le combat');dirty=true;setTimeout(()=>{if(typeof applyBiome==='function')applyBiome()},50)}
 $('chbar').addEventListener('click',e=>{if(e.target.closest('#chquit')){e.stopPropagation();chEnd(false)}});
 $('hudb').onclick=e=>{e.stopPropagation();audio();sfx('ui');setFull(!S.opt.full)};
@@ -1886,7 +1809,7 @@ async function googleRegister(name){
     const c=await sbClient();await linkAccount(c);await onlUpload(true);await cloudBackup(true);$('modal').classList.remove('on');toast('Compte créé et relié à Google !','');sfx('evolve')}
   catch(e){toast(/duplicate|unique/i.test(e.message)?'Ce pseudo est déjà pris':'Erreur : '+e.message,'');sfx('miss')}
 }
-function googleBtn(){return S.google?`<div class="drow"><span>Google : <b>${String(S.google).replace(/</g,'')}</b></span><button class="vb2" data-glogout>Se déconnecter</button></div>`:`<button class="gbtn" data-glogin><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Se connecter avec Google</button>`}
+function googleBtn(){return S.google?`<div class="drow"><span>Google : <b>${String(S.google).replace(/</g,'')}</b></span><button class="vb2" data-glogout>Se déconnecter</button></div>`:`<button class="gbtn" data-glogin>Se connecter avec Google</button>`}
 $('mbox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.glogin!==undefined)googleLogin();if(b.dataset.glogout!==undefined)googleLogout();if(b.dataset.greg!==undefined)googleRegister($('gname').value)});
 /* ---------- gift codes: stored as SHA-256 hashes, each usable once per game ---------- */
 const GIFTS={'62ce002baee2f7a473bed255dfffa51d6c35157ba6acbef9f1b8ab47b739c6d5':{gold:1e11,n:'100 MD'}};
@@ -1933,7 +1856,7 @@ function settings(){
   showModal(`<h2>Réglages</h2>${t('sfx','Effets sonores')}${t('mus','Musique')}${t('vib','Vibrations')}
   <button class="vb2" data-sndreset style="margin:6px 0 2px">Le son ne marche pas ? Relancer le son</button>
   ${saveHtml()}
-  <h4>Crédits</h4><p class="note" style="margin-bottom:12px">Monstres, armes, reliques et icônes : <a href="https://game-icons.net">game-icons.net</a> (Lorc, Delapouite et contributeurs), licence <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Village, personnages et décors 3D : packs <a href="https://kaylousberg.com">KayKit</a> de Kay Lousberg (Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered, licence CC0) et kit 3D Platformer de <a href="https://kenney.nl">Kenney</a> (pièce, poussière, CC0). L'étoile et les boules de feu sont modélisées dans le jeu. Les décors de l'aventure sont rendus à partir de ces modèles, affichés avec three.js. Bruitages enregistrés : Starter Kits de <a href="https://github.com/KenneyNL">Kenney</a> (licence MIT). Les autres sons et la musique sont créés pour le jeu.</p>
+  <h4>Crédits</h4><p class="note" style="margin-bottom:12px">Toutes les images du jeu sont des rendus de modèles 3D libres : village, personnages, monstres, armes, icônes et décors : packs <a href="https://kaylousberg.com">KayKit</a> de Kay Lousberg (Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered, licence CC0) et kit 3D Platformer de <a href="https://kenney.nl">Kenney</a> (pièce, poussière, CC0). Les décors de l'aventure sont rendus à partir de ces modèles, affichés avec three.js. Bruitages enregistrés : Starter Kits de <a href="https://github.com/KenneyNL">Kenney</a> (licence MIT). Les autres sons et la musique sont créés pour le jeu.</p>
   <p class="note" style="margin:-6px 0 10px"><a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a></p>
   <button class="big alt" data-reset style="font-size:17px;margin-bottom:10px">Recommencer la partie</button>
   <button class="big" data-close>Fermer</button>`);
@@ -2359,7 +2282,7 @@ async function loadChar(name){
 }
 /* pre-rendered sprite sheets for the 2D defense */
 /* baked images are kept in IndexedDB so the 3D preparation only happens once */
-const BAKEV='b26_';let idbP=null,firstBake=false;
+const BAKEV='b27_';let idbP=null,firstBake=false;
 function idb(){return idbP||(idbP=new Promise(res=>{try{const q=indexedDB.open('petitheros',1);q.onupgradeneeded=()=>q.result.createObjectStore('bake');
   q.onsuccess=()=>{const db=q.result;res(db);try{const c=db.transaction('bake','readwrite').objectStore('bake').openCursor();c.onsuccess=()=>{const k=c.result;if(!k)return;if(!String(k.key).startsWith(BAKEV))k.delete();k.continue()}}catch(e){}};
   q.onerror=()=>res(null)}catch(e){res(null)}}))}
@@ -2379,7 +2302,7 @@ const SPRDEF={
   ad_min:['Skeleton_Minion','Idle_Combat',2],ad_war:['Skeleton_Warrior','Idle_Combat',2],ad_rog:['Skeleton_Rogue','Idle_Combat',2],ad_mag:['Skeleton_Mage','Idle_Combat',2],
   so_rog:['Rogue','2H_Ranged_Shooting',1],so_kni:['Knight','Walking_A',1],so_bar:['Barbarian','Walking_A',1],so_mag:['Mage','Spellcasting',1]
 };
-const PROPDEF={p_tree:'tree_single_A',p_trees:'trees_A_small',p_rock:'rock_single_C',p_barrel:'barrel',p_crate:'crate_A_small',p_home:'building_home_A_blue',p_tower:'building_tower_A_blue',p_chest:'dg_chest_gold',p_banB:'dg_banner_blue',p_arrow:'wp_arrow',p_banR:'dg_banner_red',p_spikes:'dg_spikes',p_pillar:'dg_pillar',p_gate:'dg_gate',p_bomb:'wp_smokebomb',p_tower2:'building_tower_B_blue',p_cata:'building_tower_catapult_blue',p_wall:'wall_straight'};
+const PROPDEF={p_tree:'tree_single_A',p_trees:'trees_A_small',p_rock:'rock_single_C',p_barrel:'barrel',p_crate:'crate_A_small',p_home:'building_home_A_blue',p_tower:'building_tower_A_blue',p_chest:'dg_chest_gold',p_banB:'dg_banner_blue',p_arrow:'wp_arrow',p_banR:'dg_banner_red',p_spikes:'dg_spikes',p_pillar:'dg_pillar',p_gate:'dg_gate',p_bomb:'wp_smokebomb',p_tower2:'building_tower_B_blue',p_cata:'building_tower_catapult_blue',p_wall:'wall_straight',p_log:'resource_lumber',p_mound:'dg_rubble'};
 function bakeSprites(){
   if(sprP)return sprP;
   sprP=(async()=>{
@@ -2458,7 +2381,7 @@ function bakeBackdrops(){
       R.render(sc,cam);out[bi]=R.domElement.toDataURL('image/jpeg',.86);
     }
     R.dispose();cset('bg',out)}
-    BGI=out;tstep('bg');setTimeout(()=>three().catch(()=>{}),2500);applyBiome();$('title').style.background=`url(${out[0]}) 50% 100%/cover`;$('title').querySelector('.tbg').style.display='none';$('tload').style.display='none';return out;
+    BGI=out;tstep('bg');setTimeout(()=>three().catch(()=>{}),2500);applyBiome();$('title').style.background=`url(${out[0]}) 50% 100%/cover`;$('tload').style.display='none';return out;
   })().catch(e=>{console.error(e);bgP=null});
   return bgP;
 }
@@ -2660,7 +2583,7 @@ function weaponImg(w,locked){
 }
 function compImg(i,locked){
   if(CTH[i])return `<img class="cimg" src="${CTH[i]}" alt="" style="filter:${locked?'brightness(0) opacity(.35)':(CMOD[i].f||'none')}">`;
-  return locked?compSVG(i).replace('<svg','<svg class="sil"'):compSVG(i);
+  return PH;
 }
 function bakeExtraThumbs(){
   if(xtP)return xtP;
@@ -2684,6 +2607,10 @@ function bakeExtraThumbs(){
 
 /* 3D icons (KayKit) for every in-game object shown in the interface */
 const ICONDEF={
+  star:['dg_coin',null,[1.45,.28,.8]],soul:['hw_skull_candle','hue-rotate(250deg) saturate(2)'],fire:['projectile_catapult',null,[1.6,.5,.15]],pack:['dg_chest'],
+  tab_hero:['wp_sword_1handed'],tab_comp:['wp_shield_round_color'],tab_mis:['hw_plaque'],tab_evo:['hw_shrine'],tab_vil:['building_home_A_blue'],tab_best:['dg_chest'],
+  v_adv:['wp_sword_1handed'],v_shop:['building_scaffolding'],v_arm:['weaponrack'],v_war:['wp_axe_2handed'],ui_gear:['dg_keyring'],snd_on:['dg_candle_lit'],snd_off:['dg_candle'],ui_full:['dg_window'],ui_raid:['wp_shield_spikes_color'],
+  pk3_double:['wp_arrow_bundle'],pk3_gel:['rock_single_C',null,[.55,.9,1.6]],pk3_bombe:['wp_smokebomb'],pk3_repar:['building_tower_A_blue'],
   coin:['kn_coin'],ui_target:['target'],dust:['kn_dust'],ui_tap:['wp_sword_1handed'],ui_crit:['wp_crossbow_1handed'],ui_combo:['dg_potion_brown','sepia(1) hue-rotate(-30deg) saturate(4)'],ui_book:['wp_spellbook_closed'],
   sk_frenesie:['dg_potion_brown','sepia(1) hue-rotate(-30deg) saturate(4)'],sk_tourbillon:['wp_sword_2handed'],sk_meteore:['rock_single_A','sepia(1) hue-rotate(-20deg) saturate(5) brightness(1.1)'],sk_pluie:['dg_coins'],
   sk_bouclier:['wp_shield_badge'],sk_rage:['wp_axe_2handed','sepia(.6) hue-rotate(-40deg) saturate(3)'],sk_brasier:['dg_torch'],sk_distorsion:['hw_lantern_standing','hue-rotate(200deg) saturate(1.8)'],
@@ -2698,7 +2625,8 @@ const ICONDEF={
   pk_rate:['wp_crossbow_2handed'],pk_dmg:['wp_sword_2handed'],pk_multi:['wp_arrow_bundle'],pk_pierce:['wp_arrow'],pk_boom:['dg_keg'],pk_recruit:['building_home_A_blue'],pk_shield:['wp_shield_badge'],
   pk_frost:['rock_single_C','sepia(1) hue-rotate(160deg) saturate(3) brightness(1.3)'],pk_repair:['building_tower_A_blue'],pk_ally:['wp_quiver'],pk_hero:['wp_spellbook_open']
 };
-const ICN={};let icP=null,FIREIMG=null,DUSTIMG=null;
+for(const [n,v] of Object.entries(GI2M))ICONDEF['gi_'+n]=v;
+let icP=null,FIREIMG=null,DUSTIMG=null;
 function i3(key,fb){const d=ICONDEF[key];return ICN[key]?`<img class="i3d" src="${ICN[key]}" alt=""${d&&d[1]?` style="filter:${d[1]}"`:''}>`:fb}
 function bakeIcons(){
   if(icP)return icP;
@@ -2706,28 +2634,20 @@ function bakeIcons(){
     const ch=await cget('icn');if(ch)Object.assign(ICN,ch);else{
     await three();const T=G3.T,{R,sc}=heroRig(T);R.setSize(112,112);const pc=new T.PerspectiveCamera(30,1,.1,60);
     const done={};
-    for(const [k,[m]] of Object.entries(ICONDEF)){
-      if(done[m]){ICN[k]=done[m];continue}
+    for(const [k,[m,,tn]] of Object.entries(ICONDEF)){
+      const dk=m+(tn?tn.join():'');if(done[dk]){ICN[k]=done[dk];continue}
       const o=await model(m),g=new T.Group();g.add(o);
+      if(tn)o.traverse(x=>{if(x.isMesh){x.material=x.material.clone();x.material.color.setRGB(x.material.color.r*tn[0],x.material.color.g*tn[1],x.material.color.b*tn[2])}});
       const tall=/arrow|quiver|sword|dagger|wand|staff|torch|axe|banner/.test(m);g.rotation.set(.25,.55,tall?-.7:0);sc.add(g);
       const box=new T.Box3().setFromObject(g),c=box.getCenter(new T.Vector3()),sz=box.getSize(new T.Vector3()).length();
-      pc.position.set(c.x,c.y+sz*.35,c.z+sz*1.25);pc.lookAt(c);R.render(sc,pc);ICN[k]=done[m]=R.domElement.toDataURL('image/png');sc.remove(g);
+      pc.position.set(c.x,c.y+sz*.35,c.z+sz*1.25);pc.lookAt(c);R.render(sc,pc);ICN[k]=done[dk]=R.domElement.toDataURL('image/png');sc.remove(g);
     }
     R.dispose();
-    {const R2=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R2.setSize(112,112);R2.outputEncoding=T.sRGBEncoding;R2.setClearColor(0,0);
-      const mk=(geo,mat,dist,rx,ry)=>{const m=new T.Mesh(geo,mat);m.rotation.set(rx,ry,0);sc.add(m);pc.position.set(0,0,dist);pc.lookAt(0,0,0);R2.render(sc,pc);sc.remove(m);return R2.domElement.toDataURL('image/png')};
-      const sh=new T.Shape();for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2?.45:1,x=Math.cos(a)*r,y=Math.sin(a)*r;if(i)sh.lineTo(x,y);else sh.moveTo(x,y)}sh.closePath();
-      const sg=new T.ExtrudeGeometry(sh,{depth:.3,bevelEnabled:true,bevelThickness:.14,bevelSize:.1,bevelSegments:3});sg.center();
-      ICN.star=mk(sg,new T.MeshStandardMaterial({color:0xff3d5a,emissive:0x8a0f2a,emissiveIntensity:.35,roughness:.35,metalness:.1}),4.2,-.2,.35);
-      ICN.fire=mk(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({color:0xff8a1c,emissive:0xff4a00,emissiveIntensity:.9,roughness:.6,flatShading:true}),3.4,.3,.4);
-      R2.dispose()}
     cset('icn',{...ICN})}
-    COIN=`<img class="i3d" src="${ICN.coin}" alt="">`;
-    document.querySelectorAll('.res:first-child svg').forEach(e=>{e.outerHTML=COIN});
+    COIN=img3(ICN.coin);STAR=img3(ICN.star);SOUL=`<span class="soul">${img3(ICN.soul,ICONDEF.soul[1])}</span>`;
+    fillIcons();sndIcon();$('hudb').innerHTML=img3(ICN.ui_full,S.opt.full?'grayscale(.4)':'');
     renderSkills();full=true;if($('vill').classList.contains('on'))vRender();
     tstep('icn');
-    STAR=`<img class="i3d" src="${ICN.star}" alt="">`;
-    document.querySelectorAll('.res:nth-child(2) svg').forEach(e=>{e.outerHTML=STAR});
     FIREIMG=new Image();FIREIMG.src=ICN.fire;DUSTIMG=new Image();DUSTIMG.src=ICN.dust;
     $('weak').innerHTML=`<img src="${ICN.ui_target}" alt="">`;$('weak').classList.add('k3');
   })().catch(e=>{console.error(e);icP=null});
@@ -3268,7 +3188,7 @@ function raidReport(r){
   const sv=[0,1,2].map(i=>`<span class="rs ${i<r.stars?'on':''}">★</span>`).join('');
   showModal(`<h2>${r.king&&r.stars>=2?'Le Roi est vaincu !':r.stars>=2?'Raid repoussé !':r.stars===1?'Village pillé…':'Le château est tombé !'}</h2><div class="rstars">${sv}</div>
   <p>Raid niveau ${r.L} : ${r.kills} / ${r.n} squelettes vaincus${r.hk?` (dont ${r.hk} par Lumi)`:''} · ${r.dest} bâtiment${r.dest>1?'s':''} détruit${r.dest>1?'s':''} sur ${r.tot}.</p>
-  <div class="chips" style="justify-content:center;margin:8px 0">${r.gold?`<span>${COIN}+${fmt(r.gold)}</span>`:''}${r.st?`<span>${STAR}+${r.st}</span>`:''}${r.pack?'<span><i class="mpk"></i>Paquet</span>':''}${r.epic?'<span><i class="mpk ep"></i>Paquet épique</span>':''}${r.lost?`<span class="no">${COIN}−${fmt(r.lost)}</span>`:''}</div>
+  <div class="chips" style="justify-content:center;margin:8px 0">${r.gold?`<span>${COIN}+${fmt(r.gold)}</span>`:''}${r.st?`<span>${STAR}+${r.st}</span>`:''}${r.pack?`<span>${mpk()}Paquet</span>`:''}${r.epic?`<span>${mpk(1)}Paquet épique</span>`:''}${r.lost?`<span class="no">${COIN}−${fmt(r.lost)}</span>`:''}</div>
   <p class="note">${r.stars>=2?'Le prochain raid sera plus fort. Améliore tes tours et tes remparts !':'Les squelettes ont pillé tes mines. Construis des remparts autour du village et améliore tes tours d\'archer, de mage et à catapulte.'}</p>
   <button class="big" data-close>D'accord</button>`);
 }
@@ -3353,7 +3273,7 @@ function raidFrame(dt){
   setH($('vraidhud'),R.over?'':`<b>${R.king?'Raid du Roi':'Raid niveau '+R.L}</b><span>${left} squelette${left>1?'s':''}</span><span>${R.wait?'Ils arrivent…':`${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}`}</span>`);
 }
 function raidBtn(){const R=raidState();if(!R)return;const b=$('vraidb');$('vwarb').style.display=raidLive()||vMode?'none':'';if(raidLive()||vMode){b.style.display='none';return}b.style.display='';
-  {const s=Math.max(0,(R.next-Date.now())/1000),tt=s>=3600?Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.max(1,Math.floor(s/60))+' min',h=`<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#ff8a7e" stroke="#24122e" stroke-width="1.8"/></svg>Raid ${tt}`;b.classList.toggle('soon',s<600);if(b._h!==h){b._h=h;b.innerHTML=h}return}
+  {const s=Math.max(0,(R.next-Date.now())/1000),tt=s>=3600?Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.max(1,Math.floor(s/60))+' min',h=`${ICN.ui_raid?img3(ICN.ui_raid):PH}Raid ${tt}`;b.classList.toggle('soon',s<600);if(b._h!==h){b._h=h;b.innerHTML=h}return}
   const s=Math.max(0,(R.next-Date.now())/1000);const t=`Raid niv ${R.lvl} dans ${fmtT(s)} · Défendre maintenant`;if(b.textContent!==t)b.textContent=t}
 function vLight(){
   if(!V3)return;const d=new Date(),h=d.getHours()+d.getMinutes()/60;
@@ -3512,9 +3432,7 @@ $('vill').addEventListener('click',ev=>{
 function villageSVG(){
   const bi0=Math.floor((S.def.lvl-1)/3)%BIOMES.length,b=BIOMES[bi0];
   if(BGI&&BGI[bi0])return `<img src="${BGI[bi0]}" alt="" style="display:block;width:100%;height:130px;object-fit:cover;object-position:50% 70%">`;
-  return `<svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMax slice"><rect width="320" height="120" fill="${b.sky}"/><path d="M0 70Q80 40 160 62T320 55V120H0Z" fill="${b.far}" stroke="#24122e" stroke-width="2"/><path d="M0 92Q160 78 320 92V120H0Z" fill="${b.near}"/>
-  ${[[40,64,'#e8433f'],[92,58,'#3a9cff'],[200,60,'#ffc93c'],[250,66,'#e8433f']].map(([x,y,c])=>`<rect x="${x}" y="${y}" width="34" height="28" fill="#fff3dc" stroke="#24122e" stroke-width="2"/><path d="M${x-5} ${y}L${x+17} ${y-18}L${x+39} ${y}Z" fill="${c}" stroke="#24122e" stroke-width="2"/><rect x="${x+12}" y="${y+12}" width="10" height="16" fill="#8a5a34"/>`).join('')}
-  ${Array.from({length:23},(_,i)=>`<path d="M${i*14} 120V96L${i*14+7} 88L${i*14+14} 96V120Z" fill="#a8693a" stroke="#24122e" stroke-width="1.5"/>`).join('')}</svg>`;
+  return '';
 }
 
 /* ---------- defense mode ---------- */
@@ -3522,28 +3440,13 @@ let D=null;
 const dcv=$('dcv'),dx=dcv.getContext('2d');
 const FONT='"Luckiest Guy","Lilita One",sans-serif';
 const sprites={};
-function sprite(key,svg){
-  if(sprites[key])return sprites[key];
-  const o={img:new Image(),ok:false};o.img.onload=()=>{o.ok=true};
-  o.img.src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
-  return sprites[key]=o;
-}
-const NS='xmlns="http://www.w3.org/2000/svg"';
-function monSpr(sp,col){
-  const top=shade(col,60);
-  return sprite('m'+sp+col,`<svg ${NS} viewBox="-40 -40 592 592" width="128" height="128"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${col}"/></linearGradient></defs><g fill="#24122e" stroke="#24122e" stroke-width="44" stroke-linejoin="round">${GI[sp]}</g><g fill="url(#g)" stroke="#24122e" stroke-width="6" stroke-linejoin="round">${GI[sp]}</g></svg>`);
-}
-function icoSpr(n,fill){return sprite('i'+n+fill,`<svg ${NS} viewBox="-30 -30 572 572" width="96" height="96"><g fill="${fill}" stroke="#24122e" stroke-width="34" stroke-linejoin="round" paint-order="stroke">${GI[n]}</g></svg>`)}
-function foxSpr(col,helm,wpn){
-  const dk=shade(col,-70),hd=shade(helm,-70);
-  const w=wpn?`<g transform="translate(36 10) scale(.06)" fill="${wpn.col}" stroke="#24122e" stroke-width="34" stroke-linejoin="round" paint-order="stroke">${GI[wpn.i]}</g>`:'';
-  return sprite('f'+col+helm+(wpn?wpn.k||wpn.i:''),`<svg ${NS} viewBox="-4 -4 76 80" width="76" height="80">
-  <g fill="#24122e" stroke="#24122e" stroke-width="5" stroke-linejoin="round"><path d="M42 58Q66 60 64 40Q62 30 56 26Q58 38 50 44Z"/><ellipse cx="32" cy="56" rx="15" ry="13"/><path d="M15 26L10 4L28 18Z M49 26L54 4L36 18Z"/><ellipse cx="32" cy="32" rx="19" ry="16"/></g>
-  <path d="M42 58Q66 60 64 40Q62 30 56 26Q58 38 50 44Z" fill="${col}"/><path d="M56 26Q66 32 63 42Q58 36 56 26Z" fill="#fff8ea"/>
-  <ellipse cx="32" cy="56" rx="15" ry="13" fill="${col}"/><path d="M15 26L10 4L28 18Z M49 26L54 4L36 18Z" fill="${col}"/>
-  <ellipse cx="32" cy="32" rx="19" ry="16" fill="${col}"/><path d="M13 30Q13 12 32 12Q51 12 51 30Q32 24 13 30Z" fill="${helm}" stroke="${hd}" stroke-width="2"/><path d="M20 18Q32 13 44 18" stroke="#fff" stroke-width="2.5" fill="none" opacity=".6"/>
-  <ellipse cx="17" cy="56" rx="5" ry="5" fill="${col}" stroke="${dk}" stroke-width="1.2"/><ellipse cx="47" cy="56" rx="5" ry="5" fill="${col}" stroke="${dk}" stroke-width="1.2"/>${w}</svg>`);
-}
+/* the defense only draws 3D renders (SPR, ICN); the old hand-drawn sprites are gone */
+const NOSPR={ok:false,img:null};
+function monSpr(){return NOSPR}
+function icoSpr(){return NOSPR}
+function foxSpr(){return NOSPR}
+const IMG3={};
+function icImg(k){if(!ICN[k])return null;let i=IMG3[k];if(!i){i=new Image();i.src=ICN[k];IMG3[k]=i}return i.complete&&i.naturalWidth?i:null}
 function dGeo(){
   const r=dcv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
   dcv.width=Math.round(r.width*dpr);dcv.height=Math.round(r.height*dpr);dx.setTransform(dpr,0,0,dpr,0,0);
@@ -3886,7 +3789,6 @@ function atmoInit(){
   D.ak=AMBK[D.bi]||'pollen';const day=D.v<2&&!DARKB.includes(D.bi);
   D.clouds=day&&!D.wx?[0,1,2].map(()=>({x:Math.random()*D.W,y:Math.random()*D.H,r:110+Math.random()*90})):[];
   const na=D.ak==='etoiles'?40:D.ak==='lucioles'||D.v===2?30:24;for(let i=0;i<na;i++)D.amb.push(ambNew(D.ak,true));
-  if(day&&(D.bi===0||D.bi===9))for(let i=0;i<4;i++)D.amb.push(ambNew('papillon',true));
   if(D.v===2&&D.ak!=='lucioles'&&D.ak!=='braises'&&D.ak!=='bulles')for(let i=0;i<14;i++)D.amb.push(ambNew('lucioles',true));
   const nw={pluie:110,neige:120,sable:80,cendres:70,petales:60,brume:6,etoiles:0}[D.wx]||0;for(let i=0;i<nw;i++)D.wxp.push(ambNew(D.wx==='neige'?'blizzard':D.wx==='sable'?'rafale':D.wx==='petales'?'petales':D.wx,true));
 }
@@ -3950,11 +3852,6 @@ function atmoFront(c){
   for(const p of D.wxp){ambStep(p,dt);ambDraw(c,p)}
   c.globalAlpha=1;c.globalCompositeOperation='source-over';
   if(D.spl.length){c.strokeStyle='#d4e8ff';c.lineWidth=1;for(const s of D.spl){s.l-=dt;c.globalAlpha=Math.max(0,s.l*2);const z=(.3-s.l)*26*sc(s.y);c.beginPath();c.ellipse(s.x,s.y,z,z*.35,0,0,7);c.stroke()}D.spl=D.spl.filter(s=>s.l>0)}
-  /* birds or bats crossing the sky */
-  if(D.bi!==6&&D.bi!==7){D.birdT-=dt;if(D.birdT<=0&&!D.birds){const dir=Math.random()<.5?1:-1,n=4+Math.floor(Math.random()*4),bat=D.v===2||DARKB.includes(D.bi);D.birds={x:dir>0?-60:W+60,y:H*(.06+Math.random()*.3),dir,bat,b:Array.from({length:n},(_,i)=>({dx:-Math.ceil(i/2)*16*dir,dy:(i%2?-1:1)*Math.ceil(i/2)*10,ph:Math.random()*6}))}}
-    if(D.birds){const B=D.birds;B.x+=B.dir*(B.bat?95:75)*dt;c.globalAlpha=.85;c.strokeStyle=B.bat?'#140a20':'#2a1c3a';c.lineWidth=2.2;
-      for(const b of B.b){const x=B.x+b.dx,y=B.y+b.dy+Math.sin(D.t*2+b.ph)*3,f=Math.sin(D.t*(B.bat?20:12)+b.ph)*5,w=B.bat?6:8;c.beginPath();c.moveTo(x-w,y-f);c.quadraticCurveTo(x-w/2,y-2,x,y+1);c.quadraticCurveTo(x+w/2,y-2,x+w,y-f);c.stroke()}
-      if(B.x<-200||B.x>W+200){D.birds=null;D.birdT=9+Math.random()*10}}}
   /* shooting stars */
   if(D.bi===6||D.wx==='etoiles'||(D.v===2&&D.bi!==7)){D.metT-=dt;if(D.metT<=0&&!D.met){D.met={x:Math.random()*W,y:Math.random()*H*.3,l:.9};D.metT=(D.wx==='etoiles'?.8:4)+Math.random()*(D.wx==='etoiles'?1.5:6)}
     if(D.met){const m=D.met;m.l-=dt*1.4;m.x+=260*dt;m.y+=150*dt;c.globalAlpha=Math.max(0,m.l);const g=c.createLinearGradient(m.x,m.y,m.x-70,m.y-40);g.addColorStop(0,'#ffffff');g.addColorStop(1,'rgba(255,255,255,0)');c.strokeStyle=g;c.lineWidth=2.5;c.beginPath();c.moveTo(m.x,m.y);c.lineTo(m.x-70,m.y-40);c.stroke();if(m.l<=0)D.met=null}}
@@ -4022,17 +3919,15 @@ function dDraw(){
     if(z.k==='met'&&p>.5){const q=(p-.5)/.5,mx=z.x+(1-q)*60,my=z.y-(1-q)*D.H*.6-10;c.drawImage(glowSpr('#ff9a3c'),mx-30,my-30,60,60);c.fillStyle='#ff7a3c';c.beginPath();c.arc(mx,my,8+6*q,0,7);c.fill()}}
   for(const l of D.logs){const s=sc(l.y),x0=sx(l.side?0:-1,l.y)+4*s,x1=sx(l.side?1:0,l.y)-4*s,h=20*s,y=l.y-h;
     c.fillStyle='#0004';c.beginPath();c.ellipse((x0+x1)/2,l.y,(x1-x0)/2,5*s,0,0,7);c.fill();
-    c.fillStyle='#24122e';rr(x0-3,y-3,x1-x0+6,h+6,h/2+3);c.fill();c.fillStyle='#9a6234';rr(x0,y,x1-x0,h,h/2);c.fill();
-    c.strokeStyle='#6b3f1f';c.lineWidth=2*s;for(let i=0;i<6;i++){const xx=x0+h*.6+((i/6+l.rot*.05)%1)*(x1-x0-h*1.2);c.beginPath();c.moveTo(xx,y+3*s);c.lineTo(xx+6*s,y+h-3*s);c.stroke()}
-    c.fillStyle='#e0b07a';c.beginPath();c.ellipse(x0+h*.3,y+h/2,h*.32,h*.45,0,0,7);c.fill();c.strokeStyle='#8a5a34';c.lineWidth=1.5*s;c.beginPath();c.ellipse(x0+h*.3,y+h/2,h*.16,h*.24,0,0,7);c.stroke();
+    if(SPR&&SPR.p_log)for(let i=0;i<2;i++)drawSpr(c,'p_log',0,x0+(x1-x0)*(i*.5+.25),l.y+4*s,(x1-x0)*.62);
     if(l.hp<l.max){c.fillStyle='#24122e';c.fillRect((x0+x1)/2-20*s,y-10*s,40*s,6*s);c.fillStyle='#ffc93c';c.fillRect((x0+x1)/2-19*s,y-9*s,38*s*Math.max(0,l.hp/l.max),4*s)}}
   for(const k of D.pk){const s=sc(k.y),x=sx(k.u,k.y),y=k.y-26*s+Math.sin(D.t*4+k.ph)*4*s,R=17*s,ic=PKB[k.k][1],col=PKB[k.k][2];
     c.globalCompositeOperation='lighter';c.globalAlpha=.6;c.drawImage(glowSpr(col),x-R*2.2,y-R*2.2,R*4.4,R*4.4);c.globalCompositeOperation='source-over';c.globalAlpha=1;
     c.fillStyle='#24122e';c.beginPath();c.arc(x,y,R+3,0,7);c.fill();c.fillStyle='#fff8e8';c.beginPath();c.arc(x,y,R,0,7);c.fill();
-    const sp=icoSpr(PKB[k.k][1],col);if(sp.ok)c.drawImage(sp.img,x-R*.8,y-R*.8,R*1.6,R*1.6)}
+    const im=icImg('pk3_'+k.k);if(im)c.drawImage(im,x-R*.85,y-R*.85,R*1.7,R*1.7)}
   const ens=D.en.slice().sort((a,e)=>a.y-e.y);
   for(const e of ens){const s=sc(e.y),r=e.r*s,x=sx(e.u,e.y),sp=sprites['m'+e.sp+e.col],z=r*2.5,fly=e.type==='flyer',wob=Math.sin(D.t*10+e.u*20)*2*s,lift=fly?18*s+Math.sin(D.t*6+e.ph)*4:0;
-    if(e.burrow){c.fillStyle='#6b4423';c.beginPath();c.ellipse(x,e.y,r*1.1,r*.5,0,Math.PI,0);c.fill();c.fillStyle='#8a5a34';for(let i=0;i<3;i++){c.beginPath();c.arc(x+Math.sin(D.t*9+i*2)*r*.7,e.y-r*.2-Math.abs(Math.sin(D.t*7+i))*r*.6,2.5*s,0,7);c.fill()}continue}
+    if(e.burrow){drawSpr(c,'p_mound',0,x+Math.sin(D.t*12)*1.5*s,e.y+3*s,r*2.4);continue}
     c.fillStyle=fly?'#0002':'#0004';c.beginPath();c.ellipse(x,e.y,r*(fly?.6:.9),r*.25,0,0,7);c.fill();
     if(e===D.boss){c.fillStyle='#ff4d6d33';c.beginPath();c.arc(x,e.y-r,r*1.5,0,7);c.fill()}
     if(e.type==='chief'){c.strokeStyle='#ffc93c99';c.lineWidth=3;c.setLineDash([8,6]);c.beginPath();c.ellipse(x,e.y,r*3.2,r*1.1,0,0,7);c.stroke();c.setLineDash([])}
@@ -4045,7 +3940,6 @@ function dDraw(){
     else if(sp&&sp.ok)c.drawImage(sp.img,x-z/2,e.y-z+wob-lift,z,z);else{c.fillStyle=e.col;c.beginPath();c.arc(x,e.y-r-lift,r,0,7);c.fill()}
     c.globalAlpha=1;
     if(e.type==='bomb'){const pu=.5+.5*Math.sin(D.t*12+e.ph);c.strokeStyle=`rgba(255,80,40,${.5+.5*pu})`;c.lineWidth=3;c.beginPath();c.arc(x,e.y-r,r*(1.1+.2*pu),0,7);c.stroke();c.fillStyle='#ffd23f';c.beginPath();c.arc(x,e.y-z-4*s,3*s+2*pu,0,7);c.fill()}
-    if(e.type==='chief'){const cy=e.y-z-10*s;c.fillStyle='#ffc93c';c.strokeStyle='#24122e';c.lineWidth=2;c.beginPath();c.moveTo(x-10*s,cy);c.lineTo(x-10*s,cy-10*s);c.lineTo(x-5*s,cy-5*s);c.lineTo(x,cy-12*s);c.lineTo(x+5*s,cy-5*s);c.lineTo(x+10*s,cy-10*s);c.lineTo(x+10*s,cy);c.closePath();c.fill();c.stroke()}
     if(e.aura){c.fillStyle='#ffc93c';c.beginPath();c.arc(x+r*.8,e.y-z,3*s,0,7);c.fill()}
     if(D.t<D.gel){c.fillStyle='#bfe8ff77';c.beginPath();c.arc(x,e.y-r,r*1.15,0,7);c.fill()}
     if(e.type==='fast'){c.strokeStyle='#ffffffaa';c.lineWidth=2;for(const o of[-.4,0,.4]){c.beginPath();c.moveTo(x+o*r,e.y-z-2);c.lineTo(x+o*r,e.y-z-10*s);c.stroke()}}
@@ -4330,7 +4224,7 @@ function unlockAudio(){
 document.addEventListener('visibilitychange',()=>{if(document.hidden){try{silentEl&&silentEl.pause()}catch(e){}}else if(ac&&ac.state!=='running'){ac.resume().catch(()=>{})}});
 window.addEventListener('pageshow',()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{})});
 function sndIcon(){const on=S.opt.sfx||S.opt.mus;$('snd').classList.toggle('off',!on);
-  $('snd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff" stroke="#24122e" stroke-width="2" stroke-linejoin="round"/>${on?'<path d="M16 8q3 4 0 8M18.5 5q5.5 7 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M16 9l5 6M21 9l-5 6" stroke="#ff8a7e" stroke-width="2.8" stroke-linecap="round"/>'}</svg>`}
+  $('snd').innerHTML=ICN.snd_on?img3(on?ICN.snd_on:ICN.snd_off,on?'':'grayscale(.6) brightness(.8)'):PH}
 $('snd').onclick=()=>{const on=!(S.opt.sfx||S.opt.mus);S.opt.sfx=on;S.opt.mus=on;unlockAudio();if(on)sfx('claim');sndIcon();dirty=true};
 $('tart').innerHTML=heroImg(curForm());bakeHero();bakeHeroThumbs();
 $('title').addEventListener('click',()=>{unlockAudio();sfx('evolve');$('title').classList.add('off');setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});

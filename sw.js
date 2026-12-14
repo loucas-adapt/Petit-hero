@@ -1,6 +1,6 @@
 /* Petit Héros: keeps the game playable offline once it has been opened. */
-const V='ph-v33';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(['./','index.html','art.js','manifest.json','lib/three.min.js','lib/GLTFLoader.js','lib/OrbitControls.js']).catch(()=>{})))});
+const V='ph-v34';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(['./','index.html','manifest.json','lib/three.min.js','lib/GLTFLoader.js','lib/OrbitControls.js']).catch(()=>{})))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
