@@ -703,6 +703,8 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
       <div class="ph"><div><h2>Missions</h2><p id="misdone">0 missions réussies</p></div></div>
       <div id="mislist"></div>
       <p class="note">Les missions donnent des étoiles et des essences, indispensables pour évoluer.</p>
+      <div id="sealist"></div>
+      <div id="achlist"></div>
     </div>
     <div class="tab" id="t-evo">
       <div class="evo" id="evobox"></div>
@@ -1262,13 +1264,13 @@ function kill(){
     const amt=Math.max(1,Math.round((bossD?2+Math.round(Math.random()):M.rare?2:1)*(bossD||M.rare?essMult():1)));
     S.ess[el]+=amt;S.stats.essG+=amt;toast(`+${amt} essence ${EL[el].n}`,elIcon(el));
   }
-  if(M.boss){S.stats.bosses++;sfx('bosskill');vib(60);if(bossD){if(Math.random()<.35)giveRelic();if(Math.random()<.06+.03*rbT('cartes'))givePack('sur le boss');if(Math.random()<.1)giveGear('sur le boss')}}
+  if(M.boss){S.stats.bosses++;sfx('bosskill');vib(60);if(bossD){seaAdd(5);bossCard(M.sp);if(Math.random()<.35)giveRelic();if(Math.random()<.06+.03*rbT('cartes'))givePack('sur le boss');if(Math.random()<.1)giveGear('sur le boss')}}
   else sfx('coin');
   gainXp(xpOf(z)*(M.rare?5:1));
   if(CH)chKill();
   else if(M.boss||++S.kills>=KPZ){
     S.kills=M.boss?KPZ:S.kills;
-    if(S.zone===S.maxZone){S.maxZone++;if(S.maxZone===REBZ&&!S.reb.n)setTimeout(()=>toast('La Renaissance est disponible (onglet Évolution) !',SOUL),600);S.kills=0;if(S.auto){S.zone++;applyBiome()}}
+    if(S.zone===S.maxZone){S.maxZone++;S.stats.zmax=Math.max(S.stats.zmax||0,S.maxZone);if(S.maxZone===REBZ&&!S.reb.n)setTimeout(()=>toast('La Renaissance est disponible (onglet Évolution) !',SOUL),600);S.kills=0;if(S.auto){S.zone++;applyBiome()}}
     else if(S.auto&&S.zone<S.maxZone){S.zone++;S.kills=0;applyBiome()}
   }
   $('mon').className='die';
@@ -1443,6 +1445,48 @@ function compRows(){
       <button class="buy" data-buy="c${i}" data-n="${n}" data-c="${cost}"><small>${l?'+'+fmt(next)+'/s':'Recruter'}</small><span>${COIN}${fmt(cost)}</span>${n>1?`<small>×${n}</small>`:''}</button></div>`;
   }).join('');
 }
+/* ---------- achievements: 3 tiers each, rewards on claim ---------- */
+const ACH=[
+  {k:'kills',n:'Chasseur',d:'monstres vaincus',v:()=>S.stats.kills,t:[100,5000,100000]},
+  {k:'bosses',n:'Tueur de boss',d:'boss vaincus',v:()=>S.stats.bosses,t:[10,200,2000]},
+  {k:'taps',n:'Doigts de fer',d:'coups portés',v:()=>S.stats.taps,t:[1000,50000,1000000]},
+  {k:'zone',n:'Explorateur',d:'zone la plus loin',v:()=>S.stats.zmax||S.maxZone,t:[25,100,250]},
+  {k:'reb',n:'Phénix',d:'renaissances',v:()=>S.reb.n,t:[1,5,20]},
+  {k:'def',n:'Rempart',d:'vagues repoussées',v:()=>S.stats.defwins,t:[5,25,100]},
+  {k:'col',n:'Collectionneur',d:'cartes différentes',v:()=>CARDS.filter(c=>cCount(c.id)).length,t:[25,100,200]},
+  {k:'packs',n:'Déballeur',d:'paquets ouverts',v:()=>S.stats.packs||0,t:[10,100,1000]},
+  {k:'weak',n:'Œil de lynx',d:'points faibles touchés',v:()=>S.stats.weak,t:[50,500,5000]},
+  {k:'rares',n:'Chercheur d\'or',d:'monstres dorés',v:()=>S.stats.rares,t:[5,50,300]},
+  {k:'mis',n:'Aventurier dévoué',d:'missions réussies',v:()=>S.mdone,t:[10,100,500]},
+  {k:'ess',n:'Alchimiste',d:'essences récoltées',v:()=>S.stats.essG,t:[100,2000,50000]}
+];
+const ACHR=[{st:5},{st:15,pk:1},{st:40,ep:1}];
+function achHtml(){
+  if(!S.ach)S.ach={};
+  return `<div class="ph"><div><h2>Succès</h2><p>${ACH.reduce((a,x)=>a+(S.ach[x.k]||0),0)} / ${ACH.length*3} paliers</p></div></div>`+ACH.map(a=>{const c=S.ach[a.k]||0,v=a.v()||0,mx=c>=3,tg=a.t[Math.min(c,2)],ok=!mx&&v>=tg,r=ACHR[Math.min(c,2)];
+    return `<div class="mis ${ok?'done':''}"><h3>${a.n} ${'★'.repeat(c)}${'☆'.repeat(3-c)}</h3><div class="bar"><i style="width:${mx?100:Math.min(100,v/tg*100)}%"></i></div>
+      <div class="ft"><div class="chips">${mx?'<span>Terminé</span>':`<span>${STAR}${r.st}</span>${r.pk?`<span>${mpk()}1</span>`:''}${r.ep?`<span>${mpk(1)}1</span>`:''}`}</div>
+      ${ok?`<button class="claim" data-ach="${a.k}">Récupérer</button>`:`<span>${fmt(Math.min(v,tg))} / ${fmt(tg)} ${a.d}</span>`}</div></div>`}).join('');
+}
+function achClaim(k){const a=ACH.find(x=>x.k===k);if(!a)return;if(!S.ach)S.ach={};const c=S.ach[k]||0;if(c>=3||(a.v()||0)<a.t[c])return;
+  const r=ACHR[c];S.ach[k]=c+1;S.stars+=r.st;if(r.pk)givePack('grâce au succès');if(r.ep){S.epacks=(S.epacks||0)+1;toast('Paquet épique gagné !','')}seaAdd(10);sfx('relic');full=true;dirty=true}
+/* ---------- monthly season: free pass with 30 tiers ---------- */
+const SEAT=30,SEAP=100,MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const seaId=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
+function seaGet(){if(!S.sea||S.sea.id!==seaId())S.sea={id:seaId(),pts:0,got:0};return S.sea}
+function seaAdd(n){const z=seaGet(),b=Math.floor(z.pts/SEAP);z.pts+=n;if(Math.floor(z.pts/SEAP)>b&&b<SEAT)toast('Palier de saison atteint !','');dirty=true}
+function seaRew(i){return i%10===0?{ep:1}:i%5===0?{pk:1}:i%2===0?{st:10}:{ess:3+Math.floor(i/3)}}
+function seaRewTxt(r){return r.ep?`${mpk(1)} Paquet épique`:r.pk?`${mpk()} Paquet`:r.st?`${STAR} ${r.st}`:`${elIcon(biome(S.maxZone).el)} ${r.ess} essences`}
+function seaHtml(){const z=seaGet(),tier=Math.min(SEAT,Math.floor(z.pts/SEAP)),pend=tier-z.got,nx=z.got+1;
+  return `<div class="ph"><div><h2>Saison de ${MOIS[new Date().getMonth()]}</h2><p>Palier ${tier} / ${SEAT} · ${z.pts % SEAP} / ${SEAP} points</p></div></div>
+  <div class="mis ${pend?'done':''}"><div class="bar"><i style="width:${tier>=SEAT?100:(z.pts%SEAP)/SEAP*100}%"></i></div>
+  <div class="ft"><div class="chips">${nx<=SEAT?`<span>Palier ${nx} : ${seaRewTxt(seaRew(nx))}</span>`:'<span>Saison terminée, bravo !</span>'}</div>${pend?`<button class="claim" data-sea>Récupérer (${pend})</button>`:''}</div>
+  <p class="note" style="margin:6px 0 0">Gagne des points avec les missions, les quêtes du jour, les succès, les vagues de défense et les nouveaux boss. Tout recommence le 1er du mois.</p></div>`}
+function seaClaim(){const z=seaGet(),tier=Math.min(SEAT,Math.floor(z.pts/SEAP));while(z.got<tier){z.got++;const r=seaRew(z.got);
+  if(r.ep){S.epacks=(S.epacks||0)+1}else if(r.pk)S.packs=(S.packs||0)+1;else if(r.st)S.stars+=r.st;else{const el=biome(S.maxZone).el;S.ess[el]+=r.ess;S.stats.essG+=r.ess}}
+  toast('Récompenses de saison récupérées !','');sfx('relic');full=true;dirty=true}
+/* a boss beaten for the first time always gives its own card when it is missing */
+function bossCard(sp){const id='m_'+sp;if(typeof CBYID==='undefined'||!CBYID[id]||cCount(id))return;S.cards[id]=1;toast('Nouvelle carte : '+CBYID[id].n,'');full=true}
 function misRows(){
   ensureMissions();
   const cd=Math.max(0,Math.ceil((S.lastReroll+60000-Date.now())/1000));
@@ -1497,7 +1541,7 @@ function setH(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
 function renderPanel(){
   if(tabNow==='hero'){setH($('gearbox'),gearHtml());setH($('duelbox'),`<div class="ph"><div><h2>Guerre entre amis</h2><p>Attaque le village de ton ami, il attaque le tien : rendez-vous au village, bouton « Amis ».</p></div></div><button class="big" data-gowar>Aller au village</button>`);setH($('herolist'),heroRows());setH($('skilllist'),skillRows());setH($('relics'),relicHtml());statsHtml()}
   if(tabNow==='comp')setH($('complist'),compRows());
-  if(tabNow==='mis'){setH($('chlist'),chHtml());setH($('dlylist'),dailyHtml());setH($('mislist'),misRows());$('misdone').textContent=S.mdone+' missions réussies'}
+  if(tabNow==='mis'){setH($('sealist'),seaHtml());setH($('achlist'),achHtml());setH($('chlist'),chHtml());setH($('dlylist'),dailyHtml());setH($('mislist'),misRows());$('misdone').textContent=S.mdone+' missions réussies'}
   if(tabNow==='evo'){evoHtml();setH($('reb'),rebHtml())}
   if(tabNow==='best'&&Date.now()-bestT>3000){bestT=Date.now();setH($('bestlist'),colHtml())}
   updateButtons();
@@ -1531,10 +1575,12 @@ $('panel').addEventListener('click',e=>{
   if(b.dataset.dshare!==undefined){duelShare();return}
   if(b.dataset.dfight!==undefined){const v=$('dcode').value||window.__dcode||'';duelStart(b64d(v));return}
   if(b.dataset.dq!==undefined){const q=S.dly.q[+b.dataset.dq];if(q&&!q.c&&dqProg(q)>=q.n){q.c=true;const g=dqGold();S.stars+=q.st;S.gold+=g;S.stats.earned+=g;sfx('claim');toast(`+${q.st} étoiles et ${fmt(g)} or`,STAR);full=true}}
-  if(b.dataset.dbonus!==undefined&&dqBonusReady()){S.dly.bonus=true;S.stars+=5;givePack('pour tes quêtes du jour');full=true}
+  if(b.dataset.dbonus!==undefined&&dqBonusReady()){S.dly.bonus=true;S.stars+=5;seaAdd(15);givePack('pour tes quêtes du jour');full=true}
+  if(b.dataset.ach){achClaim(b.dataset.ach);return}
+  if(b.dataset.sea!==undefined){seaClaim();return}
   if(b.dataset.claim){
     const i=+b.dataset.claim,m=S.missions[i];if(!m||!mdone(m))return;
-    S.stars+=m.stars;S.gold+=m.gold;S.mdone++;gainXp(m.xp);if(Math.random()<.07)givePack('grâce à la mission');
+    S.stars+=m.stars;S.gold+=m.gold;S.mdone++;gainXp(m.xp);seaAdd(5);if(Math.random()<.07)givePack('grâce à la mission');
     if(m.el){S.ess[m.el]+=m.en;S.stats.essG+=m.en}
     S.missions.splice(i,1);
     S.missions.push(newMission(S.missions.map(x=>x.k).concat(m.k)));
@@ -3976,7 +4022,7 @@ function endDef(win){
   const g=Math.ceil(base*(12+L*2)*(win?1:.25)*(D.we?2:1)*(1+Math.min(D.bestC||0,100)/200)*(D.v===2?1.25:1));
   S.gold+=g;S.stats.earned+=g;
   let stars=0,ess=0;const el=D.b.el;
-  if(win){stars=1+(L>S.def.cleared?1:0);ess=2+Math.floor(L/5);S.stars+=stars;S.ess[el]+=ess;S.stats.essG+=ess;S.def.cleared=Math.max(S.def.cleared,L);S.def.lvl++;if(Math.random()<.35)S.packs=(S.packs||0)+1;S.def.wins++;S.stats.defwins++;if(D.we){stars++;ess*=2;S.stars++;S.ess[el]+=ess/2;S.packs++}}
+  if(win){stars=1+(L>S.def.cleared?1:0);ess=2+Math.floor(L/5);S.stars+=stars;S.ess[el]+=ess;S.stats.essG+=ess;S.def.cleared=Math.max(S.def.cleared,L);seaAdd(20);S.def.lvl++;if(Math.random()<.35)S.packs=(S.packs||0)+1;S.def.wins++;S.stats.defwins++;if(D.we){stars++;ess*=2;S.stars++;S.ess[el]+=ess/2;S.packs++}}
   sfx(win?'evolve':'fail');
   $('perks').classList.remove('on');
   const loot=D.loot.map(l=>`<div class="lootr">${weaponImg(l.w)}<span style="color:${RAR[l.w.r].c}">${l.msg}</span></div>`).join('');
