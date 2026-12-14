@@ -322,6 +322,7 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 .chest img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px #ffc93c)}
 .i3d{width:100%;height:100%;object-fit:contain;display:block}
 .i3s,.ph3{overflow:visible}
+.seg{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}.seg button{flex:1;font:800 11px 'Baloo 2',sans-serif;border:2px solid var(--ink);border-radius:9px;background:#fff8e8;padding:4px}.seg button.on{background:#ffc93c}.wrow.me{background:#ffe08a55;border-radius:8px}
 .bigtxt #panel,.bigtxt #mbox,.bigtxt #vsheet{zoom:1.14}.lite #scene .bg,.lite .orays{display:none}.mpk3{display:inline-block;width:22px;height:22px;vertical-align:-5px}.mpk3 svg{width:100%;height:100%}.dqb .mpk3{width:34px;height:34px}
 .sk .i3d{width:36px;height:36px;position:relative;z-index:1}
 #dsk .i3d{width:44px;height:44px;position:relative;z-index:1}
@@ -1266,7 +1267,7 @@ function kill(){
     const amt=Math.max(1,Math.round((bossD?2+Math.round(Math.random()):M.rare?2:1)*(bossD||M.rare?essMult():1)));
     S.ess[el]+=amt;S.stats.essG+=amt;toast(`+${amt} essence ${EL[el].n}`,elIcon(el));
   }
-  if(M.boss){S.stats.bosses++;sfx('bosskill');vib(60);if(bossD){seaAdd(5);bossCard(M.sp);if(Math.random()<.35)giveRelic();if(Math.random()<.06+.03*rbT('cartes'))givePack('sur le boss');if(Math.random()<.1)giveGear('sur le boss')}}
+  if(M.boss){S.stats.bosses++;wkBoss();sfx('bosskill');vib(60);if(bossD){seaAdd(5);bossCard(M.sp);if(Math.random()<.35)giveRelic();if(Math.random()<.06+.03*rbT('cartes'))givePack('sur le boss');if(Math.random()<.1)giveGear('sur le boss')}}
   else sfx('coin');
   gainXp(xpOf(z)*(M.rare?5:1));
   if(CH)chKill();
@@ -3132,7 +3133,10 @@ function warMatch(n){const w=S.war&&S.war[n];if(!w||!w.me||!w.them)return w&&w.m
 const SB='https://iilyaburazauktqtxbim.supabase.co',SBK='sb_publishable_9g0Cwyrqr1enU96KbSCjdw_GluLyII7';
 async function sbq(path,opt={}){const r=await fetch(SB+path,Object.assign({headers:{apikey:SBK,'Content-Type':'application/json'}},opt));const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j}
 const sbRpc=(fn,args)=>sbq('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(args)});
-let ONL={players:null,atk:null,err:null,busy:false,t:0,lastUp:0};
+let ONL={players:null,atk:null,err:null,busy:false,t:0,lastUp:0,v15:false,clans:[],sent:[],lb:'z'};
+const weekId=()=>Math.floor((Date.now()/864e5+3)/7);
+function wkBoss(){if(!S.wkb||S.wkb.w!==weekId())S.wkb={w:weekId(),n:0};S.wkb.n++}
+const myStats=()=>({z:S.stats.zmax||S.maxZone,d:S.def.cleared||0,inf:(S.def.rec&&S.def.rec.inf)||0,lvl:S.lvl,w:weekId(),wb:S.wkb&&S.wkb.w===weekId()?S.wkb.n:0});
 function myVillageObj(){const b=S.vil.b.filter(x=>x.t!=='tree'&&x.l>0).map(x=>[BKEYS.indexOf(x.t),x.q,x.r,x.l]);return{v:2,n:S.acct?S.acct.name:(S.pname||'Lumi'),b,ex:S.vil.ex||0,f:curForm(),l:S.lvl,st:stage(),h:hallL()}}
 async function onlRegister(name){
   name=(name||'').trim().slice(0,16);if(name.length<2){vToast('Pseudo trop court (2 lettres minimum)');return}
@@ -3144,10 +3148,19 @@ async function onlRegister(name){
 async function onlUpload(force){
   if(!S.acct||WAR||(RS&&RS.war))return;if(!force&&Date.now()-ONL.lastUp<60000)return;ONL.lastUp=Date.now();
   try{await sbRpc('save_village',{p_id:S.acct.id,p_secret:S.acct.secret,p_village:myVillageObj(),p_power:Math.max(0,Math.round(duelPow()))})}catch(e){ONL.err=e.message}
+  if(ONL.v15)try{await sbRpc('save_stats',{p_id:S.acct.id,p_secret:S.acct.secret,p_stats:myStats()})}catch(e){}
 }
 async function onlRefresh(force,manual){
   if(ONL.busy&&!force)return;if(!force&&Date.now()-ONL.t<20000)return;if(ONL.loading)return;ONL.t=Date.now();ONL.loading=true;if($('vill').classList.contains('on'))vRender();
-  try{const [pl,at]=await Promise.all([sbq('/rest/v1/public_players?select=id,name,power,updated_at&order=power.desc&limit=50'),sbq('/rest/v1/attacks?select=attacker,defender,stars,pct,created_at&order=created_at.desc&limit=300')]);ONL.players=pl;ONL.atk=at;ONL.err=null}
+  try{const at=sbq('/rest/v1/attacks?select=attacker,defender,stars,pct,created_at&order=created_at.desc&limit=300');let pl;
+    /* the 1.5 server update adds stats, clans and gifts; without it the older list still works */
+    try{pl=await sbq('/rest/v1/public_players?select=id,name,power,updated_at,stats,clan&order=power.desc&limit=100');ONL.v15=true}catch(e){ONL.v15=false;pl=await sbq('/rest/v1/public_players?select=id,name,power,updated_at&order=power.desc&limit=50')}
+    ONL.players=pl;ONL.atk=await at;ONL.err=null;
+    if(ONL.v15&&S.acct){const [cl,sent]=await Promise.all([sbq('/rest/v1/clans?select=id,name').catch(()=>[]),sbRpc('sent_gifts_today',{p_id:S.acct.id}).catch(()=>[])]);ONL.clans=cl||[];ONL.sent=(sent||[]).map(x=>typeof x==='string'?x:x.sent_gifts_today||Object.values(x)[0]);
+      onlUpload(true);
+      const got=await sbRpc('claim_gifts',{p_id:S.acct.id,p_secret:S.acct.secret}).catch(()=>[]);
+      if(got&&got.length){S.stars+=5*got.length;const el=biome(S.maxZone).el;S.ess[el]+=3*got.length;S.stats.essG+=3*got.length;dirty=true;save();
+        showModal(`<h2>Cadeaux reçus !</h2><p>${got.map(g=>String(g.sender_name||'Un ami').replace(/</g,'')).join(', ')} ${got.length>1?'t\'ont':'t\'a'} envoyé un cadeau.</p><div class="chips" style="justify-content:center;margin:8px 0"><span>${STAR}+${5*got.length}</span><span>${elIcon(el)}+${3*got.length}</span></div><button class="big" data-close>Merci !</button>`)}}}
   catch(e){ONL.err=e.message}
   ONL.loading=false;if(manual)vToast(ONL.err?'Connexion impossible':'Liste des joueurs à jour');
   if($('vill').classList.contains('on'))vRender();
@@ -3171,14 +3184,35 @@ async function onlAttack(id){
     const o=Object.assign({},p.village,{n:p.name,v:2});if(!FORMS[o.f])o.f='egg';o.onlineId=p.id;warStart(o)}
   catch(e){vToast('Connexion impossible : '+e.message)}
 }
+function lbHtml(){
+  if(!ONL.v15)return '';const k=ONL.lb,ws=Date.now()-((Date.now()/864e5+3)%7)*864e5,ps=ONL.players||[];
+  const val=p=>k==='w'?(ONL.atk||[]).filter(a=>a.attacker===p.id&&Date.parse(a.created_at)>=ws).reduce((t,a)=>t+a.stars,0):k==='d'?((p.stats||{}).d||0):((p.stats||{}).z||0);
+  const rows=ps.map(p=>({p,v:val(p)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,10);
+  return `<h4 style="margin:10px 0 4px">Classement</h4><div class="seg">${[['z','Zone max'],['d','Défense'],['w','Étoiles de guerre (semaine)']].map(([q,n])=>`<button class="${k===q?'on':''}" data-olb="${q}">${n}</button>`).join('')}</div>
+    ${rows.length?rows.map((x,i)=>`<div class="wrow ${x.p.id===S.acct.id?'me':''}"><b>${i+1}. ${x.p.name.replace(/</g,'')}</b><span>${x.v}</span></div>`).join(''):'<p class="note">Pas encore de scores ici.</p>'}`;
+}
+function clanHtml(){
+  if(!ONL.v15)return '<p class="note">Classement, cadeaux et clans arrivent dès que le serveur est mis à jour.</p>';
+  const me=(ONL.players||[]).find(p=>p.id===S.acct.id),cid=me&&me.clan,ps=ONL.players||[];
+  if(cid){const c=ONL.clans.find(x=>x.id===cid)||{name:'Mon clan'},mem=ps.filter(p=>p.clan===cid),tot=mem.reduce((t,p)=>t+((p.stats||{}).w===weekId()?(p.stats.wb||0):0),0),goal=300,done=tot>=goal,got=S.clanW===weekId();
+    return `<h4 style="margin:10px 0 4px">Clan ${c.name.replace(/</g,'')}</h4><p class="note" style="margin:0 0 4px">${mem.map(p=>p.name.replace(/</g,'')).join(', ')}</p>
+      <div class="mis ${done&&!got?'done':''}"><h3>Objectif de la semaine : ${goal} boss ensemble</h3><div class="bar"><i style="width:${Math.min(100,tot/goal*100)}%"></i></div>
+      <div class="ft"><span>${tot} / ${goal}</span>${done&&!got?'<button class="claim" data-oclanw>Récupérer (paquet épique)</button>':got?'<span>Récompense prise</span>':''}</div></div>
+      <button class="vb2" data-oleave>Quitter le clan</button>`}
+  const cnt=id=>ps.filter(p=>p.clan===id).length;
+  return `<h4 style="margin:10px 0 4px">Clans (5 joueurs maximum)</h4>${ONL.clans.map(c=>`<div class="wrow"><b>${c.name.replace(/</g,'')}</b><span>${cnt(c.id)} / 5</span><button class="claim" data-ojoin="${c.id}" ${cnt(c.id)>=5?'disabled':''}>Rejoindre</button></div>`).join('')}
+    <label>Créer un clan <input id="clanname" maxlength="20" placeholder="Nom du clan"></label><button class="vb2" data-oclan>Créer</button>`;
+}
+async function onlCall(fn,args,ok){try{await sbRpc(fn,Object.assign({p_id:S.acct.id,p_secret:S.acct.secret},args));if(ok)vToast(ok);sfx('claim');await onlRefresh(true)}catch(e){vToast(/complet/.test(e.message)?'Ce clan est complet':/unique|duplicate/.test(e.message)?'Ce nom est déjà pris':'Impossible : '+e.message);sfx('miss')}}
 function onlHtml(){
   if(!S.acct)return `<div class="duelb"><b>Mode en ligne</b>${canGoogle()?`<div class="vglog">${googleBtn()}<small>ou crée un compte avec un simple pseudo :</small></div>`:''}<p class="note" style="margin:0">Crée ton compte (juste un pseudo) pour voir les villages de tes amis et les attaquer sans échanger de code.</p>
     <label>Ton pseudo <input id="pname" maxlength="16" value="${(S.pname||'').replace(/"/g,'')}" placeholder="2 à 16 lettres"></label><button class="big" data-oreg ${ONL.busy?'disabled':''}>Créer mon compte</button></div>`;
   const pl=(ONL.players||[]).filter(x=>x.id!==S.acct.id);
   return `<div class="duelb"><div class="drow"><span>Connecté : <b>${S.acct.name.replace(/</g,'')}</b></span><button class="vb2" data-orefresh ${ONL.loading?'disabled':''}>${ONL.loading?'<span class="spin"></span>Actualisation…':'Actualiser'}</button></div>
     ${ONL.err?`<p class="note">Connexion impossible pour l'instant (${String(ONL.err).replace(/</g,'')}).</p>`:''}
-    ${ONL.players===null?'<p class="note">Chargement des joueurs…</p>':pl.length?pl.map(p=>`<div class="wrow"><b>${p.name.replace(/</g,'')}</b><span>Puissance ${p.power}</span>${onlMatch(p.id)}<button class="claim" data-oatk="${p.id}">Attaquer</button></div>`).join(''):'<p class="note">Aucun autre joueur pour l\'instant : invite tes amis à créer leur compte !</p>'}
-    ${(ONL.atk||[]).filter(a=>a.defender===S.acct.id).slice(0,3).map(a=>`<p class="note">${pName(a.attacker).replace(/</g,'')} t'a attaqué : ${a.stars}★ ${a.pct} %</p>`).join('')}</div>`;
+    ${ONL.players===null?'<p class="note">Chargement des joueurs…</p>':pl.length?pl.map(p=>`<div class="wrow"><b>${p.name.replace(/</g,'')}</b><span>Puissance ${p.power}</span>${onlMatch(p.id)}<button class="claim" data-oatk="${p.id}">Attaquer</button>${ONL.v15?`<button class="vb2" data-ogift="${p.id}" ${ONL.sent.includes(p.id)?'disabled':''}>${ONL.sent.includes(p.id)?'Envoyé':'Cadeau'}</button>`:''}</div>`).join(''):'<p class="note">Aucun autre joueur pour l\'instant : invite tes amis à créer leur compte !</p>'}
+    ${(ONL.atk||[]).filter(a=>a.defender===S.acct.id).slice(0,3).map(a=>`<div class="wrow"><span>${pName(a.attacker).replace(/</g,'')} t'a attaqué : ${a.stars}★ ${a.pct} %</span><button class="claim" data-oatk="${a.attacker}">Revanche</button></div>`).join('')}
+    ${lbHtml()}${clanHtml()}</div>`;
 }
 function warHtml(){
   const list=Object.keys(S.war||{});
@@ -3421,6 +3455,12 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.oreg!==undefined){onlRegister($('pname')&&$('pname').value);return}
   else if(b.dataset.orefresh!==undefined){onlRefresh(true,true);return}
   else if(b.dataset.oatk){onlAttack(b.dataset.oatk);return}
+  else if(b.dataset.ogift){const id=b.dataset.ogift;ONL.sent.push(id);onlCall('send_gift',{p_to:id},'Cadeau envoyé à '+pName(id));return}
+  else if(b.dataset.olb){ONL.lb=b.dataset.olb;sfx('ui');vRender();return}
+  else if(b.dataset.ojoin){onlCall('join_clan',{p_clan:b.dataset.ojoin},'Bienvenue dans le clan !');return}
+  else if(b.dataset.oleave!==undefined){onlCall('leave_clan',{},'Tu as quitté le clan');return}
+  else if(b.dataset.oclan!==undefined){const n=($('clanname')&&$('clanname').value||'').trim();if(n.length<2){vToast('Nom trop court');return}onlCall('create_clan',{p_name:n},'Clan créé !');return}
+  else if(b.dataset.oclanw!==undefined){if(S.clanW===weekId())return;S.clanW=weekId();S.epacks=(S.epacks||0)+1;toast('Paquet épique du clan gagné !','');sfx('relic');dirty=true;vRender();return}
   else if(b.id==='vwarb'){onlRefresh();vSheet=vSheet==='war'?'':'war';vSel=-1;vMode=null;sfx('ui')}
   else if(b.dataset.wshare!==undefined){warShare();return}
   else if(b.dataset.wattack!==undefined){const o=warImport(warDecode($('wcode').value||window.__wcode||''));if(o)warStart(o);return}
