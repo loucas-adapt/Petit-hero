@@ -1098,7 +1098,7 @@ function settings(){
   showModal(`<h2>Réglages</h2>${t('sfx','Effets sonores')}${t('mus','Ambiance sonore')}${t('vib','Vibrations')}${t('lite','Mode économie (graphismes allégés, pour les vieux téléphones)')}${t('big','Grand texte')}
   <button class="vb2" data-sndreset style="margin:6px 0 2px">Le son ne marche pas ? Relancer le son</button>
   ${saveHtml()}
-  <h4>Crédits</h4><p class="note" style="margin-bottom:12px">Toutes les images du jeu sont des rendus de modèles 3D libres : village, personnages, monstres, armes, icônes et décors : packs <a href="https://kaylousberg.com">KayKit</a> de Kay Lousberg (Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered, licence CC0) et kit 3D Platformer de <a href="https://kenney.nl">Kenney</a> (pièce, poussière, CC0). Les décors de l'aventure sont rendus à partir de ces modèles, affichés avec three.js. Tous les sons (bruitages et ambiance) : Starter Kits de <a href="https://github.com/KenneyNL">Kenney</a> (licence MIT).</p>
+  <h4>Crédits</h4><p class="note" style="margin-bottom:12px">Toutes les images du jeu sont des rendus de modèles 3D libres (sauf l'étoile, modélisée pour le jeu) : village, personnages, monstres, armes, icônes et décors : packs <a href="https://kaylousberg.com">KayKit</a> de Kay Lousberg (Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered, licence CC0) et kit 3D Platformer de <a href="https://kenney.nl">Kenney</a> (pièce, poussière, CC0). Les décors de l'aventure sont rendus à partir de ces modèles, affichés avec three.js. Tous les sons (bruitages et ambiance) : Starter Kits de <a href="https://github.com/KenneyNL">Kenney</a> (licence MIT).</p>
   <p class="note" style="margin:-6px 0 10px"><a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a></p>
   <button class="big alt" data-reset style="font-size:17px;margin-bottom:10px">Recommencer la partie</button>
   <button class="big" data-close>Fermer</button>`);
@@ -1886,10 +1886,11 @@ function inkOutline(src){const w=src.width,h=src.height,o=document.createElement
 function bakeIcons(){
   if(icP)return icP;
   icP=(async()=>{
-    const ch=await cget('icn2');if(ch)Object.assign(ICN,ch);else{
+    const ch=await cget('icn3');if(ch)Object.assign(ICN,ch);else{
     await three();const T=G3.T,{R,sc}=heroRig(T);R.setSize(112,112);const pc=new T.PerspectiveCamera(30,1,.1,60);
     const done={};
     for(const [k,[m,,tn]] of Object.entries(ICONDEF)){
+      if(k==='star')continue;
       const dk=m+(tn?tn.join():'');if(done[dk]){ICN[k]=done[dk];continue}
       const o=await model(m),g=new T.Group();g.add(o);
       if(tn)o.traverse(x=>{if(x.isMesh){x.material=x.material.clone();x.material.color.setRGB(x.material.color.r*tn[0],x.material.color.g*tn[1],x.material.color.b*tn[2])}});
@@ -1897,8 +1898,13 @@ function bakeIcons(){
       const box=new T.Box3().setFromObject(g),c=box.getCenter(new T.Vector3()),sz=box.getSize(new T.Vector3()).length();
       pc.position.set(c.x,c.y+sz*.35,c.z+sz*1.25);pc.lookAt(c);R.render(sc,pc);ICN[k]=done[dk]=inkOutline(R.domElement);sc.remove(g);
     }
+    /* the star currency is the one shape modelled for the game (the libraries have no star) */
+    {const sh=new T.Shape();for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2?.45:1,x=Math.cos(a)*r,y=Math.sin(a)*r;if(i)sh.lineTo(x,y);else sh.moveTo(x,y)}sh.closePath();
+      const sg=new T.ExtrudeGeometry(sh,{depth:.3,bevelEnabled:true,bevelThickness:.14,bevelSize:.1,bevelSegments:3});sg.center();
+      const st=new T.Mesh(sg,new T.MeshStandardMaterial({color:0xff3d5a,emissive:0x8a0f2a,emissiveIntensity:.35,roughness:.35,metalness:.1}));st.rotation.set(-.2,.35,0);sc.add(st);
+      pc.position.set(0,0,4.2);pc.lookAt(0,0,0);R.render(sc,pc);ICN.star=inkOutline(R.domElement);sc.remove(st);sg.dispose()}
     R.dispose();
-    cset('icn2',{...ICN})}
+    cset('icn3',{...ICN})}
     COIN=img3(ICN.coin);STAR=img3(ICN.star);SOUL=`<span class="soul">${img3(ICN.soul,ICONDEF.soul[1])}</span>`;
     fillIcons();sndIcon();$('hudb').innerHTML=img3(ICN.ui_full,S.opt.full?'grayscale(.4)':'');
     renderSkills();full=true;if($('vill').classList.contains('on'))vRender();

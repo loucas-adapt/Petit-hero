@@ -7,7 +7,7 @@ Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros,
 La partie est enregistrée dans le navigateur de chaque joueur.
 
 ## Version 1.5
-- Toutes les images sont des rendus de modèles 3D libres (KayKit, Kenney) et tous les sons sont des enregistrements Kenney : plus aucune icône 2D ni son fabriqué par le code. Voir `ASSETS.md` pour l'inventaire des modèles utilisés et non utilisés.
+- Toutes les images sont des rendus de modèles 3D libres (KayKit, Kenney) et tous les sons sont des enregistrements Kenney : plus aucune icône 2D ni son fabriqué par le code (seule exception : l'étoile, modélisée en 3D pour le jeu car la bibliothèque n'en contient pas). Voir `ASSETS.md` pour l'inventaire des modèles utilisés et non utilisés.
 - Défense : décor jour/crépuscule/nuit, météo qui change le jeu, troncs, bonus à ramasser, kamikazes, taupes, chef de horde, combos, 4 types de boss, bonus choisi avant la vague, records et mode infini (après la vague 30).
 - Succès (12 succès à 3 paliers) et saison mensuelle gratuite de 30 paliers (onglet Missions). Chaque boss battu pour la première fois donne sa carte.
 - Ouvrir tous les paquets d'un coup ; textes d'or et d'essence regroupés.
