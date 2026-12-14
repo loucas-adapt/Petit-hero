@@ -518,6 +518,35 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 #chbar.on{display:flex}#chbar b{font-family:"Luckiest Guy";font-weight:400;color:var(--gold);flex:1;letter-spacing:.03em}
 #chbar button{background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:8px;font-weight:800;font-size:12px;padding:3px 7px}
 .chm.open{background:linear-gradient(#fff3c4,#ffe8b0)}.chm .ft{margin-top:4px}
+.gslots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.gslot{background:var(--parchl);border:3px solid var(--ink);border-radius:12px;padding:6px;display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto auto;column-gap:8px;text-align:left;box-shadow:0 3px 0 var(--ink);color:var(--ink)}
+.gslot .gimg{grid-row:1/4;width:44px;height:44px;border-radius:9px;background:#24122e14;display:grid;place-items:center;overflow:hidden}.gslot .gimg img,.gslot .gimg svg{width:40px;height:40px;object-fit:contain}
+.gslot b{font-family:"Luckiest Guy";font-weight:400;font-size:12px;color:var(--wood)}.gslot span:not(.gimg){font-weight:800;font-size:13px;line-height:1.1}.gslot small{font-size:11px;font-weight:700;opacity:.8}
+.gnone{font-size:22px;font-weight:800;opacity:.4}.garm{display:inline-block;width:30px;height:34px;border-radius:8px 8px 14px 14px;border:3px solid var(--ink)}.gi3 img,.gi3 svg{width:40px;height:40px}
+.glist{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:55vh;overflow:auto;text-align:left}
+.gitem{display:grid;grid-template-columns:40px 1fr;column-gap:6px;align-items:center;background:var(--parchl);border:3px solid var(--rc,var(--ink));border-radius:10px;padding:5px;color:var(--ink)}
+.gitem>:first-child{grid-row:1/3;width:40px;height:40px;object-fit:contain}.gitem b{font-size:12.5px;line-height:1.1}.gitem small{font-size:10.5px;font-weight:700;opacity:.8;line-height:1.15}
+.gitem.on{background:linear-gradient(#fff3c4,#ffe08a);box-shadow:0 0 0 2px var(--ink)}.gitem.lock{opacity:.45}
+#duel{position:absolute;inset:0;z-index:33;display:none;flex-direction:column;background:radial-gradient(circle at 50% 40%,#5b3d8a,#140b1e 75%);color:#fff;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+#duel.on{display:flex}
+.dtop{display:flex;align-items:flex-start;gap:8px}.dside{flex:1;display:flex;flex-direction:column;gap:2px}.dside.r{text-align:right}
+.dside b{font-family:"Luckiest Guy";font-weight:400;font-size:17px;letter-spacing:.03em}.dside small{opacity:.8;font-weight:700;font-size:12px}
+.dhp{height:12px;background:#24122e;border:2px solid #fff;border-radius:6px;overflow:hidden}.dhp i{display:block;height:100%;background:linear-gradient(#7cff9a,#2fbf71);transition:width .15s}.dside.r .dhp i{margin-left:auto;background:linear-gradient(#ff8a7e,#e8434f)}
+#dtime{font-family:"Luckiest Guy";font-size:30px;min-width:44px;text-align:center;text-shadow:0 3px 0 #000}
+.darena{flex:1;position:relative;display:flex;align-items:center;justify-content:space-around}
+.dfig{width:42%;max-width:200px;transition:transform .15s}.dfig.r{transform:scaleX(-1)}.dfig canvas,.dfig img,.dfig svg{width:100%;height:auto;display:block}
+.dfig.lunge{animation:lng .3s}.dfig.r.lunge{animation:lngr .3s}.dfig.ouch{filter:brightness(2) drop-shadow(0 0 8px #ff4d6d)}
+@keyframes lng{50%{transform:translateX(30px)}}@keyframes lngr{0%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateX(30px)}100%{transform:scaleX(-1)}}
+#dfx{position:absolute;inset:0;pointer-events:none}.dnum{position:absolute;top:35%;transform:translateX(-50%);font-family:"Luckiest Guy";font-size:20px;text-shadow:0 2px 0 #000;animation:dup .9s forwards}.dnum.big{font-size:28px;color:#ffd23f}
+@keyframes dup{to{transform:translate(-50%,-70px);opacity:0}}
+#dwarn{position:absolute;top:12%;left:50%;transform:translateX(-50%);background:#e8434f;border:3px solid #fff;border-radius:12px;padding:6px 12px;font-family:"Luckiest Guy";display:none;animation:pulse .3s infinite}#dwarn.on{display:block}
+.dbar{display:flex;flex-direction:column;gap:8px}.dgauge{position:relative;height:18px;background:#24122e;border:2px solid #fff;border-radius:9px;overflow:hidden}
+.dgauge .dzone{position:absolute;left:42%;width:16%;top:0;bottom:0;background:#ffd23f88}.dgauge i{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 6px #fff;z-index:2}
+.dbtns{display:grid;grid-template-columns:1.3fr 1fr 1.2fr;gap:6px}.dbtns .big{min-height:52px;font-size:16px;padding:0 4px;position:relative;overflow:hidden}.dbtns .big:disabled{filter:grayscale(.6) brightness(.8)}
+#dspc{position:absolute;left:0;bottom:0;height:5px;background:#ffd23f}#dquit{align-self:center}
+.duelb{background:var(--parchl);border:3px solid var(--ink);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 3px 0 var(--ink);margin-bottom:8px}
+.duelb label{display:flex;flex-direction:column;font-weight:800;font-size:13px;gap:3px}.duelb input{font:700 15px "Baloo 2",sans-serif;padding:7px 9px;border:2px solid var(--ink);border-radius:9px;background:#fff}
+.duelb .drow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700}.dcodebox{width:100%;height:90px;font-size:11px;border:2px solid var(--ink);border-radius:8px}
 /* title screen */
 #title{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#ffffff55,#ffffff00 50%),#8fd3ff;overflow:hidden;cursor:pointer}
 #title.off{display:none}
@@ -610,6 +639,8 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 
   <main id="panel">
     <div class="tab on" id="t-hero">
+      <div id="gearbox"></div>
+      <div id="duelbox"></div>
       <div class="ph"><div><h2>Entraînement</h2><p id="dmgsum">Dégâts par coup : 1</p></div></div>
       <div id="herolist"></div>
       <h4>Capacités</h4>
@@ -669,6 +700,7 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
     <button id="varm" class="vbb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 18L18 6M15 4l5 5M4 15l5 5M14 14l5 5"/></svg>Armurerie</button>
     <button id="vdef" class="big">Défendre<small id="vdefn">Vague 1</small></button></div>
 </div>
+<div id="duel" aria-label="Duel"></div>
 <div id="open" aria-label="Ouverture de paquet"><div id="oflash"></div><p id="ohint"></p>
   <div id="opack"><div class="pkb"><span>Petit<br>Héros</span><small>5 cartes</small></div></div>
   <div id="ocards"></div><button id="oall" class="vb2">Tout retourner</button><button id="onext" class="big">Super !</button><div id="oshow"></div><div id="oconf"></div></div>
@@ -682,7 +714,7 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 <div id="tutb"><p></p><button id="tutskip">Passer le tutoriel</button></div><div id="tutr"></div>
 <div id="title"><svg class="tbg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><path d="M0 80Q80 20 170 60T400 50V200H0Z" fill="#7ccf7f" stroke="#24122e" stroke-width="4"/><path d="M0 130Q120 90 230 120T400 110V200H0Z" fill="#4fa35e" stroke="#24122e" stroke-width="4"/><path d="M0 170Q200 150 400 170V200H0Z" fill="#9b6a3e" stroke="#24122e" stroke-width="4"/></svg>
   <div class="logo">Petit<span>Héros</span></div><div id="tart"></div><div class="sub">La légende de Lumi</div>
-  <button class="big" id="play">Jouer</button><small>Le son est activé · touche l'enceinte en haut pour le couper</small><small id="tload">Chargement…</small><small class="ver">Version 1.1</small></div>
+  <button class="big" id="play">Jouer</button><small>Le son est activé · touche l'enceinte en haut pour le couper</small><small id="tload">Chargement…</small><small class="ver">Version 1.2</small></div>
 </div>
 <div id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
 
@@ -761,6 +793,12 @@ BIOMES.forEach((b,bi)=>{b.mons.concat(b.boss).forEach((m,i)=>{SPEC[m]={n:SKN[i]+
 const ALLSPEC=Object.keys(SPEC);
 
 const SKILLS={
+  foudre:{s:'Foudre',n:'Foudre',i:'lightning-helix',cd:50,d:'Un éclair inflige 60 fois tes dégâts de coup.',spell:1},
+  gel:{s:'Blizzard',n:'Blizzard',i:'ice-bolt',cd:70,dur:8,d:'Gèle le chrono des boss 8 s et inflige 20 fois tes coups.',spell:1},
+  horde:{s:'Renforts',n:'Appel aux armes',i:'stone-tower',cd:80,dur:12,d:'Tes alliés frappent 4 fois plus fort pendant 12 s.',spell:1},
+  benediction:{s:'Fortune',n:'Bénédiction d\'or',i:'coins-pile',cd:120,dur:15,d:'L\'or gagné est triplé pendant 15 s.',spell:1},
+  spectre:{s:'Spectre',n:'Lame spectrale',i:'broadsword',cd:60,dur:10,d:'Chaque coup frappe deux fois pendant 10 s.',spell:1},
+  potion:{s:'Rage',n:'Potion de rage',i:'crystal-wand',cd:90,dur:12,d:'Tous tes coups sont critiques pendant 12 s.',spell:1},
   frenesie:{s:'Frénésie',n:'Frénésie',i:'lightning-helix',cd:90,dur:15,d:'Tous les dégâts ×3 pendant 15 s.'},
   tourbillon:{s:'Tourbillon',n:'Tourbillon',i:'sword-spin',cd:40,d:'Un coup tournoyant qui inflige 40 fois tes dégâts de coup.'},
   meteore:{s:'Météore',n:'Météore',i:'burning-meteor',cd:45,d:'Une météore inflige 45 s de dégâts de tes compagnons.'},
@@ -931,16 +969,16 @@ const mast=()=>Object.keys(S.best).filter(k=>S.best[k]>=(SPEC[k]&&SPEC[k].boss?3
 const lvlMult=()=>1+0.06*(S.lvl-1);
 const glob=()=>2**stage()*lvlMult()*(1+0.01*mast());
 const tapBase=()=>(1+S.tap)*2**Math.floor(S.tap/25);
-const tapDmg=()=>tapBase()*glob()*soulMult()*(1+.3*rbT('frappe'))*P().tap*(1+.15*rl('gant'))*(1+eqTap())*(1+cBonus('h'))*setMult()*(buff('frenesie')?3:1)*(buff('rage')?5:1);
+const tapDmg=()=>tapBase()*glob()*(1+armTap())*soulMult()*(1+.3*rbT('frappe'))*P().tap*(1+.15*rl('gant'))*(1+eqTap())*(1+cBonus('h'))*setMult()*(buff('frenesie')?3:1)*(buff('rage')?5:1);
 function compDps(i,l=S.comp[i]){if(!l)return 0;const m=[10,25,50,100,200].filter(x=>l>=x).length;return COMPS[i].dps*l*2**m}
-const dpsMult=()=>glob()*soulMult()*(1+.3*rbT('allies'))*P().dps*(1+.15*rl('plume'))*(1+cBonus('a'))*setMult()*(buff('frenesie')?3:1)*(buff('cri')?10:1)*(buff('renaissance')?6:1);
+const dpsMult=()=>glob()*soulMult()*(1+.3*rbT('allies'))*P().dps*(1+.15*rl('plume'))*(1+cBonus('a'))*setMult()*(buff('frenesie')?3:1)*(buff('cri')?10:1)*(buff('renaissance')?6:1)*(buff('horde')?4:1);
 const dps=()=>COMPS.reduce((s,_,i)=>s+compDps(i),0)*dpsMult()+(S.cards?tapDmg()*mythAuto():0);
-const critC=()=>buff('lame')||buff('eclipse')?1:Math.min(.9,.05+.01*S.crit+P().critC+.01*rl('oeil')+.01*legCount());
+const critC=()=>buff('lame')||buff('eclipse')||buff('potion')?1:Math.min(.9,.05+.01*S.crit+P().critC+.01*rl('oeil')+.01*legCount()+gearStat('crit'));
 const critD=()=>5*P().critD;
 const vHallB=()=>S.vil&&S.vil.b?1+.1*(hallL()-1):1;
-const goldMult=()=>vHallB()*soulMult()*(1+.3*rbT('or'))*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'));
+const goldMult=()=>vHallB()*(buff('benediction')?3:1)*(1+gearStat('gold'))*soulMult()*(1+.3*rbT('or'))*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'));
 const comboCap=()=>Math.round(100*(P().combo-1)*(1+.1*rl('totem')));
-const cdMult=()=>P().cd*(1-.04*rl('cristal'))/(1+cBonus('s'));
+const cdMult=()=>P().cd*(1-.04*rl('cristal'))/(1+cBonus('s'))*(1-Math.min(.4,gearStat('cd')));
 const bossTime=()=>30+P().bossTime+2*rl('sablier')+3*rbT('vite');
 const essMult=()=>P().ess*(1+.15*rl('corne'));
 const chestMult=()=>P().chest*(1+.1*rl('cle'));
@@ -955,7 +993,7 @@ const xpOf=z=>(1+Math.floor(z*0.6))*(isBoss(z)?5:1);
 const TAPC={b:5,r:1.12},CRITC={b:60,r:2.1};
 const costN=(b,r,l,n)=>b*r**l*(r**n-1)/(r-1);
 const maxN=(b,r,l,g)=>Math.max(0,Math.floor(Math.log(g*(r-1)/(b*r**l)+1)/Math.log(r)));
-const mySkills=()=>S.path.map(id=>FORMS[id].sk).filter(Boolean);
+const mySkills=()=>S.path.map(id=>FORMS[id].sk).filter(Boolean).concat(S.eqg&&S.eqg.spl&&SKILLS[S.eqg.spl]?[S.eqg.spl]:[]);
 
 /* ---------- sound ---------- */
 let ac=null,sfxG,musG,nbuf,lastHitS=0;
@@ -1253,7 +1291,7 @@ function tap(ev){
   if(M.af==='agile'&&Math.random()<.3){const [x,y]=monCenter();floatText('Esquive !',x+rnd(-30,30),y,'info');sfx('miss');return}
   let wk=false;
   if(weak){const s=scene.getBoundingClientRect(),dx=ev.clientX-s.left-weak.x,dy=ev.clientY-s.top-weak.y;if(dx*dx+dy*dy<48*48){wk=true;S.stats.weak++;hideWeak();nextWeak=now+(CH&&CH.c.weakOnly?rnd(250,600):rnd(2500,5000));vib(15)}}
-  const hits=buff('eclipse')?3:1;
+  const hits=buff('eclipse')?3:buff('spectre')?2:1;
   const cm=1+Math.min(combo,comboCap())/100;
   for(let i=0;i<hits;i++){
     if(!M||M.dead)break;
@@ -1286,7 +1324,7 @@ function kill(){
     const amt=Math.max(1,Math.round((M.boss?2+Math.round(Math.random()):M.rare?2:1)*(M.boss||M.rare?essMult():1)));
     S.ess[el]+=amt;S.stats.essG+=amt;toast(`+${amt} essence ${EL[el].n}`,elIcon(el));
   }
-  if(M.boss){S.stats.bosses++;sfx('bosskill');vib(60);if(Math.random()<.35)giveRelic();if(Math.random()<.06+.03*rbT('cartes'))givePack('sur le boss')}
+  if(M.boss){S.stats.bosses++;sfx('bosskill');vib(60);if(Math.random()<.35)giveRelic();if(Math.random()<.06+.03*rbT('cartes'))givePack('sur le boss');if(Math.random()<.1)giveGear('sur le boss')}
   else sfx('coin');
   gainXp(xpOf(z)*(M.rare?5:1));
   if(CH)chKill();
@@ -1332,7 +1370,7 @@ function chEnd(win){
   if(!win){sfx('fail');showModal(`<h2>Défi raté</h2><p><b>${c.n}</b> : ${c.d}</p><p class="note">Renforce-toi et retente-le : tu as jusqu'à minuit.</p><button class="big" data-close>D'accord</button>`);return}
   const rw=chReward({...c,zo:z-S.maxZone});S.chd.done[c.k]=1;S.stars+=rw.stars;S.gold+=rw.gold;S.stats.earned+=rw.gold;S.dust=(S.dust||0)+rw.dust;
   let extra='';if(!S.chd.bonus&&S.chd.list.every(k=>S.chd.done[k])){S.chd.bonus=true;S.epacks=(S.epacks||0)+1;extra='<span><i class="mpk ep"></i>Paquet épique (3 défis)</span>'}
-  sfx('evolve');vib(60);save();
+  sfx('evolve');vib(60);giveGear('du défi');save();
   showModal(`<h2>Défi réussi !</h2><p><b>${c.n}</b></p><div class="chips" style="justify-content:center;margin:8px 0"><span>${STAR}+${rw.stars}</span><span>${COIN}+${fmt(rw.gold)}</span><span><i class="dusti" style="width:16px;height:16px;display:inline-block"></i>+${rw.dust}</span>${extra}</div><button class="big" data-close>Super !</button>`);
 }
 function chKill(){if(!CH)return;CH.kills++;if(CH.kills>=CH.c.need)setTimeout(()=>chEnd(true),300)}
@@ -1409,6 +1447,9 @@ function useSkill(k){
   sfx('skill');
   const [x,y]=monCenter();
   if(k==='tourbillon'){const h=$('hero');h.classList.remove('spin');void h.offsetWidth;h.classList.add('spin');setTimeout(()=>h.classList.remove('spin'),520);if(!M.dead)hit(tapDmg()*40*(M.boss?P().bossDmg:1),true,true);shake()}
+  const SL=1+.2*((S.gear&&S.gear.spl&&S.gear.spl[k]||1)-1);
+  if(k==='foudre'){if(!M.dead)hit(tapDmg()*60*SL*(M.boss?P().bossDmg:1),true,true);sfx('boom');shake();const fl2=$('flash');fl2.style.background='#bfe8ff'}
+  if(k==='gel'){S.buffs.freeze=now+8000*SL;if(!M.dead)hit(tapDmg()*20*SL,true,true)}
   if(k==='meteore')meteor(()=>{if(M&&!M.dead)hit((dps()*45+tapDmg()*10)*(M.boss?P().bossDmg:1),true,true);sfx('boom');shake()});
   if(k==='bouclier'&&M.boss){M.t+=20;floatText('+20 s',x,y,'crit')}
   if(k==='rage')combo=comboCap();
@@ -1516,7 +1557,7 @@ function bestHtml(){
 let tabNow='hero',bestT=0;
 function setH(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
 function renderPanel(){
-  if(tabNow==='hero'){setH($('herolist'),heroRows());setH($('skilllist'),skillRows());setH($('relics'),relicHtml());statsHtml()}
+  if(tabNow==='hero'){setH($('gearbox'),gearHtml());if(!$('duelbox').contains(document.activeElement))setH($('duelbox'),duelHtml());setH($('herolist'),heroRows());setH($('skilllist'),skillRows());setH($('relics'),relicHtml());statsHtml()}
   if(tabNow==='comp')setH($('complist'),compRows());
   if(tabNow==='mis'){setH($('chlist'),chHtml());setH($('dlylist'),dailyHtml());setH($('mislist'),misRows());$('misdone').textContent=S.mdone+' missions réussies'}
   if(tabNow==='evo'){evoHtml();setH($('reb'),rebHtml())}
@@ -1547,6 +1588,9 @@ $('panel').addEventListener('click',e=>{
     full=true;
   }
   if(b.dataset.ch){chStart(b.dataset.ch);return}
+  if(b.dataset.gslot){gearPick(b.dataset.gslot);return}
+  if(b.dataset.dshare!==undefined){duelShare();return}
+  if(b.dataset.dfight!==undefined){const v=$('dcode').value||window.__dcode||'';duelStart(b64d(v));return}
   if(b.dataset.dq!==undefined){const q=S.dly.q[+b.dataset.dq];if(q&&!q.c&&dqProg(q)>=q.n){q.c=true;const g=dqGold();S.stars+=q.st;S.gold+=g;S.stats.earned+=g;sfx('claim');toast(`+${q.st} étoiles et ${fmt(g)} or`,STAR);full=true}}
   if(b.dataset.dbonus!==undefined&&dqBonusReady()){S.dly.bonus=true;S.stars+=5;givePack('pour tes quêtes du jour');full=true}
   if(b.dataset.claim){
@@ -1736,7 +1780,7 @@ function settings(){
 }
 $('gear').onclick=()=>{audio();sfx('ui');settings()};
 
-function renderHero(){const id=curForm();if(HB&&HB.form===id){$('heroart').innerHTML=`<canvas class="hcv" width="220" height="240" style="filter:${heroFilter(id)};transform:scale(${(.95+.05*stage()).toFixed(2)})"></canvas>`;HB.cv=$('heroart').firstChild;HB.last=''}else{$('heroart').innerHTML=heroImg(id);bakeHero()}}
+function renderHero(){const id=curForm();if(HB&&HB.key===heroKey()){$('heroart').innerHTML=`<canvas class="hcv" width="220" height="240" style="filter:${heroFilter(id)};transform:scale(${(.95+.05*stage()).toFixed(2)})"></canvas>`;HB.cv=$('heroart').firstChild;HB.last=''}else{$('heroart').innerHTML=heroImg(id);bakeHero()}}
 const PETPOS=[[47,24,1],[2,25,.95],[56,31,.85],[37,33,.8],[12,36,.78],[64,37,.72],[26,40,.7],[0,40,.7],[50,42,.66],[16,45,.62]];
 function renderPets(){const ids=COMPS.map((_,i)=>i).filter(i=>S.comp[i]);$('pets').innerHTML=ids.map((i,k)=>{const [l,bt,sc2]=PETPOS[k%PETPOS.length];return `<span class="pet" style="left:${l}%;bottom:${bt}%;transform:scale(${sc2});z-index:${Math.round(sc2*10)}">${compImg(i)}</span>`}).join('')}
 
@@ -1845,9 +1889,153 @@ const WEAP=[
   {k:'epee',n:'Épée d\'énergie',i:'energy-sword',r:2,dmg:9,rate:2,pat:'one',col:'#ff6fa8'},
   {k:'trident',n:'Trident des marées',i:'magic-trident',r:3,dmg:9,rate:2.6,pat:'three',col:'#4ec9b0'},
   {k:'zeus',n:'Épée de Zeus',i:'zeus-sword',r:3,dmg:14,rate:2.6,pat:'pierce',col:'#ffe680'},
-  {k:'orbe',n:'Sceptre astral',i:'orb-wand',r:3,dmg:8,rate:3.4,pat:'three',col:'#c9b8ff'}
+  {k:'orbe',n:'Sceptre astral',i:'orb-wand',r:3,dmg:8,rate:3.4,pat:'three',col:'#c9b8ff'},
+  {k:'torche',n:'Torche ardente',i:'flame',r:0,dmg:1.2,rate:2.8,pat:'one',col:'#ff9f1c'},
+  {k:'lameos',n:'Lame d\'os',i:'broadsword',r:1,dmg:2.2,rate:2.8,pat:'one',col:'#e9e2d0'},
+  {k:'hacheos',n:'Hache d\'os',i:'battle-axe',r:1,dmg:3,rate:2.2,pat:'pierce',col:'#e9e2d0'},
+  {k:'batonos',n:'Bâton d\'os',i:'wizard-staff',r:2,dmg:3.5,rate:3,pat:'two',col:'#c9b8ff'},
+  {k:'arbaos',n:'Arbalète d\'os',i:'crossbow',r:2,dmg:4.5,rate:2.6,pat:'pierce',col:'#e9e2d0'},
+  {k:'baguetted',n:'Baguette dorée',i:'crystal-wand',r:2,dmg:3,rate:3.6,pat:'three',col:'#ffd23f'},
+  {k:'berserk',n:'Hache du berserker',i:'battle-axe',r:3,dmg:12,rate:2.2,pat:'pierce',col:'#ff4d6d'},
+  {k:'batonastral',n:'Bâton des étoiles',i:'wizard-staff',r:3,dmg:10,rate:3,pat:'three',col:'#c9b8ff'}
 ];
 const TAPW=[.1,.2,.4,.8];
+/* ---------- hero equipment (v1.2): left hand, armour, spell ---------- */
+const OFFH=[
+  {k:'rond',n:'Bouclier rond',r:0,m:'w_Skeleton_Shield_Small_A',hp:.15,d:'PV en duel'},
+  {k:'livre',n:'Grimoire',r:0,m:'wp_spellbook_closed',cd:.05,d:'capacités plus rapides'},
+  {k:'parade',n:'Dague de parade',r:1,m:'wp_dagger',crit:.03,d:'chance de critique'},
+  {k:'torcheg',n:'Torche',r:1,m:'dg_torch',gold:.1,d:'or gagné'},
+  {k:'blason',n:'Bouclier à blason',r:1,m:'wp_shield_badge',hp:.3,d:'PV en duel'},
+  {k:'livreo',n:'Grimoire ouvert',r:2,m:'wp_spellbook_open',cd:.1,d:'capacités plus rapides'},
+  {k:'pointes',n:'Bouclier à pointes',r:2,m:'wp_shield_spikes_color',hp:.4,thorn:.15,d:'PV en duel, renvoie 15 % des coups'},
+  {k:'carquois',n:'Carquois',r:2,m:'wp_quiver',crit:.06,d:'chance de critique'},
+  {k:'potionv',n:'Fiole de vie',r:3,m:'dg_potion_green',hp:.6,gold:.1,d:'PV en duel et or'},
+  {k:'egide',n:'Égide dorée',r:3,m:'wp_shield_badge',hp:.7,crit:.04,tint:[1.5,1.15,.5],d:'PV en duel et critique'}
+];
+const ARM=[
+  {n:'Tenue de voyage',r:0,tap:0},
+  {n:'Armure de cuir',r:0,tap:.08,tint:[0.78,0.45,0.16]},
+  {n:'Armure de bronze',r:1,tap:.15,tint:[1.15,0.59,0.16],cape:1},
+  {n:'Armure de fer',r:1,tap:.25,tint:[0.68,0.77,0.93],cape:1,helm:1},
+  {n:'Armure d\'or',r:2,tap:.4,tint:[1.51,1.12,0.2],cape:1,helm:1},
+  {n:'Armure de cristal',r:2,tap:.6,tint:[0.42,1.15,1.65],cape:1,helm:1},
+  {n:'Armure d\'ombre',r:3,tap:.85,tint:[0.28,0.15,0.64],cape:1,helm:1},
+  {n:'Armure du dragon',r:3,tap:1.2,tint:[1.51,0.16,0.15],cape:1,helm:1}
+];
+const SPELLS=['foudre','gel','horde','benediction','spectre','potion'],SPR_R={foudre:0,gel:1,benediction:1,horde:2,spectre:2,potion:3};
+function gearInit(){if(!S.gear)S.gear={off:{},arm:{0:1},spl:{}};if(!S.eqg)S.eqg={off:null,arm:0,spl:null};if(!S.gear.arm[0])S.gear.arm[0]=1}
+const gLv=(t,k)=>(S.gear&&S.gear[t]&&S.gear[t][k])||0;
+const gearStat=st=>{const o=S.eqg&&S.eqg.off&&OFFH.find(x=>x.k===S.eqg.off);return o&&o[st]?o[st]*(1+.15*(gLv('off',o.k)-1)):0};
+const armTap=()=>{const a=S.eqg?S.eqg.arm||0:0;return ARM[a]?ARM[a].tap*(1+.1*(gLv('arm',a)-1)):0};
+const heroKey=()=>curForm()+'|'+((S.def&&S.def.eq)||'')+'|'+((S.eqg&&S.eqg.off)||'')+'|'+((S.eqg&&S.eqg.arm)||0);
+function offImg(o){return `<span class="gi3">${i3('off_'+o.k,icon('round-shield','#cfd6de'))}</span>`}
+function gearHtml(){
+  gearInit();const W=eqW(),o=S.eqg.off&&OFFH.find(x=>x.k===S.eqg.off),A=ARM[S.eqg.arm||0],sp=S.eqg.spl;
+  const slot=(k,lab,img,name,sub)=>`<button class="gslot" data-gslot="${k}"><span class="gimg">${img}</span><b>${lab}</b><span>${name}</span><small>${sub}</small></button>`;
+  return `<div class="ph"><div><h2>Équipement</h2><p>Ce que porte Lumi se voit sur lui, en aventure comme en raid.</p></div></div><div class="gslots">
+  ${slot('w','Arme',weaponImg(W),W.n,`Coups +${Math.round(eqTap()*100)} %`)}
+  ${slot('o','Main gauche',o?offImg(o):'<span class="gnone">—</span>',o?o.n:'Rien',o?`+${Math.round(((o.hp||o.cd||o.crit||o.gold)||0)*(1+.15*(gLv('off',o.k)-1))*100)} % ${o.d}`:'Gagne-en sur les boss')}
+  ${slot('a','Armure',`<span class="garm" style="background:${A.tint?`rgb(${A.tint.map(v=>Math.min(255,Math.round(v*150))).join(',')})`:'#cfc6b4'}"></span>`,A.n,`Coups +${Math.round(armTap()*100)} %`)}
+  ${slot('s','Sort',sp?i3('sk_'+sp,icon(SKILLS[sp].i,'#fff')):'<span class="gnone">—</span>',sp?SKILLS[sp].n:'Aucun',sp?'Bouton de capacité en plus':'Équipe un parchemin')}
+  </div><p class="note">Les boss, les défis et les raids donnent parfois de l'équipement. Les doublons le font monter de niveau.</p>`;
+}
+function gearPick(slot){
+  gearInit();let h='';
+  if(slot==='w'){h=`<h2>Armes</h2><div class="glist">${WEAP.map(w=>{const l=wLvl(w.k),on=S.def.eq===w.k;return `<button class="gitem ${on?'on':''} ${l?'':'lock'}" ${l?`data-geq="w:${w.k}"`:''} style="--rc:${RAR[w.r].c}">${weaponImg(w,!l)}<b>${l?w.n:'???'}</b><small>${RAR[w.r].n}${l?' · niv '+l:''}</small></button>`}).join('')}</div><p class="note">Les armes se gagnent dans les caisses des défenses du village.</p>`}
+  if(slot==='o'){h=`<h2>Main gauche</h2><div class="glist"><button class="gitem ${!S.eqg.off?'on':''}" data-geq="o:"><span class="gnone">—</span><b>Rien</b></button>${OFFH.map(o=>{const l=gLv('off',o.k),on=S.eqg.off===o.k;return `<button class="gitem ${on?'on':''} ${l?'':'lock'}" ${l?`data-geq="o:${o.k}"`:''} style="--rc:${RAR[o.r].c}">${offImg(o)}<b>${l?o.n:'???'}</b><small>${RAR[o.r].n}${l?` · niv ${l} · ${o.d}`:''}</small></button>`}).join('')}</div>`}
+  if(slot==='a'){h=`<h2>Armures</h2><div class="glist">${ARM.map((a,i)=>{const l=gLv('arm',i),on=(S.eqg.arm||0)===i;return `<button class="gitem ${on?'on':''} ${l?'':'lock'}" ${l?`data-geq="a:${i}"`:''} style="--rc:${RAR[a.r].c}"><span class="garm" style="background:${a.tint?`rgb(${a.tint.map(v=>Math.min(255,Math.round(v*150))).join(',')})`:'#cfc6b4'}"></span><b>${l?a.n:'???'}</b><small>${RAR[a.r].n}${l?` · coups +${Math.round(a.tap*(1+.1*(l-1))*100)} %`:''}</small></button>`}).join('')}</div>`}
+  if(slot==='s'){h=`<h2>Sorts</h2><div class="glist"><button class="gitem ${!S.eqg.spl?'on':''}" data-geq="s:"><span class="gnone">—</span><b>Aucun</b></button>${SPELLS.map(k=>{const l=gLv('spl',k),on=S.eqg.spl===k;return `<button class="gitem ${on?'on':''} ${l?'':'lock'}" ${l?`data-geq="s:${k}"`:''} style="--rc:${RAR[SPR_R[k]].c}">${i3('sk_'+k,icon(SKILLS[k].i,'#fff'))}<b>${l?SKILLS[k].n:'???'}</b><small>${l?SKILLS[k].d+' Niv '+l:RAR[SPR_R[k]].n}</small></button>`}).join('')}</div>`}
+  showModal(h+'<button class="big alt" data-close style="margin-top:10px">Fermer</button>');
+}
+$('mbox').addEventListener('click',e=>{if(e.target.closest('[data-dacc]')&&window.__duelO){$('modal').classList.remove('on');duelStart(window.__duelO)}});
+$('mbox').addEventListener('click',e=>{const b=e.target.closest('[data-geq]');if(!b)return;const [t,v]=b.dataset.geq.split(':');gearInit();
+  if(t==='w'&&wLvl(v))S.def.eq=v;if(t==='o')S.eqg.off=v||null;if(t==='a')S.eqg.arm=+v||0;if(t==='s'){S.eqg.spl=v||null;renderSkills()}
+  sfx('relic');vib(15);$('modal').classList.remove('on');HB=null;renderHero();full=true;dirty=true;save()});
+/* ---------- duels between friends (v1.2): share a code, fight the friend's hero ---------- */
+const duelPow=()=>Math.round(10*Math.log10(1+tapDmg()*5+dps()))+5*(S.eqg?S.eqg.arm||0:0);
+const duelHp=(arm,off,ol)=>{const o=OFFH.find(x=>x.k===off);return Math.round(1000*(1+.12*(arm||0))*(1+(o&&o.hp?o.hp*(1+.15*((ol||1)-1)):0)))};
+const DCLS={base:{n:'Frénésie',m:2.2},guerrier:{n:'Onde de choc',m:3},mage:{n:'Boule de feu',m:2.6},rodeur:{n:'Volée de flèches',m:2.8}};
+function myDuel(){gearInit();return{v:1,n:(S.pname||'Lumi').slice(0,16),f:curForm(),p:duelPow(),a:S.eqg.arm||0,o:S.eqg.off||'',ol:S.eqg.off?gLv('off',S.eqg.off):0,c:S.path[2]||'base',k:S.color,l:S.lvl}}
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function b64d(t){try{t=t.trim().replace(/^.*[?&]duel=/,'').replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const o=JSON.parse(decodeURIComponent(escape(atob(t))));if(o&&o.v===1&&FORMS[o.f]&&typeof o.p==='number')return o}catch(e){}return null}
+const duelLink=()=>{const u=location.href.split('?')[0].split('#')[0];return /^https?:/.test(u)&&!/claude\.ai|claudeusercontent/.test(u)?u+'?duel='+b64e(myDuel()):b64e(myDuel())};
+function duelHtml(){
+  const rec=S.duels||{},list=Object.entries(rec).slice(-4);
+  return `<div class="ph"><div><h2>Duel entre amis</h2><p>Envoie ton code à un ami : il affronte ton héros, et toi le sien avec son code.</p></div></div>
+  <div class="duelb"><label>Ton pseudo <input id="pname" maxlength="16" value="${(S.pname||'Lumi').replace(/"/g,'')}"></label>
+  <div class="drow"><span>Puissance de duel : <b>${duelPow()}</b></span><button class="vb2" data-dshare>Partager mon défi</button></div>
+  <label>Code ou lien de ton ami <input id="dcode" placeholder="Colle le code ici" value="${(window.__dcode||'').replace(/"/g,'')}"></label><button class="big" data-dfight>Combattre</button>
+  ${list.length?`<p class="note">${list.map(([n,r])=>`${n} : ${r.w} victoire${r.w>1?'s':''}, ${r.l} défaite${r.l>1?'s':''}`).join(' · ')}</p>`:''}</div>`;
+}
+let DU=null;
+function duelStart(o){
+  if(!o){toast('Code de duel invalide','');sfx('miss');return}
+  gearInit();const me=myDuel();
+  const ratio=1.08**(me.p-o.p);
+  DU={o,me,hp:[duelHp(me.a,me.o,me.ol),duelHp(o.a,o.o,o.ol)],t:45,atk:[60*Math.min(4,Math.max(.25,ratio)),60/Math.min(4,Math.max(.25,ratio))],ch:[0,0],cd:0,auto:[1.4,1.1],warn:0,over:false,mark:0,last:performance.now()};
+  DU.max=DU.hp.slice();
+  $('duel').classList.add('on');
+  $('duel').innerHTML=`<div class="dtop"><div class="dside"><b>${me.n}</b><small>Puissance ${me.p}</small><div class="dhp"><i id="dh0"></i></div></div><div id="dtime">45</div><div class="dside r"><b>${String(o.n).replace(/</g,'')}</b><small>Puissance ${o.p}</small><div class="dhp"><i id="dh1"></i></div></div></div>
+  <div class="darena"><div class="dfig" id="df0">${HB&&HB.cv?'<canvas id="dcv" width="220" height="240"></canvas>':heroImg(curForm())}</div><div class="dfig r" id="df1">${heroImg(o.f)}</div><div id="dfx"></div><div id="dwarn">Attaque spéciale ! Pare !</div></div>
+  <div class="dbar"><div class="dgauge"><i id="dmark"></i><span class="dzone"></span></div>
+  <div class="dbtns"><button id="dhit" class="big">Frapper</button><button id="dpar" class="big alt">Parer</button><button id="dsp" class="big epic">${DCLS[me.c].n}<i id="dspc"></i></button></div>
+  <button id="dquit" class="vb2">Abandonner</button></div>`;
+  $('df1').querySelector('img,svg')&&($('df1').style.filter=`drop-shadow(0 0 8px ${COLORS[o.k]?COLORS[o.k].c:'#fff'})`);
+  sfx('boss');vib(40);requestAnimationFrame(duelLoop);
+}
+function dFloat(side,txt,cls){const d=document.createElement('div');d.className='dnum '+(cls||'');d.textContent=txt;d.style.left=(side?68:22)+'%';$('dfx').appendChild(d);setTimeout(()=>d.remove(),900)}
+function dHit(from,mult,label){
+  if(!DU||DU.over)return;const to=1-from;let d=DU.atk[from]*mult*(0.9+Math.random()*.2);
+  const offTo=OFFH.find(x=>x.k===(to?DU.o.o:DU.me.o));
+  DU.hp[to]=Math.max(0,DU.hp[to]-d);dFloat(to,(label?label+' ':'')+Math.round(d),mult>=2?'big':'');
+  if(offTo&&offTo.thorn){DU.hp[from]=Math.max(0,DU.hp[from]-d*offTo.thorn)}
+  const f=$('df'+from);f.classList.remove('lunge');void f.offsetWidth;f.classList.add('lunge');const g=$('df'+to);g.classList.remove('ouch');void g.offsetWidth;g.classList.add('ouch');
+  DU.ch[from]=Math.min(1,DU.ch[from]+.12*mult);sfx(mult>=2?'crit':'hit');
+  if(DU.hp[to]<=0)duelEnd(from===0);
+}
+function duelLoop(now){
+  if(!DU||DU.over)return;const dt=Math.min(.1,(now-DU.last)/1000);DU.last=now;DU.t-=dt;
+  DU.mark=(DU.mark+dt*1.3)%2;const mk=DU.mark<1?DU.mark:2-DU.mark;$('dmark').style.left=(mk*100)+'%';
+  DU.auto[0]-=dt;if(DU.auto[0]<=0){DU.auto[0]=1.5;dHit(0,.6)}
+  DU.auto[1]-=dt;if(DU.auto[1]<=0){DU.auto[1]=1.1;dHit(1,Math.random()<.5?2:1)}
+  if(DU.warn>0){DU.warn-=dt;if(DU.warn<=0){$('dwarn').classList.remove('on');if(!DU.parried)dHit(1,DCLS[DU.o.c]?DCLS[DU.o.c].m:2.5,DCLS[DU.o.c]?DCLS[DU.o.c].n:'');DU.parried=false;DU.ch[1]=0}}
+  else if(DU.ch[1]>=1&&!DU.over){DU.warn=.9;DU.parried=false;$('dwarn').classList.add('on');sfx('boss')}
+  DU.cd=Math.max(0,DU.cd-dt);
+  $('dh0').style.width=DU.hp[0]/DU.max[0]*100+'%';$('dh1').style.width=DU.hp[1]/DU.max[1]*100+'%';$('dtime').textContent=Math.max(0,Math.ceil(DU.t));
+  $('dspc').style.width=DU.ch[0]*100+'%';$('dsp').disabled=DU.ch[0]<1;$('dhit').disabled=DU.cd>0;
+  if(HB&&HB.cv&&$('dcv')){const c=$('dcv').getContext('2d'),s2=HB.idle,f=Math.floor(now/110)%s2.n;c.clearRect(0,0,220,240);c.drawImage(s2.cv,f*s2.fw,0,s2.fw,s2.fh,0,0,s2.fw,s2.fh)}
+  if(DU.t<=0){duelEnd(DU.hp[0]/DU.max[0]>=DU.hp[1]/DU.max[1]);return}
+  requestAnimationFrame(duelLoop);
+}
+function duelEnd(win){
+  if(!DU||DU.over)return;DU.over=true;const o=DU.o,n=String(o.n).slice(0,16);if(!S.duels)S.duels={};const r=S.duels[n]||{w:0,l:0,day:''};
+  let rw='';const today=dayKey();
+  if(win){r.w++;if(r.day!==today){r.day=today;S.stars+=5;S.dust=(S.dust||0)+50;rw=`<span class="chips" style="justify-content:center"><span>${STAR}+5</span><span>+50 poussière</span></span><br><small>1re victoire du jour contre ${n}</small>`}}else{r.l++;S.stars+=1;rw=`<span class="chips" style="justify-content:center"><span>${STAR}+1</span></span><br><small>pour l'effort</small>`}
+  S.duels[n]=r;save();sfx(win?'evolve':'fail');vib(win?[60,40,120]:80);
+  setTimeout(()=>{$('duel').classList.remove('on');$('duel').innerHTML='';DU=null;
+    showModal(`<h2>${win?'Victoire !':'Défaite…'}</h2><p>${win?`Tu as battu <b>${n}</b> !`:`<b>${n}</b> t'a battu.`}<br>Bilan : ${r.w} victoire${r.w>1?'s':''}, ${r.l} défaite${r.l>1?'s':''}</p><p>${rw}</p><p class="note">${win?'Envoie-lui ton code pour qu\'il tente sa revanche !':'Améliore ton héros et ton équipement, puis retente ta chance.'}</p><button class="big" data-close>D'accord</button>`);full=true},700);
+}
+$('duel').addEventListener('click',e=>{
+  if(!DU||DU.over)return;const b=e.target.closest('button');if(!b)return;
+  if(b.id==='dquit'){duelEnd(false);return}
+  if(b.id==='dhit'&&DU.cd<=0){const mk=DU.mark<1?DU.mark:2-DU.mark,perfect=mk>.42&&mk<.58,good=mk>.3&&mk<.7;DU.cd=.8;dHit(0,perfect?2.4:good?1.4:.8,perfect?'Parfait !':'')}
+  if(b.id==='dpar'){if(DU.warn>0){DU.parried=true;dFloat(0,'Paré !','big');sfx('claim');DU.warn=.01;dHit(0,1.2,'Riposte')}else{DU.cd=Math.max(DU.cd,.8);dFloat(0,'Raté','')}}
+  if(b.id==='dsp'&&DU.ch[0]>=1){DU.ch[0]=0;dHit(0,DCLS[DU.me.c].m,DCLS[DU.me.c].n);shake()}
+});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='pname'){S.pname=e.target.value.slice(0,16);dirty=true}if(e.target&&e.target.id==='dcode')window.__dcode=e.target.value});
+async function duelShare(){
+  const t=duelLink(),msg=`Affronte mon héros dans Petit Héros ! ${/^https?:/.test(t)?t:'Code : '+t}`;
+  try{if(navigator.share&&/^https?:/.test(t)){await navigator.share({title:'Petit Héros : duel',text:msg});return}}catch(e){}
+  try{await navigator.clipboard.writeText(/^https?:/.test(t)?t:t);toast('Code de duel copié : envoie-le à ton ami','')}catch(e){showModal(`<h2>Ton code de duel</h2><textarea class="dcodebox" readonly>${t}</textarea><p class="note">Copie ce code et envoie-le à ton ami.</p><button class="big" data-close>OK</button>`)}
+}
+function giveGear(why){
+  gearInit();const x=Math.random(),r=x<.04?3:x<.2?2:x<.55?1:0,ty=Math.random();let name='';
+  if(ty<.45){const it=pick(OFFH.filter(o=>o.r===r));S.gear.off[it.k]=Math.min(10,gLv('off',it.k)+1);name=it.n}
+  else if(ty<.7){const idx=ARM.map((a,i)=>i).filter(i=>ARM[i].r===r&&i>0);const i=pick(idx);S.gear.arm[i]=Math.min(10,gLv('arm',i)+1);name=ARM[i].n}
+  else{const ks=SPELLS.filter(k=>SPR_R[k]===r);const k=pick(ks.length?ks:SPELLS);S.gear.spl[k]=Math.min(10,gLv('spl',k)+1);name='Sort : '+SKILLS[k].n}
+  toast(`Équipement ${why||''} : ${name}`,'');sfx('relic');full=true;dirty=true;
+}
 const PATN={one:'tir simple',two:'tir double',three:'tir en éventail',pierce:'transperce 3 monstres'};
 const wLvl=k=>S.def.w[k]||0;
 const eqW=()=>WEAP.find(w=>w.k===S.def.eq&&wLvl(w.k))||WEAP[0];
@@ -2009,7 +2197,7 @@ async function loadChar(name){
 }
 /* pre-rendered sprite sheets for the 2D defense */
 /* baked images are kept in IndexedDB so the 3D preparation only happens once */
-const BAKEV='b24_';let idbP=null,firstBake=false;
+const BAKEV='b26_';let idbP=null,firstBake=false;
 function idb(){return idbP||(idbP=new Promise(res=>{try{const q=indexedDB.open('petitheros',1);q.onupgradeneeded=()=>q.result.createObjectStore('bake');
   q.onsuccess=()=>{const db=q.result;res(db);try{const c=db.transaction('bake','readwrite').objectStore('bake').openCursor();c.onsuccess=()=>{const k=c.result;if(!k)return;if(!String(k.key).startsWith(BAKEV))k.delete();k.continue()}}catch(e){}};
   q.onerror=()=>res(null)}catch(e){res(null)}}))}
@@ -2140,7 +2328,18 @@ function heroImg(id,cls=''){
   if(HTH[id])return `<span class="hwrap"><img class="himg" src="${HTH[id]}" alt="" style="filter:${/sil/.test(cls)?'brightness(0) opacity(.4)':heroFilter(id)}"></span>`;
   return heroSVG(id,COLORS[S.color].c,cls);
 }
-async function heroModel(id){return charModel(HERO3D[id])}
+async function heroModel(id){const g=await charModel(HERO3D[id]);await applyGear(g,HERO3D[id]);return g}
+async function applyGear(g,H){
+  gearInit();const eq=S.eqg,W=eqW(),wm=WMOD[W.k]&&WMOD[W.k][0],off=eq.off&&OFFH.find(o=>o.k===eq.off),A=ARM[eq.arm||0]||ARM[0];
+  let hr=null,hl=null;g.scene.traverse(o=>{if(/handslot/i.test(o.name)){if(o.name.toLowerCase().endsWith('r'))hr=hr||o;if(o.name.toLowerCase().endsWith('l'))hl=hl||o}});
+  if(wm&&hr){g.scene.traverse(o=>{if(PROPS.includes(o.name)&&!/Offhand|Shield|Spellbook|Mug/.test(o.name))o.visible=false});const m=await model(wm);hr.add(m)}
+  if(off&&hl){g.scene.traverse(o=>{if(/Offhand|Shield|Spellbook/.test(o.name))o.visible=false});const m=await model(off.m);if(off.tint)m.traverse(x=>{if(x.isMesh){x.material=x.material.clone();x.material.color.setRGB(x.material.color.r*off.tint[0],x.material.color.g*off.tint[1],x.material.color.b*off.tint[2])}});hl.add(m)}
+  g.scene.traverse(o=>{
+    if(/_Cape$/.test(o.name)&&A.cape)o.visible=true;
+    if(o.name==='Knight_Helmet'&&A.helm)o.visible=true;
+  });
+  if(A.tint){const done=new Set();g.scene.traverse(o=>{if(/_(ArmLeft|ArmRight|Body|LegLeft|LegRight|Cape|Helmet)/.test(o.name))o.traverse(m=>{if(m.isMesh&&!done.has(m)){done.add(m);m.material=m.material.clone();m.material.color.setRGB(m.material.color.r*A.tint[0],m.material.color.g*A.tint[1],m.material.color.b*A.tint[2])}})})}
+}
 async function charModel(H){
   const g=await loadGLB('ch_'+H.c);
   g.scene.traverse(o=>{if(PROPS.includes(o.name))o.visible=(H.show||[]).includes(o.name);if((H.hide||[]).includes(o.name))o.visible=false});
@@ -2160,10 +2359,10 @@ function sheet(T,R,sc,cam,g,clipName,nf,fw,fh,ry){
   sc.remove(holder);return {cv,fw,fh,n:nf};
 }
 function bakeHero(){
-  const id=curForm();if(HB&&HB.form===id)return Promise.resolve(HB);
-  if(hbP&&hbP.form===id)return hbP;
+  const id=curForm(),key=heroKey();if(HB&&HB.key===key)return Promise.resolve(HB);
+  if(hbP&&hbP.key===key)return hbP;
   const pr=(async()=>{
-    let idle,atk,back;const ch=await cget('hb_'+id);
+    let idle,atk,back;const ch=await cget('hb_'+key);
     if(ch){[idle,atk,back]=await Promise.all([decS(ch.idle),decS(ch.atk),decS(ch.back)])}
     else{
       await three();const T=G3.T,{R,sc}=heroRig(T);
@@ -2172,11 +2371,11 @@ function bakeHero(){
       idle=sheet(T,R,sc,cam,g,'Idle',8,220,240,Math.PI/3);atk=sheet(T,R,sc,cam,g,H.atk,6,220,240,Math.PI/3);
       const bc=new T.PerspectiveCamera(30,1,.1,50);bc.position.set(0,3.2,6.6);bc.lookAt(0,1.05,0);
       back=sheet(T,R,sc,bc,g,'Walking_A',8,128,150,Math.PI);
-      R.dispose();cset('hb_'+id,(async()=>({idle:await encS(idle),atk:await encS(atk),back:await encS(back)}))());
+      R.dispose();cset('hb_'+key,(async()=>({idle:await encS(idle),atk:await encS(atk),back:await encS(back)}))());
     }
-    tstep('hero');if(curForm()===id){HB={form:id,idle,atk,back};renderHero()}return HB;
+    tstep('hero');if(heroKey()===key){HB={form:id,key,idle,atk,back};renderHero()}return HB;
   })().catch(e=>{console.error(e);hbP=null});
-  pr.form=id;hbP=pr;return pr;
+  pr.key=key;hbP=pr;return pr;
 }
 function bakeHeroThumbs(){
   if(htP)return htP;
@@ -2246,7 +2445,9 @@ async function bakeRoad(bi,W,H){
 const WMOD={fronde:['wp_sword_1handed','Épée courte',''],dague:['wp_dagger','Dague',''],arc:['wp_crossbow_1handed','Arbalète légère',''],boomerang:['wp_smokebomb','Bombe fumigène',''],
   arbalete:['wp_crossbow_2handed','Arbalète lourde',''],hache:['wp_axe_2handed','Hache de guerre',''],shuriken:['wp_axe_1handed','Hachette',''],baguette:['wp_wand','Baguette de cristal','hue-rotate(160deg) saturate(1.6)'],
   marteau:['wp_shield_spikes_color','Bouclier du tonnerre','sepia(.35) saturate(1.8)'],sabre:['wp_sword_2handed','Épée longue',''],arctonnerre:['wp_crossbow_2handed','Arbalète tonnerre','sepia(.8) saturate(3) brightness(1.1)'],
-  epee:['wp_sword_2handed_color','Épée royale',''],trident:['wp_staff','Bâton des marées','hue-rotate(150deg) saturate(2)'],zeus:['wp_sword_2handed','Épée de Zeus','sepia(.9) saturate(3.5) brightness(1.15) drop-shadow(0 0 5px #ffd23f)'],orbe:['wp_spellbook_open','Grimoire astral','hue-rotate(220deg) saturate(2)']};
+  epee:['wp_sword_2handed_color','Épée royale',''],trident:['wp_staff','Bâton des marées','hue-rotate(150deg) saturate(2)'],zeus:['wp_sword_2handed','Épée de Zeus','sepia(.9) saturate(3.5) brightness(1.15) drop-shadow(0 0 5px #ffd23f)'],orbe:['wp_spellbook_open','Grimoire astral','hue-rotate(220deg) saturate(2)'],
+  torche:['dg_torch','Torche ardente',''],lameos:['w_Skeleton_Blade','Lame d\'os',''],hacheos:['w_Skeleton_Axe','Hache d\'os',''],batonos:['w_Skeleton_Staff','Bâton d\'os','hue-rotate(250deg) saturate(2)'],
+  arbaos:['w_Skeleton_Crossbow','Arbalète d\'os',''],baguetted:['wp_wand','Baguette dorée','sepia(1) saturate(4) brightness(1.2)'],berserk:['wp_axe_2handed','Hache du berserker','sepia(.6) hue-rotate(-40deg) saturate(3.5)'],batonastral:['wp_staff','Bâton des étoiles','hue-rotate(260deg) saturate(2.5) brightness(1.15)']};
 WEAP.forEach(w=>{if(WMOD[w.k])w.n=WMOD[w.k][1]});
 const CMOD=[
   {c:'Knight',show:['1H_Sword'],hide:['Knight_Helmet','Knight_Cape'],n:'Écuyer',d:'Fidèle et toujours prêt'},
@@ -2295,6 +2496,8 @@ const ICONDEF={
   sk_frenesie:['dg_potion_brown','sepia(1) hue-rotate(-30deg) saturate(4)'],sk_tourbillon:['wp_sword_2handed'],sk_meteore:['rock_single_A','sepia(1) hue-rotate(-20deg) saturate(5) brightness(1.1)'],sk_pluie:['dg_coins'],
   sk_bouclier:['wp_shield_badge'],sk_rage:['wp_axe_2handed','sepia(.6) hue-rotate(-40deg) saturate(3)'],sk_brasier:['dg_torch'],sk_distorsion:['hw_lantern_standing','hue-rotate(200deg) saturate(1.8)'],
   sk_lame:['wp_dagger'],sk_midas:['dg_coin'],sk_jugement:['wp_sword_2handed_color','sepia(.7) saturate(3) brightness(1.15)'],sk_cri:['dg_banner_red'],sk_renaissance:['dg_torch','sepia(.5) saturate(3) brightness(1.15)'],
+  off_rond:['w_Skeleton_Shield_Small_A'],off_livre:['wp_spellbook_closed'],off_parade:['wp_dagger'],off_torcheg:['dg_torch'],off_blason:['wp_shield_badge'],off_livreo:['wp_spellbook_open'],off_pointes:['wp_shield_spikes_color'],off_carquois:['wp_quiver'],off_potionv:['dg_potion_green'],off_egide:['wp_shield_badge','sepia(1) saturate(4) brightness(1.2)'],
+  sk_foudre:['wp_wand','sepia(1) saturate(4) brightness(1.3)'],sk_gel:['rock_single_C','sepia(1) hue-rotate(160deg) saturate(3) brightness(1.3)'],sk_horde:['wp_arrow_bundle'],sk_benediction:['dg_coins'],sk_spectre:['wp_sword_1handed','hue-rotate(180deg) saturate(2) brightness(1.3)'],sk_potion:['dg_potion_brown','sepia(1) hue-rotate(-30deg) saturate(4)'],
   sk_boucle:['wp_spellbook_open','hue-rotate(70deg) saturate(1.7)'],sk_eclipse:['hw_skull','brightness(.7) hue-rotate(220deg) saturate(2)'],sk_tresors:['dg_chest_gold'],
   rl_plume:['wp_wand'],rl_gant:['wp_sword_1handed'],rl_piece:['dg_coin'],rl_oeil:['wp_crossbow_1handed'],rl_sablier:['hw_lantern_standing'],rl_cristal:['dg_potion_green','hue-rotate(120deg) saturate(1.6)'],
   rl_corne:['dg_keg'],rl_cle:['dg_key'],rl_grimoire:['wp_spellbook_closed'],rl_totem:['dg_banner_blue'],
@@ -2684,6 +2887,7 @@ function raidEnd(){
   const stars=hall&&hall.dead?0:dest===0?3:f<.34?2:1,won=R.en.every(e=>e.dead);
   const base=dBase();let gold=0,st=0,pack=false,lost=0;
   for(const x of R.bl)if(x.dead&&x.t==='mine'){x.b.st=0}
+  if(stars===3&&Math.random()<.5)setTimeout(()=>giveGear('du raid'),1600);
   if(stars>=2){gold=Math.round(base*(15+5*L)*(stars===3?1.5:1));st=stars===3?1+Math.floor(L/5):0;pack=L%5===0&&stars===3;RR.lvl++;RR.wins++}
   else if(stars===1){gold=Math.round(base*4*L)}
   else{lost=Math.round(Math.min(S.gold*.1,base*120)+R.stolen);S.gold=Math.max(0,S.gold-Math.min(S.gold*.1,base*120));for(const b of S.vil.b)if(b.t==='mine')b.st=0;RR.lvl=Math.max(1,L-1);RR.losses++}
@@ -2922,7 +3126,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.vmove!==undefined){vMode={k:'move',idx:vSel};vSheet=''}
   else if(b.dataset.vsell!==undefined){const x=S.vil.b[vSel];if(x.t==='hall')return;const r=refundOf(x);S.gold+=r;S.vil.b.splice(vSel,1);vSel=-1;vSheet='';sfx('miss');vToast('+'+fmt(r)+' or rendus')}
   else if(b.dataset.vcol!==undefined){vCollect(S.vil.b[vSel])}
-  else if(b.dataset.weq&&wLvl(b.dataset.weq)){S.def.eq=b.dataset.weq;sfx('relic')}
+  else if(b.dataset.weq&&wLvl(b.dataset.weq)){S.def.eq=b.dataset.weq;sfx('relic');HB=null;renderHero()}
   dirty=true;vRender();
 });
 function villageSVG(){
@@ -3579,11 +3783,11 @@ function sndIcon(){const on=S.opt.sfx||S.opt.mus;$('snd').classList.toggle('off'
   $('snd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff" stroke="#24122e" stroke-width="2" stroke-linejoin="round"/>${on?'<path d="M16 8q3 4 0 8M18.5 5q5.5 7 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M16 9l5 6M21 9l-5 6" stroke="#ff8a7e" stroke-width="2.8" stroke-linecap="round"/>'}</svg>`}
 $('snd').onclick=()=>{const on=!(S.opt.sfx||S.opt.mus);S.opt.sfx=on;S.opt.mus=on;unlockAudio();if(on)sfx('claim');sndIcon();dirty=true};
 $('tart').innerHTML=heroImg(curForm());bakeHero();bakeHeroThumbs();
-$('title').addEventListener('click',()=>{unlockAudio();sfx('evolve');$('title').classList.add('off');setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
+$('title').addEventListener('click',()=>{unlockAudio();sfx('evolve');$('title').classList.add('off');{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
 
 /* ---------- start ---------- */
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-ensureVil();
+ensureVil();gearInit();
 ensureMissions();
 applyBiome();renderHero();renderPets();renderSkills();spawn();
 if(S.stats.taps>0||S.tut<99)$('hint').style.display='none';
