@@ -450,7 +450,7 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 .vexp div{flex:1;display:flex;flex-direction:column}.vexp b{font-family:"Luckiest Guy";font-weight:400;font-size:16px;color:var(--wood)}.vexp small{font-weight:700;font-size:12px}
 #vraidui{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .rbar{position:absolute;width:34px;height:6px;margin:-3px 0 0 -17px;background:#24122e;border:1px solid #24122e;border-radius:3px;overflow:hidden}
-.rbar i{display:block;height:100%;background:#ff4d6d}.rbar.boss{width:60px;margin-left:-30px;height:8px}.rbar.bld{width:44px;margin-left:-22px}.rbar.bld i{background:#5fd068}
+.rbar i{display:block;height:100%;background:#ff4d6d}.rbar.boss{width:60px;margin-left:-30px;height:8px}.rbar.bld{width:44px;margin-left:-22px}.rbar.hero{width:46px;margin-left:-23px;height:7px;border-color:#ffd23f}.rbar.hero i{background:#3dd8ff}.rbar.bld i{background:#5fd068}
 #vraidb{position:absolute;right:8px;top:8px;z-index:3;display:flex;align-items:center;gap:4px;background:#24122ecc;color:#fff;border:2px solid #8f7ab0;border-radius:99px;padding:3px 9px 3px 6px;font:800 12px "Baloo 2",sans-serif;box-shadow:0 2px 0 var(--ink)}
 #vraidb svg{width:16px;height:16px}
 #vraidb.soon{border-color:#ff4d6d;animation:wp .6s ease-in-out infinite alternate}
@@ -878,7 +878,8 @@ const dpsMult=()=>glob()*soulMult()*(1+.3*rbT('allies'))*P().dps*(1+.15*rl('plum
 const dps=()=>COMPS.reduce((s,_,i)=>s+compDps(i),0)*dpsMult();
 const critC=()=>buff('lame')||buff('eclipse')?1:Math.min(.9,.05+.01*S.crit+P().critC+.01*rl('oeil'));
 const critD=()=>5*P().critD;
-const goldMult=()=>soulMult()*(1+.3*rbT('or'))*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'));
+const vHallB=()=>S.vil&&S.vil.b?1+.1*(hallL()-1):1;
+const goldMult=()=>vHallB()*soulMult()*(1+.3*rbT('or'))*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'));
 const comboCap=()=>Math.round(100*(P().combo-1)*(1+.1*rl('totem')));
 const cdMult=()=>P().cd*(1-.04*rl('cristal'))/(1+cBonus('s'));
 const bossTime=()=>30+P().bossTime+2*rl('sablier')+3*rbT('vite');
@@ -1756,7 +1757,7 @@ function giveWeapon(w){
 
 /* ---------- village builder (3D, KayKit models) ---------- */
 const BLD={
-  hall:{n:'Château de Lumi',i:'village',base:400,m:5,d:'Le cœur du village. Son niveau fixe le niveau maximum des autres bâtiments et débloque de nouvelles constructions.',eff:l=>`Village +${25*l} PV en défense`},
+  hall:{n:'Château de Lumi',i:'village',base:400,m:5,d:'Le cœur du village. Son niveau fixe le niveau maximum des autres bâtiments et débloque de nouvelles constructions.',eff:l=>`Village +${25*l} PV · Aventure : or +${10*(l-1)} % · Lumi défend avec ${fmt(heroRaidDps(l))} dégâts/s`},
   wall:{n:'Rempart',i:'stone-tower',base:25,m:2.6,d:'Chaque morceau de rempart rend le village plus solide pendant les défenses. Il passe du bois à la pierre en montant de niveau.',eff:l=>`+${20*l} PV au village`},
   archer:{n:'Tour d\'archer',i:'bow-arrow',base:120,m:2.8,d:'Un archer se poste au bord de la route et tire sur les monstres.',eff:l=>`Flèches : ${4+3*l} fois les dégâts de ton arme`},
   mage:{n:'Tour du mage',i:'crystal-wand',base:1500,m:2.8,d:'Un mage au bord de la route lance des boules de feu qui explosent.',eff:l=>`Boule de feu : ${6+4*l} fois les dégâts, en zone`},
@@ -1770,11 +1771,15 @@ const BLD={
   trap:{n:'Atelier de pièges',i:'shining-claw',base:400,m:2.7,d:'Pose une rangée de pointes sur la route. Chaque monstre qui passe dessus est blessé.',eff:l=>`Retire ${25+5*l} % des PV d'un monstre`},
   tree:{n:'Arbres',i:'flamed-leaf',base:15,m:1,maxL:1,d:'Pour faire joli.',eff:()=>'Décoration'}
 };
+for(const t of ['forge','barracks','archer','mage','cata']){const f=BLD[t].eff;BLD[t].eff=l=>f(l)+` · Aventure : dégâts +${4*l} %`}
 const BKEYS=Object.keys(BLD);
 const hallL=()=>{const h=S.vil.b.find(b=>b.t==='hall');return h?h.l:1};
 function bMax(t,h){h=h||hallL();return{hall:1,wall:14*h,archer:[0,1,2,2,3,3,4,4,4][h],mage:h>=6?2:h>=3?1:0,cata:h>=7?2:h>=4?1:0,barracks:1,home:Math.min(8,1+h),forge:h>=2?1:0,mine:[0,1,1,2,2,2,3,3,3][h],windmill:h>=2?1:0,well:h>=6?2:h>=3?1:0,trap:h>=2?Math.min(4,h-1):0,tree:14}[t]}
 const bUnlock=t=>{for(let h=1;h<=8;h++)if(bMax(t,h)>0)return h;return 9};
-const bCost=(t,l)=>Math.ceil(BLD[t].base*BLD[t].m**(l-1));
+/* village prices follow the adventure economy, so upgrades always cost a few minutes of play */
+const vEco=()=>Math.max(1,goldOf(Math.max(1,S.maxZone))/20);
+const bCost=(t,l)=>Math.ceil(BLD[t].base*BLD[t].m**(l-1)*vEco());
+const refundOf=x=>Math.floor(x.sp!==undefined?x.sp*.5:(()=>{let r=0;for(let l=1;l<=x.l;l++)r+=BLD[x.t].base*BLD[x.t].m**(l-1);return r*.5})());
 const bCap=t=>t==='hall'?8:(BLD[t].maxL||hallL());
 const bCount=t=>S.vil.b.filter(b=>b.t===t).length;
 const sumL=t=>S.vil.b.filter(b=>b.t===t).reduce((a,b)=>a+b.l,0);
@@ -1798,7 +1803,7 @@ function vGrid(){VR=4+((S.vil&&S.vil.ex)||0);HEXES.length=0;for(let q=-VR;q<=VR;
   HEXES.sort((a,b)=>hdist(...a)-hdist(...b)||Math.atan2(...hx(...a))-Math.atan2(...hx(...b)))}
 vGrid();
 const exCap=()=>Math.floor(hallL()/2);
-const exCost=e=>Math.ceil(600*7**e);
+const exCost=e=>Math.ceil(600*7**e*vEco());
 function hexAt(x,z){const q=(SQ3/3*x-z/3)/HS,r=(2/3*z)/HS,s=-q-r;let rq=Math.round(q),rr=Math.round(r);const rs=Math.round(s),dq=Math.abs(rq-q),dr=Math.abs(rr-r),ds=Math.abs(rs-s);if(dq>dr&&dq>ds)rq=-rr-rs;else if(dr>ds)rr=-rq-rs;return[rq,rr]}
 const bAt=(q,r)=>S.vil.b.findIndex(b=>b.q===q&&b.r===r);
 const hexFree=(q,r,ignore)=>hdist(q,r)<=VR&&S.vil.b.every(b=>b===ignore||b.q!==q||b.r!==r);
@@ -2355,6 +2360,8 @@ async function vBuildBg(){
  function v3Tap(e){
   const T=V3.T,r=V3.renderer.domElement.getBoundingClientRect(),p=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   V3.ray.setFromCamera(p,V3.cam);
+  if(raidLive()&&RS.hero){const pt=new T.Vector3();if(V3.ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),pt)){let best=null,bd=2.2;for(const en of RS.en)if(en.on&&!en.dead){const d=Math.hypot(en.x-pt.x,en.z-pt.z);if(d<bd){bd=d;best=en}}
+    if(best&&!RS.hero.dead){RS.hero.focus=best;sfx('ui');vib(10);raidPuff(best.x,best.z,0xffc93c,.6)}}return}
   let hitIdx=-1;
   if(!vMode){const hits=V3.ray.intersectObjects(V3.bl.children,true);for(const h of hits){let o=h.object;while(o&&!o.userData.key)o=o.parent;if(o){hitIdx=S.vil.b.findIndex(b=>bKey(b)===o.userData.key);break}}}
   let q,rr;
@@ -2365,7 +2372,7 @@ function hexLine(a,b){const n=hdist(a[0]-b[0],a[1]-b[1]),out=[];
   for(let i=0;i<=n;i++){const k=n?i/n:0,fq=a[0]+(b[0]-a[0])*k+1e-6,fr=a[1]+(b[1]-a[1])*k+1e-6,fs=-fq-fr;let rq=Math.round(fq),rr=Math.round(fr);const rs=Math.round(fs),dq=Math.abs(rq-fq),dr=Math.abs(rr-fr),ds=Math.abs(rs-fs);if(dq>dr&&dq>ds)rq=-rr-rs;else if(dr>ds)rr=-rq-rs;out.push([rq,rr])}
   return out}
 function placeWalls(list,quiet){const c=bCost('wall',1);let n=0;
-  for(const [q,r] of list){if(bCount('wall')>=bMax('wall')||S.gold<c)break;if(!hexFree(q,r))continue;S.gold-=c;S.vil.b.push({t:'wall',q,r,l:1});n++}
+  for(const [q,r] of list){if(bCount('wall')>=bMax('wall')||S.gold<c)break;if(!hexFree(q,r))continue;S.gold-=c;S.vil.b.push({t:'wall',q,r,l:1,sp:c});n++}
   if(n){S.stats.buys+=n;sfx('build');vib(15);if(!quiet)vToast(`${n} morceau${n>1?'x':''} de rempart posé${n>1?'s':''} (${fmt(n*c)} or)`)}
   else{sfx('miss');vToast(bCount('wall')>=bMax('wall')?'Nombre maximum de remparts atteint':S.gold<c?'Pas assez d\'or':'Aucune case libre sur ce tracé')}
   return n}
@@ -2377,7 +2384,7 @@ function vTapHex(idx,q,r){
     const tl=vMode.tool;
     if(tl==='one')placeWalls([[q,r]],true);
     else if(tl==='erase'){const i=S.vil.b.findIndex(b=>b.t==='wall'&&b.q===q&&b.r===r);if(i<0){sfx('miss');vToast('Touche un rempart pour le retirer');return}
-      const x=S.vil.b[i];let g=0;for(let l=1;l<=x.l;l++)g+=bCost('wall',l);g=Math.floor(g*.5);S.gold+=g;S.vil.b.splice(i,1);sfx('miss');vib(8);vToast('Rempart retiré : +'+fmt(g)+' or')}
+      const x=S.vil.b[i];const g=refundOf(x);S.gold+=g;S.vil.b.splice(i,1);sfx('miss');vib(8);vToast('Rempart retiré : +'+fmt(g)+' or')}
     else{
       if(!vMode.a||vMode.prev){vMode.a=[q,r];vMode.prev=null;sfx('ui')}
       else{const c=bCost('wall',1),left=bMax('wall')-bCount('wall');vMode.prev=hexLine(vMode.a,[q,r]).filter(h=>hexFree(...h)).slice(0,Math.max(0,Math.min(left,Math.floor(S.gold/c))));
@@ -2391,7 +2398,7 @@ function vTapHex(idx,q,r){
       if(!hexFree(q,r)){sfx('miss');return}
       if(S.gold<c||bCount(t)>=bMax(t)){vMode=null;vRender();return}
       if(t!=='tree'&&t!=='wall'&&busyB()>=2){vToast('Tes 2 ouvriers sont occupés');sfx('miss');vMode=null;vRender();return}
-      S.gold-=c;const nb=t==='tree'||t==='wall'?{t,q,r,l:1}:{t,q,r,l:0,nl:1,bt:Date.now()+bTime(t,1)*1000};if(t==='mine'||t==='well'){nb.st=0;nb.ts=Date.now()}S.vil.b.push(nb);S.stats.buys++;sfx('build');vib(10);V3&&(V3.popKey=bKey(nb));
+      S.gold-=c;const nb=t==='tree'||t==='wall'?{t,q,r,l:1}:{t,q,r,l:0,nl:1,bt:Date.now()+bTime(t,1)*1000};nb.sp=c;if(t==='mine'||t==='well'){nb.st=0;nb.ts=Date.now()}S.vil.b.push(nb);S.stats.buys++;sfx('build');vib(10);V3&&(V3.popKey=bKey(nb));
       if(!(t==='wall'||t==='tree')||bCount(t)>=bMax(t)||S.gold<c)vMode=null;
     }else{const b=S.vil.b[vMode.idx];if(b&&hexFree(q,r,b)){b.q=q;b.r=r;sfx('ui');V3&&(V3.popKey=bKey(b))}vMode=null}
     dirty=true;vRender();return;
@@ -2460,11 +2467,13 @@ const raidLive=()=>!!(RS&&RS.live&&!RS.over);
 function raidState(){if(!S.vil)return null;if(!S.vil.raid)S.vil.raid={lvl:1,next:Date.now()+20*60e3,wins:0,losses:0};return S.vil.raid}
 const raidGap=()=>rnd(3,5)*3600e3;
 const TOW={archer:{rg:3.2,dmg:7,cd:.9,spl:0,c:0xffe08a,sz:.12},mage:{rg:2.8,dmg:15,cd:1.7,spl:1.1,c:0xff7a2e,sz:.2},cata:{rg:4.8,min:1.2,dmg:40,cd:3.6,spl:1.6,c:0x7a6a5a,sz:.3,arc:1},hall:{rg:2.6,dmg:5,cd:1,spl:0,c:0xbfe8ff,sz:.12},trap:{rg:1.6,dmg:9,cd:1,spl:1,c:0xdfe6ee,sz:.1},barracks:{rg:2,dmg:6,cd:1,spl:0,c:0xff5d73,sz:.1}};
-const ETY={min:{m:'Skeleton_Minion',w:'Walking_D_Skeletons',hp:1,sp:.75,dps:1,wall:1,sc:.48},rog:{m:'Skeleton_Rogue',w:'Running_C',hp:.7,sp:1.35,dps:.8,wall:1,sc:.48},war:{m:'Skeleton_Warrior',w:'Walking_D_Skeletons',hp:2.4,sp:.55,dps:1.3,wall:2.5,sc:.55},boss:{m:'Skeleton_Warrior',w:'Walking_D_Skeletons',hp:10,sp:.5,dps:3,wall:3,sc:.8}};
-const bHp=b=>(b.t==='wall'?170:b.t==='hall'?420:130)*1.55**(Math.max(1,b.l)-1);
+const ETY={min:{m:'Skeleton_Minion',w:'Walking_D_Skeletons',hp:1,sp:.75,dps:1,wall:1,sc:.48},rog:{m:'Skeleton_Rogue',w:'Running_C',hp:.7,sp:1.35,dps:.8,wall:1,sc:.48},war:{m:'Skeleton_Warrior',w:'Walking_D_Skeletons',hp:2.4,sp:.55,dps:1.3,wall:3,sc:.55},boss:{m:'Skeleton_Warrior',w:'Walking_D_Skeletons',hp:10,sp:.5,dps:3,wall:3,sc:.8}};
+const bHp=b=>(b.t==='wall'?100:b.t==='hall'?420:130)*1.55**(Math.max(1,b.l)-1);
 const hk=(q,r)=>q+','+r;
+const heroRaidDps=(h=hallL())=>6.5*1.45**(h-1)*(1+.02*(S.lvl-1))*(1+.2*stage())*(1+cBonus('v'));
+const heroRaidHp=(h=hallL())=>160*1.5**(h-1)*(1+.02*(S.lvl-1));
 function raidMake(live){
-  const R=raidState(),L=R.lvl,n=Math.min(22,3+Math.ceil(L*1.2)),hp=22*1.33**(L-1),dps=4*1.3**(L-1);
+  const R=raidState(),L=R.lvl,n=Math.min(24,3+Math.ceil(L*1.3)),hp=28*1.34**(L-1),dps=5*1.3**(L-1);
   const a0=Math.random()*Math.PI*2,ad=h=>{const [x,z]=hx(...h);let d=Math.atan2(x,z)-a0;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))};
   const ring=[];for(let q=-VR-1;q<=VR+1;q++)for(let r=-VR-1;r<=VR+1;r++)if(hdist(q,r)===VR+1)ring.push([q,r]);
   const edge=ring.sort((A,B)=>ad(A)-ad(B)).slice(0,Math.max(4,VR+2));
@@ -2473,7 +2482,9 @@ function raidMake(live){
   if(L%5===0){const E=ETY.boss,[q,r]=edge[0];en.push({ty:'boss',q,r,hp:hp*E.hp,max:hp*E.hp,dps:dps*E.dps,sp:E.sp,t0:n*.75+1,on:false,dead:false})}
   for(const e of en){[e.x,e.z]=hx(e.q,e.r)}
   const bl=S.vil.b.filter(b=>b.t!=='tree').map(b=>({b,t:b.t,q:b.q,r:b.r,l:b.l,hp:bHp(b),max:bHp(b),cd:Math.random(),dead:false}));
-  RS={L,en,bl,t:0,T:80,shots:[],live,over:false,field:null,stolen:0,res:null};
+  const hb=bl.find(x=>x.t==='hall'),[hx0,hz0]=hb?hx(hb.q,hb.r):[0,0];
+  RS={L,en,bl,t:0,T:80,shots:[],live,over:false,field:null,stolen:0,res:null,
+    hero:{x:hx0+.9,z:hz0+.9,hp:heroRaidHp(),max:heroRaidHp(),dps:heroRaidDps(),cd:0,dead:false,resp:0,tg:null,focus:null,hx0,hz0:hz0+.9,ry:0,kills:0}};
 }
 function raidField(){
   const N=new Map();for(const h of HEXES)N.set(hk(...h),Infinity);for(let q=-VR-1;q<=VR+1;q++)for(let r=-VR-1;r<=VR+1;r++)if(hdist(q,r)===VR+1)N.set(hk(q,r),Infinity);
@@ -2487,8 +2498,23 @@ function raidHitEnemy(e,d){if(e.dead)return;e.hp-=d;if(e.hp<=0){e.dead=true;if(R
 function raidStep(dt){
   const R=RS;if(R.over)return;R.t+=dt;
   if(!R.field)raidField();
+  const H=R.hero;
+  if(H){
+    if(H.dead){H.resp-=dt;if(H.resp<=0){H.dead=false;H.hp=H.max;H.x=H.hx0;H.z=H.hz0;if(R.live)heroVisRevive()}}
+    else{
+      if(H.focus&&(H.focus.dead||!H.focus.on))H.focus=null;
+      let tg=H.focus;if(!tg){let bd=Infinity;for(const e of R.en)if(e.on&&!e.dead){const d=Math.hypot(e.x-H.x,e.z-H.z);if(d<bd){bd=d;tg=e}}}
+      H.tg=tg;
+      if(tg){const dx=tg.x-H.x,dz=tg.z-H.z,d=Math.hypot(dx,dz);H.ry=Math.atan2(dx,dz);
+        if(d>.85){const st=Math.min(d-.8,2.4*dt);H.x+=dx/d*st;H.z+=dz/d*st;H.atk=false}
+        else{H.atk=true;H.cd-=dt;if(H.cd<=0){H.cd=.6;raidHitEnemy(tg,H.dps*.6);if(tg.dead)H.kills++;if(R.live&&Math.random()<.5)sfx('hit')}}}
+      else{H.atk=false;const dx=H.hx0-H.x,dz=H.hz0-H.z,d=Math.hypot(dx,dz);if(d>.1){H.x+=dx/d*Math.min(d,2*dt);H.z+=dz/d*Math.min(d,2*dt);H.ry=Math.atan2(dx,dz)}}
+    }
+  }
   for(const e of R.en){
     if(e.dead)continue;if(!e.on){if(R.t>=e.t0){e.on=true;if(R.live)raidSpawnVis(e)}else continue}
+    if(H&&!H.dead&&Math.hypot(e.x-H.x,e.z-H.z)<1){e.hcd=(e.hcd||0)-dt;e.ry=Math.atan2(H.x-e.x,H.z-e.z);e.fightH=true;if(e.hcd<=0){e.hcd=1;H.hp-=e.dps;if(H.hp<=0){H.dead=true;H.resp=8;H.focus=null;if(R.live)heroVisDown()}}continue}
+    e.fightH=false;
     if(e.atk){if(e.atk.dead){e.atk=null;continue}e.cd=(e.cd||0)-dt;if(e.cd<=0){e.cd=1;const a=e.atk;a.hp-=e.dps*(a.t==='wall'?ETY[e.ty].wall:1);if(R.live)raidHitBld(a);
       if(a.hp<=0){a.dead=true;R.field=null;if(a.t==='mine')R.stolen+=a.b.st||0;if(R.live)raidDestroyVis(a);if(a.t==='hall'){raidEnd();return}}}continue}
     if(e.dest){const [x,z]=hx(...e.dest),dx=x-e.x,dz=z-e.z,d=Math.hypot(dx,dz),st=e.sp*2*dt;e.ry=Math.atan2(dx,dz);if(d<=st){e.x=x;e.z=z;e.q=e.dest[0];e.r=e.dest[1];e.dest=null}else{e.x+=dx/d*st;e.z+=dz/d*st}continue}
@@ -2522,7 +2548,7 @@ function raidEnd(){
   else{lost=Math.round(Math.min(S.gold*.1,base*120)+R.stolen);S.gold=Math.max(0,S.gold-Math.min(S.gold*.1,base*120));for(const b of S.vil.b)if(b.t==='mine')b.st=0;RR.lvl=Math.max(1,L-1);RR.losses++}
   S.gold+=gold;S.stats.earned+=gold;S.stars+=st;if(pack)S.packs=(S.packs||0)+1;
   RR.next=Date.now()+raidGap();delete RR.warn;
-  R.res={L,stars,won,gold,st,pack,lost,dest,tot:cnt.length,kills:R.en.filter(e=>e.dead).length,n:R.en.length};
+  R.res={L,stars,won,gold,st,pack,lost,dest,hk:R.hero?R.hero.kills:0,tot:cnt.length,kills:R.en.filter(e=>e.dead).length,n:R.en.length};
   save();dirty=true;full=true;
   if(R.live){sfx(stars>=2?'evolve':'fail');vib(60);setTimeout(()=>{raidCleanVis();raidReport(R.res);RS=null;vRender()},1400)}
   else{RS=null;RR.report=R.res}
@@ -2530,7 +2556,7 @@ function raidEnd(){
 function raidReport(r){
   const sv=[0,1,2].map(i=>`<span class="rs ${i<r.stars?'on':''}">★</span>`).join('');
   showModal(`<h2>${r.stars>=2?'Raid repoussé !':r.stars===1?'Village pillé…':'Le château est tombé !'}</h2><div class="rstars">${sv}</div>
-  <p>Raid niveau ${r.L} : ${r.kills} / ${r.n} squelettes vaincus · ${r.dest} bâtiment${r.dest>1?'s':''} détruit${r.dest>1?'s':''} sur ${r.tot}.</p>
+  <p>Raid niveau ${r.L} : ${r.kills} / ${r.n} squelettes vaincus${r.hk?` (dont ${r.hk} par Lumi)`:''} · ${r.dest} bâtiment${r.dest>1?'s':''} détruit${r.dest>1?'s':''} sur ${r.tot}.</p>
   <div class="chips" style="justify-content:center;margin:8px 0">${r.gold?`<span>${COIN}+${fmt(r.gold)}</span>`:''}${r.st?`<span>${STAR}+${r.st}</span>`:''}${r.pack?'<span><i class="mpk"></i>Paquet</span>':''}${r.lost?`<span class="no">${COIN}−${fmt(r.lost)}</span>`:''}</div>
   <p class="note">${r.stars>=2?'Le prochain raid sera plus fort. Améliore tes tours et tes remparts !':'Les squelettes ont pillé tes mines. Construis des remparts autour du village et améliore tes tours d\'archer, de mage et à catapulte.'}</p>
   <button class="big" data-close>D'accord</button>`);
@@ -2548,7 +2574,7 @@ async function raidStart(live){
   if(RS)return;if(!live||!V3){raidMake(false);let k=0;while(RS&&!RS.over&&k++<2000)raidStep(.1);return}
   vSheet='';vSel=-1;vMode=null;raidMake(true);RS.wait=true;vRender();
   $('vill').classList.add('raid');sfx('boss');vib(80);
-  const ty=[...new Set(RS.en.map(e=>ETY[e.ty].m))];await Promise.all(ty.map(m=>loadGLB('ch_'+m).catch(()=>null)));
+  const ty=[...new Set(RS.en.map(e=>ETY[e.ty].m))];await Promise.all(ty.map(m=>loadGLB('ch_'+m).catch(()=>null)));heroVisLoad();vToast('Lumi part défendre le village ! Touche un squelette pour le cibler.');
   RS.wait=false;
 }
 function raidSpawnVis(e){
@@ -2558,6 +2584,14 @@ function raidSpawnVis(e){
     e.vis={o:g.scene,mx,acts,cur:null,w:E.w};const a=acts[E.w]||acts.Idle_Combat;if(a){a.play();e.vis.cur=a}
     const bar=document.createElement('div');bar.className='rbar'+(e.ty==='boss'?' boss':'');bar.innerHTML='<i></i>';$('vraidui').appendChild(bar);e.bar=bar}).catch(()=>{});
 }
+function heroVisLoad(){
+  const R=RS;if(!R||!R.hero)return;const id=curForm(),H3=HERO3D[id];
+  charModel(H3).then(g=>{if(!RS||RS!==R||R.over)return;g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true}});g.scene.scale.setScalar(.5);V3.scene.add(g.scene);
+    const mx=new V3.T.AnimationMixer(g.scene),acts={};for(const a of g.animations)acts[a.name]=mx.clipAction(a);
+    R.hvis={o:g.scene,mx,acts,cur:null,atk:H3.atk};const bar=document.createElement('div');bar.className='rbar hero';bar.innerHTML='<i></i>';$('vraidui').appendChild(bar);R.hbar=bar}).catch(e=>console.error(e));
+}
+function heroVisDown(){const v=RS&&RS.hvis;if(v)v.o.visible=false;vToast('Lumi est K.O. ! Retour dans 8 s');sfx('fail')}
+function heroVisRevive(){const v=RS&&RS.hvis;if(v)v.o.visible=true;vToast('Lumi revient au combat !')}
 function raidKillVis(e){sfx(e.ty==='boss'?'bosskill':'coin');if(e.bar)e.bar.remove();const v=e.vis;if(v){const o=v.o;V3.anim.push({g:o,t:0,d:.5,f:(g,k)=>{g.scale.setScalar(ETY[e.ty].sc*(1-k));g.position.y=k*.6},end:()=>V3.scene.remove(o)})}}
 function raidHitBld(a){const g=V3.groups.get(bKey(a.b));if(g&&!a.dead)V3.anim.push({g,t:0,d:.25,f:(o,k)=>{o.position.x=hx(a.q,a.r)[0]+Math.sin(k*30)*.06},end:()=>{g.position.x=hx(a.q,a.r)[0]},keep:1});
   if(!a.bar){a.bar=document.createElement('div');a.bar.className='rbar bld';a.bar.innerHTML='<i></i>';$('vraidui').appendChild(a.bar)}}
@@ -2571,6 +2605,7 @@ function raidPuff(x,z,c,s){const T=V3.T,m=new T.Mesh(new T.SphereGeometry(.5,10,
 function raidCleanVis(){
   if(!RS)return;for(const e of RS.en){if(e.vis)V3.scene.remove(e.vis.o);if(e.bar)e.bar.remove()}for(const s of RS.shots)if(s.vis)V3.scene.remove(s.vis);
   for(const x of RS.bl)if(x.bar)x.bar.remove();
+  if(RS.hvis)V3.scene.remove(RS.hvis.o);if(RS.hbar)RS.hbar.remove();
   $('vraidui').innerHTML='';$('vill').classList.remove('raid');
   for(const g of V3.groups.values()){if(g.userData.ruin){g.userData.ruin=0;g.scale.set(1,1,1);g.rotation.z=0}}
 }
@@ -2580,10 +2615,13 @@ function raidFrame(dt){
   const cam=V3.cam,rc=V3.renderer.domElement.getBoundingClientRect(),v=new V3.T.Vector3();
   const place=(el,x,y,z)=>{v.set(x,y,z).project(cam);el.style.left=((v.x+1)/2*rc.width)+'px';el.style.top=((1-v.y)/2*rc.height)+'px'};
   for(const e of R.en){const vi=e.vis;if(!vi||e.dead)continue;vi.mx.update(dt);
-    const want=e.atk?'Idle_Combat':vi.w;const a=vi.acts[want];if(a&&vi.cur!==a){a.reset().fadeIn(.2).play();if(vi.cur)vi.cur.fadeOut(.2);vi.cur=a}
-    const lunge=e.atk?Math.max(0,Math.sin(R.t*6))*.25:0;vi.o.position.set(e.x+Math.sin(e.ry||0)*lunge,0,e.z+Math.cos(e.ry||0)*lunge);vi.o.rotation.y=e.ry||0;
+    const want=e.atk||e.fightH?'Idle_Combat':vi.w;const a=vi.acts[want];if(a&&vi.cur!==a){a.reset().fadeIn(.2).play();if(vi.cur)vi.cur.fadeOut(.2);vi.cur=a}
+    const lunge=e.atk||e.fightH?Math.max(0,Math.sin(R.t*6))*.25:0;vi.o.position.set(e.x+Math.sin(e.ry||0)*lunge,0,e.z+Math.cos(e.ry||0)*lunge);vi.o.rotation.y=e.ry||0;
     if(e.flash>0){e.flash-=dt;vi.o.position.y=.08}
     if(e.bar){place(e.bar,e.x,ETY[e.ty].sc*4.2,e.z);e.bar.firstChild.style.width=Math.max(0,e.hp/e.max*100)+'%'}}
+  {const H=R.hero,v=R.hvis;if(H&&v){v.mx.update(dt);const want=H.atk?v.atk:(H.tg||Math.hypot(H.hx0-H.x,H.hz0-H.z)>.1)?'Walking_A':'Idle';const a=v.acts[want]||v.acts.Idle;if(a&&v.cur!==a){a.reset().fadeIn(.15).play();if(v.cur)v.cur.fadeOut(.15);v.cur=a}
+    v.o.position.set(H.x,0,H.z);let da=H.ry-v.o.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));v.o.rotation.y+=da*Math.min(1,dt*10);
+    if(R.hbar){R.hbar.style.display=H.dead?'none':'';place(R.hbar,H.x,2.3,H.z);R.hbar.firstChild.style.width=Math.max(0,H.hp/H.max*100)+'%'}}}
   for(const x of R.bl)if(x.bar){if(x.dead){x.bar.remove();x.bar=null;continue}const [bx,bz]=hx(x.q,x.r);place(x.bar,bx,2.4,bz);x.bar.firstChild.style.width=Math.max(0,x.hp/x.max*100)+'%'}
   for(const s of R.shots){if(!s.vis||s.done)continue;const k=Math.min(1,s.t/s.d),y0=s.vis.userData.y0||(s.vis.userData.y0=s.vis.position.y);
     s.vis.position.set(s.x0+(s.tx-s.x0)*k,y0+(0.5-y0)*k+(s.T.arc?Math.sin(k*Math.PI)*3:0),s.z0+(s.tz-s.z0)*k)}
@@ -2676,7 +2714,7 @@ function vSheetRender(){
     const R=raidState(),s=Math.max(0,(R.next-Date.now())/1000);
     h=`<div class="vs-h"><h3>Raids de squelettes</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div>
     <div class="raidinfo"><div class="rbig">Niv ${R.lvl}</div><p class="note" style="margin:0">Prochain raid dans <b>${fmtT(s)}</b>.<br>${R.wins||0} repoussé${(R.wins||0)>1?'s':''} · ${R.losses||0} perdu${(R.losses||0)>1?'s':''}</p></div>
-    <p class="note">Les squelettes arrivent de l'eau et attaquent tes bâtiments. Tes tours, ton Château et tes remparts défendent le village. Gagne pour de l'or et des étoiles ; perds et ils pillent tes mines.</p>
+    <p class="note">Les squelettes arrivent de l'eau et attaquent tes bâtiments. Lumi sort du Château pour les combattre (${fmt(heroRaidDps())} dégâts/s, ${fmt(heroRaidHp())} PV, plus fort avec un Château plus haut) : touche un squelette pour qu'il le cible. Tes tours et tes remparts l'aident. Gagne pour de l'or et des étoiles ; perds et ils pillent tes mines.</p>
     <button class="big" data-vraidgo style="margin-top:8px">Défendre maintenant</button>`;
   }else if(vSheet==='shop'){
     const ex=S.vil.ex||0,ec=exCost(ex);
@@ -2723,14 +2761,14 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.wredo!==undefined){if(vMode){vMode.a=null;vMode.prev=null}}
   else if(b.id==='vring'){wallRing();if(bCount('wall')>=bMax('wall'))vMode=null}
   else if(b.dataset.vexp!==undefined){const e=S.vil.ex||0,c=exCost(e);if(e>=exCap()||S.gold<c)return;S.gold-=c;S.vil.ex=e+1;vGrid();sfx('evolve');vib(40);vToast(`Terrain agrandi : rayon ${VR}`);vSheet='';if(V3)vBuildBg()}
-  else if(b.dataset.vwallall!==undefined){const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall')),lo=Math.min(...ws.map(x=>x.l)),grp=ws.filter(x=>x.l===lo),c=bCost('wall',lo+1);let n=0;for(const x of grp){if(S.gold<c)break;S.gold-=c;x.l++;n++}if(n){sfx('build');vib(20);vToast(`${n} rempart${n>1?'s':''} passé${n>1?'s':''} au niveau ${lo+1}`)}}
+  else if(b.dataset.vwallall!==undefined){const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall')),lo=Math.min(...ws.map(x=>x.l)),grp=ws.filter(x=>x.l===lo),c=bCost('wall',lo+1);let n=0;for(const x of grp){if(S.gold<c)break;S.gold-=c;x.sp=(x.sp||0)+c;x.l++;n++}if(n){sfx('build');vib(20);vToast(`${n} rempart${n>1?'s':''} passé${n>1?'s':''} au niveau ${lo+1}`)}}
   else if(b.id==='vraidb'){vSheet=vSheet==='raid'?'':'raid';vSel=-1;vMode=null;sfx('ui')}
   else if(b.dataset.vraidgo!==undefined){if(!raidLive()){vSheet='';raidStart(true)}}
-  else if(b.dataset.vup!==undefined){const x=S.vil.b[vSel],c=bCost(x.t,x.l+1);if(x.bt||S.gold<c||x.l>=bCap(x.t))return;if(x.t==='wall'){S.gold-=c;x.l++;sfx('build');vib(15)}else if(busyB()>=2){vToast('Tes 2 ouvriers sont occupés : attends la fin d\'un chantier');sfx('miss')}else{S.gold-=c;x.nl=x.l+1;x.bt=Date.now()+bTime(x.t,x.nl)*1000;S.stats.buys++;sfx('build');vib(20);vToast(`Construction lancée : ${fmtT(bTime(x.t,x.nl))}`)}}
+  else if(b.dataset.vup!==undefined){const x=S.vil.b[vSel],c=bCost(x.t,x.l+1);if(x.bt||S.gold<c||x.l>=bCap(x.t))return;if(x.t==='wall'){S.gold-=c;x.sp=(x.sp||0)+c;x.l++;sfx('build');vib(15)}else if(busyB()>=2){vToast('Tes 2 ouvriers sont occupés : attends la fin d\'un chantier');sfx('miss')}else{S.gold-=c;x.sp=(x.sp||0)+c;x.nl=x.l+1;x.bt=Date.now()+bTime(x.t,x.nl)*1000;S.stats.buys++;sfx('build');vib(20);vToast(`Construction lancée : ${fmtT(bTime(x.t,x.nl))}`)}}
   else if(b.dataset.vskip!==undefined){const x=S.vil.b[vSel];if(!x||!x.bt)return;const k=skipCost(x);if(S.stars<k)return;S.stars-=k;x.bt=Date.now();vTick();sfx('evolve')}
   else if(b.dataset.vrot!==undefined){const x=S.vil.b[vSel];x.rot=((x.rot||0)+1)%6;sfx('rotate');vib(8)}
   else if(b.dataset.vmove!==undefined){vMode={k:'move',idx:vSel};vSheet=''}
-  else if(b.dataset.vsell!==undefined){const x=S.vil.b[vSel];if(x.t==='hall')return;let r=0;for(let l=1;l<=x.l;l++)r+=bCost(x.t,l);r=Math.floor(r*.5);S.gold+=r;S.vil.b.splice(vSel,1);vSel=-1;vSheet='';sfx('miss');vToast('+'+fmt(r)+' or rendus')}
+  else if(b.dataset.vsell!==undefined){const x=S.vil.b[vSel];if(x.t==='hall')return;const r=refundOf(x);S.gold+=r;S.vil.b.splice(vSel,1);vSel=-1;vSheet='';sfx('miss');vToast('+'+fmt(r)+' or rendus')}
   else if(b.dataset.vcol!==undefined){vCollect(S.vil.b[vSel])}
   else if(b.dataset.weq&&wLvl(b.dataset.weq)){S.def.eq=b.dataset.weq;sfx('relic')}
   dirty=true;vRender();
@@ -3223,7 +3261,8 @@ function SETS(){return BIOMES.map((b,bi)=>({k:'b'+bi,n:b.n,ids:CARDS.filter(c=>c
   .concat([['h','Toutes les formes du héros'],['a','Tous les alliés'],['w','L\'armurerie complète'],['r','Toutes les reliques'],['v','Le village entier'],['s','Toutes les capacités'],['x','Les six mythes']].map(([k,n])=>({k,n,ids:CARDS.filter(c=>c.cat===k).map(c=>c.id),cat:k})))}
 let setC={t:0,v:1};
 const setsDone=()=>SETS().filter(st=>st.ids.every(id=>cCount(id))).length;
-const setMult=()=>{const now=Date.now();if(now-setC.t>3000){setC={t:now,v:(1+.1*setsDone())*(1+cBonus('x'))}}return setC.v};
+const vDmgB=()=>S.vil&&S.vil.b?1+.04*(sumL('forge')+sumL('barracks')+sumL('archer')+sumL('mage')+sumL('cata')):1;
+const setMult=()=>{const now=Date.now();if(now-setC.t>3000){setC={t:now,v:(1+.1*setsDone())*(1+cBonus('x'))*vDmgB()}}return setC.v};
 function cardArt(c){
   if(c.cat==='x'){const b=CBYID[c.ref];return `<span class="xart" style="filter:${c.f}">${b?cardArt(b):''}</span>`}
   if(c.cat==='w'){const w=WEAP.find(x=>x.k===c.k);return WTH[c.k]?`<img src="${WTH[c.k]}" alt="" style="filter:${(WMOD[c.k]&&WMOD[c.k][2])||'none'}">`:icon(w.i,w.col)}
