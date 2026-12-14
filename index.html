@@ -474,6 +474,36 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 .wconf{display:flex;gap:8px;align-items:center;margin-bottom:8px}.wconf .buy{flex:1}
 .lvlleg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-weight:800;font-size:12px}.lvlleg span{display:flex;align-items:center;gap:3px}.lvlleg i{width:14px;height:14px;border-radius:4px;border:2px solid var(--ink)}.lvlleg small{flex-basis:100%;font-weight:700;opacity:.8}
 .rtypes{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rtypes div{background:var(--parchl);border:2px solid var(--ink);border-radius:9px;padding:5px 8px;display:flex;flex-direction:column}.rtypes b{font-family:"Luckiest Guy";font-weight:400;font-size:13px;color:var(--wood)}.rtypes small{font-size:11.5px;font-weight:700;line-height:1.2}.rtypes .off{opacity:.45}
+#opack[data-best="2"]:not(.torn){filter:drop-shadow(0 0 14px #9b5bff)}#opack[data-best="3"]:not(.torn){filter:drop-shadow(0 0 18px #ffc93c) drop-shadow(0 0 30px #ff9f1c)}#opack[data-best="4"]:not(.torn){filter:drop-shadow(0 0 18px #ff3df0) drop-shadow(0 0 34px #3dd8ff);animation:wp .25s ease-in-out infinite alternate}
+.oc.hint2:not(.on) .card.back{box-shadow:0 0 0 2px #9b5bff,0 0 14px #9b5bff}
+.oc.hint3:not(.on) .card.back{box-shadow:0 0 0 3px #ffc93c,0 0 20px #ff9f1c;animation:hb .5s ease-in-out infinite alternate}
+.oc.hint4:not(.on) .card.back{box-shadow:0 0 0 3px #ff3df0,0 0 26px #3dd8ff;animation:hb .3s ease-in-out infinite alternate}
+@keyframes hb{to{transform:translateY(-3px) rotate(1.5deg)}}
+.oc.charge .card.back{animation:chg .12s linear infinite!important;filter:brightness(1.6)}
+@keyframes chg{0%{transform:translate(-2px,1px) rotate(-2deg)}50%{transform:translate(2px,-1px) rotate(2deg)}100%{transform:translate(-1px,0)}}
+.oc.burst::after{content:"";position:absolute;inset:-30%;border-radius:50%;background:radial-gradient(circle,#c9a8ffcc,#9b5bff00 65%);animation:bst .7s ease-out forwards;pointer-events:none}
+.oc.shb::after{background:radial-gradient(circle,#ffffffee,#ff9ff300 65%)}
+@keyframes bst{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+#oshow{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;background:#0d0718e6}
+#oshow.on{display:flex}
+#oshow .orays{position:absolute;left:50%;top:45%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;background:repeating-conic-gradient(#ffd23f55 0 8deg,#ffd23f00 8deg 20deg);animation:spin 6s linear infinite;pointer-events:none}
+#oshow.r4 .orays{background:repeating-conic-gradient(#ff3df066 0 7deg,#3dd8ff55 7deg 14deg,#ffe23d00 14deg 22deg);animation-duration:3.5s}
+@keyframes spin{to{transform:rotate(360deg)}}
+#oshow .otitle{position:relative;font-family:"Luckiest Guy";font-size:44px;color:#ffd23f;letter-spacing:.04em;text-shadow:0 4px 0 var(--ink),0 0 24px #ff9f1c;animation:pop .5s cubic-bezier(.3,1.8,.5,1)}
+#oshow.r4 .otitle{background:linear-gradient(90deg,#ff3df0,#ffe23d,#3dd8ff,#ff3df0);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:pop .5s cubic-bezier(.3,1.8,.5,1),shn 2s linear infinite;text-shadow:none;filter:drop-shadow(0 4px 0 #24122e)}
+#oshow .ocard{position:relative;animation:zoomc .8s cubic-bezier(.2,1.5,.4,1)}
+#oshow .ocard .card.big{width:210px;margin:0}
+@keyframes zoomc{from{transform:scale(.2) rotateY(540deg);opacity:0}to{transform:none;opacity:1}}
+#oshow .oeff{position:relative;color:#fff;font-weight:800;text-align:center;font-size:15px;max-width:300px;text-shadow:0 2px 0 var(--ink)}
+#oshow small{position:relative;color:#fff9;font-weight:700;animation:pulse 1.4s ease-in-out infinite}
+#oshow.dark{background:#000}#oshow .odark{color:#fff;font-family:"Luckiest Guy";font-size:20px;letter-spacing:.05em;animation:pulse .6s ease-in-out infinite;text-align:center;padding:0 20px}
+#open.quake{animation:shake .25s linear infinite}
+#oconf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+#oconf i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall 2s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(var(--rx))}}
+.cpow{display:inline-block;margin-top:6px;background:#fff3c4;border:2px solid var(--ink);border-radius:8px;padding:2px 8px;color:#a8690a}
+.cpow.myth{background:linear-gradient(90deg,#ffd6fb,#d6f3ff);color:#7a2a8a}
+#oshow .cpow{color:#a8690a}
 /* title screen */
 #title{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#ffffff55,#ffffff00 50%),#8fd3ff;overflow:hidden;cursor:pointer}
 #title.off{display:none}
@@ -625,7 +655,7 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 </div>
 <div id="open" aria-label="Ouverture de paquet"><div id="oflash"></div><p id="ohint"></p>
   <div id="opack"><div class="pkb"><span>Petit<br>Héros</span><small>5 cartes</small></div></div>
-  <div id="ocards"></div><button id="oall" class="vb2">Tout retourner</button><button id="onext" class="big">Super !</button></div>
+  <div id="ocards"></div><button id="oall" class="vb2">Tout retourner</button><button id="onext" class="big">Super !</button><div id="oshow"></div><div id="oconf"></div></div>
 <div id="def" aria-label="Défense du village">
   <div id="dbar"><h3 id="dtitle">Vague 1</h3><button id="dquit" aria-label="Abandonner">✕</button></div>
   <div id="dinfo">Village <span id="dwallt"></span><div class="hp"><i id="dwallf"></i></div><div id="dprogw"><div id="dprog"></div></div><div id="dboost"></div></div>
@@ -876,8 +906,8 @@ const tapBase=()=>(1+S.tap)*2**Math.floor(S.tap/25);
 const tapDmg=()=>tapBase()*glob()*soulMult()*(1+.3*rbT('frappe'))*P().tap*(1+.15*rl('gant'))*(1+eqTap())*(1+cBonus('h'))*setMult()*(buff('frenesie')?3:1)*(buff('rage')?5:1);
 function compDps(i,l=S.comp[i]){if(!l)return 0;const m=[10,25,50,100,200].filter(x=>l>=x).length;return COMPS[i].dps*l*2**m}
 const dpsMult=()=>glob()*soulMult()*(1+.3*rbT('allies'))*P().dps*(1+.15*rl('plume'))*(1+cBonus('a'))*setMult()*(buff('frenesie')?3:1)*(buff('cri')?10:1)*(buff('renaissance')?6:1);
-const dps=()=>COMPS.reduce((s,_,i)=>s+compDps(i),0)*dpsMult();
-const critC=()=>buff('lame')||buff('eclipse')?1:Math.min(.9,.05+.01*S.crit+P().critC+.01*rl('oeil'));
+const dps=()=>COMPS.reduce((s,_,i)=>s+compDps(i),0)*dpsMult()+(S.cards?tapDmg()*mythAuto():0);
+const critC=()=>buff('lame')||buff('eclipse')?1:Math.min(.9,.05+.01*S.crit+P().critC+.01*rl('oeil')+.01*legCount());
 const critD=()=>5*P().critD;
 const vHallB=()=>S.vil&&S.vil.b?1+.1*(hallL()-1):1;
 const goldMult=()=>vHallB()*soulMult()*(1+.3*rbT('or'))*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'));
@@ -3290,7 +3320,14 @@ const cCount=id=>(S.cards&&S.cards[id])||0;
 const cLvl=id=>{const n=cCount(id);return n>=16?5:n>=8?4:n>=4?3:n>=2?2:n>=1?1:0};
 const cNext=l=>[1,2,4,8,16][l]||0;
 const shiny=id=>!!(S.shiny&&S.shiny[id]);
-const cBonus=cat=>CARDS.reduce((a,c)=>a+(c.cat===cat?cLvl(c.id)*(1+c.r*.5)*(shiny(c.id)?2:1):0),0)*.01;
+/* % bonus per card level by rarity: rare cards really matter */
+const RMULT=[1,2,4,10,25];
+const cPer=c=>RMULT[c.r]*(shiny(c.id)?2:1);
+let cbC={t:0,v:{}};
+const cBonus=cat=>{const now=Date.now();if(now-cbC.t>2000){const v={};for(const c of CARDS)v[c.cat]=(v[c.cat]||0)+cLvl(c.id)*cPer(c);cbC={t:now,v}}return (cbC.v[cat]||0)*.01};
+/* special powers: each legendary owned = +1 % crit chance, each mythic level = 1 automatic hit per second */
+const legCount=()=>CARDS.filter(c=>c.r===3&&cCount(c.id)).length;
+const mythAuto=()=>CARDS.filter(c=>c.r===4).reduce((a,c)=>a+cLvl(c.id),0);
 const DUSTV=[1,2,6,20,60],CRAFT=[25,80,300,1200,99999];
 function SETS(){return BIOMES.map((b,bi)=>({k:'b'+bi,n:b.n,ids:CARDS.filter(c=>c.cat==='m'&&c.bi===bi).map(c=>c.id),cat:'m'}))
   .concat([['h','Toutes les formes du héros'],['a','Tous les alliés'],['w','L\'armurerie complète'],['r','Toutes les reliques'],['v','Le village entier'],['s','Toutes les capacités'],['x','Les six mythes']].map(([k,n])=>({k,n,ids:CARDS.filter(c=>c.cat===k).map(c=>c.id),cat:k})))}
@@ -3298,6 +3335,7 @@ let setC={t:0,v:1};
 const setsDone=()=>SETS().filter(st=>st.ids.every(id=>cCount(id))).length;
 const vDmgB=()=>S.vil&&S.vil.b?1+.04*(sumL('forge')+sumL('barracks')+sumL('archer')+sumL('mage')+sumL('cata')):1;
 const setMult=()=>{const now=Date.now();if(now-setC.t>3000){setC={t:now,v:(1+.1*setsDone())*(1+cBonus('x'))*vDmgB()}}return setC.v};
+function cardPower(c,l){if(c.r===3)return `<br><b class="cpow">Pouvoir légendaire : +1 % de chance de critique</b>`;if(c.r===4)return `<br><b class="cpow myth">Pouvoir mythique : ${Math.max(1,l)} coup${l>1?'s':''} automatique${l>1?'s':''} par seconde</b>`;return ''}
 function cardArt(c){
   if(c.cat==='x'){const b=CBYID[c.ref];return `<span class="xart" style="filter:${c.f}">${b?cardArt(b):''}</span>`}
   if(c.cat==='w'){const w=WEAP.find(x=>x.k===c.k);return WTH[c.k]?`<img src="${WTH[c.k]}" alt="" style="filter:${(WMOD[c.k]&&WMOD[c.k][2])||'none'}">`:icon(w.i,w.col)}
@@ -3336,33 +3374,53 @@ function openPack(){
     if(!isNew){const d=DUSTV[c.r]*(mx?5:1);dust+=d}
     const sh=!shiny(c.id)&&Math.random()<.008;if(sh)S.shiny[c.id]=1;
     return {c,isNew,sh,up:cLvl(c.id)>before&&!isNew}});
-  S.dust=(S.dust||0)+dust;setC.t=0;
+  S.dust=(S.dust||0)+dust;setC.t=0;cbC.t=0;
   S.stats.packs=(S.stats.packs||0)+1;save();
-  OPEN={res,i:-1,dust};
-  $('open').classList.add('on');$('opack').classList.remove('torn');$('ocards').innerHTML='';$('onext').style.display='none';$('ohint').textContent='Touche le paquet pour l\'ouvrir';
+  OPEN={res,i:-1,dust,busy:false};
+  $('open').classList.add('on');$('opack').classList.remove('torn');$('opack').dataset.best=Math.max(...got.map(c=>c.r));$('ocards').innerHTML='';$('onext').style.display='none';$('ohint').textContent='Touche le paquet pour l\'ouvrir';
   sfx('chest');
 }
 function packTear(){
   if(!OPEN||OPEN.i>=0)return;OPEN.i=0;$('opack').classList.add('torn');sfx('boom');vib(30);$('ohint').textContent='Touche les cartes pour les retourner';
-  $('ocards').innerHTML=OPEN.res.map((x,k)=>`<div class="oc" data-k="${k}" style="--d:${k*.08}s"><div class="flip"><div class="fb"><div class="card back"><div class="cb"><span>?</span></div></div></div><div class="ff">${cardHTML(x.c,{show:1,lvl:cLvl(x.c.id),shiny:x.sh})}${x.c.r===4?'<b class="tagn myth">Mythique !</b>':x.sh?'<b class="tagn sh">Brillante !</b>':x.isNew?'<b class="tagn">Nouvelle !</b>':x.up?'<b class="tagn up">Niveau +1</b>':''}</div></div></div>`).join('');
+  $('ocards').innerHTML=OPEN.res.map((x,k)=>`<div class="oc ${x.c.r>=2?'hint'+x.c.r:''}" data-k="${k}" style="--d:${k*.08}s"><div class="flip"><div class="fb"><div class="card back"><div class="cb"><span>?</span></div></div></div><div class="ff">${cardHTML(x.c,{show:1,lvl:cLvl(x.c.id),shiny:x.sh})}${x.c.r===4?'<b class="tagn myth">Mythique !</b>':x.sh?'<b class="tagn sh">Brillante !</b>':x.isNew?'<b class="tagn">Nouvelle !</b>':x.up?'<b class="tagn up">Niveau +1</b>':''}</div></div></div>`).join('');
 }
+function confetti(cols,n){const box=$('oconf');for(let i=0;i<n;i++){const d=document.createElement('i');d.style.left=Math.random()*100+'%';d.style.background=cols[i%cols.length];d.style.animationDelay=Math.random()*.6+'s';d.style.animationDuration=1.6+Math.random()*1.4+'s';d.style.setProperty('--rx',(Math.random()*720-360)+'deg');box.appendChild(d);setTimeout(()=>d.remove(),3400)}}
+function showcase(x){return new Promise(res=>{
+  const r=x.c.r,el=$('oshow'),myth=r===4;
+  const go=()=>{el.className='on r'+r;
+    el.innerHTML=`<div class="orays"></div><div class="otitle">${myth?'MYTHIQUE !':'LÉGENDAIRE !'}</div><div class="ocard">${cardHTML(x.c,{big:1,show:1,lvl:cLvl(x.c.id),shiny:x.sh})}</div><div class="oeff">+${cPer(x.c)} % ${CATB[x.c.cat]} par niveau${cardPower(x.c,cLvl(x.c.id))}</div><small>Touche pour continuer</small>`;
+    confetti(myth?['#ff3df0','#7a5bff','#3dd8ff','#ffe23d','#fff']:['#ffd23f','#ff9f1c','#fff3c4','#fff'],myth?90:55);
+    sfx('evolve');setTimeout(()=>sfx(myth?'relic':'claim'),250);setTimeout(()=>sfx('claim'),550);vib(myth?[80,60,160]:[60,40,100]);
+    const f=$('oflash');f.style.background=myth?'#ffd6fb':'#fff7c2';f.style.opacity=1;setTimeout(()=>{f.style.opacity=0},90);
+    setTimeout(()=>{el.onclick=()=>{el.className='';el.innerHTML='';el.onclick=null;res()}},700)};
+  if(myth){el.className='on dark';el.innerHTML='<div class="odark">Quelque chose d\'immense arrive…</div>';sfx('boss');vib(200);$('open').classList.add('quake');setTimeout(()=>{$('open').classList.remove('quake');go()},1500)}
+  else go();
+})}
 function flipCard(k){
-  const el=$('ocards').querySelector(`.oc[data-k="${k}"]`);if(!el||el.classList.contains('on'))return;
-  el.classList.add('on');const x=OPEN.res[k];
-  if(x.c.r===4){sfx('evolve');setTimeout(()=>sfx('relic'),200);vib(120);const f=$('oflash');f.style.background='#ff9ff3';f.style.opacity=1;setTimeout(()=>{f.style.opacity=0;f.style.background=''},120)}
-  else if(x.c.r===3){sfx('evolve');vib(60);const f=$('oflash');f.style.opacity=.9;setTimeout(()=>f.style.opacity=0,60)}else if(x.c.r===2){sfx('relic');vib(25)}else sfx(x.c.r?'claim':'coin');
-  if(x.sh){sfx('evolve');vib(80)}
-  if([...$('ocards').children].every(e=>e.classList.contains('on'))){$('onext').style.display='block';$('ohint').textContent=OPEN.dust?`Doublons : +${OPEN.dust} poussière d'étoile`:''}
+  const el=$('ocards').querySelector(`.oc[data-k="${k}"]`);if(!el||el.classList.contains('on')||OPEN.busy)return Promise.resolve();
+  const x=OPEN.res[k];
+  const reveal=()=>{
+    el.classList.add('on');
+    let p=Promise.resolve();
+    if(x.c.r>=3){OPEN.busy=true;p=new Promise(r=>setTimeout(r,520)).then(()=>showcase(x)).then(()=>{OPEN.busy=false})}
+    else if(x.c.r===2){sfx('relic');vib(25);el.classList.add('burst')}else sfx(x.c.r?'claim':'coin');
+    if(x.sh){setTimeout(()=>{sfx('evolve');vib(80)},300);el.classList.add('burst','shb')}
+    return p.then(()=>{if([...$('ocards').children].every(e=>e.classList.contains('on'))){$('onext').style.display='block';$('ohint').textContent=OPEN.dust?`Doublons : +${OPEN.dust} poussière d'étoile`:''}});
+  };
+  if(x.c.r>=3){OPEN.busy=true;el.classList.add('charge');sfx('skill');vib(40);return new Promise(r=>setTimeout(r,x.c.r===4?1100:800)).then(()=>{el.classList.remove('charge');OPEN.busy=false;return reveal()})}
+  return reveal();
 }
+async function flipAll(){if(!OPEN||OPEN.all)return;OPEN.all=true;const n=OPEN.res.length;for(let k=0;k<n;k++){if(!OPEN)return;const el=$('ocards').querySelector(`.oc[data-k="${k}"]`);if(el&&!el.classList.contains('on')){await flipCard(k);await new Promise(r=>setTimeout(r,170))}}if(OPEN)OPEN.all=false}
 $('open').addEventListener('click',e=>{
   if(e.target.closest('#onext')){$('open').classList.remove('on');OPEN=null;full=true;bestT=0;return}
   if(e.target.closest('#opack')){packTear();return}
-  const oc=e.target.closest('.oc');if(oc)flipCard(+oc.dataset.k);
-  else if(OPEN&&OPEN.i>=0&&e.target.closest('#oall')){[...$('ocards').children].forEach((el,k)=>setTimeout(()=>flipCard(k),k*160))}
+  if(e.target.closest('#oshow'))return;
+  const oc=e.target.closest('.oc');if(oc&&!OPEN.all)flipCard(+oc.dataset.k);
+  else if(OPEN&&OPEN.i>=0&&e.target.closest('#oall'))flipAll();
 });
 function craftH(e){
   if(e.target.closest('[data-docraft]')){const id=e.target.closest('[data-docraft]').dataset.docraft,c=CBYID[id],cost=CRAFT[c.r];
-    if((S.dust||0)>=cost&&cCount(id)<16){S.dust-=cost;const isNew=!cCount(id);S.cards[id]=cCount(id)+1;setC.t=0;sfx('relic');vib(30);bestT=0;full=true;dirty=true;
+    if((S.dust||0)>=cost&&cCount(id)<16){S.dust-=cost;const isNew=!cCount(id);S.cards[id]=cCount(id)+1;setC.t=0;cbC.t=0;sfx('relic');vib(30);bestT=0;full=true;dirty=true;
       showModal(`<div class="cbig">${cardHTML(c,{big:1})}</div><h2>${isNew?'Carte fabriquée !':'Exemplaire ajouté !'}</h2><p>${c.n} · niveau ${cLvl(id)}/5</p><button class="big" data-close>Super</button>`)}}
 }
 $('mbox').addEventListener('click',e=>{if(e.target.closest('[data-docraft]'))craftH(e)});
@@ -3372,7 +3430,7 @@ function colHtml(){
   const own=CARDS.filter(c=>cCount(c.id)).length,pc=packCost();
   const pct=x=>Math.round(x*100);
   let h=`<div class="packs"><div class="pk3d"><div class="pkb"><span>Petit<br>Héros</span><small>Paquet de 5 cartes</small></div></div>
-    <div class="pkt"><b>${own} / ${CARDS.length} cartes</b><small>Bonus : or +${pct(cBonus('m'))} % · coups +${pct(cBonus('h'))} % · alliés +${pct(cBonus('a'))} % · défense +${pct(cBonus('w'))} % · boss +${pct(cBonus('r'))} % · tours +${pct(cBonus('v'))} % · recharge +${pct(cBonus('s'))} %${cBonus('x')?` · tout +${pct(cBonus('x'))} %`:''}</small>
+    <div class="pkt"><b>${own} / ${CARDS.length} cartes</b><small>Rareté : ${RARC.map((r,i)=>`${r.n.toLowerCase()} +${RMULT[i]} %`).join(' · ')} par niveau.<br>${legCount()?`Légendaires : +${legCount()} % critique. `:''}${mythAuto()?`Mythiques : ${mythAuto()} coups auto/s. `:''}Bonus : or +${pct(cBonus('m'))} % · coups +${pct(cBonus('h'))} % · alliés +${pct(cBonus('a'))} % · défense +${pct(cBonus('w'))} % · boss +${pct(cBonus('r'))} % · tours +${pct(cBonus('v'))} % · recharge +${pct(cBonus('s'))} %${cBonus('x')?` · tout +${pct(cBonus('x'))} %`:''}</small>
     <div class="pkbtn">${S.packs?`<button class="big" data-pk="free">Ouvrir (${S.packs} gratuit${S.packs>1?'s':''})</button>`:''}
     <button class="buy" data-pk="star" ${S.stars<20?'disabled':''}><small>Paquet</small><span>${STAR}20</span></button>
     <button class="buy" data-pk="gold" data-c="${pc}"><small>Paquet</small><span>${COIN}${fmt(pc)}</span></button></div>
@@ -3392,7 +3450,7 @@ $('panel').addEventListener('click',e=>{
     showModal(`<div class="cbig"><div class="card back big" style="box-shadow:0 0 0 3px ${RARC[c.r].c},0 3px 0 var(--ink)"><div class="cb"><span>?</span></div></div></div><h2>Carte inconnue</h2><p>${CATN[c.cat]} ${RARC[c.r].n.toLowerCase()}.<br>Tu peux la fabriquer avec de la poussière d'étoile.</p><button class="big" data-docraft="${c.id}" ${ok?'':'disabled'}>Fabriquer (${cost} poussière)</button><p class="note">Tu as ${fmt(S.dust||0)} poussière.</p><button class="big alt" data-close style="margin-top:8px">Fermer</button>`);return}
   if(b.dataset.cc){colCat=b.dataset.cc;bestT=0;sfx('ui');full=true;return}
   if(b.dataset.card){const c=CBYID[b.dataset.card],l=cLvl(c.id),n=cCount(c.id),nx=cNext(l);
-    showModal(`<div class="cbig">${cardHTML(c,{big:1})}</div><h2>${c.n}</h2><p>${CATN[c.cat]} ${RARC[c.r].n.toLowerCase()} · niveau ${l}/5<br>${n} exemplaire${n>1?'s':''}${nx?` · niveau suivant à ${nx}`:' · niveau maximum'}<br>Bonus : +${Math.round(l*(1+c.r*.5)*(shiny(c.id)?2:1))} % ${CATB[c.cat]}${shiny(c.id)?' (brillante : ×2)':''}</p>${l<5?`<button class="big" data-docraft="${c.id}" ${(S.dust||0)>=CRAFT[c.r]?'':'disabled'}>Ajouter un exemplaire (${CRAFT[c.r]} poussière)</button>`:''}<button class="big alt" data-close style="margin-top:8px">Fermer</button>`);return}
+    showModal(`<div class="cbig">${cardHTML(c,{big:1})}</div><h2>${c.n}</h2><p>${CATN[c.cat]} ${RARC[c.r].n.toLowerCase()} · niveau ${l}/5<br>${n} exemplaire${n>1?'s':''}${nx?` · niveau suivant à ${nx}`:' · niveau maximum'}<br>Bonus : +${l*cPer(c)} % ${CATB[c.cat]} (+${cPer(c)} % par niveau)${shiny(c.id)?' · brillante ×2':''}${cardPower(c,l)}</p>${l<5?`<button class="big" data-docraft="${c.id}" ${(S.dust||0)>=CRAFT[c.r]?'':'disabled'}>Ajouter un exemplaire (${CRAFT[c.r]} poussière)</button>`:''}<button class="big alt" data-close style="margin-top:8px">Fermer</button>`);return}
   const k=b.dataset.pk;
   if(k==='free'&&S.packs>0){S.packs--;openPack()}
   else if(k==='star'&&S.stars>=20){S.stars-=20;openPack()}
