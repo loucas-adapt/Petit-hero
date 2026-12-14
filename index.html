@@ -562,6 +562,7 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-webkit-details-marker{display:none}details.duelb[open] summary{margin-bottom:6px}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;background:#fff;color:#1f1f1f;border:2px solid var(--ink);border-radius:12px;font:700 15px "Baloo 2",sans-serif;box-shadow:0 3px 0 var(--ink)}.gbtn svg{width:22px;height:22px}
 .vglog{display:flex;flex-direction:column;gap:4px;margin:4px 0}.vglog small{text-align:center;font-weight:700;opacity:.75}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;margin-right:6px;vertical-align:-1px;animation:spn .7s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
 /* title screen */
 #title{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#ffffff55,#ffffff00 50%),#8fd3ff;overflow:hidden;cursor:pointer}
 #title.off{display:none}
@@ -594,6 +595,43 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
 .aura{animation:glow 2s ease-in-out infinite;transform-origin:60px 66px}
 .orb{animation:orbit 6s linear infinite;transform-origin:60px 62px}
 @media(min-width:560px){body{display:flex;align-items:center}#app{height:min(100dvh,920px);border-radius:20px;border:4px solid var(--ink);box-shadow:0 20px 60px #0008}}
+/* ---------- ordinateur et tablette en paysage : combat à gauche, menu à droite ---------- */
+@media(min-width:980px) and (min-height:560px){
+  body{justify-content:center}
+  #app{max-width:none;width:min(1360px,calc(100vw - 40px));height:min(calc(100dvh - 40px),920px);display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,36%);grid-template-rows:auto minmax(0,1fr) auto}
+  #top{grid-column:1/3}
+  #scene{grid-column:1;grid-row:2/4;flex:none;min-height:0;border-bottom:0;border-right:4px solid var(--ink)}
+  #panel{grid-column:2;grid-row:2;min-height:0}
+  #tabs{grid-column:2;grid-row:3}
+  #app.full #scene{grid-column:1/3;grid-row:2;border-right:0}
+  #app.full #tabs{grid-column:1/3}
+  #hero{left:10%;bottom:14%;width:30%;max-width:330px}
+  #mon{right:10%;bottom:13%;width:32%!important;max-width:360px!important}
+  #pets{width:45%;left:2%}
+  #mname{font-size:22px}
+  #skills{left:14px;bottom:14px;gap:10px}
+  #zbar{left:14px;right:14px}
+  #def{left:50%;right:auto;width:min(100%,620px);transform:translateX(-50%);box-shadow:0 0 0 100vmax #140b1ef2}
+  #vsheet{max-height:42%}
+  #modal .box{max-width:460px}
+  .cgrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(min-width:1400px) and (min-height:560px){.cgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+#gearbox,#duelbox{margin-bottom:16px}#duelbox .big{margin-top:2px}
+.ph h2{line-height:1.05}
+/* petits téléphones */
+@media(max-width:400px){
+  #minfo{width:60%;top:54px}#mname{font-size:14px;line-height:1.1}
+  #hint{display:none!important}
+  .pkt small{font-size:11px}
+}
+@media(max-width:370px){
+  #tabs button{font-size:9.5px}#tabs svg{width:20px;height:20px}
+  #top{gap:4px;padding:6px 6px 8px}
+  .cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dbtns .big{font-size:14px}
+}
+@media(max-height:640px) and (max-width:560px){#scene{flex-basis:44%;min-height:250px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="manifest" href="manifest.json">
@@ -3122,10 +3160,11 @@ async function onlUpload(force){
   if(!S.acct||WAR||(RS&&RS.war))return;if(!force&&Date.now()-ONL.lastUp<60000)return;ONL.lastUp=Date.now();
   try{await sbRpc('save_village',{p_id:S.acct.id,p_secret:S.acct.secret,p_village:myVillageObj(),p_power:Math.max(0,Math.round(duelPow()))})}catch(e){ONL.err=e.message}
 }
-async function onlRefresh(force){
-  if(ONL.busy&&!force)return;if(!force&&Date.now()-ONL.t<20000)return;ONL.t=Date.now();
+async function onlRefresh(force,manual){
+  if(ONL.busy&&!force)return;if(!force&&Date.now()-ONL.t<20000)return;if(ONL.loading)return;ONL.t=Date.now();ONL.loading=true;if($('vill').classList.contains('on'))vRender();
   try{const [pl,at]=await Promise.all([sbq('/rest/v1/public_players?select=id,name,power,updated_at&order=power.desc&limit=50'),sbq('/rest/v1/attacks?select=attacker,defender,stars,pct,created_at&order=created_at.desc&limit=300')]);ONL.players=pl;ONL.atk=at;ONL.err=null}
   catch(e){ONL.err=e.message}
+  ONL.loading=false;if(manual)vToast(ONL.err?'Connexion impossible':'Liste des joueurs à jour');
   if($('vill').classList.contains('on'))vRender();
 }
 const pName=id=>{const p=ONL.players&&ONL.players.find(x=>x.id===id);return p?p.name:'?'};
@@ -3151,7 +3190,7 @@ function onlHtml(){
   if(!S.acct)return `<div class="duelb"><b>Mode en ligne</b>${canGoogle()?`<div class="vglog">${googleBtn()}<small>ou crée un compte avec un simple pseudo :</small></div>`:''}<p class="note" style="margin:0">Crée ton compte (juste un pseudo) pour voir les villages de tes amis et les attaquer sans échanger de code.</p>
     <label>Ton pseudo <input id="pname" maxlength="16" value="${(S.pname||'').replace(/"/g,'')}" placeholder="2 à 16 lettres"></label><button class="big" data-oreg ${ONL.busy?'disabled':''}>Créer mon compte</button></div>`;
   const pl=(ONL.players||[]).filter(x=>x.id!==S.acct.id);
-  return `<div class="duelb"><div class="drow"><span>Connecté : <b>${S.acct.name.replace(/</g,'')}</b></span><button class="vb2" data-orefresh>Actualiser</button></div>
+  return `<div class="duelb"><div class="drow"><span>Connecté : <b>${S.acct.name.replace(/</g,'')}</b></span><button class="vb2" data-orefresh ${ONL.loading?'disabled':''}>${ONL.loading?'<span class="spin"></span>Actualisation…':'Actualiser'}</button></div>
     ${ONL.err?`<p class="note">Connexion impossible pour l'instant (${String(ONL.err).replace(/</g,'')}).</p>`:''}
     ${ONL.players===null?'<p class="note">Chargement des joueurs…</p>':pl.length?pl.map(p=>`<div class="wrow"><b>${p.name.replace(/</g,'')}</b><span>Puissance ${p.power}</span>${onlMatch(p.id)}<button class="claim" data-oatk="${p.id}">Attaquer</button></div>`).join(''):'<p class="note">Aucun autre joueur pour l\'instant : invite tes amis à créer leur compte !</p>'}
     ${(ONL.atk||[]).filter(a=>a.defender===S.acct.id).slice(0,3).map(a=>`<p class="note">${pName(a.attacker).replace(/</g,'')} t'a attaqué : ${a.stars}★ ${a.pct} %</p>`).join('')}</div>`;
@@ -3159,12 +3198,7 @@ function onlHtml(){
 function warHtml(){
   const list=Object.keys(S.war||{});
   if(!ONL.players&&!ONL.err)onlRefresh(true);
-  return `<div class="vs-h"><h3>Guerre entre amis</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div>${onlHtml()}<h4 style="margin:12px 0 6px">Sans compte : par code</h4>
-  <p class="note">1. Partage ton village à ton ami. 2. Colle son code et attaque son village : son village se défend tout seul. 3. Il t'attaque avec ton code. Renvoyez-vous vos codes : le jeu compare les étoiles et désigne le gagnant.</p>
-  <div class="duelb">${S.acct?'':''}
-  <div class="drow"><span>Ton armée : <b>${myArmy().tys.length} soldats</b></span><button class="vb2" data-wshare>Partager mon village</button></div>
-  <label>Code ou lien du village de ton ami <input id="wcode" placeholder="Colle le code ici" value="${(window.__wcode||'').replace(/"/g,'')}"></label><button class="big" data-wattack>Attaquer son village</button></div>
-  ${list.map(n=>{const w=S.war[n];return `<div class="wrow"><b>${n.replace(/</g,'')}</b><span>Toi : ${w.me?w.me.s+'★ '+w.me.p+' %':'pas encore attaqué'}</span><span>Lui : ${w.them?w.them.s+'★ '+w.them.p+' %':'en attente'}</span></div>${w.me&&w.them?warMatch(n):''}`}).join('')}`;
+  return `<div class="vs-h"><h3>Guerre entre amis</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div>${onlHtml()}${S.acct?`<p class="note">Ton armée : <b>${myArmy().tys.length} soldats</b> (caserne et maisons) · plus Lumi et tes sorts.</p>`:''}`;
 }
 async function warShare(){
   const t=warLink(),msg=`Attaque mon village dans Petit Héros ! ${/^https?:/.test(t)?t:'Code : '+t}`;
@@ -3400,7 +3434,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.vwallall!==undefined){const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall')),lo=Math.min(...ws.map(x=>x.l)),grp=ws.filter(x=>x.l===lo),c=bCost('wall',lo+1);let n=0;for(const x of grp){if(S.gold<c)break;S.gold-=c;x.sp=(x.sp||0)+c;x.l++;n++}if(n){sfx('build');vib(20);vToast(`${n} rempart${n>1?'s':''} passé${n>1?'s':''} au niveau ${lo+1}`)}}
   else if(b.dataset.glogin!==undefined){googleLogin();return}
   else if(b.dataset.oreg!==undefined){onlRegister($('pname')&&$('pname').value);return}
-  else if(b.dataset.orefresh!==undefined){onlRefresh(true);return}
+  else if(b.dataset.orefresh!==undefined){onlRefresh(true,true);return}
   else if(b.dataset.oatk){onlAttack(b.dataset.oatk);return}
   else if(b.id==='vwarb'){onlRefresh();vSheet=vSheet==='war'?'':'war';vSel=-1;vMode=null;sfx('ui')}
   else if(b.dataset.wshare!==undefined){warShare();return}
