@@ -1188,13 +1188,20 @@ function showWeak(){
 function hideWeak(){weak=null;$('weak').style.display='none'}
 
 /* ---------- combat ---------- */
-function floatText(txt,x,y,cls){
+let lastGoldF=null;
+function floatText(txt,x,y,cls,val){
+  /* gold won in quick succession is added up in one text instead of stacking */
+  if(val!==undefined&&lastGoldF&&performance.now()-lastGoldF.t<700&&lastGoldF.d.isConnected){const L=lastGoldF;L.v+=val;L.n++;L.t=performance.now();L.d.textContent='+'+fmt(L.v)+' or'+(L.n>1?' ×'+L.n:'');L.d.style.animation='none';void L.d.offsetWidth;L.d.style.animation='';clearTimeout(L.to);L.to=setTimeout(()=>L.d.remove(),820);return}
   const d=document.createElement('div');d.className='dmg '+(cls||'');d.textContent=txt;
-  d.style.left=x+'px';d.style.top=y+'px';fx.appendChild(d);setTimeout(()=>d.remove(),820);
+  d.style.left=x+'px';d.style.top=y+'px';fx.appendChild(d);const to=setTimeout(()=>d.remove(),820);
+  if(val!==undefined)lastGoldF={d,v:val,n:1,t:performance.now(),to};
 }
 function toast(txt,ic){
-  const d=document.createElement('div');d.className='toast';d.innerHTML=ic||'';d.append(txt);
-  $('toasts').appendChild(d);setTimeout(()=>d.remove(),2600);
+  /* the same kind of message (for example "+5 essence Feu") is added up in the toast already shown */
+  const m=/^\+(\d+) (.+)$/.exec(txt);
+  if(m)for(const o of $('toasts').children){if(o._k===m[2]){o._v+=+m[1];o.lastChild.textContent='+'+o._v+' '+m[2];clearTimeout(o._to);o._to=setTimeout(()=>o.remove(),2600);return}}
+  const d=document.createElement('div');d.className='toast';d.innerHTML=ic||'';d.append(txt);if(m){d._k=m[2];d._v=+m[1]}
+  $('toasts').appendChild(d);d._to=setTimeout(()=>d.remove(),2600);
   while($('toasts').children.length>3)$('toasts').firstChild.remove();
 }
 function monCenter(){const r=$('mon').getBoundingClientRect(),s=scene.getBoundingClientRect();return[r.left-s.left+r.width/2,r.top-s.top+r.height*0.4]}
@@ -1243,7 +1250,7 @@ function kill(){
   let g=goldOf(z)*goldMult()*(M.af==='giant'?3:1)*(M.rare?12:1);
   if(S.midas>0){g*=8;S.midas--}
   S.gold+=g;S.stats.earned+=g;S.stats.kills++;
-  const [x,y]=monCenter();floatText('+'+fmt(g)+' or',x,y-30,'gold');
+  const [x,y]=monCenter();floatText('+'+fmt(g)+' or',x,y-30,'gold',g);
   const sp=M.sp;
   if(!S.best[sp]){S.best[sp]=0;toast('Nouvelle espèce : '+SPEC[sp].n,'');bestT=0}
   S.best[sp]++;
@@ -4046,7 +4053,7 @@ function rollCard(minR){
 }
 const PITY=40;
 let OPEN=null;
-function openPack(minR){
+function rollPackRes(minR){
   const got=[];for(let i=0;i<5;i++)got.push(rollCard(i===4?Math.max(minR||0,got.some(c=>c.r>=1)?0:1):undefined));
   S.pity=(S.pity||0)+1;if(!got.some(c=>c.r>=3)&&S.pity>=PITY)got[4]=rollCard(3);if(got.some(c=>c.r>=3))S.pity=0;
   if(Math.random()<MYTHP)got[4]=pick(CARDS.filter(c=>c.r===4));
@@ -4057,9 +4064,13 @@ function openPack(minR){
     const sh=!shiny(c.id)&&Math.random()<.008;if(sh)S.shiny[c.id]=1;
     return {c,isNew,sh,up:cLvl(c.id)>before&&!isNew}});
   S.dust=(S.dust||0)+dust;setC.t=0;cbC.t=0;
-  S.stats.packs=(S.stats.packs||0)+1;save();
+  S.stats.packs=(S.stats.packs||0)+1;
+  return {res,dust,best:Math.max(...got.map(c=>c.r))};
+}
+function openPack(minR){
+  const {res,dust,best}=rollPackRes(minR);save();
   OPEN={res,i:-1,dust,busy:false};
-  $('open').classList.add('on');$('opack').classList.remove('torn');$('opack').dataset.best=Math.max(...got.map(c=>c.r));$('ocards').innerHTML='';$('onext').style.display='none';$('ohint').textContent='Touche le paquet pour l\'ouvrir';
+  $('open').classList.add('on');$('opack').classList.remove('torn');$('opack').dataset.best=best;$('ocards').innerHTML='';$('onext').style.display='none';$('ohint').textContent='Touche le paquet pour l\'ouvrir';
   sfx('chest');
 }
 function packTear(){
@@ -4125,7 +4136,7 @@ function colHtml(){
   const pct=x=>Math.round(x*100);
   let h=`<div class="packs"><div class="pk3d"><div class="pkb"><span>Petit<br>Héros</span><small>Paquet de 5 cartes</small></div></div>
     <div class="pkt"><b>${own} / ${CARDS.length} cartes</b><small>Rareté : ${RARC.map((r,i)=>`${r.n.toLowerCase()} +${RMULT[i]} %`).join(' · ')} par niveau.<br>${legCount()?`Légendaires : +${legCount()} % critique. `:''}${mythAuto()?`Mythiques : ${mythAuto()} coups auto/s. `:''}Bonus : or +${pct(cBonus('m'))} % · coups +${pct(cBonus('h'))} % · alliés +${pct(cBonus('a'))} % · défense +${pct(cBonus('w'))} % · boss +${pct(cBonus('r'))} % · tours +${pct(cBonus('v'))} % · recharge +${pct(cBonus('s'))} %${cBonus('x')?` · tout +${pct(cBonus('x'))} %`:''}</small>
-    <div class="pkbtn">${S.epacks?`<button class="big epic" data-pk="epic">Paquet épique (${S.epacks})</button>`:''}${S.packs?`<button class="big" data-pk="free">Ouvrir (${S.packs} gratuit${S.packs>1?'s':''})</button>`:''}
+    <div class="pkbtn">${S.epacks?`<button class="big epic" data-pk="epic">Paquet épique (${S.epacks})</button>`:''}${S.packs?`<button class="big" data-pk="free">Ouvrir (${S.packs} gratuit${S.packs>1?'s':''})</button>`:''}${S.packs>1?`<button class="big alt" data-pk="all">Tout ouvrir d'un coup</button>`:''}
     <button class="buy" data-pk="star" ${S.stars<20?'disabled':''}><small>Paquet</small><span>${STAR}20</span></button>
     <button class="buy" data-pk="gold" data-c="${pc}"><small>Paquet</small><span>${COIN}${fmt(pc)}</span></button></div>
     <small class="note">Chances par carte : rare 18 %, épique 4 %, légendaire 0,6 %. Mythique : 0,1 % par paquet (environ 1 sur 1000). Légendaire garantie dans ${PITY-(S.pity||0)} paquet${PITY-(S.pity||0)>1?'s':''}. Les boss, les missions et les défenses donnent parfois des paquets gratuits. Les doublons font monter les cartes de niveau et donnent de la poussière d'étoile.</small></div></div>
@@ -4150,10 +4161,20 @@ $('panel').addEventListener('click',e=>{
   const k=b.dataset.pk;
   if(k==='epic'&&S.epacks>0){S.epacks--;openPack(2)}
   else if(k==='free'&&S.packs>0){S.packs--;openPack()}
+  else if(k==='all'&&S.packs>1)openAllPacks();
   else if(k==='star'&&S.stars>=20){S.stars-=20;openPack()}
   else if(k==='gold'){const c=packCost();if(S.gold<c)return;S.gold-=c;openPack()}
   dirty=true;
 });
+/* opens every free pack at once and shows a summary instead of one animation per pack */
+function openAllPacks(){
+  const n=S.packs;S.packs=0;let dust=0,newC=[],ups=0,sh=0;const top=[];
+  for(let i=0;i<n;i++){const r=rollPackRes();dust+=r.dust;for(const x of r.res){if(x.isNew)newC.push(x.c);if(x.up)ups++;if(x.sh)sh++;if(x.c.r>=3)top.push(x.c)}}
+  save();sfx('chest');setTimeout(()=>sfx('claim'),250);vib([40,30,60]);full=true;
+  const show=[...new Map(newC.concat(top).sort((a,b)=>b.r-a.r).map(c=>[c.id,c])).values()].slice(0,12);
+  showModal(`<h2>${n} paquets ouverts</h2><p>${n*5} cartes : <b>${newC.length}</b> nouvelle${newC.length>1?'s':''}, <b>${ups}</b> montée${ups>1?'s':''} de niveau${sh?`, <b>${sh}</b> brillante${sh>1?'s':''}`:''}${top.length?`, <b>${top.length}</b> légendaire${top.length>1?'s':''} ou mieux`:''}.<br>+${fmt(dust)} poussière d'étoile.</p>
+    ${show.length?`<div class="cgrid" style="margin:10px 0">${show.map(c=>`<div>${cardHTML(c,{lvl:cLvl(c.id)})}</div>`).join('')}</div>`:''}<button class="big" data-close>Super !</button>`);
+}
 function givePack(why){S.packs=(S.packs||0)+1;toast(`Paquet de cartes gagné ${why} !`,'');sfx('chest')}
 
 /* ---------- audio unlock, sound button, title ---------- */
