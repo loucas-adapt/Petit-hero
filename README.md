@@ -9,6 +9,7 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 ## Version 1.2
 - Équipement visible sur le héros (onglet Héros) : arme, main gauche, armure (8 armures colorées avec cape et casque) et sort. On les gagne sur les boss, dans les défis et pendant les raids.
 - Nouveaux objets : 8 armes, 10 objets de main gauche, 6 sorts (Foudre, Blizzard, Appel aux armes, Bénédiction d'or, Lame spectrale, Potion de rage).
+- Sauvegarde : sauvegarde en ligne automatique avec le compte, code de récupération pour retrouver sa partie sur un autre téléphone, et sauvegarde par code sans compte (Réglages → Sauvegarde).
 - Mode en ligne (Supabase) : compte avec un simple pseudo, liste des joueurs, attaque directe de leurs villages sans code, notification quand on se fait attaquer.
 - Guerre de villages entre amis (village, bouton « Amis ») : partage le code de ton village, attaque celui de ton ami avec une armée qui dépend de ton village (chevaliers, barbares, voleuses, mages) ; son village se défend tout seul avec ses tours, ses remparts et son Lumi. Il t'attaque à son tour et le jeu compare les étoiles pour désigner le gagnant.
 

@@ -558,6 +558,8 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 #warui b{font-family:"Luckiest Guy";font-weight:400;font-size:20px;line-height:1}#warui small{font-size:10.5px;font-weight:800}
 #warui img,#warui svg{width:30px;height:30px;object-fit:contain}#warui .hwrap{display:block;width:32px;height:32px;overflow:hidden}#warui .hwrap img{width:32px;height:36px}
 #vill.raid #vbar{opacity:.5}
+.rcode{font:800 15px ui-monospace,monospace;letter-spacing:.04em;background:#24122e;color:#ffd23f;border-radius:9px;padding:8px;word-break:break-all;text-align:center;margin:6px 0}
+details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-webkit-details-marker{display:none}details.duelb[open] summary{margin-bottom:6px}
 /* title screen */
 #title{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#ffffff55,#ffffff00 50%),#8fd3ff;overflow:hidden;cursor:pointer}
 #title.off{display:none}
@@ -1783,9 +1785,46 @@ $('modal').addEventListener('click',e=>{
     const opt=S.opt;S=fresh();S.opt=opt;ensureVil();save();applyBiome();renderHero();renderPets();renderSkills();spawn();full=true;$('modal').classList.remove('on');resetArm=false;
   }
 });
+/* ---------- progress backup: online (account) and recovery code ---------- */
+let CS={t:0,busy:false,err:null,at:null};
+const saveBlob=()=>{const o=Object.assign({},S);delete o.acct;if(WAR)o.vil=WAR.saved;if(CH)Object.assign(o,{zone:CH.prev,auto:CH.prevAuto});return o};
+async function cloudBackup(force){
+  if(!S.acct||CS.busy)return;if(!force&&Date.now()-CS.t<120000)return;CS.t=Date.now();CS.busy=true;
+  try{await sbRpc('save_progress',{p_id:S.acct.id,p_secret:S.acct.secret,p_save:saveBlob()});CS.at=new Date();CS.err=null;S.acct.lastBackup=Date.now()}
+  catch(e){CS.err=e.message}finally{CS.busy=false}
+}
+async function cloudRestore(name,code){
+  name=(name||'').trim();code=(code||'').replace(/\s|-/g,'').trim();if(!name||!code){toast('Pseudo et code de récupération requis','');return}
+  try{const r=await sbRpc('load_progress',{p_name:name,p_secret:code});const row=Array.isArray(r)?r[0]:r;
+    if(!row||!row.id){toast('Pseudo ou code incorrect','');sfx('miss');return}
+    if(row.save&&row.save.v){loadFrom(row.save)}S.acct={id:row.id,secret:code,name,seen:new Date().toISOString()};S.pname=name;
+    ensureVil();gearInit();save();applyBiome();renderHero();renderPets();renderSkills();spawn();full=true;$('modal').classList.remove('on');
+    toast(row.save?'Partie récupérée !':'Compte reconnecté (aucune sauvegarde en ligne pour l\'instant)','');sfx('evolve')}
+  catch(e){toast(/function|does not exist|schema cache/i.test(e.message)?'La sauvegarde en ligne n\'est pas encore activée sur le serveur':'Connexion impossible : '+e.message,'');sfx('miss')}
+}
+const fmtCode=c=>(c||'').match(/.{1,6}/g).join('-');
+function exportCode(){return b64e(saveBlob())}
+function importCode(t){try{t=t.trim().replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const o=JSON.parse(decodeURIComponent(escape(atob(t))));if(!o||!o.v||!o.path)throw 0;const acct=S.acct;loadFrom(o);if(acct)S.acct=acct;ensureVil();gearInit();save();applyBiome();renderHero();renderPets();renderSkills();spawn();full=true;$('modal').classList.remove('on');toast('Sauvegarde importée !','');sfx('evolve')}catch(e){toast('Code de sauvegarde invalide','');sfx('miss')}}
+function saveHtml(){
+  const a=S.acct;
+  return `<h4>Sauvegarde</h4>${a?`<div class="duelb"><p style="margin:0"><b>Sauvegarde en ligne active</b> pour <b>${a.name.replace(/</g,'')}</b>.<br><small>Dernière : ${CS.at?CS.at.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):(a.lastBackup?new Date(a.lastBackup).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'pas encore')}${CS.err?' · erreur : '+String(CS.err).replace(/</g,''):''}</small></p>
+    <button class="big" data-cbk>Sauvegarder maintenant</button>
+    <p class="note" style="margin:0">Ton <b>code de récupération</b> (garde-le secret, il permet de récupérer ta partie sur un autre téléphone) :</p><div class="rcode">${fmtCode(a.secret)}</div><button class="vb2" data-ccopy>Copier le code</button></div>`
+  :`<div class="duelb"><p class="note" style="margin:0">Crée un compte (village, bouton « Amis ») pour activer la sauvegarde en ligne automatique.</p></div>`}
+  <details class="duelb"><summary><b>Récupérer ma partie sur ce téléphone</b></summary><label>Pseudo <input id="rname" maxlength="16"></label><label>Code de récupération <input id="rcode" placeholder="xxxxxx-xxxxxx-…"></label><button class="big alt" data-crest>Récupérer</button><p class="note" style="margin:0">Attention : remplace la partie de ce téléphone.</p></details>
+  <details class="duelb"><summary><b>Sauvegarde sans compte (code)</b></summary><button class="vb2" data-cexp>Copier ma sauvegarde</button><label>Coller une sauvegarde <input id="icode" placeholder="Colle le code ici"></label><button class="big alt" data-cimp>Importer</button></details>`;
+}
+$('mbox').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cbk!==undefined){b.disabled=true;await cloudBackup(true);toast(CS.err?'Sauvegarde impossible : '+CS.err:'Partie sauvegardée en ligne','');settings()}
+  if(b.dataset.ccopy!==undefined&&S.acct){try{await navigator.clipboard.writeText(fmtCode(S.acct.secret));toast('Code de récupération copié','')}catch(er){toast('Sélectionne le code pour le copier','')}}
+  if(b.dataset.crest!==undefined){if(confirm('Remplacer la partie de ce téléphone par la partie récupérée ?'))cloudRestore($('rname').value,$('rcode').value)}
+  if(b.dataset.cexp!==undefined){const c=exportCode();try{await navigator.clipboard.writeText(c);toast('Sauvegarde copiée : colle-la dans tes notes','')}catch(er){showModal(`<h2>Ta sauvegarde</h2><textarea class="dcodebox" readonly>${c}</textarea><button class="big" data-close>OK</button>`)}}
+  if(b.dataset.cimp!==undefined){if(confirm('Remplacer la partie de ce téléphone par cette sauvegarde ?'))importCode($('icode').value)}
+});
 function settings(){
   const t=(k,n)=>`<div class="opt">${n}<button class="tog ${S.opt[k]?'on':''}" data-opt="${k}">${S.opt[k]?'Oui':'Non'}</button></div>`;
   showModal(`<h2>Réglages</h2>${t('sfx','Effets sonores')}${t('mus','Musique')}${t('vib','Vibrations')}
+  ${saveHtml()}
   <h4>Crédits</h4><p class="note" style="margin-bottom:12px">Monstres, armes, reliques et icônes : <a href="https://game-icons.net">game-icons.net</a> (Lorc, Delapouite et contributeurs), licence <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Village, personnages et décors 3D : packs <a href="https://kaylousberg.com">KayKit</a> de Kay Lousberg (Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered, licence CC0) et kit 3D Platformer de <a href="https://kenney.nl">Kenney</a> (pièce, poussière, CC0). L'étoile et les boules de feu sont modélisées dans le jeu. Les décors de l'aventure sont rendus à partir de ces modèles, affichés avec three.js. Bruitages enregistrés : Starter Kits de <a href="https://github.com/KenneyNL">Kenney</a> (licence MIT). Les autres sons et la musique sont créés pour le jeu.</p>
   <button class="big alt" data-reset style="font-size:17px;margin-bottom:10px">Recommencer la partie</button>
   <button class="big" data-close>Fermer</button>`);
@@ -1838,7 +1877,7 @@ async function cloudSave(force){
   try{await cloud.set({json:JSON.stringify(S),savedAt:S.savedAt})}catch(e){cloudDirty=true}
   cloudBusy=false;
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){save();cloudSave(true)}else offline()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();cloudSave(true);try{cloudBackup(true)}catch(e){}}else offline()});
 function offline(){
   const secs=Math.min(6*3600,(Date.now()-S.savedAt)/1000);
   if(secs<30)return;
@@ -1870,7 +1909,7 @@ function loop(now){
       if(M&&!M.dead&&!weak&&t>nextWeak)showWeak();
     }
     if(t-vT>2000){vT=t;vTick();try{raidCheck()}catch(e){console.error(e)}
-      if(S.acct&&$('title').classList.contains('off')){onlUpload();if(Date.now()-ONL.t>60000)onlRefresh(true).then(()=>{if(!$('modal').classList.contains('on')&&!RS)onlNews()})}if($('vill').classList.contains('on')){vRender();raidBtn()}}
+      if(S.acct&&$('title').classList.contains('off')){onlUpload();cloudBackup();if(Date.now()-ONL.t>60000)onlRefresh(true).then(()=>{if(!$('modal').classList.contains('on')&&!RS)onlNews()})}if($('vill').classList.contains('on')){vRender();raidBtn()}}
     if(weak&&t>weak.until){hideWeak();nextWeak=t+(CH&&CH.c.weakOnly?rnd(300,700):rnd(2500,5500))}
     if(CH&&!CH.c.boss){CH.t-=raw;if(CH.t<=0)chEnd(false)}
     if(CH){const tl=Math.max(0,Math.ceil(CH.c.boss&&M?M.t:CH.t)),h=`<b>${CH.c.n}</b><span>${CH.kills} / ${CH.c.need}</span><span>${tl} s</span><button id="chquit">Abandonner</button>`;if($('chbar')._h!==h){$('chbar')._h=h;$('chbar').innerHTML=h}}
@@ -3033,7 +3072,7 @@ function myVillageObj(){const b=S.vil.b.filter(x=>x.t!=='tree'&&x.l>0).map(x=>[B
 async function onlRegister(name){
   name=(name||'').trim().slice(0,16);if(name.length<2){vToast('Pseudo trop court (2 lettres minimum)');return}
   const sec=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('');
-  try{ONL.busy=true;vRender();const id=await sbRpc('register_player',{p_name:name,p_secret:sec});S.acct={id,secret:sec,name,seen:new Date().toISOString()};S.pname=name;save();await onlUpload(true);vToast('Compte créé : bienvenue '+name+' !');sfx('evolve');await onlRefresh(true)}
+  try{ONL.busy=true;vRender();const id=await sbRpc('register_player',{p_name:name,p_secret:sec});S.acct={id,secret:sec,name,seen:new Date().toISOString()};S.pname=name;save();await onlUpload(true);cloudBackup(true);vToast('Compte créé : bienvenue '+name+' !');sfx('evolve');setTimeout(()=>showModal(`<h2>Compte créé !</h2><p>Ta partie est maintenant sauvegardée en ligne automatiquement.</p><p>Note ton <b>code de récupération</b> pour retrouver ta partie sur un autre téléphone (Réglages → Sauvegarde) :</p><div class="rcode">${fmtCode(sec)}</div><button class="vb2" data-ccopy>Copier le code</button><button class="big" data-close style="margin-top:10px">C'est noté</button>`),400);await onlRefresh(true)}
   catch(e){vToast(/duplicate|unique/i.test(e.message)?'Ce pseudo est déjà pris':'Connexion impossible : '+e.message);sfx('miss')}
   finally{ONL.busy=false;vRender()}
 }
