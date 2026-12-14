@@ -1054,7 +1054,7 @@ async function googleRegister(name){
 function googleBtn(){return S.google?`<div class="drow"><span>Google : <b>${String(S.google).replace(/</g,'')}</b></span><button class="vb2" data-glogout>Se déconnecter</button></div>`:`<button class="gbtn" data-glogin>Se connecter avec Google</button>`}
 $('mbox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.glogin!==undefined)googleLogin();if(b.dataset.glogout!==undefined)googleLogout();if(b.dataset.greg!==undefined)googleRegister($('gname').value)});
 /* ---------- gift codes: stored as SHA-256 hashes, each usable once per game ---------- */
-const GIFTS={'62ce002baee2f7a473bed255dfffa51d6c35157ba6acbef9f1b8ab47b739c6d5':{gold:1e11,n:'100 MD'}};
+const GIFTS={'62ce002baee2f7a473bed255dfffa51d6c35157ba6acbef9f1b8ab47b739c6d5':{gold:1e11,n:'100 MD'},'24e38fb53024fca67b0d0f354f53738d6018500d21de6b07d7567701f82d99d4':{packs:10,n:'10 paquets de cartes'}};
 function sha256hex(str){
   const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
   const b=Array.from(new TextEncoder().encode(str)),l=b.length*8;b.push(0x80);while(b.length%64!==56)b.push(0);for(let i=7;i>=0;i--)b.push(Math.floor(l/2**(i*8))&255);
@@ -1071,8 +1071,8 @@ async function redeemGift(code){
   let h;try{const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code));h=Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,'0')).join('')}catch(e){h=sha256hex(code)}
   const g=GIFTS[h];if(!g){toast('Code cadeau invalide','');sfx('miss');return}
   if(!S.gifts)S.gifts={};if(S.gifts[h]){toast('Code cadeau déjà utilisé','');sfx('miss');return}
-  S.gifts[h]=Date.now();S.gold+=g.gold;S.stats.earned+=g.gold;save();try{cloudBackup(true)}catch(e){}
-  sfx('evolve');vib([60,40,120]);$('modal').classList.remove('on');toast('Code cadeau : +'+g.n+' d\'or !','');full=true;dirty=true;
+  S.gifts[h]=Date.now();if(g.gold){S.gold+=g.gold;S.stats.earned+=g.gold}if(g.packs)S.packs=(S.packs||0)+g.packs;save();try{cloudBackup(true)}catch(e){}
+  sfx('evolve');vib([60,40,120]);$('modal').classList.remove('on');toast('Code cadeau : +'+g.n+(g.gold?' d\'or':'')+' !','');full=true;dirty=true;
 }
 function saveHtml(){
   const a=S.acct;
@@ -1480,6 +1480,16 @@ function bParts(b){
   return [];
 }
 let V3=null,v3p=null,vSel=-1,vMode=null,vSheet='';
+/* model files are fetched once and shared; on a first visit they are all requested together instead of one after the other */
+const MJ={};
+function mfetch(name){if(!MJ[name])MJ[name]=fetch('kk/'+name+'.json').then(r=>{if(!r.ok)throw new Error(name);return r.text()}).catch(e=>{delete MJ[name];throw e});return MJ[name]}
+async function prefetchModels(){
+  if(await cget('bg'))return;
+  const n=new Set(['ch_Knight','ch_Barbarian','ch_Mage','ch_Rogue','ch_RogueNH','ch_Skeleton_Minion','ch_Skeleton_Warrior','ch_Skeleton_Rogue','ch_Skeleton_Mage','hex_grass','cloud_big','cloud_small']);
+  Object.values(ICONDEF).forEach(v=>n.add(v[0]));Object.values(PROPDEF).forEach(v=>n.add(v));Object.values(WMOD).forEach(v=>n.add(v[0]));
+  BGDEF.forEach(d=>{d.pool.forEach(p=>n.add(p[0]));d.far.forEach(f=>n.add(f))});
+  for(const m of n)mfetch(m).catch(()=>{});
+}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src));document.head.appendChild(s)})}
 let G3=null,g3p=null;
 function three(){
@@ -1498,8 +1508,7 @@ function model(name){
   return G3.cache[name].then(s=>s.clone(true));
 }
 async function loadGLB(name){
-  if(!G3.json[name])G3.json[name]=fetch('kk/'+name+'.json').then(r=>{if(!r.ok)throw new Error(name);return r.text()});
-  const j=JSON.parse(await G3.json[name]);
+  const j=JSON.parse(await mfetch(name));
   const s64=atob(j.buffers[0].uri.split(',')[1]),bin=new Uint8Array(s64.length);for(let i=0;i<s64.length;i++)bin[i]=s64.charCodeAt(i);
   delete j.buffers[0].uri;
   const js=new TextEncoder().encode(JSON.stringify(j)),jl=Math.ceil(js.length/4)*4,bl=Math.ceil(bin.length/4)*4;
@@ -1529,7 +1538,8 @@ function idb(){return idbP||(idbP=new Promise(res=>{try{const q=indexedDB.open('
   q.onsuccess=()=>{const db=q.result;res(db);try{const c=db.transaction('bake','readwrite').objectStore('bake').openCursor();c.onsuccess=()=>{const k=c.result;if(!k)return;if(!String(k.key).startsWith(BAKEV))k.delete();k.continue()}}catch(e){}};
   q.onerror=()=>res(null)}catch(e){res(null)}}))}
 async function cget(k){const db=await idb();if(!db){firstBake=true;return null}return new Promise(r=>{try{const q=db.transaction('bake').objectStore('bake').get(BAKEV+k);q.onsuccess=()=>{if(!q.result)firstBake=true;r(q.result||null)};q.onerror=()=>r(null)}catch(e){r(null)}})}
-async function cset(k,v){try{const db=await idb();if(db)db.transaction('bake','readwrite').objectStore('bake').put(await v,BAKEV+k)}catch(e){}}
+/* the value is fully prepared before the transaction opens: a transaction left waiting closes by itself and the save was silently lost */
+async function cset(k,v){try{const val=await v,db=await idb();if(!db)return;const tx=db.transaction('bake','readwrite');tx.onabort=tx.onerror=()=>console.warn('cache',k,tx.error&&tx.error.name);tx.objectStore('bake').put(val,BAKEV+k)}catch(e){console.warn('cache',k,e&&e.name)}}
 const cv2b=cv=>new Promise(r=>cv.toBlob(b=>r(b),'image/png'));
 async function b2cv(b){const im=await createImageBitmap(b),c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);if(im.close)im.close();return c}
 const encS=async s=>({b:await cv2b(s.cv),fw:s.fw,fh:s.fh,n:s.n,thumb:s.thumb});
@@ -1716,7 +1726,7 @@ function bakeHeroThumbs(){
       R.render(sc,cam);HTH[id]=R.domElement.toDataURL('image/png');sc.remove(holder);
     }
     R.dispose();cset('hth',{...HTH})}
-    tstep('hth');$('tart').innerHTML=heroImg(curForm());full=true;bakeExtraThumbs();return HTH;
+    tstep('hth');$('tart').innerHTML=heroImg(curForm());full=true;bakeIcons().then(()=>bakeSprites()).then(()=>bakeBackdrops()).then(()=>bakeExtraThumbs());return HTH;
   })().catch(e=>{console.error(e);htP=null});
   return htP;
 }
@@ -1842,7 +1852,6 @@ function bakeExtraThumbs(){
       pc.position.set(c.x,c.y+sz*.15,c.z+sz*1.25);pc.lookAt(c);R.render(sc,pc);WTH[k]=R.domElement.toDataURL('image/png');sc.remove(g)}
     R.dispose();cset('xth',{c:{...CTH},w:{...WTH}})}
     tstep('xth');renderPets();full=true;if($('vill').classList.contains('on'))vSheetRender();
-    bakeIcons().then(()=>bakeSprites()).then(()=>bakeBackdrops());
   })().catch(e=>{console.error(e);xtP=null});
   return xtP;
 }
@@ -3539,7 +3548,7 @@ window.addEventListener('pageshow',()=>{if(ac&&ac.state!=='running')ac.resume().
 function sndIcon(){const on=S.opt.sfx||S.opt.mus;$('snd').classList.toggle('off',!on);
   $('snd').innerHTML=ICN.snd_on?img3(on?ICN.snd_on:ICN.snd_off,on?'':'grayscale(.6) brightness(.8)'):PH}
 $('snd').onclick=()=>{const on=!(S.opt.sfx||S.opt.mus);S.opt.sfx=on;S.opt.mus=on;unlockAudio();if(on)sfx('claim');sndIcon();dirty=true};
-$('tart').innerHTML=heroImg(curForm());bakeHero();bakeHeroThumbs();
+$('tart').innerHTML=heroImg(curForm());prefetchModels();bakeHero();bakeHeroThumbs();
 $('title').addEventListener('click',()=>{unlockAudio();sfx('evolve');$('title').classList.add('off');applyOpt();newsCheck();setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
 
 /* ---------- start ---------- */
