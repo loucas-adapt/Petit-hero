@@ -458,6 +458,10 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 .rstars{display:flex;justify-content:center;gap:6px;margin:4px 0 8px}.rs{font-size:40px;color:#cfc6b4;text-shadow:0 3px 0 var(--ink)}.rs.on{color:var(--gold)}
 #tabs button.alert{animation:wp .4s ease-in-out infinite alternate;color:#ff8a7e}
 #v3d.shake{animation:shake .35s}
+.cseg{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.cseg::-webkit-scrollbar{display:none}.cseg button{flex:none!important;white-space:nowrap}
+.card.r4{background:linear-gradient(135deg,#ff3df0,#7a5bff,#3dd8ff,#ffe23d,#ff3df0);background-size:300% 300%;animation:shn 2.2s linear infinite;box-shadow:0 3px 0 var(--ink),0 0 18px #ff3df0,0 0 30px #7a5bff}
+.xart{display:flex;width:100%;height:100%;align-items:center;justify-content:center}
+.oc .tagn.myth{background:linear-gradient(90deg,#ff3df0,#7a5bff,#3dd8ff);font-size:13px}
 /* title screen */
 #title{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#ffffff55,#ffffff00 50%),#8fd3ff;overflow:hidden;cursor:pointer}
 #title.off{display:none}
@@ -835,7 +839,7 @@ const RT=[
   {k:'frappe',n:'Bras des anciens',d:'+30 % de dégâts des coups par niveau',max:25,b:1},
   {k:'allies',n:'Esprits alliés',d:'+30 % de dégâts des alliés par niveau',max:25,b:1},
   {k:'vite',n:'Sablier béni',d:'+3 s contre les boss par niveau',max:5,b:3},
-  {k:'cartes',n:'Œil du collectionneur',d:'+5 % de chance de paquet sur les boss',max:5,b:3},
+  {k:'cartes',n:'Œil du collectionneur',d:'+3 % de chance de paquet sur les boss',max:5,b:3},
   {k:'depart',n:'Raccourci',d:'Recommence 5 zones plus loin par niveau',max:8,b:4}
 ];
 const REBZ=40;
@@ -865,7 +869,7 @@ const critC=()=>buff('lame')||buff('eclipse')?1:Math.min(.9,.05+.01*S.crit+P().c
 const critD=()=>5*P().critD;
 const goldMult=()=>soulMult()*(1+.3*rbT('or'))*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'));
 const comboCap=()=>Math.round(100*(P().combo-1)*(1+.1*rl('totem')));
-const cdMult=()=>P().cd*(1-.04*rl('cristal'));
+const cdMult=()=>P().cd*(1-.04*rl('cristal'))/(1+cBonus('s'));
 const bossTime=()=>30+P().bossTime+2*rl('sablier')+3*rbT('vite');
 const essMult=()=>P().ess*(1+.15*rl('corne'));
 const chestMult=()=>P().chest*(1+.1*rl('cle'));
@@ -1185,7 +1189,7 @@ function tap(ev){
     if(crit)S.stats.crits++;
     let d=tapDmg()*cm*(crit?critD():1)*(wk?2:1);
     if(M.af==='armor')d*=.4;
-    if(M.boss)d*=P().bossDmg*(buff('bouclier')?3:1);
+    if(M.boss)d*=P().bossDmg*(1+cBonus('r'))*(buff('bouclier')?3:1);
     if(buff('pluie')){const g=goldOf(S.zone)*goldMult()*.06;S.gold+=g;S.stats.earned+=g}
     if(i===0)sfx(wk?'weak':crit?'crit':'hit');
     hit(d,true,crit,wk);
@@ -1209,7 +1213,7 @@ function kill(){
     const amt=Math.max(1,Math.round((M.boss?2+Math.round(Math.random()):M.rare?2:1)*(M.boss||M.rare?essMult():1)));
     S.ess[el]+=amt;S.stats.essG+=amt;toast(`+${amt} essence ${EL[el].n}`,elIcon(el));
   }
-  if(M.boss){S.stats.bosses++;sfx('bosskill');vib(60);if(Math.random()<.35)giveRelic();if(Math.random()<.25+.05*rbT('cartes'))givePack('sur le boss')}
+  if(M.boss){S.stats.bosses++;sfx('bosskill');vib(60);if(Math.random()<.35)giveRelic();if(Math.random()<.06+.03*rbT('cartes'))givePack('sur le boss')}
   else sfx('coin');
   gainXp(xpOf(z)*(M.rare?5:1));
   if(M.boss||++S.kills>=KPZ){
@@ -1429,7 +1433,7 @@ $('panel').addEventListener('click',e=>{
   if(b.dataset.dbonus!==undefined&&dqBonusReady()){S.dly.bonus=true;S.stars+=5;givePack('pour tes quêtes du jour');full=true}
   if(b.dataset.claim){
     const i=+b.dataset.claim,m=S.missions[i];if(!m||!mdone(m))return;
-    S.stars+=m.stars;S.gold+=m.gold;S.mdone++;gainXp(m.xp);if(Math.random()<.2)givePack('grâce à la mission');
+    S.stars+=m.stars;S.gold+=m.gold;S.mdone++;gainXp(m.xp);if(Math.random()<.07)givePack('grâce à la mission');
     if(m.el){S.ess[m.el]+=m.en;S.stats.essG+=m.en}
     S.missions.splice(i,1);
     S.missions.push(newMission(S.missions.map(x=>x.k).concat(m.k)));
@@ -1678,7 +1682,7 @@ function loop(now){
   try{
     if(M&&!M.dead){
       let d=dps()*dt;
-      if(M.boss)d*=P().bossDmg*(buff('bouclier')?3:1);
+      if(M.boss)d*=P().bossDmg*(1+cBonus('r'))*(buff('bouclier')?3:1);
       if(buff('brasier'))d+=M.max*(M.boss?.015:.06)*dt;
       if(buff('renaissance'))d+=M.max*(M.boss?.01:.03)*dt;
       if(M.af==='regen')d-=M.max*.03*raw;
@@ -1769,7 +1773,7 @@ const fmtT=x=>{x=Math.max(0,Math.ceil(x));const h=Math.floor(x/3600),m=Math.floo
 const skipCost=b=>Math.max(1,Math.ceil((b.bt-Date.now())/300000));
 const mineRate=l=>l*goldOf(Math.max(1,S.maxZone))*goldMult()*.02*(1+.1*sumL('windmill'));
 const vWallMax=()=>100+25*hallL()+20*sumL('wall');
-const vSoldiers=()=>5+2*sumL('barracks')+sumL('home');
+const vSoldiers=()=>3+2*sumL('barracks')+sumL('home');
 const vForge=()=>1+.15*sumL('forge');
 /* hex grid (pointy-top, KayKit tile size) */
 const HS=1.1547,SQ3=Math.sqrt(3);let VR=4;
@@ -2399,7 +2403,7 @@ function raidStep(dt){
     const [bx,bz]=hx(x.q,x.r);let tg=null,td=Infinity;
     for(const e of R.en){if(!e.on||e.dead)continue;const d=Math.hypot(e.x-bx,e.z-bz);if(d<=T.rg*2&&d>=(T.min||0)*2&&d<td){td=d;tg=e}}
     if(!tg){x.cd=.2;continue}
-    x.cd=T.cd;const sh={x0:bx,z0:bz,tg,tx:tg.x,tz:tg.z,t:0,d:T.arc?.9:.35,dmg:T.dmg*1.5**(x.l-1),spl:T.spl*2,T};R.shots.push(sh);if(R.live)raidShotVis(sh,x);
+    x.cd=T.cd;const sh={x0:bx,z0:bz,tg,tx:tg.x,tz:tg.z,t:0,d:T.arc?.9:.35,dmg:T.dmg*1.5**(x.l-1)*(1+cBonus('v')),spl:T.spl*2,T};R.shots.push(sh);if(R.live)raidShotVis(sh,x);
   }
   for(const sh of R.shots){sh.t+=dt;if(!sh.tg.dead){sh.tx=sh.tg.x;sh.tz=sh.tg.z}
     if(sh.t>=sh.d&&!sh.done){sh.done=true;if(sh.spl){for(const e of R.en)if(e.on&&!e.dead&&Math.hypot(e.x-sh.tx,e.z-sh.tz)<=sh.spl)raidHitEnemy(e,sh.dmg)}else raidHitEnemy(sh.tg,sh.dmg);if(R.live)raidLandVis(sh)}}
@@ -2654,13 +2658,13 @@ const ETYPE={
   big:{hp:4.5,v:.7,pw:3,r:27},archer:{hp:1.8,v:1,pw:1,r:18},mini:{hp:.35,v:1.3,pw:1,r:12},flyer:{hp:.7,v:1.25,pw:1,r:16},healer:{hp:1.4,v:.9,pw:1,r:18}
 };
 const PERKS=[
-  {k:'rate',n:'Cadence',d:'+25 % de tirs',i:'lightning-helix',f:()=>{D.bR*=1.25}},
-  {k:'dmg',n:'Puissance',d:'+40 % de dégâts',i:'broadsword',f:()=>{D.bD*=1.4}},
+  {k:'rate',n:'Cadence',d:'+15 % de tirs',i:'lightning-helix',f:()=>{D.bR*=1.15}},
+  {k:'dmg',n:'Puissance',d:'+25 % de dégâts',i:'broadsword',f:()=>{D.bD*=1.25}},
   {k:'multi',n:'Tir multiple',d:'+1 projectile à chaque tir',i:'ninja-star',f:()=>{D.multi++}},
   {k:'pierce',n:'Perforation',d:'Les tirs traversent un monstre de plus',i:'crossbow',f:()=>{D.pierce++}},
   {k:'boom',n:'Balles explosives',d:'Chaque impact touche aussi les voisins',i:'burning-meteor',f:()=>{D.boom++}},
-  {k:'recruit',n:'Renforts',d:'+12 soldats tout de suite',i:'village',f:()=>{D.n+=12}},
-  {k:'shield',n:'Bouclier',d:'Les 12 prochaines pertes sont évitées',i:'templar-shield',f:()=>{D.shield+=12}},
+  {k:'recruit',n:'Renforts',d:'+6 soldats tout de suite',i:'village',f:()=>{D.n+=6}},
+  {k:'shield',n:'Bouclier',d:'Les 6 prochaines pertes sont évitées',i:'templar-shield',f:()=>{D.shield+=6}},
   {k:'frost',n:'Givre',d:'Les monstres avancent 20 % moins vite',i:'ice-bolt',f:()=>{D.slow=Math.min(.6,D.slow+.2)}},
   {k:'repair',n:'Réparation',d:'Le village récupère la moitié de sa vie',i:'stone-tower',f:()=>{D.wall=Math.min(D.wallMax,D.wall+D.wallMax*.5)}},
   {k:'ally',n:'Archer allié',d:'Un archer de plus au bord de la route',i:'bow-arrow',f:()=>{D.units.push({k:'archer',l:Math.max(1,hallL()),temp:1,cd:0});placeUnits()}},
@@ -2686,8 +2690,8 @@ const HSK={
 };
 const heroSk=()=>HSK[S.path[2]]||HSK.base;
 function genGate(){
-  const L=D.L,good=()=>Math.random()<.18?{op:'×',v:2}:{op:'+',v:2+Math.floor(Math.random()*(2+L*.5))},bad=()=>Math.random()<.2?{op:'÷',v:2}:{op:'−',v:3+Math.floor(Math.random()*(3+L*.8))};
-  const pair=Math.random()<.2?[good(),good()]:[good(),bad()];
+  const L=D.L,good=()=>Math.random()<.07?{op:'×',v:2}:{op:'+',v:1+Math.floor(Math.random()*(2+L*.35))},bad=()=>Math.random()<.25?{op:'÷',v:2}:{op:'−',v:3+Math.floor(Math.random()*(3+L*.8))};
+  const pair=Math.random()<.07?[good(),good()]:[good(),bad()];
   if(Math.random()<.5)pair.reverse();
   return{y:-50,s:pair};
 }
@@ -2710,7 +2714,7 @@ async function startDef(){
 function startDefRun(){
   const L=S.def.lvl,bi=Math.floor((L-1)/3)%BIOMES.length,b=BIOMES[bi];
   D={L,bi,b,t:0,n:vSoldiers(),u:0,wall:vWallMax(),en:[],gates:[],crates:[],barrels:[],spikes:[],cages:[],shots:[],bul:[],proj:[],fx:[],txt:[],ev:[],
-    bD:1,bR:1,multi:0,pierce:0,boom:0,shield:0,slow:0,acc:0,boss:null,over:false,paused:false,loot:[],perks:[],kills:0,scroll:0,eh:3.8*1.32**(L-1),
+    bD:1,bR:1,multi:0,pierce:0,boom:0,shield:0,slow:0,acc:0,boss:null,over:false,paused:false,loot:[],perks:[],kills:0,scroll:0,eh:4.6*1.32**(L-1),
     units:[],traps:levels('trap').slice(0,4),hcd:1,hcdT:0,frz:0,mod:null,banner:2.6};
   D.wallMax=D.wall;
   levels('archer').slice(0,4).forEach(l=>D.units.push({k:'archer',l,cd:Math.random()}));
@@ -2747,7 +2751,7 @@ function dPuff(x,y,c,n=6,sp=1){for(let i=0;i<n;i++)D.fx.push({x,y,vx:rnd(-90,90)
 function lose(n){const a=Math.min(D.shield,n);D.shield-=a;n-=a;if(a)dTxt('Bouclier !',sx(D.u,D.ay),D.ay-80,'#7cc8ff',16);D.n=Math.max(0,D.n-n);return n}
 function spawnEnemy(sp,u,y,type,hpm=1){
   const T=ETYPE[type],hp=D.eh*T.hp*hpm;
-  const e={sp,u:Math.max(-.92,Math.min(.92,u)),y,type,hp,max:hp,pw:T.pw,r:T.r,v:(62+D.L*1.6)*T.v*rnd(.92,1.08),col:SPEC[sp].col,sh:T.sh?D.eh*T.sh:0,ph:Math.random()*6};
+  const e={sp,u:Math.max(-.92,Math.min(.92,u)),y,type,hp,max:hp,pw:T.pw,r:T.r,v:(66+D.L*2)*T.v*rnd(.92,1.08),col:SPEC[sp].col,sh:T.sh?D.eh*T.sh:0,ph:Math.random()*6};
   e.u0=e.u;e.shMax=e.sh;D.en.push(e);return e;
 }
 function pickType(){
@@ -2758,7 +2762,7 @@ function pickType(){
 function dEvent(e){
   const L=D.L,b=D.b;
   if(e.k==='grp'){
-    const k=Math.min(16,4+Math.floor(L*.7)+Math.floor(Math.random()*3)),cu=rnd(-.6,.6),sps=[pick(b.mons),pick(b.mons)];
+    const k=Math.min(18,5+Math.floor(L*.9)+Math.floor(Math.random()*3)),cu=rnd(-.6,.6),sps=[pick(b.mons),pick(b.mons)];
     for(let i=0;i<k;i++)spawnEnemy(pick(sps),cu+rnd(-.3,.3),-20-rnd(0,80),pickType());
   }
   if(e.k==='gate')D.gates.push(genGate());
@@ -2769,11 +2773,12 @@ function dEvent(e){
   if(e.k==='archer'&&D.en.filter(x=>x.type==='archer').length<2){const a=spawnEnemy(pick(b.mons),rnd(-.7,.7),-30,'archer');a.cd=1.5}
   if(e.k==='boss'){const sp=b.boss[D.L%2],hp=D.eh*80;D.boss={sp,u:0,y:-90,type:'boss',hp,max:hp,pw:999,r:56,v:24+D.L*.5,col:SPEC[sp].col,sh:0,phase:0};D.en.push(D.boss);sfx('boss');vib(40);dTxt('BOSS !',D.W/2,D.H*.35,'#ff4d6d',40)}
 }
-const dPow=()=>vForge()*(1+.3*stage())*(1+.02*(S.lvl-1))*D.bD;
-const dpsTotal=()=>{const w=eqW();return wDmg(w)*w.rate*(D.n+3)*dPow()};
+const dPow=()=>(1+cBonus('w'))*vForge()*(1+.3*stage())*(1+.02*(S.lvl-1))*D.bD;
+const DEFK=.55;
+const dpsTotal=()=>{const w=eqW();return wDmg(w)*w.rate*(D.n+3)*dPow()*DEFK};
 function fire(){
   const w=eqW(),m=Math.min(D.n,40);
-  const vd=wDmg(w)*(D.n+3)/(m+1)*dPow();
+  const vd=wDmg(w)*(D.n+3)*dPow()*DEFK/(1+m*.3);
   const lead=Math.random()<1/(m+1);
   let ox=0,oy=0;
   if(!lead&&m){const i=Math.floor(Math.random()*m),r=7*Math.sqrt(i+1);ox=r*Math.cos(i*2.4);oy=8+r*.55*Math.sin(i*2.4)}
@@ -2834,7 +2839,7 @@ function dUpdate(dt){
   D.t+=dt;D.scroll=(D.scroll+90*dt)%40;if(D.banner>0)D.banner-=dt;
   while(D.ev.length&&D.ev[0].t<=D.t)dEvent(D.ev.shift());
   const w=eqW(),slow=1-D.slow;
-  D.acc+=dt*w.rate*(Math.min(D.n,40)+1)*D.bR*(D.t<D.frz?2:1);
+  D.acc+=dt*w.rate*(1+Math.min(D.n,40)*.3)*D.bR*(D.t<D.frz?2:1);
   let guard=0;while(D.acc>=1&&guard++<60){D.acc--;fire()}
   if(D.acc>60)D.acc=0;
   for(const u of D.units){u.cd-=dt;if(u.cd<=0){const rate=u.k==='archer'?1.2:u.k==='mage'?.6:.28;u.cd=unitFire(u)?1/rate:.3}}
@@ -3055,7 +3060,7 @@ function endDef(win){
   const g=Math.ceil(base*(12+L*2)*(win?1:.25)*(D.we?2:1));
   S.gold+=g;S.stats.earned+=g;
   let stars=0,ess=0;const el=D.b.el;
-  if(win){stars=1+(L>S.def.cleared?1:0);ess=2+Math.floor(L/5);S.stars+=stars;S.ess[el]+=ess;S.stats.essG+=ess;S.def.cleared=Math.max(S.def.cleared,L);S.def.lvl++;S.packs=(S.packs||0)+1;S.def.wins++;S.stats.defwins++;if(D.we){stars++;ess*=2;S.stars++;S.ess[el]+=ess/2;S.packs++}}
+  if(win){stars=1+(L>S.def.cleared?1:0);ess=2+Math.floor(L/5);S.stars+=stars;S.ess[el]+=ess;S.stats.essG+=ess;S.def.cleared=Math.max(S.def.cleared,L);S.def.lvl++;if(Math.random()<.35)S.packs=(S.packs||0)+1;S.def.wins++;S.stats.defwins++;if(D.we){stars++;ess*=2;S.stars++;S.ess[el]+=ess/2;S.packs++}}
   sfx(win?'evolve':'fail');
   $('perks').classList.remove('on');
   const loot=D.loot.map(l=>`<div class="lootr">${weaponImg(l.w)}<span style="color:${RAR[l.w.r].c}">${l.msg}</span></div>`).join('');
@@ -3068,32 +3073,45 @@ function endDef(win){
 }
 
 /* ---------- card collection & pack opening ---------- */
-const RARC=[{n:'Commune',c:'#8a96a3',bg:'#e9ecef'},{n:'Rare',c:'#2f86ff',bg:'#dbeaff'},{n:'Épique',c:'#9b5bff',bg:'#efe2ff'},{n:'Légendaire',c:'#ff9f1c',bg:'#fff0d4'}];
+const RARC=[{n:'Commune',c:'#8a96a3',bg:'#e9ecef'},{n:'Rare',c:'#2f86ff',bg:'#dbeaff'},{n:'Épique',c:'#9b5bff',bg:'#efe2ff'},{n:'Légendaire',c:'#ff9f1c',bg:'#fff0d4'},{n:'Mythique',c:'#ff3df0',bg:'#ffe0fb'}];
 const CARDS=[];
 BIOMES.forEach((b,bi)=>b.mons.concat(b.boss).forEach((sp,i)=>CARDS.push({id:'m_'+sp,cat:'m',sp,r:i>=8?(bi>=4?3:2):i>=4?1:0,n:SPEC[sp].n,bi})));
 Object.keys(FORMS).forEach(f=>{const st=(()=>{let n=0,x=FORMS[f];while(x.from){n++;x=FORMS[x.from]}return n})();CARDS.push({id:'h_'+f,cat:'h',f,r:st<=1?0:st-1,n:FORMS[f].n})});
 COMPS.forEach((c,i)=>CARDS.push({id:'a_'+i,cat:'a',i,r:[0,0,0,1,1,1,2,2,3,3][i],n:c.n}));
+WEAP.forEach(w=>CARDS.push({id:'w_'+w.k,cat:'w',k:w.k,r:w.r,n:(WMOD[w.k]&&WMOD[w.k][1])||w.n}));
+RELICS.forEach((r,i)=>CARDS.push({id:'r_'+r.k,cat:'r',k:r.k,r:i<3?0:i<6?1:i<8?2:3,n:r.n}));
+BKEYS.filter(t=>t!=='tree').forEach(t=>{const u=t==='hall'?7:bUnlock(t);CARDS.push({id:'v_'+t,cat:'v',k:t,r:u<=1?0:u<=3?1:u<=5?2:3,n:BLD[t].n})});
+Object.keys(SKILLS).forEach(k=>{const f=Object.keys(FORMS).find(x=>FORMS[x].sk===k);let st=0,x=FORMS[f];while(x&&x.from){st++;x=FORMS[x.from]}CARDS.push({id:'s_'+k,cat:'s',k,r:Math.max(0,Math.min(3,st-1)),n:SKILLS[k].n})});
+[['x_lumi','Lumi l\'Éternel','h_champion','sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.15)'],['x_liche','Roi-Liche du Néant','m_'+BIOMES[6].boss[1],'hue-rotate(160deg) saturate(3) brightness(1.1)'],
+ ['x_dragon','Dragon des origines','a_9','sepia(1) saturate(5) hue-rotate(-40deg)'],['x_phenix','Phénix stellaire','h_phenix','hue-rotate(200deg) saturate(2.5) brightness(1.2)'],
+ ['x_zeus','Foudre de Zeus','w_zeus','saturate(3) brightness(1.3) drop-shadow(0 0 6px #fff)'],['x_ombre','Ombre primordiale','h_ombre','invert(1) hue-rotate(180deg) saturate(2)']
+].forEach(([id,n,ref,f])=>CARDS.push({id,cat:'x',r:4,n,ref,f}));
 const CBYID={};CARDS.forEach(c=>CBYID[c.id]=c);
-const CATN={m:'Monstre',h:'Héros',a:'Allié'},CATB={m:"d'or",h:'de coups',a:'compagnons'};
+const CATN={m:'Monstre',h:'Héros',a:'Allié',w:'Arme',r:'Relique',v:'Bâtiment',s:'Capacité',x:'Mythique'},CATB={m:"d'or",h:'de coups',a:'compagnons',w:'de dégâts en défense',r:'contre les boss',v:'aux tours du village',s:'de vitesse de recharge',x:'à tous les dégâts'};
 const cCount=id=>(S.cards&&S.cards[id])||0;
 const cLvl=id=>{const n=cCount(id);return n>=16?5:n>=8?4:n>=4?3:n>=2?2:n>=1?1:0};
 const cNext=l=>[1,2,4,8,16][l]||0;
 const shiny=id=>!!(S.shiny&&S.shiny[id]);
 const cBonus=cat=>CARDS.reduce((a,c)=>a+(c.cat===cat?cLvl(c.id)*(1+c.r*.5)*(shiny(c.id)?2:1):0),0)*.01;
-const DUSTV=[1,2,5,12],CRAFT=[20,50,150,400];
+const DUSTV=[1,2,6,20,60],CRAFT=[25,80,300,1200,99999];
 function SETS(){return BIOMES.map((b,bi)=>({k:'b'+bi,n:b.n,ids:CARDS.filter(c=>c.cat==='m'&&c.bi===bi).map(c=>c.id),cat:'m'}))
-  .concat([{k:'h',n:'Toutes les formes du héros',ids:CARDS.filter(c=>c.cat==='h').map(c=>c.id),cat:'h'},{k:'a',n:'Tous les alliés',ids:CARDS.filter(c=>c.cat==='a').map(c=>c.id),cat:'a'}])}
+  .concat([['h','Toutes les formes du héros'],['a','Tous les alliés'],['w','L\'armurerie complète'],['r','Toutes les reliques'],['v','Le village entier'],['s','Toutes les capacités'],['x','Les six mythes']].map(([k,n])=>({k,n,ids:CARDS.filter(c=>c.cat===k).map(c=>c.id),cat:k})))}
 let setC={t:0,v:1};
 const setsDone=()=>SETS().filter(st=>st.ids.every(id=>cCount(id))).length;
-const setMult=()=>{const now=Date.now();if(now-setC.t>3000){setC={t:now,v:1+.1*setsDone()}}return setC.v};
+const setMult=()=>{const now=Date.now();if(now-setC.t>3000){setC={t:now,v:(1+.1*setsDone())*(1+cBonus('x'))}}return setC.v};
 function cardArt(c){
+  if(c.cat==='x'){const b=CBYID[c.ref];return `<span class="xart" style="filter:${c.f}">${b?cardArt(b):''}</span>`}
+  if(c.cat==='w'){const w=WEAP.find(x=>x.k===c.k);return WTH[c.k]?`<img src="${WTH[c.k]}" alt="" style="filter:${(WMOD[c.k]&&WMOD[c.k][2])||'none'}">`:icon(w.i,w.col)}
+  if(c.cat==='r'){const r=RELICS.find(x=>x.k===c.k);return i3('rl_'+c.k,icon(r.i,'#ffd23f'))}
+  if(c.cat==='v')return V3&&V3.thumbs&&V3.thumbs[c.k]?`<img src="${V3.thumbs[c.k]}" alt="">`:icon(BLD[c.k].i,'#ffc93c');
+  if(c.cat==='s')return i3('sk_'+c.k,icon(SKILLS[c.k].i,'#fff'));
   if(c.cat==='h')return HTH[c.f]?`<img src="${HTH[c.f]}" alt="" style="filter:${heroFilter(c.f)}">`:heroSVG(c.f,COLORS[S.color].c);
   if(c.cat==='a')return CTH[c.i]?`<img src="${CTH[c.i]}" alt="" style="filter:${CMOD[c.i].f||'none'}">`:compSVG(c.i);
   const sp=SPEC[c.sp],s2=SPR&&SPR['ad_'+sp.sk];
   return s2&&s2.thumb?`<img src="${s2.thumb}" alt="" style="filter:${sp.tint==='none'?'':sp.tint}${sp.boss?' drop-shadow(0 0 8px #ff4d6d)':''}">`:monSVG(c.sp,sp.col,{boss:sp.boss});
 }
 function cardHTML(c,opt={}){
-  const l=opt.lvl!==undefined?opt.lvl:cLvl(c.id),R2=RARC[c.r],bg=c.cat==='m'?BIOMES[c.bi].sky:c.cat==='h'?'#bfe8ff':'#ffe9c2';
+  const l=opt.lvl!==undefined?opt.lvl:cLvl(c.id),R2=RARC[c.r],bg={m:c.bi!==undefined?BIOMES[c.bi].sky:'#ddd',h:'#bfe8ff',a:'#ffe9c2',w:'#e3e8ef',r:'#fff0c2',v:'#d6f0c8',s:'#ffd9e8',x:'#ffd6fb'}[c.cat];
   if(!l&&!opt.show)return `<div class="card back" data-craft="${c.id}"><div class="cb"><span>?</span></div></div>`;
   const sh=opt.shiny!==undefined?opt.shiny:shiny(c.id);
   return `<div class="card r${c.r} ${opt.big?'big':''} ${sh?'shiny':''}" style="--rc:${R2.c}" data-card="${c.id}">
@@ -3101,19 +3119,23 @@ function cardHTML(c,opt={}){
     <div class="cf"><span>${CATN[c.cat]}</span><span>${R2.n}</span></div>
     <div class="cl">${'★'.repeat(Math.max(1,l))}${'☆'.repeat(5-Math.max(1,l))}</div>${opt.lvl===undefined&&!opt.big&&l&&l<5?`<div class="cpb"><i style="width:${Math.round(100*(cCount(c.id)-[0,1,2,4,8][l])/(cNext(l)-[0,1,2,4,8][l]))}%"></i></div>`:''}${c.r>=2?'<i class="foil"></i>':''}</div>`;
 }
-function packCost(){return Math.ceil(goldOf(Math.max(1,S.maxZone))*goldMult()*60)}
+function packCost(){return Math.ceil(goldOf(Math.max(1,S.maxZone))*goldMult()*250)}
+/* drop rates per card: mythic 0.15 %, legendary 0.6 %, epic 4 %, rare 18 %, common the rest */
 function rollCard(minR){
-  const x=Math.random();let r=x<.03?3:x<.15?2:x<.45?1:0;if(minR!==undefined)r=Math.max(r,minR);
+  if(Math.random()<.0015)return pick(CARDS.filter(c=>c.r===4));
+  const x=Math.random();let r=x<.006?3:x<.046?2:x<.226?1:0;if(minR!==undefined)r=Math.max(r,minR);
   return pick(CARDS.filter(c=>c.r===r));
 }
+const PITY=40;
 let OPEN=null;
 function openPack(){
   const got=[];for(let i=0;i<5;i++)got.push(rollCard(i===4&&!got.some(c=>c.r>=1)?1:undefined));
+  S.pity=(S.pity||0)+1;if(!got.some(c=>c.r>=3)&&S.pity>=PITY)got[4]=rollCard(3);if(got.some(c=>c.r>=3))S.pity=0;
   got.sort((a,b)=>a.r-b.r);
   if(!S.shiny)S.shiny={};let dust=0;
   const res=got.map(c=>{const before=cLvl(c.id),isNew=!cCount(c.id),mx=cCount(c.id)>=16;S.cards[c.id]=cCount(c.id)+1;
     if(!isNew){const d=DUSTV[c.r]*(mx?5:1);dust+=d}
-    const sh=!shiny(c.id)&&Math.random()<.025;if(sh)S.shiny[c.id]=1;
+    const sh=!shiny(c.id)&&Math.random()<.008;if(sh)S.shiny[c.id]=1;
     return {c,isNew,sh,up:cLvl(c.id)>before&&!isNew}});
   S.dust=(S.dust||0)+dust;setC.t=0;
   S.stats.packs=(S.stats.packs||0)+1;save();
@@ -3123,12 +3145,13 @@ function openPack(){
 }
 function packTear(){
   if(!OPEN||OPEN.i>=0)return;OPEN.i=0;$('opack').classList.add('torn');sfx('boom');vib(30);$('ohint').textContent='Touche les cartes pour les retourner';
-  $('ocards').innerHTML=OPEN.res.map((x,k)=>`<div class="oc" data-k="${k}" style="--d:${k*.08}s"><div class="flip"><div class="fb"><div class="card back"><div class="cb"><span>?</span></div></div></div><div class="ff">${cardHTML(x.c,{show:1,lvl:cLvl(x.c.id),shiny:x.sh})}${x.sh?'<b class="tagn sh">Brillante !</b>':x.isNew?'<b class="tagn">Nouvelle !</b>':x.up?'<b class="tagn up">Niveau +1</b>':''}</div></div></div>`).join('');
+  $('ocards').innerHTML=OPEN.res.map((x,k)=>`<div class="oc" data-k="${k}" style="--d:${k*.08}s"><div class="flip"><div class="fb"><div class="card back"><div class="cb"><span>?</span></div></div></div><div class="ff">${cardHTML(x.c,{show:1,lvl:cLvl(x.c.id),shiny:x.sh})}${x.c.r===4?'<b class="tagn myth">Mythique !</b>':x.sh?'<b class="tagn sh">Brillante !</b>':x.isNew?'<b class="tagn">Nouvelle !</b>':x.up?'<b class="tagn up">Niveau +1</b>':''}</div></div></div>`).join('');
 }
 function flipCard(k){
   const el=$('ocards').querySelector(`.oc[data-k="${k}"]`);if(!el||el.classList.contains('on'))return;
   el.classList.add('on');const x=OPEN.res[k];
-  if(x.c.r===3){sfx('evolve');vib(60);const f=$('oflash');f.style.opacity=.9;setTimeout(()=>f.style.opacity=0,60)}else if(x.c.r===2){sfx('relic');vib(25)}else sfx(x.c.r?'claim':'coin');
+  if(x.c.r===4){sfx('evolve');setTimeout(()=>sfx('relic'),200);vib(120);const f=$('oflash');f.style.background='#ff9ff3';f.style.opacity=1;setTimeout(()=>{f.style.opacity=0;f.style.background=''},120)}
+  else if(x.c.r===3){sfx('evolve');vib(60);const f=$('oflash');f.style.opacity=.9;setTimeout(()=>f.style.opacity=0,60)}else if(x.c.r===2){sfx('relic');vib(25)}else sfx(x.c.r?'claim':'coin');
   if(x.sh){sfx('evolve');vib(80)}
   if([...$('ocards').children].every(e=>e.classList.contains('on'))){$('onext').style.display='block';$('ohint').textContent=OPEN.dust?`Doublons : +${OPEN.dust} poussière d'étoile`:''}
 }
@@ -3150,13 +3173,13 @@ function colHtml(){
   const own=CARDS.filter(c=>cCount(c.id)).length,pc=packCost();
   const pct=x=>Math.round(x*100);
   let h=`<div class="packs"><div class="pk3d"><div class="pkb"><span>Petit<br>Héros</span><small>Paquet de 5 cartes</small></div></div>
-    <div class="pkt"><b>${own} / ${CARDS.length} cartes</b><small>Bonus : or +${pct(cBonus('m'))} % · coups +${pct(cBonus('h'))} % · compagnons +${pct(cBonus('a'))} %</small>
+    <div class="pkt"><b>${own} / ${CARDS.length} cartes</b><small>Bonus : or +${pct(cBonus('m'))} % · coups +${pct(cBonus('h'))} % · alliés +${pct(cBonus('a'))} % · défense +${pct(cBonus('w'))} % · boss +${pct(cBonus('r'))} % · tours +${pct(cBonus('v'))} % · recharge +${pct(cBonus('s'))} %${cBonus('x')?` · tout +${pct(cBonus('x'))} %`:''}</small>
     <div class="pkbtn">${S.packs?`<button class="big" data-pk="free">Ouvrir (${S.packs} gratuit${S.packs>1?'s':''})</button>`:''}
-    <button class="buy" data-pk="star" ${S.stars<5?'disabled':''}><small>Paquet</small><span>${STAR}5</span></button>
+    <button class="buy" data-pk="star" ${S.stars<20?'disabled':''}><small>Paquet</small><span>${STAR}20</span></button>
     <button class="buy" data-pk="gold" data-c="${pc}"><small>Paquet</small><span>${COIN}${fmt(pc)}</span></button></div>
-    <small class="note">Les boss, les missions et les défenses donnent parfois des paquets gratuits. Les doublons font monter les cartes de niveau et donnent de la poussière d'étoile.</small></div></div>
+    <small class="note">Légendaire garantie dans ${PITY-(S.pity||0)} paquet${PITY-(S.pity||0)>1?'s':''}. Les boss, les missions et les défenses donnent parfois des paquets gratuits. Les doublons font monter les cartes de niveau et donnent de la poussière d'étoile.</small></div></div>
   <div class="dustb"><i class="dusti"></i><b>${fmt(S.dust||0)}</b> poussière d'étoile<small>Touche une carte « ? » pour la fabriquer</small></div>
-  <div class="seg cseg">${[['m','Monstres'],['h','Héros'],['a','Alliés'],['b','Bestiaire']].map(([k,n])=>`<button data-cc="${k}" class="${colCat===k?'on':''}">${n}</button>`).join('')}</div>`;
+  <div class="seg cseg">${[['m','Monstres'],['h','Héros'],['a','Alliés'],['w','Armes'],['r','Reliques'],['v','Village'],['s','Capacités'],['x','Mythiques'],['b','Bestiaire']].map(([k,n])=>`<button data-cc="${k}" class="${colCat===k?'on':''}">${n}</button>`).join('')}</div>`;
   if(colCat==='b')return h+bestHtml();
   const list=CARDS.filter(c=>c.cat===colCat);
   const sets=SETS().filter(st=>st.cat===colCat);
@@ -3173,7 +3196,7 @@ $('panel').addEventListener('click',e=>{
     showModal(`<div class="cbig">${cardHTML(c,{big:1})}</div><h2>${c.n}</h2><p>${CATN[c.cat]} ${RARC[c.r].n.toLowerCase()} · niveau ${l}/5<br>${n} exemplaire${n>1?'s':''}${nx?` · niveau suivant à ${nx}`:' · niveau maximum'}<br>Bonus : +${Math.round(l*(1+c.r*.5)*(shiny(c.id)?2:1))} % ${CATB[c.cat]}${shiny(c.id)?' (brillante : ×2)':''}</p>${l<5?`<button class="big" data-docraft="${c.id}" ${(S.dust||0)>=CRAFT[c.r]?'':'disabled'}>Ajouter un exemplaire (${CRAFT[c.r]} poussière)</button>`:''}<button class="big alt" data-close style="margin-top:8px">Fermer</button>`);return}
   const k=b.dataset.pk;
   if(k==='free'&&S.packs>0){S.packs--;openPack()}
-  else if(k==='star'&&S.stars>=5){S.stars-=5;openPack()}
+  else if(k==='star'&&S.stars>=20){S.stars-=20;openPack()}
   else if(k==='gold'){const c=packCost();if(S.gold<c)return;S.gold-=c;openPack()}
   dirty=true;
 });
