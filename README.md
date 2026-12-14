@@ -6,6 +6,13 @@ Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros,
 
 La partie est enregistrée dans le navigateur de chaque joueur.
 
+## Version 1.0
+- Aventure : 100 zones et 10 régions (nouvelles : Abysses, Citadelle d'ombre, Éden céleste) ; à partir de la zone 25, les boss ont une capacité (blindé, agile, régénération).
+- Équilibrage : monstres plus résistants, gains hors connexion à 20 % (30 % après 5 renaissances) sur 6 h maximum.
+- Renaissance : le niveau du héros est conservé, aperçu du gain de puissance, conseil « bon moment pour renaître » et 6 paliers (auras, ouvriers en plus, départ plus loin, meilleurs gains hors connexion).
+- Village : Lumi défend les raids, 9 types de squelettes et 2 boss, Raid du Roi chaque semaine (paquet épique), villageois au travail, toits colorés selon le niveau, remparts faciles à poser.
+- Cartes : 186 cartes dont 6 mythiques (environ 1 paquet sur 1000), bonus fort pour les cartes rares, pouvoirs légendaires et mythiques, ouverture animée, paquets épiques, objectifs de collection et auras spéciales.
+
 ## Fichiers
 - `index.html` : tout le jeu (HTML, CSS, JavaScript).
 - `art.js` : icônes game-icons.net.

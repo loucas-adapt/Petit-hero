@@ -504,6 +504,16 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 .cpow{display:inline-block;margin-top:6px;background:#fff3c4;border:2px solid var(--ink);border-radius:8px;padding:2px 8px;color:#a8690a}
 .cpow.myth{background:linear-gradient(90deg,#ffd6fb,#d6f3ff);color:#7a2a8a}
 #oshow .cpow{color:#a8690a}
+.rebprev{margin:8px 0 0;font-weight:700;font-size:13.5px}.rebprev .good{color:#7cffb0;font-weight:800}.rebprev span{display:block;opacity:.9}
+.rebm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}.rebm div{display:flex;gap:6px;align-items:center;background:var(--parchl);border:2px solid var(--ink);border-radius:9px;padding:5px 7px;font-size:12px;font-weight:700;opacity:.55}
+.rebm div.ok{opacity:1;background:linear-gradient(#e8d6ff,#c9a8ff)}.rebm b{font-family:"Luckiest Guy";font-weight:400;font-size:15px;color:#5b3d8a;min-width:20px;text-align:center}
+.cobj{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.cobj div{background:var(--parchl);border:2px solid var(--ink);border-radius:9px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;position:relative}
+.cobj b{font-family:"Luckiest Guy";font-weight:400;font-size:13px;color:var(--wood)}.cobj small{font-size:11.5px;font-weight:700}.cobj .got{opacity:.55}.cobj .got span{position:absolute;right:8px;top:6px;color:var(--greend);font-weight:800}
+.cobj .ready{background:linear-gradient(#fff3c4,#ffe08a)}.cobj .claim{min-height:34px;font-size:14px;margin-top:3px}
+.big.epic{background:linear-gradient(#b98aff,#7a4bd6);box-shadow:inset 0 -6px 0 #4b2a8a,inset 0 3px 0 #e2ccff,0 4px 0 var(--ink)}
+.mpk.ep{background:linear-gradient(135deg,#9b5bff,#3dd8ff)}
+.kingtag{background:linear-gradient(#ffe08a,#ffc93c);border:2px solid var(--ink);border-radius:9px;padding:6px 9px;font-weight:700;font-size:13px;margin:0 0 8px}
+#title .ver{opacity:.6;font-size:11px;margin-top:2px}
 /* title screen */
 #title{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#ffffff55,#ffffff00 50%),#8fd3ff;overflow:hidden;cursor:pointer}
 #title.off{display:none}
@@ -624,7 +634,7 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
       <div class="tree" id="tree"></div>
       <h4>Couleur de l'aura</h4>
       <div class="sw" id="swatches"></div>
-      <p class="note">Les couleurs se débloquent avec des étoiles.</p>
+      <p class="note">Les couleurs se débloquent avec des étoiles. Les 5 auras spéciales (R1, R10, 100, L10, M) se gagnent avec les renaissances et les objectifs de collection.</p>
       <div id="reb"></div>
       <div id="respec"></div>
     </div>
@@ -666,7 +676,7 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 <div id="tutb"><p></p><button id="tutskip">Passer le tutoriel</button></div><div id="tutr"></div>
 <div id="title"><svg class="tbg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><path d="M0 80Q80 20 170 60T400 50V200H0Z" fill="#7ccf7f" stroke="#24122e" stroke-width="4"/><path d="M0 130Q120 90 230 120T400 110V200H0Z" fill="#4fa35e" stroke="#24122e" stroke-width="4"/><path d="M0 170Q200 150 400 170V200H0Z" fill="#9b6a3e" stroke="#24122e" stroke-width="4"/></svg>
   <div class="logo">Petit<span>Héros</span></div><div id="tart"></div><div class="sub">La légende de Lumi</div>
-  <button class="big" id="play">Jouer</button><small>Le son est activé · touche l'enceinte en haut pour le couper</small><small id="tload">Chargement…</small></div>
+  <button class="big" id="play">Jouer</button><small>Le son est activé · touche l'enceinte en haut pour le couper</small><small id="tload">Chargement…</small><small class="ver">Version 1.0</small></div>
 </div>
 <div id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
 
@@ -727,13 +737,19 @@ const BIOMES=[
    names:['Diablotin','Ogre','Orc','Oni','Gargouille','Golem de lave','Wyverne','Crâne démoniaque','Dragon rouge','Hydre']},
   {n:'Cosmos',el:'astral',sky:'#1b1546',far:'#3b2d7a',near:'#2a2160',gr:'#18123a',sun:'#c9b8ff',mc:['#7cf5ff','#ff8af0','#b6ff6e','#ffd23f'],
    mons:['alien-stare','alien-bug','cyclops','eyestalk','octopus','robot-golem','six-eyes','djinn'],boss:['brain-tentacle','double-dragon'],
-   names:['Petit gris','Insecte stellaire','Cyclope','Œil rôdeur','Poulpe cosmique','Robot gardien','Observateur','Djinn','Cerveau ancien','Dragon jumeau']}
+   names:['Petit gris','Insecte stellaire','Cyclope','Œil rôdeur','Poulpe cosmique','Robot gardien','Observateur','Djinn','Cerveau ancien','Dragon jumeau']},
+  {n:'Abysses',el:'glace',sky:'#123f63',far:'#1d5f7a',near:'#164a63',gr:'#0d2c3d',sun:'#7cf5ff',mc:['#3dd8ff','#5bffc8','#7a9bff','#c9f0ff'],
+   mons:['ab-1','ab-2','ab-3','ab-4','ab-5','ab-6','ab-7','ab-8'],boss:['ab-b1','ab-b2'],names:[]},
+  {n:'Citadelle d\'ombre',el:'ombre',sky:'#1c1028',far:'#3a2350',near:'#2a1a3c',gr:'#140b1e',sun:'#ff5ddb',mc:['#ff5ddb','#9b5bff','#ff4d6d','#c9b8ff'],
+   mons:['om-1','om-2','om-3','om-4','om-5','om-6','om-7','om-8'],boss:['om-b1','om-b2'],names:[]},
+  {n:'Éden céleste',el:'astral',sky:'#ffd9f2',far:'#f3c6ff',near:'#d9b0ff',gr:'#a88ad9',sun:'#fff7c2',mc:['#ffd23f','#ff9ff3','#9ff4ff','#ffffff'],
+   mons:['ce-1','ce-2','ce-3','ce-4','ce-5','ce-6','ce-7','ce-8'],boss:['ce-b1','ce-b2'],names:[]}
 ];
 const SPEC={};
 const SKT=['min','min','rog','war','mag','min','rog','war','war','mag'];
 const SKN=['Sbire','Squelette errant','Voleur d\'os','Garde squelette','Mage d\'os','Sbire bossu','Coupe-jarret','Chevalier d\'os','Roi squelette','Liche'];
-const SKSUF=[' des prés',' sylvestre',' des sables',' givré',' maudit',' ardent',' astral'];
-const SKTINT=['none','sepia(.5) hue-rotate(50deg) saturate(2.2)','sepia(.7) hue-rotate(-10deg) saturate(1.8)','sepia(.6) hue-rotate(150deg) saturate(2.4)','sepia(.6) hue-rotate(220deg) saturate(2.6)','sepia(.8) hue-rotate(-40deg) saturate(3)','sepia(.6) hue-rotate(260deg) saturate(3) brightness(1.05)'];
+const SKSUF=[' des prés',' sylvestre',' des sables',' givré',' maudit',' ardent',' astral',' abyssal',' de l\'ombre',' céleste'];
+const SKTINT=['none','sepia(.5) hue-rotate(50deg) saturate(2.2)','sepia(.7) hue-rotate(-10deg) saturate(1.8)','sepia(.6) hue-rotate(150deg) saturate(2.4)','sepia(.6) hue-rotate(220deg) saturate(2.6)','sepia(.8) hue-rotate(-40deg) saturate(3)','sepia(.6) hue-rotate(260deg) saturate(3) brightness(1.05)','sepia(.6) hue-rotate(170deg) saturate(3.2) brightness(.95)','sepia(.7) hue-rotate(280deg) saturate(2.6) brightness(.8)','sepia(.4) hue-rotate(10deg) saturate(1.6) brightness(1.25)'];
 const SKSC=[1,1.05,1,1.05,1,.85,1.05,1.12,1.25,1.25];
 BIOMES.forEach((b,bi)=>{b.mons.concat(b.boss).forEach((m,i)=>{SPEC[m]={n:SKN[i]+SKSUF[bi],bi,boss:i>=8,sk:SKT[i],tint:SKTINT[bi],scl:SKSC[i],col:i>=8?['#ff4d6d','#8f6bff'][i-8]:b.mc[i%b.mc.length]}})});
 const ALLSPEC=Object.keys(SPEC);
@@ -803,7 +819,9 @@ const RELICS=[
   {k:'grimoire',n:'Grimoire',i:'spell-book',d:'+10 % expérience'},
   {k:'totem',n:'Totem tribal',i:'totem-head',d:'+10 % combo max'}
 ];
-const COLORS=[{c:'#ff8a3d',p:0},{c:'#5bb8ff',p:0},{c:'#9b7bff',p:3},{c:'#ff6fa8',p:3},{c:'#4fd18b',p:5},{c:'#ffcb3d',p:5},{c:'#3ad1d1',p:8},{c:'#f2f2f2',p:10},{c:'#4a4466',p:12},{c:'#e8434f',p:15}];
+const COLORS=[{c:'#ff8a3d',p:0},{c:'#5bb8ff',p:0},{c:'#9b7bff',p:3},{c:'#ff6fa8',p:3},{c:'#4fd18b',p:5},{c:'#ffcb3d',p:5},{c:'#3ad1d1',p:8},{c:'#f2f2f2',p:10},{c:'#4a4466',p:12},{c:'#e8434f',p:15},
+  {c:'#b06bff',p:0,req:()=>S.reb&&S.reb.n>=1,lab:'R1',how:'1 renaissance'},{c:'#ff3df0',p:0,req:()=>S.reb&&S.reb.n>=10,lab:'R10',how:'10 renaissances'},
+  {c:'#3dd8ff',p:0,req:()=>S.colObj&&S.colObj.c100,lab:'100',how:'objectif 100 cartes'},{c:'#ffc93c',p:0,req:()=>S.colObj&&S.colObj.l10,lab:'L10',how:'objectif 10 légendaires'},{c:'#fffbe6',p:0,req:()=>S.colObj&&S.colObj.m1,lab:'M',how:'objectif 1 mythique'}];
 const COMPS=[
   {n:'Luciole',d:'Petite lumière qui pique',c:5,dps:1,col:'#ffd23f'},
   {n:'Renard archer',d:'Tire des flèches sans relâche',c:60,dps:5,col:'#ff8a3d'},
@@ -888,6 +906,10 @@ const REBZ=40;
 const rbT=k=>(S.reb&&S.reb.t&&S.reb.t[k])||0;
 const soulMult=()=>1+.05*((S.reb&&S.reb.tot)||0);
 const rtCost=(t,l)=>Math.ceil(t.b*1.6**l);
+const REBM=[{n:1,t:'Aura « Âme » débloquée'},{n:2,t:'+1 ouvrier au village'},{n:3,t:'Recommence 5 zones plus loin'},{n:5,t:'Gains hors connexion 30 % au lieu de 20 %'},{n:8,t:'+1 ouvrier au village'},{n:10,t:'Aura « Éternelle » débloquée'}];
+const maxB=()=>2+((S.reb&&S.reb.n)>=2?1:0)+((S.reb&&S.reb.n)>=8?1:0);
+const offP=()=>(S.reb&&S.reb.n>=5)?.3:.2;
+const rebGood=()=>{const g=soulsFor();return g>0&&g>=Math.max(8,.5*((S.reb&&S.reb.tot)||0))};
 const soulsFor=()=>S.maxZone>=REBZ?Math.floor((S.maxZone-30)**1.5/3):0;
 const SOUL='<span class="soul"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3-1-5 1-8z" fill="#b06bff" stroke="#24122e" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 13c1.5 1.5 2.5 2.5 2.5 4a2.5 2.5 0 01-5 0c0-1.5 1-2.5 2.5-4z" fill="#f3e2ff"/></svg></span>';
 const curForm=()=>S.path[S.path.length-1];
@@ -919,7 +941,7 @@ const chestMult=()=>P().chest*(1+.1*rl('cle'));
 const isBoss=z=>z%5===0;
 const KPZ=10;
 /* balance (v24): monster HP grows a bit faster than gold, so the game gets harder and the Renaissance matters */
-const hpOf=z=>Math.ceil(10*1.6**(z-1)*(isBoss(z)?10:1));
+const hpOf=z=>Math.ceil(10*1.66**(z-1)*(isBoss(z)?10:1));
 const goldOf=z=>Math.ceil(10*1.52**(z-1)*(isBoss(z)?16:1)/8)+1;
 const COMPR=1.14;
 const xpNeed=l=>Math.floor(8*l**1.55);
@@ -1003,8 +1025,8 @@ function rng(seed){return()=>{seed=(seed*1664525+1013904223)%4294967296;return s
 function makeSong(bi,boss){
   const r=rng(bi*977+(boss?31:7)),mel=[];
   for(let i=0;i<32;i++)mel.push(r()<(i%4===0?.8:.45)?Math.floor(r()*8):-1);
-  const minor=boss||bi===4||bi===5;
-  return{mel,root:[60,57,62,64,57,55,59][bi]-(boss?3:0),sc:minor?[0,3,5,7,10]:[0,2,4,7,9],ch:minor?[0,8,5,7]:[0,9,5,7],bpm:boss?150:100+bi*5};
+  const minor=boss||bi===4||bi===5||bi===8;
+  return{mel,root:([60,57,62,64,57,55,59,56,54,65][bi]||60)-(boss?3:0),sc:minor?[0,3,5,7,10]:[0,2,4,7,9],ch:minor?[0,8,5,7]:[0,9,5,7],bpm:boss?150:100+bi*5};
 }
 const mtof=m=>440*2**((m-69)/12);
 function musicTick(){
@@ -1132,9 +1154,9 @@ const AFX=[{k:'armor',n:'Blindé',c:'b',d:'coups ×0,4'},{k:'agile',n:'Agile',c:
 function spawn(){
   const z=S.zone,b=biome(z),boss=isBoss(z);
   const sp=boss?b.boss[z%10===5?0:1]:pick(b.mons);
-  const tier=Math.floor((z-1)/70);
+  const tier=Math.floor((z-1)/(BIOMES.length*10));
   const rare=!boss&&z>=3&&Math.random()<.025;
-  const af=!boss&&!rare&&z>=6&&Math.random()<.28?pick(AFX).k:null;
+  const af=boss?(z>=25?pick(AFX.filter(a=>a.k!=='giant')).k:null):!rare&&z>=6&&Math.random()<.28?pick(AFX).k:null;
   const hp=hpOf(z)*(af==='giant'?3:1)*(rare?2:1);
   M={sp,hp,max:hp,boss,rare,af,t:boss?bossTime():0,dead:false};
   const col=SPEC[sp].col;
@@ -1422,7 +1444,7 @@ function evoHtml(){
   setH($('tree'),rows.map(r=>`<div class="tr">${r.map(k=>{
     const mine=S.path.includes(k),seen=S.seenPaths.includes(k),nx=ks.includes(k);
     return `<div class="tn ${mine?'mine':''} ${nx?'next':''}">${heroImg(k,mine||seen||nx?'':'sil')}${FORMS[k].n}</div>`}).join('')}</div>`).join(''));
-  setH($('swatches'),COLORS.map((c,i)=>`<button data-col="${i}" class="${i===S.color?'on':''}" style="background:${c.c}" aria-label="Couleur ${i+1}">${S.owned.includes(i)?'':`<span class="lk">${c.p}★</span>`}</button>`).join(''));
+  setH($('swatches'),COLORS.map((c,i)=>`<button data-col="${i}" class="${i===S.color?'on':''}" style="background:${c.c}" aria-label="Couleur ${i+1}">${S.owned.includes(i)?'':`<span class="lk">${c.req?c.lab:c.p+'★'}</span>`}</button>`).join(''));
   setH($('respec'),stage()>=2?`<h4>Recommencer la voie</h4><p class="note" style="margin-bottom:8px">Lumi redevient apprenti et peut choisir une autre voie. Les étoiles et essences dépensées ne sont pas rendues.</p><button class="big alt" data-respec ${S.stars>=10?'':'disabled'}>Recommencer (10 ★)</button>`:'');
 }
 function statsHtml(){
@@ -1488,11 +1510,11 @@ $('panel').addEventListener('click',e=>{
   }
   if(b.dataset.col){
     const i=+b.dataset.col,c=COLORS[i];
-    if(!S.owned.includes(i)){if(S.stars<c.p)return;S.stars-=c.p;S.owned.push(i);sfx('claim')}else sfx('ui');
+    if(!S.owned.includes(i)){if(c.req){if(!c.req()){toast('Aura spéciale : '+c.how,'');sfx('miss');return}S.owned.push(i);sfx('relic')}else{if(S.stars<c.p)return;S.stars-=c.p;S.owned.push(i);sfx('claim')}}else sfx('ui');
     S.color=i;renderHero();full=true;
   }
   if(b.dataset.evo)evolve(b.dataset.evo);
-  if(b.dataset.reb!==undefined&&soulsFor()>0){const g=soulsFor();showModal(`<div class="pic rebpic">${heroImg(curForm())}</div><h2>Renaître ?</h2><p>Tu gagnes <b>${g} âmes</b>${SOUL}. Chaque âme gagnée donne pour toujours +5 % d'or et de dégâts.</p><p class="note" style="text-align:left;margin:10px 0">Tu repars de la zone ${1+5*rbT('depart')} : or, niveau, entraînement et alliés sont remis à zéro.<br>Tu gardes tes évolutions, étoiles, essences, reliques, cartes, armes et ton village.</p><button class="big" data-rebok>Renaître</button><button class="big alt" data-close style="margin-top:10px">Plus tard</button>`)}
+  if(b.dataset.reb!==undefined&&soulsFor()>0){const g=soulsFor();showModal(`<div class="pic rebpic">${heroImg(curForm())}</div><h2>Renaître ?</h2><p>Tu gagnes <b>${g} âmes</b>${SOUL}. Chaque âme gagnée donne pour toujours +5 % d'or et de dégâts.</p><p class="note" style="text-align:left;margin:10px 0">Tu repars de la zone ${1+5*rbT('depart')+(S.reb.n+1>=3?5:0)} : or, entraînement et alliés sont remis à zéro.<br>Tu gardes ton niveau, tes évolutions, étoiles, essences, reliques, cartes, armes et ton village.</p><button class="big" data-rebok>Renaître</button><button class="big alt" data-close style="margin-top:10px">Plus tard</button>`)}
   if(b.dataset.rt){const t=RT.find(x=>x.k===b.dataset.rt),l=rbT(t.k),c=rtCost(t,l);if(l<t.max&&S.reb.souls>=c){S.reb.souls-=c;S.reb.t[t.k]=l+1;sfx('relic');toast(`${t.n} niveau ${l+1}`,SOUL);full=true}}
   if(b.dataset.respec!==undefined&&stage()>=2&&S.stars>=10){S.stars-=10;S.path=['egg','lumi'];renderHero();renderSkills();sfx('fail');full=true}
   dirty=true;
@@ -1511,17 +1533,18 @@ function rebHtml(){
   const R=S.reb,g=soulsFor();
   if(S.maxZone<25&&!R.tot)return '';
   let h=`<h4>Renaissance</h4><div class="rebbox"><p><b>${R.souls}</b> ${SOUL} âmes à dépenser · ${R.tot} gagnées au total<br>Bonus permanent : <b>+${R.tot*5} %</b> d'or et de dégâts${R.n?` · ${R.n} renaissance${R.n>1?'s':''}`:''}</p>`;
-  h+=g?`<button class="big" data-reb>Renaître (+${g} âmes)</button><p class="note">Plus tu vas loin avant de renaître, plus tu gagnes d'âmes.${S.maxZone<REBZ+20?` À la zone ${S.maxZone+10} tu en aurais ${Math.floor((S.maxZone-20)**1.5/3)}.`:''}</p>`
+  h+=g?`<button class="big" data-reb>Renaître (+${g} âmes)</button><p class="rebprev">Puissance après renaissance : <b>×${((1+.05*(R.tot+g))/(1+.05*R.tot)).toFixed(2)}</b> ${rebGood()?'<span class="good">Bon moment pour renaître !</span>':'<span>Avance encore un peu pour gagner plus.</span>'}</p><p class="note">Plus tu vas loin avant de renaître, plus tu gagnes d'âmes.${S.maxZone<REBZ+20?` À la zone ${S.maxZone+10} tu en aurais ${Math.floor((S.maxZone-20)**1.5/3)}.`:''}</p>`
     :`<button class="big alt" disabled>Renaître (zone ${REBZ})</button><p class="note">Atteins la zone ${REBZ} pour renaître : tu repars de zéro mais beaucoup plus fort.</p>`;
   h+='</div>';
+  h+=`<div class="rebm">${REBM.map(m=>`<div class="${R.n>=m.n?'ok':''}"><b>${m.n}</b><span>${m.t}</span></div>`).join('')}</div>`;
   if(R.tot)h+=RT.map(t=>{const l=rbT(t.k),c=rtCost(t,l),mx=l>=t.max;return `<div class="row"><div class="ic" style="background:#5b3d8a">${SOUL}</div><div class="tx"><b>${t.n}</b><span class="lv">${l}/${t.max}</span><small>${t.d}</small></div>${mx?'':`<button class="buy" data-rt="${t.k}" ${R.souls>=c?'':'disabled'}><span>${SOUL}${c}</span></button>`}</div>`}).join('');
   return h;
 }
 function doRebirth(){
   const g=soulsFor();if(!g)return;
   S.reb.souls+=g;S.reb.tot+=g;S.reb.n++;
-  const z=1+5*rbT('depart');
-  Object.assign(S,{gold:0,zone:z,maxZone:z,kills:0,tap:0,crit:0,lvl:1,xp:0,cds:{},buffs:{},midas:0,judge:0,auto:true});
+  const z=1+5*rbT('depart')+(S.reb.n>=3?5:0);
+  Object.assign(S,{gold:0,zone:z,maxZone:z,kills:0,tap:0,crit:0,cds:{},buffs:{},midas:0,judge:0,auto:true});
   S.comp=COMPS.map(()=>0);
   S.missions=S.missions.filter(m=>m.k!=='zone');ensureMissions();
   applyBiome();spawn();renderPets();renderSkills();renderHero();save();full=true;dirty=true;
@@ -1688,8 +1711,8 @@ function hud(){
   $('dbtn').classList.toggle('on',chestReady()&&(S.tut>=99||S.tut>=4));
   $('misbadge').style.display=ready?'block':'none';$('misbadge').textContent=ready;
   {const R=S.vil&&S.vil.raid,w=R&&R.warn&&!RS;const vb=document.querySelector('#tabs [data-t=vil]');if(vb)vb.classList.toggle('alert',!!w)}
-  $('pkbadge').style.display=S.packs?'block':'none';$('pkbadge').textContent=S.packs;
-  $('evobadge').style.display=kids(curForm()).some(reqOk)?'block':'none';
+  {const np=(S.packs||0)+(S.epacks||0)+(S.colObj?COBJ.filter(o=>!S.colObj[o.k]&&o.ok()).length:0);$('pkbadge').style.display=np?'block':'none';$('pkbadge').textContent=np}
+  $('evobadge').style.display=kids(curForm()).some(reqOk)||rebGood()?'block':'none';
   $('dmgsum').textContent='Dégâts par coup : '+fmt(tapDmg());
   $('dpssum').textContent='Ils attaquent tout seuls : '+fmt(dps())+' / s';
 }
@@ -1706,11 +1729,11 @@ async function cloudSave(force){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();cloudSave(true)}else offline()});
 function offline(){
-  const secs=Math.min(8*3600,(Date.now()-S.savedAt)/1000);
+  const secs=Math.min(6*3600,(Date.now()-S.savedAt)/1000);
   if(secs<30)return;
   const d=COMPS.reduce((s,_,i)=>s+compDps(i),0)*glob()*soulMult()*(1+.3*rbT('allies'))*P().dps*(1+.15*rl('plume'));
   if(d<=0){S.savedAt=Date.now();return}
-  const g=Math.floor(d*secs*goldOf(S.zone)*goldMult()/hpOf(S.zone)*0.5);
+  const g=Math.floor(d*secs*goldOf(S.zone)*goldMult()/hpOf(S.zone)*offP());
   if(g<1)return;
   S.gold+=g;S.stats.earned+=g;save();
   const h=Math.floor(secs/3600),mn=Math.floor(secs%3600/60);
@@ -1929,7 +1952,7 @@ async function loadChar(name){
 }
 /* pre-rendered sprite sheets for the 2D defense */
 /* baked images are kept in IndexedDB so the 3D preparation only happens once */
-const BAKEV='b19_';let idbP=null,firstBake=false;
+const BAKEV='b24_';let idbP=null,firstBake=false;
 function idb(){return idbP||(idbP=new Promise(res=>{try{const q=indexedDB.open('petitheros',1);q.onupgradeneeded=()=>q.result.createObjectStore('bake');
   q.onsuccess=()=>{const db=q.result;res(db);try{const c=db.transaction('bake','readwrite').objectStore('bake').openCursor();c.onsuccess=()=>{const k=c.result;if(!k)return;if(!String(k.key).startsWith(BAKEV))k.delete();k.continue()}}catch(e){}};
   q.onerror=()=>res(null)}catch(e){res(null)}}))}
@@ -1999,7 +2022,10 @@ const BGDEF=[
   {g:[.86,.95,1.05],flat:0xe9f3fb,t:[1.25,1.35,1.5],pool:[['tree_single_A',3],['trees_A_small',2],['rock_single_C',2]],far:['mountain_A_grass_trees','mountain_B_grass'],n:18},
   {g:[.32,.34,.46],flat:0x55536e,t:[.75,.75,.95],pool:[['hw_gravestone',4],['hw_grave_A',2],['hw_tree_dead_large',2],['hw_tree_dead_medium',2],['hw_lantern_standing',2],['hw_pumpkin_orange',1],['hw_fence',2]],far:['hw_crypt'],n:22},
   {g:[.42,.22,.2],flat:0x5e2e28,t:[.7,.4,.35],pool:[['rock_single_A',3],['rock_single_C',3],['hw_tree_dead_medium',2],['hw_tree_dead_small',2],['hw_skull_candle',1]],far:['mountain_B_grass'],n:16},
-  {g:[.3,.26,.55],flat:0x3d3272,t:[.75,.6,1.4],pool:[['rock_single_A',3],['rock_single_C',3],['hw_tree_dead_small',1],['tree_single_A',1]],far:['mountain_B_grass','mountain_A_grass_trees'],n:14}
+  {g:[.3,.26,.55],flat:0x3d3272,t:[.75,.6,1.4],pool:[['rock_single_A',3],['rock_single_C',3],['hw_tree_dead_small',1],['tree_single_A',1]],far:['mountain_B_grass','mountain_A_grass_trees'],n:14},
+  {g:[.25,.45,.6],flat:0x1f5a73,t:[.55,.85,1.25],pool:[['rock_single_A',4],['rock_single_C',4],['hw_tree_dead_small',2],['hw_skull_candle',1]],far:['mountain_B_grass'],n:16,last:1},
+  {g:[.22,.16,.3],flat:0x2a1d3a,t:[.6,.5,.75],pool:[['hw_gravestone',3],['hw_tree_dead_large',3],['hw_lantern_standing',2],['hw_crypt',1],['hw_fence',2]],far:['hw_crypt','mountain_B_grass'],n:20,last:1},
+  {g:[.95,.88,1],flat:0xf0e2ff,t:[1.2,1.12,1.4],pool:[['tree_single_A',3],['trees_A_small',3],['rock_single_C',2],['building_tower_A_blue',1]],far:['mountain_A_grass_trees','hills_A_trees'],n:20,last:1},
 ];
 function bakeBackdrops(){
   if(bgP)return bgP;
@@ -2120,7 +2146,7 @@ function heroFrame(){
 }
 
 /* 3D road for the defense, rendered with KayKit tiles and matched to the 2D gameplay perspective */
-const ROADC=['#a8804e','#8a6642','#caa264','#b4c8da','#55516a','#3a221e','#2a2450'];
+const ROADC=['#a8804e','#8a6642','#caa264','#b4c8da','#55516a','#3a221e','#2a2450','#1f4d63','#2a1a3c','#d9c2f0'];
 const RBC={};
 async function bakeRoad(bi,W,H){
   const key=bi+'_'+Math.round(W)+'x'+Math.round(H)+'_'+(hallL()>=5?2:hallL()>=3?1:0);if(RBC[key])return RBC[key];
@@ -2428,7 +2454,7 @@ function vTapHex(idx,q,r){
     if(vMode.k==='place'){const t=vMode.t,c=bCost(t,1);
       if(!hexFree(q,r)){sfx('miss');return}
       if(S.gold<c||bCount(t)>=bMax(t)){vMode=null;vRender();return}
-      if(t!=='tree'&&t!=='wall'&&busyB()>=2){vToast('Tes 2 ouvriers sont occupés');sfx('miss');vMode=null;vRender();return}
+      if(t!=='tree'&&t!=='wall'&&busyB()>=maxB()){vToast('Tes ouvriers sont tous occupés');sfx('miss');vMode=null;vRender();return}
       S.gold-=c;const nb=t==='tree'||t==='wall'?{t,q,r,l:1}:{t,q,r,l:0,nl:1,bt:Date.now()+bTime(t,1)*1000};nb.sp=c;if(t==='mine'||t==='well'){nb.st=0;nb.ts=Date.now()}S.vil.b.push(nb);S.stats.buys++;sfx('build');vib(10);V3&&(V3.popKey=bKey(nb));
       if(!(t==='wall'||t==='tree')||bCount(t)>=bMax(t)||S.gold<c)vMode=null;
     }else{const b=S.vil.b[vMode.idx];if(b&&hexFree(q,r,b)){b.q=q;b.r=r;sfx('ui');V3&&(V3.popKey=bKey(b))}vMode=null}
@@ -2517,18 +2543,20 @@ const bHp=b=>(b.t==='wall'?100:b.t==='hall'?420:130)*1.55**(Math.max(1,b.l)-1);
 const hk=(q,r)=>q+','+r;
 const heroRaidDps=(h=hallL())=>6.5*1.45**(h-1)*(1+.02*(S.lvl-1))*(1+.2*stage())*(1+cBonus('v'));
 const heroRaidHp=(h=hallL())=>160*1.5**(h-1)*(1+.02*(S.lvl-1));
+const weekKey=()=>Math.floor((Date.now()/864e5+3)/7);
+const kingNext=()=>{const R=raidState();return R&&R.wk!==weekKey()};
 function raidMake(live){
-  const R=raidState(),L=R.lvl,n=Math.min(24,3+Math.ceil(L*1.3)),hp=28*1.34**(L-1),dps=5*1.3**(L-1);
+  const R=raidState(),L=R.lvl,king=R.wk!==weekKey(),n=Math.min(28,Math.round((3+Math.ceil(L*1.3))*(king?1.3:1))),hp=28*1.34**(L-1),dps=5*1.3**(L-1);
   const a0=Math.random()*Math.PI*2,ad=h=>{const [x,z]=hx(...h);let d=Math.atan2(x,z)-a0;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))};
   const ring=[];for(let q=-VR-1;q<=VR+1;q++)for(let r=-VR-1;r<=VR+1;r++)if(hdist(q,r)===VR+1)ring.push([q,r]);
   const edge=ring.sort((A,B)=>ad(A)-ad(B)).slice(0,Math.max(4,VR+2));
   const en=[];
   for(let i=0;i<n;i++){const ty=i<2?'min':pickRaidType(L),E=ETY[ty],[q,r]=edge[i%edge.length];en.push({ty,q,r,hp:hp*E.hp,max:hp*E.hp,dps:dps*E.dps,sp:E.sp,t0:i*.75,on:false,dead:false})}
-  if(L%5===0){const bt=L%10===0?'liche':'boss',E=ETY[bt],[q,r]=edge[0];en.push({ty:bt,q,r,hp:hp*E.hp,max:hp*E.hp,dps:dps*E.dps,sp:E.sp,t0:n*.75+1,on:false,dead:false})}
+  if(L%5===0||king){const bt=L%10===0?'liche':'boss',E=ETY[bt],[q,r]=edge[0];en.push({ty:bt,q,r,hp:hp*E.hp,max:hp*E.hp,dps:dps*E.dps,sp:E.sp,t0:n*.75+1,on:false,dead:false})}
   for(const e of en){[e.x,e.z]=hx(e.q,e.r)}
   const bl=S.vil.b.filter(b=>b.t!=='tree').map(b=>({b,t:b.t,q:b.q,r:b.r,l:b.l,hp:bHp(b),max:bHp(b),cd:Math.random(),dead:false}));
   const hb=bl.find(x=>x.t==='hall'),[hx0,hz0]=hb?hx(hb.q,hb.r):[0,0];
-  RS={L,en,bl,t:0,T:80,shots:[],live,over:false,field:null,stolen:0,res:null,
+  RS={L,king,en,bl,t:0,T:80,shots:[],live,over:false,field:null,stolen:0,res:null,
     hero:{x:hx0+.9,z:hz0+.9,hp:heroRaidHp(),max:heroRaidHp(),dps:heroRaidDps(),cd:0,dead:false,resp:0,tg:null,focus:null,hx0,hz0:hz0+.9,ry:0,kills:0}};
 }
 function raidField(){
@@ -2603,17 +2631,18 @@ function raidEnd(){
   else if(stars===1){gold=Math.round(base*4*L)}
   else{lost=Math.round(Math.min(S.gold*.1,base*120)+R.stolen);S.gold=Math.max(0,S.gold-Math.min(S.gold*.1,base*120));for(const b of S.vil.b)if(b.t==='mine')b.st=0;RR.lvl=Math.max(1,L-1);RR.losses++}
   S.gold+=gold;S.stats.earned+=gold;S.stars+=st;if(pack)S.packs=(S.packs||0)+1;
+  let epic=false;if(R.king&&stars>=2){S.epacks=(S.epacks||0)+1;RR.wk=weekKey();epic=true}
   RR.next=Date.now()+raidGap();delete RR.warn;
-  R.res={L,stars,won,gold,st,pack,lost,dest,hk:R.hero?R.hero.kills:0,tot:cnt.length,kills:R.en.filter(e=>e.dead).length,n:R.en.length};
+  R.res={L,stars,won,gold,st,pack,epic,king:R.king,lost,dest,hk:R.hero?R.hero.kills:0,tot:cnt.length,kills:R.en.filter(e=>e.dead).length,n:R.en.length};
   save();dirty=true;full=true;
   if(R.live){sfx(stars>=2?'evolve':'fail');vib(60);setTimeout(()=>{raidCleanVis();raidReport(R.res);RS=null;vRender()},1400)}
   else{RS=null;RR.report=R.res}
 }
 function raidReport(r){
   const sv=[0,1,2].map(i=>`<span class="rs ${i<r.stars?'on':''}">★</span>`).join('');
-  showModal(`<h2>${r.stars>=2?'Raid repoussé !':r.stars===1?'Village pillé…':'Le château est tombé !'}</h2><div class="rstars">${sv}</div>
+  showModal(`<h2>${r.king&&r.stars>=2?'Le Roi est vaincu !':r.stars>=2?'Raid repoussé !':r.stars===1?'Village pillé…':'Le château est tombé !'}</h2><div class="rstars">${sv}</div>
   <p>Raid niveau ${r.L} : ${r.kills} / ${r.n} squelettes vaincus${r.hk?` (dont ${r.hk} par Lumi)`:''} · ${r.dest} bâtiment${r.dest>1?'s':''} détruit${r.dest>1?'s':''} sur ${r.tot}.</p>
-  <div class="chips" style="justify-content:center;margin:8px 0">${r.gold?`<span>${COIN}+${fmt(r.gold)}</span>`:''}${r.st?`<span>${STAR}+${r.st}</span>`:''}${r.pack?'<span><i class="mpk"></i>Paquet</span>':''}${r.lost?`<span class="no">${COIN}−${fmt(r.lost)}</span>`:''}</div>
+  <div class="chips" style="justify-content:center;margin:8px 0">${r.gold?`<span>${COIN}+${fmt(r.gold)}</span>`:''}${r.st?`<span>${STAR}+${r.st}</span>`:''}${r.pack?'<span><i class="mpk"></i>Paquet</span>':''}${r.epic?'<span><i class="mpk ep"></i>Paquet épique</span>':''}${r.lost?`<span class="no">${COIN}−${fmt(r.lost)}</span>`:''}</div>
   <p class="note">${r.stars>=2?'Le prochain raid sera plus fort. Améliore tes tours et tes remparts !':'Les squelettes ont pillé tes mines. Construis des remparts autour du village et améliore tes tours d\'archer, de mage et à catapulte.'}</p>
   <button class="big" data-close>D'accord</button>`);
 }
@@ -2690,7 +2719,7 @@ function raidFrame(dt){
   for(const s of R.shots){if(!s.vis||s.done)continue;const k=Math.min(1,s.t/s.d),y0=s.vis.userData.y0||(s.vis.userData.y0=s.vis.position.y);
     s.vis.position.set(s.x0+(s.tx-s.x0)*k,y0+(0.5-y0)*k+(s.T.arc?Math.sin(k*Math.PI)*3:0),s.z0+(s.tz-s.z0)*k)}
   const left=R.en.filter(e=>!e.dead).length,tl=Math.max(0,Math.ceil(R.T-R.t));
-  setH($('vraidhud'),R.over?'':`<b>Raid niveau ${R.L}</b><span>${left} squelette${left>1?'s':''}</span><span>${R.wait?'Ils arrivent…':`${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}`}</span>`);
+  setH($('vraidhud'),R.over?'':`<b>${R.king?'Raid du Roi':'Raid niveau '+R.L}</b><span>${left} squelette${left>1?'s':''}</span><span>${R.wait?'Ils arrivent…':`${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}`}</span>`);
 }
 function raidBtn(){const R=raidState();if(!R)return;const b=$('vraidb');if(raidLive()||vMode){b.style.display='none';return}b.style.display='';
   {const s=Math.max(0,(R.next-Date.now())/1000),tt=s>=3600?Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.max(1,Math.floor(s/60))+' min',h=`<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#ff8a7e" stroke="#24122e" stroke-width="1.8"/></svg>Raid ${tt}`;b.classList.toggle('soon',s<600);if(b._h!==h){b._h=h;b.innerHTML=h}return}
@@ -2742,7 +2771,7 @@ async function makeThumbs(){
   R.dispose();vSheetRender();
 }
 function vRender(){
-  $('vgold').textContent=fmt(S.gold);$('vstars').textContent=fmt(S.stars);$('vtitle').textContent=`Château ${hallL()} · Ouvriers ${2-busyB()}/2`;
+  $('vgold').textContent=fmt(S.gold);$('vstars').textContent=fmt(S.stars);$('vtitle').textContent=`Château ${hallL()} · Ouvriers ${maxB()-busyB()}/${maxB()}`;
   $('vhint').style.display=vMode?'flex':'none';
   $('vring').style.display='none';$('vcancel').style.display=vMode&&vMode.k==='wall'?'none':'';
   if(vMode&&vMode.k==='wall'){const tl=vMode.tool;$('vhintt').textContent=tl==='erase'?'Touche un rempart (en rouge) pour le retirer : la moitié du prix est rendue.':tl==='one'?'Touche une case libre pour y poser un rempart.':!vMode.a?'Ligne : touche la case de départ.':!vMode.prev?'Ligne : touche maintenant la case d\'arrivée.':`Le tracé est en jaune : appuie sur « Construire » en bas.`}
@@ -2757,7 +2786,7 @@ function vSheetRender(){
     const b=S.vil.b[vSel],B=BLD[b.t],cap=bCap(b.t),c=bCost(b.t,b.l+1),canUp=!b.bt&&b.l<cap&&(b.t!=='hall'||b.l<8);
     h=`<div class="vs-h"><div><h3>${B.n}</h3><span class="lv">niv ${b.l}${b.t!=='wall'&&b.t!=='tree'&&LVLN[b.l]?' · '+LVLN[b.l]:''}</span></div><button class="vx" data-vclose aria-label="Fermer">✕</button></div><p class="note">${B.d}</p>
     <div class="chips" style="margin:8px 0"><span class="ok">${B.eff(b.l)}</span>${canUp?`<span>Niveau ${b.l+1} : ${B.eff(b.l+1)}</span>`:''}</div>
-    ${canUp&&b.t!=='wall'&&b.t!=='tree'?`<p class="uptime">⏱ Amélioration vers le niveau ${b.l+1} : <b>${fmtT(bTime(b.t,b.l+1))}</b> · occupe 1 ouvrier (${2-busyB()}/2 libres)</p>`:''}
+    ${canUp&&b.t!=='wall'&&b.t!=='tree'?`<p class="uptime">⏱ Amélioration vers le niveau ${b.l+1} : <b>${fmtT(bTime(b.t,b.l+1))}</b> · occupe 1 ouvrier (${maxB()-busyB()}/${maxB()} libres)</p>`:''}
     ${b.t==='mine'?`<p class="note">En stock : ${fmt(b.st||0)} or (max ${fmt(mineRate(b.l)*7200)})</p>`:''}${b.t==='well'?`<p class="note">En stock : ${Math.floor(b.st||0)} essence${(b.st||0)>=2?'s':''} (max ${3*b.l})</p>`:''}
     ${b.bt?`<div class="cons"><b>En construction vers le niveau ${b.nl} · <span class="vtm2" data-i="${vSel}">${fmtT((b.bt-Date.now())/1000)}</span></b><div class="bar"><i style="width:${Math.round(100*(1-(b.bt-Date.now())/1000/bTime(b.t,b.nl)))}%"></i></div><button class="buy" data-vskip ${S.stars<skipCost(b)?'disabled':''}><small>Terminer maintenant</small><span>${STAR}${skipCost(b)}</span></button></div>`:''}
     <div class="vbtns">${(b.t==='mine'||b.t==='well')?`<button class="buy" data-vcol><span>Récolter</span></button>`:''}
@@ -2777,6 +2806,7 @@ function vSheetRender(){
   }else if(vSheet==='raid'){
     const R=raidState(),s=Math.max(0,(R.next-Date.now())/1000);
     h=`<div class="vs-h"><h3>Raids de squelettes</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div>
+    ${kingNext()?'<p class="kingtag">Cette semaine : le prochain raid est le <b>Raid du Roi</b> (plus de squelettes et un boss). Gagne-le pour un paquet épique.</p>':'<p class="note">Raid du Roi de la semaine déjà vaincu. Le prochain arrive lundi.</p>'}
     <div class="raidinfo"><div class="rbig">Niv ${R.lvl}</div><p class="note" style="margin:0">Prochain raid dans <b>${fmtT(s)}</b>.<br>${R.wins||0} repoussé${(R.wins||0)>1?'s':''} · ${R.losses||0} perdu${(R.losses||0)>1?'s':''}</p></div>
     <p class="note">Les squelettes arrivent de l'eau et attaquent tes bâtiments. Lumi sort du Château pour les combattre (${fmt(heroRaidDps())} dégâts/s, ${fmt(heroRaidHp())} PV, plus fort avec un Château plus haut) : touche un squelette pour qu'il le cible. Tes tours et tes remparts l'aident. Gagne pour de l'or et des étoiles ; perds et ils pillent tes mines.</p>
     <h4 style="margin:12px 0 6px">Squelettes</h4><div class="rtypes">${RTYPES.concat(['boss','liche']).map(k=>{const E=ETY[k],ok=!E.u||E.u<=R.lvl;return `<div class="${ok?'':'off'}"><b>${E.n}</b><small>${ok?E.d:'À partir du raid '+E.u}</small></div>`}).join('')}</div>
@@ -2829,7 +2859,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.vwallall!==undefined){const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall')),lo=Math.min(...ws.map(x=>x.l)),grp=ws.filter(x=>x.l===lo),c=bCost('wall',lo+1);let n=0;for(const x of grp){if(S.gold<c)break;S.gold-=c;x.sp=(x.sp||0)+c;x.l++;n++}if(n){sfx('build');vib(20);vToast(`${n} rempart${n>1?'s':''} passé${n>1?'s':''} au niveau ${lo+1}`)}}
   else if(b.id==='vraidb'){vSheet=vSheet==='raid'?'':'raid';vSel=-1;vMode=null;sfx('ui')}
   else if(b.dataset.vraidgo!==undefined){if(!raidLive()){vSheet='';raidStart(true)}}
-  else if(b.dataset.vup!==undefined){const x=S.vil.b[vSel],c=bCost(x.t,x.l+1);if(x.bt||S.gold<c||x.l>=bCap(x.t))return;if(x.t==='wall'){S.gold-=c;x.sp=(x.sp||0)+c;x.l++;sfx('build');vib(15)}else if(busyB()>=2){vToast('Tes 2 ouvriers sont occupés : attends la fin d\'un chantier');sfx('miss')}else{S.gold-=c;x.sp=(x.sp||0)+c;x.nl=x.l+1;x.bt=Date.now()+bTime(x.t,x.nl)*1000;S.stats.buys++;sfx('build');vib(20);vToast(`Construction lancée : ${fmtT(bTime(x.t,x.nl))}`)}}
+  else if(b.dataset.vup!==undefined){const x=S.vil.b[vSel],c=bCost(x.t,x.l+1);if(x.bt||S.gold<c||x.l>=bCap(x.t))return;if(x.t==='wall'){S.gold-=c;x.sp=(x.sp||0)+c;x.l++;sfx('build');vib(15)}else if(busyB()>=maxB()){vToast('Tes ouvriers sont tous occupés : attends la fin d\'un chantier');sfx('miss')}else{S.gold-=c;x.sp=(x.sp||0)+c;x.nl=x.l+1;x.bt=Date.now()+bTime(x.t,x.nl)*1000;S.stats.buys++;sfx('build');vib(20);vToast(`Construction lancée : ${fmtT(bTime(x.t,x.nl))}`)}}
   else if(b.dataset.vskip!==undefined){const x=S.vil.b[vSel];if(!x||!x.bt)return;const k=skipCost(x);if(S.stars<k)return;S.stars-=k;x.bt=Date.now();vTick();sfx('evolve')}
   else if(b.dataset.vrot!==undefined){const x=S.vil.b[vSel];x.rot=((x.rot||0)+1)%6;sfx('rotate');vib(8)}
   else if(b.dataset.vmove!==undefined){vMode={k:'move',idx:vSel};vSheet=''}
@@ -3365,8 +3395,8 @@ function rollCard(minR){
 }
 const PITY=40;
 let OPEN=null;
-function openPack(){
-  const got=[];for(let i=0;i<5;i++)got.push(rollCard(i===4&&!got.some(c=>c.r>=1)?1:undefined));
+function openPack(minR){
+  const got=[];for(let i=0;i<5;i++)got.push(rollCard(i===4?Math.max(minR||0,got.some(c=>c.r>=1)?0:1):undefined));
   S.pity=(S.pity||0)+1;if(!got.some(c=>c.r>=3)&&S.pity>=PITY)got[4]=rollCard(3);if(got.some(c=>c.r>=3))S.pity=0;
   if(Math.random()<MYTHP)got[4]=pick(CARDS.filter(c=>c.r===4));
   got.sort((a,b)=>a.r-b.r);
@@ -3425,6 +3455,18 @@ function craftH(e){
       showModal(`<div class="cbig">${cardHTML(c,{big:1})}</div><h2>${isNew?'Carte fabriquée !':'Exemplaire ajouté !'}</h2><p>${c.n} · niveau ${cLvl(id)}/5</p><button class="big" data-close>Super</button>`)}}
 }
 $('mbox').addEventListener('click',e=>{if(e.target.closest('[data-docraft]'))craftH(e)});
+const COBJ=[
+  {k:'c10',n:'10 cartes différentes',ok:()=>ownN()>=10,rw:'1 paquet',f:()=>{S.packs++}},
+  {k:'c25',n:'25 cartes différentes',ok:()=>ownN()>=25,rw:'300 poussière',f:()=>{S.dust=(S.dust||0)+300}},
+  {k:'l3',n:'3 légendaires',ok:()=>legCount()>=3,rw:'20 étoiles',f:()=>{S.stars+=20}},
+  {k:'c50',n:'50 cartes différentes',ok:()=>ownN()>=50,rw:'1 paquet épique',f:()=>{S.epacks=(S.epacks||0)+1}},
+  {k:'c100',n:'100 cartes différentes',ok:()=>ownN()>=100,rw:'1000 poussière + aura « Collection »',f:()=>{S.dust=(S.dust||0)+1000}},
+  {k:'l10',n:'10 légendaires',ok:()=>legCount()>=10,rw:'2 paquets épiques + aura « Légende »',f:()=>{S.epacks=(S.epacks||0)+2}},
+  {k:'m1',n:'1 mythique',ok:()=>CARDS.some(c=>c.r===4&&cCount(c.id)),rw:'aura « Mythe »',f:()=>{}},
+  {k:'all',n:'Collection complète',ok:()=>ownN()>=CARDS.length,rw:'5 paquets épiques',f:()=>{S.epacks=(S.epacks||0)+5}}
+];
+const ownN=()=>CARDS.filter(c=>cCount(c.id)).length;
+function cobjHtml(){if(!S.colObj)S.colObj={};return `<h4>Objectifs de collection</h4><div class="cobj">${COBJ.map(o=>{const got=S.colObj[o.k],ok=o.ok();return `<div class="${got?'got':ok?'ready':''}"><b>${o.n}</b><small>${o.rw}</small>${got?'<span>✓</span>':ok?`<button class="claim" data-cobj="${o.k}">Prendre</button>`:''}</div>`}).join('')}</div>`}
 let colCat='m';
 function colHtml(){
   if(!S.cards)S.cards={};
@@ -3432,12 +3474,13 @@ function colHtml(){
   const pct=x=>Math.round(x*100);
   let h=`<div class="packs"><div class="pk3d"><div class="pkb"><span>Petit<br>Héros</span><small>Paquet de 5 cartes</small></div></div>
     <div class="pkt"><b>${own} / ${CARDS.length} cartes</b><small>Rareté : ${RARC.map((r,i)=>`${r.n.toLowerCase()} +${RMULT[i]} %`).join(' · ')} par niveau.<br>${legCount()?`Légendaires : +${legCount()} % critique. `:''}${mythAuto()?`Mythiques : ${mythAuto()} coups auto/s. `:''}Bonus : or +${pct(cBonus('m'))} % · coups +${pct(cBonus('h'))} % · alliés +${pct(cBonus('a'))} % · défense +${pct(cBonus('w'))} % · boss +${pct(cBonus('r'))} % · tours +${pct(cBonus('v'))} % · recharge +${pct(cBonus('s'))} %${cBonus('x')?` · tout +${pct(cBonus('x'))} %`:''}</small>
-    <div class="pkbtn">${S.packs?`<button class="big" data-pk="free">Ouvrir (${S.packs} gratuit${S.packs>1?'s':''})</button>`:''}
+    <div class="pkbtn">${S.epacks?`<button class="big epic" data-pk="epic">Paquet épique (${S.epacks})</button>`:''}${S.packs?`<button class="big" data-pk="free">Ouvrir (${S.packs} gratuit${S.packs>1?'s':''})</button>`:''}
     <button class="buy" data-pk="star" ${S.stars<20?'disabled':''}><small>Paquet</small><span>${STAR}20</span></button>
     <button class="buy" data-pk="gold" data-c="${pc}"><small>Paquet</small><span>${COIN}${fmt(pc)}</span></button></div>
     <small class="note">Chances par carte : rare 18 %, épique 4 %, légendaire 0,6 %. Mythique : 0,1 % par paquet (environ 1 sur 1000). Légendaire garantie dans ${PITY-(S.pity||0)} paquet${PITY-(S.pity||0)>1?'s':''}. Les boss, les missions et les défenses donnent parfois des paquets gratuits. Les doublons font monter les cartes de niveau et donnent de la poussière d'étoile.</small></div></div>
   <div class="dustb"><i class="dusti"></i><b>${fmt(S.dust||0)}</b> poussière d'étoile<small>Touche une carte « ? » pour la fabriquer</small></div>
   <div class="seg cseg">${[['m','Monstres'],['h','Héros'],['a','Alliés'],['w','Armes'],['r','Reliques'],['v','Village'],['s','Capacités'],['x','Mythiques'],['b','Bestiaire']].map(([k,n])=>`<button data-cc="${k}" class="${colCat===k?'on':''}">${n}</button>`).join('')}</div>`;
+  h+=cobjHtml();
   if(colCat==='b')return h+bestHtml();
   const list=CARDS.filter(c=>c.cat===colCat);
   const sets=SETS().filter(st=>st.cat===colCat);
@@ -3446,6 +3489,7 @@ function colHtml(){
   return h;
 }
 $('panel').addEventListener('click',e=>{
+  {const cb=e.target.closest('[data-cobj]');if(cb){const o=COBJ.find(x=>x.k===cb.dataset.cobj);if(!S.colObj)S.colObj={};if(o&&!S.colObj[o.k]&&o.ok()){S.colObj[o.k]=1;o.f();sfx('relic');vib(40);toast('Objectif atteint : '+o.rw,'');bestT=0;full=true;dirty=true}return}}
   const b=e.target.closest('[data-pk],[data-cc],[data-card],[data-craft]');if(!b)return;
   if(b.dataset.craft){const c=CBYID[b.dataset.craft],cost=CRAFT[c.r],ok=(S.dust||0)>=cost;
     showModal(`<div class="cbig"><div class="card back big" style="box-shadow:0 0 0 3px ${RARC[c.r].c},0 3px 0 var(--ink)"><div class="cb"><span>?</span></div></div></div><h2>Carte inconnue</h2><p>${CATN[c.cat]} ${RARC[c.r].n.toLowerCase()}.<br>Tu peux la fabriquer avec de la poussière d'étoile.</p><button class="big" data-docraft="${c.id}" ${ok?'':'disabled'}>Fabriquer (${cost} poussière)</button><p class="note">Tu as ${fmt(S.dust||0)} poussière.</p><button class="big alt" data-close style="margin-top:8px">Fermer</button>`);return}
@@ -3453,7 +3497,8 @@ $('panel').addEventListener('click',e=>{
   if(b.dataset.card){const c=CBYID[b.dataset.card],l=cLvl(c.id),n=cCount(c.id),nx=cNext(l);
     showModal(`<div class="cbig">${cardHTML(c,{big:1})}</div><h2>${c.n}</h2><p>${CATN[c.cat]} ${RARC[c.r].n.toLowerCase()} · niveau ${l}/5<br>${n} exemplaire${n>1?'s':''}${nx?` · niveau suivant à ${nx}`:' · niveau maximum'}<br>Bonus : +${l*cPer(c)} % ${CATB[c.cat]} (+${cPer(c)} % par niveau)${shiny(c.id)?' · brillante ×2':''}${cardPower(c,l)}</p>${l<5?`<button class="big" data-docraft="${c.id}" ${(S.dust||0)>=CRAFT[c.r]?'':'disabled'}>Ajouter un exemplaire (${CRAFT[c.r]} poussière)</button>`:''}<button class="big alt" data-close style="margin-top:8px">Fermer</button>`);return}
   const k=b.dataset.pk;
-  if(k==='free'&&S.packs>0){S.packs--;openPack()}
+  if(k==='epic'&&S.epacks>0){S.epacks--;openPack(2)}
+  else if(k==='free'&&S.packs>0){S.packs--;openPack()}
   else if(k==='star'&&S.stars>=20){S.stars-=20;openPack()}
   else if(k==='gold'){const c=packCost();if(S.gold<c)return;S.gold-=c;openPack()}
   dirty=true;
