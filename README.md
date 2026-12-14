@@ -9,7 +9,7 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 ## Version 1.2
 - Équipement visible sur le héros (onglet Héros) : arme, main gauche, armure (8 armures colorées avec cape et casque) et sort. On les gagne sur les boss, dans les défis et pendant les raids.
 - Nouveaux objets : 8 armes, 10 objets de main gauche, 6 sorts (Foudre, Blizzard, Appel aux armes, Bénédiction d'or, Lame spectrale, Potion de rage).
-- Duels entre amis : partage ton code ou ton lien de duel, ton ami affronte ton héros (attaques rythmées, parade, attaque spéciale).
+- Guerre de villages entre amis (village, bouton « Amis ») : partage le code de ton village, attaque celui de ton ami avec une armée qui dépend de ton village (chevaliers, barbares, voleuses, mages) ; son village se défend tout seul avec ses tours, ses remparts et son Lumi. Il t'attaque à son tour et le jeu compare les étoiles pour désigner le gagnant.
 
 ## Version 1.1
 - Zones de défi (onglet Missions, dès la zone 15) : 3 défis par jour parmi 9 règles spéciales (Bras seuls, Course folle, Mur de boucliers, Increvables, Œil de lynx, Boss enragé, Insaisissables, Pays des géants, Canon de verre). Récompenses : étoiles, or, poussière d'étoile, et un paquet épique pour les 3 défis réussis.
