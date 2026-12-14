@@ -1,0 +1,49 @@
+/* Tests automatiques de Petit Héros.
+   Lancer : npm install playwright  puis  npx playwright install chromium  puis  node tests/run.js
+   Chaque test charge le vrai jeu dans un navigateur sans fenêtre, avec une sauvegarde préparée. */
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
+const ROOT=path.join(__dirname,'..');
+const day=(d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate())(new Date());
+const base=o=>Object.assign({v:2,path:['egg','lumi','guerrier'],zone:22,maxZone:22,lvl:50,stars:30,gold:1e9,tut:99,seenVer:'1.5',dch:{last:day,streak:1},savedAt:Date.now(),
+  vil:{hex:1,b:[{t:'hall',q:0,r:0,l:3}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0,wk:Math.floor((Date.now()/864e5+3)/7)}}},o);
+let browser,fails=0;
+async function game(save){
+  const ctx=await browser.newContext({viewport:{width:390,height:780}});
+  await ctx.route('http://game.local/**',r=>{const f=path.join(ROOT,decodeURIComponent(new URL(r.request().url()).pathname));if(!fs.existsSync(f))return r.fulfill({status:404,body:''});
+    let body=fs.readFileSync(f);
+    /* expose a few internals to the tests */
+    if(f.endsWith('jeu.js')){const t=body.toString(),i=t.lastIndexOf('}');body=t.slice(0,i)+';window.__t={S:()=>S,M:()=>M,souls:()=>soulsFor(),need:()=>rebNeed(),kill:()=>{M.hp=0;hit(1,false)},parts:b=>bParts(b),openAll:()=>openAllPacks(),ach:k=>achClaim(k)};'+t.slice(i)}
+    r.fulfill({status:200,body})});
+  await ctx.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({status:200,body:fs.readFileSync(path.join(ROOT,'lib',path.basename(new URL(r.request().url()).pathname))),contentType:'application/javascript'}));
+  await ctx.route('https://*.supabase.co/**',r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));
+  const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+  await p.addInitScript(`localStorage.setItem('petitheros.v2',${JSON.stringify(JSON.stringify(save))})`);
+  await p.goto('http://game.local/index.html');await p.waitForFunction(()=>document.getElementById('tload').style.display==='none',null,{timeout:300000});
+  await p.click('#play');await p.waitForTimeout(1000);await p.evaluate(()=>document.querySelectorAll('[data-close]').forEach(b=>b.click()));
+  return {p,ctx};
+}
+function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==undefined?' ('+JSON.stringify(info)+')':''));if(!ok)fails++}
+(async()=>{
+  browser=await chromium.launch();
+  {const {p,ctx}=await game(base({zone:46,maxZone:46,reb:{n:5,souls:0,tot:100,t:{depart:8}}}));
+    const r=await p.evaluate(()=>[__t.souls(),__t.need()]);check('Renaissance : partir de la zone 46 ne donne aucune âme',r[0]===0,r);
+    await p.evaluate(()=>{__t.S().maxZone=60});const g=await p.evaluate(()=>__t.souls());check('Renaissance : monter de 46 à 60 donne des âmes',g>0,g);
+    check('Aucune erreur au démarrage',!p.errs.length,p.errs);await ctx.close()}
+  {const {p,ctx}=await game(base({zone:45,maxZone:46,auto:false,packs:0}));
+    for(let i=0;i<25;i++){await p.evaluate(()=>{const M=__t.M();if(M&&!M.dead)__t.kill()});await p.waitForTimeout(320)}
+    const r=await p.evaluate(()=>({packs:__t.S().packs||0,rel:Object.keys(__t.S().relics||{}).length,bosses:__t.S().stats.bosses}));
+    check('Boss déjà battu : ni paquet ni relique en le rejouant',r.packs===0&&r.rel===0&&r.bosses>=20,r);await ctx.close()}
+  {const {p,ctx}=await game(base({packs:50}));
+    await p.evaluate(()=>__t.openAll());const r=await p.evaluate(()=>({packs:__t.S().packs,opened:__t.S().stats.packs,title:document.querySelector('#modal h2').textContent}));
+    check('Tout ouvrir : 50 paquets ouverts d\'un coup',r.packs===0&&r.opened===50&&/50 paquets/.test(r.title),r);await ctx.close()}
+  {const {p,ctx}=await game(base({stats:{kills:150,bosses:0,taps:0,weak:0,rares:0,essG:0,defwins:0}}));
+    const before=await p.evaluate(()=>__t.S().stars);await p.evaluate(()=>__t.ach('kills'));const r=await p.evaluate(()=>[__t.S().stars,__t.S().ach.kills]);
+    check('Succès : récompense donnée une seule fois',r[0]===before+5&&r[1]===1,r);await p.evaluate(()=>__t.ach('kills'));
+    check('Succès : le palier suivant n\'est pas donné trop tôt',await p.evaluate(()=>__t.S().ach.kills)===1);await ctx.close()}
+  {const {p,ctx}=await game(base({vil:{hex:1,b:[{t:'hall',q:0,r:0,l:3},{t:'wall',q:2,r:0,l:3},{t:'wall',q:3,r:0,l:3}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0,wk:0}}}));
+    const r=await p.evaluate(()=>__t.S().vil.b.filter(b=>b.t==='wall').map(b=>__t.parts(b).length));check('Murs collés : pas de palissade entre deux murs',r[0]===2&&r[1]===3,r);await ctx.close()}
+  {const {p,ctx}=await game(base({}));await p.waitForTimeout(4000);
+    const n=await p.evaluate(()=>[...document.querySelectorAll('svg')].filter(s=>!s.classList.contains('ph3')&&!s.classList.contains('i3s')&&!s.dataset.ic).length);
+    check('Aucun dessin 2D à l\'écran',n===0,n);await ctx.close()}
+  await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
+})();

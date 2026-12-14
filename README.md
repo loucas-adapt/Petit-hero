@@ -6,6 +6,15 @@ Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros,
 
 La partie est enregistrée dans le navigateur de chaque joueur.
 
+## Version 1.5
+- Toutes les images sont des rendus de modèles 3D libres (KayKit, Kenney) et tous les sons sont des enregistrements Kenney : plus aucune icône 2D ni son fabriqué par le code. Voir `ASSETS.md` pour l'inventaire des modèles utilisés et non utilisés.
+- Défense : décor jour/crépuscule/nuit, météo qui change le jeu, troncs, bonus à ramasser, kamikazes, taupes, chef de horde, combos, 4 types de boss, bonus choisi avant la vague, records et mode infini (après la vague 30).
+- Succès (12 succès à 3 paliers) et saison mensuelle gratuite de 30 paliers (onglet Missions). Chaque boss battu pour la première fois donne sa carte.
+- Ouvrir tous les paquets d'un coup ; textes d'or et d'essence regroupés.
+- En ligne : classement (zone, défense, étoiles de guerre), revanche, cadeaux entre amis, clans de 5 avec objectif de la semaine, journal anti-triche. Nécessite `supabase/v1.5.sql` (à lancer une fois dans Supabase).
+- Réglages : mode économie et grand texte ; écran « Quoi de neuf ? » ; tutoriel plus court ; terrain de défense préparé à l'avance.
+- Correctifs : renaissance infinie avec Raccourci, boss rejoués à l'infini, murs du village collés.
+
 ## Version 1.2
 - Équipement visible sur le héros (onglet Héros) : arme, main gauche, armure (8 armures colorées avec cape et casque) et sort. On les gagne sur les boss, dans les défis et pendant les raids.
 - Nouveaux objets : 8 armes, 10 objets de main gauche, 6 sorts (Foudre, Blizzard, Appel aux armes, Bénédiction d'or, Lame spectrale, Potion de rage).
@@ -25,12 +34,15 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 - Cartes : 186 cartes dont 6 mythiques (environ 1 paquet sur 1000), bonus fort pour les cartes rares, pouvoirs légendaires et mythiques, ouverture animée, paquets épiques, objectifs de collection et auras spéciales.
 
 ## Fichiers
-- `index.html` : tout le jeu (HTML, CSS, JavaScript).
+- `index.html` : la page ; `style.css` : le style ; `jeu.js` : tout le code du jeu.
+- `supabase/v1.5.sql` : mise à jour du serveur pour le classement, les cadeaux, les clans et le journal anti-triche.
+- `tests/` : tests automatiques (voir `tests/LISEZ-MOI.md`).
+- `outils/inventaire.py` : génère `ASSETS.md`, l'inventaire des modèles 3D et des sons.
 - `kk/` : modèles 3D (convertis en JSON), textures, bruitages et leurs licences.
 - `lib/` : three.js r147 (licence MIT).
 - `sw.js`, `manifest.json`, `icon-*.png` : installation et jeu hors connexion.
 
 ## Crédits
 - Modèles 3D : [KayKit](https://kaylousberg.itch.io/) par Kay Lousberg (CC0) : Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered.
-- Pièce, poussière et bruitages : Starter Kits de [Kenney](https://github.com/KenneyNL) (CC0 pour les modèles, MIT pour les kits).
+- Pièce, poussière, tous les bruitages et l'ambiance sonore : Starter Kits de [Kenney](https://github.com/KenneyNL) (CC0 pour les modèles, MIT pour les kits).
 - Rendu 3D : [three.js](https://threejs.org) (MIT).
