@@ -3357,9 +3357,9 @@ function cardHTML(c,opt={}){
     <div class="cl">${'★'.repeat(Math.max(1,l))}${'☆'.repeat(5-Math.max(1,l))}</div>${opt.lvl===undefined&&!opt.big&&l&&l<5?`<div class="cpb"><i style="width:${Math.round(100*(cCount(c.id)-[0,1,2,4,8][l])/(cNext(l)-[0,1,2,4,8][l]))}%"></i></div>`:''}${c.r>=2?'<i class="foil"></i>':''}</div>`;
 }
 function packCost(){return Math.ceil(goldOf(Math.max(1,S.maxZone))*goldMult()*250)}
-/* drop rates per card: mythic 0.15 %, legendary 0.6 %, epic 4 %, rare 18 %, common the rest */
+/* drop rates per card: legendary 0.6 %, epic 4 %, rare 18 %, common the rest; mythic: one roll per pack, 0.1 % (about 1 pack in 1000) */
+const MYTHP=.001;
 function rollCard(minR){
-  if(Math.random()<.0015)return pick(CARDS.filter(c=>c.r===4));
   const x=Math.random();let r=x<.006?3:x<.046?2:x<.226?1:0;if(minR!==undefined)r=Math.max(r,minR);
   return pick(CARDS.filter(c=>c.r===r));
 }
@@ -3368,6 +3368,7 @@ let OPEN=null;
 function openPack(){
   const got=[];for(let i=0;i<5;i++)got.push(rollCard(i===4&&!got.some(c=>c.r>=1)?1:undefined));
   S.pity=(S.pity||0)+1;if(!got.some(c=>c.r>=3)&&S.pity>=PITY)got[4]=rollCard(3);if(got.some(c=>c.r>=3))S.pity=0;
+  if(Math.random()<MYTHP)got[4]=pick(CARDS.filter(c=>c.r===4));
   got.sort((a,b)=>a.r-b.r);
   if(!S.shiny)S.shiny={};let dust=0;
   const res=got.map(c=>{const before=cLvl(c.id),isNew=!cCount(c.id),mx=cCount(c.id)>=16;S.cards[c.id]=cCount(c.id)+1;
@@ -3434,7 +3435,7 @@ function colHtml(){
     <div class="pkbtn">${S.packs?`<button class="big" data-pk="free">Ouvrir (${S.packs} gratuit${S.packs>1?'s':''})</button>`:''}
     <button class="buy" data-pk="star" ${S.stars<20?'disabled':''}><small>Paquet</small><span>${STAR}20</span></button>
     <button class="buy" data-pk="gold" data-c="${pc}"><small>Paquet</small><span>${COIN}${fmt(pc)}</span></button></div>
-    <small class="note">Légendaire garantie dans ${PITY-(S.pity||0)} paquet${PITY-(S.pity||0)>1?'s':''}. Les boss, les missions et les défenses donnent parfois des paquets gratuits. Les doublons font monter les cartes de niveau et donnent de la poussière d'étoile.</small></div></div>
+    <small class="note">Chances par carte : rare 18 %, épique 4 %, légendaire 0,6 %. Mythique : 0,1 % par paquet (environ 1 sur 1000). Légendaire garantie dans ${PITY-(S.pity||0)} paquet${PITY-(S.pity||0)>1?'s':''}. Les boss, les missions et les défenses donnent parfois des paquets gratuits. Les doublons font monter les cartes de niveau et donnent de la poussière d'étoile.</small></div></div>
   <div class="dustb"><i class="dusti"></i><b>${fmt(S.dust||0)}</b> poussière d'étoile<small>Touche une carte « ? » pour la fabriquer</small></div>
   <div class="seg cseg">${[['m','Monstres'],['h','Héros'],['a','Alliés'],['w','Armes'],['r','Reliques'],['v','Village'],['s','Capacités'],['x','Mythiques'],['b','Bestiaire']].map(([k,n])=>`<button data-cc="${k}" class="${colCat===k?'on':''}">${n}</button>`).join('')}</div>`;
   if(colCat==='b')return h+bestHtml();
