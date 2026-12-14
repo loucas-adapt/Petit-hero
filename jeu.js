@@ -1879,10 +1879,14 @@ const ICONDEF={
 for(const [n,v] of Object.entries(GI2M))ICONDEF['gi_'+n]=v;
 let icP=null,FIREIMG=null,DUSTIMG=null;
 function i3(key,fb){const d=ICONDEF[key];return ICN[key]?`<img class="i3d" src="${ICN[key]}" alt=""${d&&d[1]?` style="filter:${d[1]}"`:''}>`:fb}
+/* cartoon look for the 3D icons: a dark outline and a small drop shadow around the render */
+function inkOutline(src){const w=src.width,h=src.height,o=document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d'),t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d');
+  for(let a=0;a<16;a++){const r=3.2;x.drawImage(src,Math.cos(a*Math.PI/8)*r,Math.sin(a*Math.PI/8)*r)}x.drawImage(src,0,4);x.globalCompositeOperation='source-in';x.fillStyle='#24122e';x.fillRect(0,0,w,h);
+  c.drawImage(t,0,0);c.drawImage(src,0,0);return o.toDataURL('image/png')}
 function bakeIcons(){
   if(icP)return icP;
   icP=(async()=>{
-    const ch=await cget('icn');if(ch)Object.assign(ICN,ch);else{
+    const ch=await cget('icn2');if(ch)Object.assign(ICN,ch);else{
     await three();const T=G3.T,{R,sc}=heroRig(T);R.setSize(112,112);const pc=new T.PerspectiveCamera(30,1,.1,60);
     const done={};
     for(const [k,[m,,tn]] of Object.entries(ICONDEF)){
@@ -1891,10 +1895,10 @@ function bakeIcons(){
       if(tn)o.traverse(x=>{if(x.isMesh){x.material=x.material.clone();x.material.color.setRGB(x.material.color.r*tn[0],x.material.color.g*tn[1],x.material.color.b*tn[2])}});
       const tall=/arrow|quiver|sword|dagger|wand|staff|torch|axe|banner/.test(m);g.rotation.set(.25,.55,tall?-.7:0);sc.add(g);
       const box=new T.Box3().setFromObject(g),c=box.getCenter(new T.Vector3()),sz=box.getSize(new T.Vector3()).length();
-      pc.position.set(c.x,c.y+sz*.35,c.z+sz*1.25);pc.lookAt(c);R.render(sc,pc);ICN[k]=done[dk]=R.domElement.toDataURL('image/png');sc.remove(g);
+      pc.position.set(c.x,c.y+sz*.35,c.z+sz*1.25);pc.lookAt(c);R.render(sc,pc);ICN[k]=done[dk]=inkOutline(R.domElement);sc.remove(g);
     }
     R.dispose();
-    cset('icn',{...ICN})}
+    cset('icn2',{...ICN})}
     COIN=img3(ICN.coin);STAR=img3(ICN.star);SOUL=`<span class="soul">${img3(ICN.soul,ICONDEF.soul[1])}</span>`;
     fillIcons();sndIcon();$('hudb').innerHTML=img3(ICN.ui_full,S.opt.full?'grayscale(.4)':'');
     renderSkills();full=true;if($('vill').classList.contains('on'))vRender();
@@ -2432,7 +2436,7 @@ function lbHtml(){
   if(!ONL.v15)return '';const k=ONL.lb,ws=Date.now()-((Date.now()/864e5+3)%7)*864e5,ps=ONL.players||[];
   const val=p=>k==='w'?(ONL.atk||[]).filter(a=>a.attacker===p.id&&Date.parse(a.created_at)>=ws).reduce((t,a)=>t+a.stars,0):k==='d'?((p.stats||{}).d||0):((p.stats||{}).z||0);
   const rows=ps.map(p=>({p,v:val(p)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,10);
-  return `<h4 style="margin:10px 0 4px">Classement</h4><div class="seg">${[['z','Zone max'],['d','Défense'],['w','Étoiles de guerre (semaine)']].map(([q,n])=>`<button class="${k===q?'on':''}" data-olb="${q}">${n}</button>`).join('')}</div>
+  return `<h4 style="margin:10px 0 4px">Classement</h4><div class="seg lbseg">${[['z','Zone max'],['d','Défense'],['w','Étoiles de guerre (semaine)']].map(([q,n])=>`<button class="${k===q?'on':''}" data-olb="${q}">${n}</button>`).join('')}</div>
     ${rows.length?rows.map((x,i)=>`<div class="wrow ${x.p.id===S.acct.id?'me':''}"><b>${i+1}. ${x.p.name.replace(/</g,'')}</b><span>${x.v}</span></div>`).join(''):'<p class="note">Pas encore de scores ici.</p>'}`;
 }
 function clanHtml(){

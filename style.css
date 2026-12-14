@@ -312,7 +312,7 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 .chest img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px #ffc93c)}
 .i3d{width:100%;height:100%;object-fit:contain;display:block}
 .i3s,.ph3{overflow:visible}
-.seg{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}.seg button{flex:1;font:800 11px 'Baloo 2',sans-serif;border:2px solid var(--ink);border-radius:9px;background:#fff8e8;padding:4px}.seg button.on{background:#ffc93c}.wrow.me{background:#ffe08a55;border-radius:8px}
+.lbseg{flex-wrap:wrap;margin-bottom:6px}.lbseg button{flex:1;font-size:11px;padding:4px 6px}.wrow.me{background:#ffe08a55;border-radius:8px}
 .bigtxt #panel,.bigtxt #mbox,.bigtxt #vsheet{zoom:1.14}.lite #scene .bg,.lite .orays{display:none}.mpk3{display:inline-block;width:22px;height:22px;vertical-align:-5px}.mpk3 svg{width:100%;height:100%}.dqb .mpk3{width:34px;height:34px}
 .sk .i3d{width:36px;height:36px;position:relative;z-index:1}
 #dsk .i3d{width:44px;height:44px;position:relative;z-index:1}
