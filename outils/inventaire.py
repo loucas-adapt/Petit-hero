@@ -3,7 +3,7 @@ Usage : python3 outils/inventaire.py  (écrit ASSETS.md à la racine du projet).
 import os,re,glob,json
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIB=os.path.dirname(ROOT)
-src=open(os.path.join(ROOT,'index.html')).read()
+src=''.join(open(os.path.join(ROOT,f)).read() for f in ('index.html','jeu.js'))
 kk=sorted(f[:-5] for f in os.listdir(os.path.join(ROOT,'kk')) if f.endswith('.json') and f not in('amb.json','sfx.json'))
 used={k for k in kk if re.search(r"['\"`]"+re.escape(k)+r"['\"`]",src) or k.startswith('ch_')}
 ALIAS={'bottle_A_brown':'dg_potion_brown','bottle_A_green':'dg_potion_green','floor_tile_big_spikes':'dg_spikes','torch_lit':'dg_torch','coin_stack_small':'dg_coin_stack',
