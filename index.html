@@ -462,6 +462,13 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 .card.r4{background:linear-gradient(135deg,#ff3df0,#7a5bff,#3dd8ff,#ffe23d,#ff3df0);background-size:300% 300%;animation:shn 2.2s linear infinite;box-shadow:0 3px 0 var(--ink),0 0 18px #ff3df0,0 0 30px #7a5bff}
 .xart{display:flex;width:100%;height:100%;align-items:center;justify-content:center}
 .oc .tagn.myth{background:linear-gradient(90deg,#ff3df0,#7a5bff,#3dd8ff);font-size:13px}
+.uptime{background:#fff3c4;border:2px solid var(--ink);border-radius:9px;padding:5px 9px;font-weight:700;font-size:13.5px;margin:0 0 8px}
+.wbig{min-height:52px;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;margin:4px 0 8px}.wbig small{font:700 12px "Baloo 2",sans-serif;text-shadow:none;opacity:.95}
+.wtools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.wt{background:var(--parchl);border:3px solid var(--ink);border-radius:11px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;box-shadow:0 3px 0 var(--ink);color:var(--ink)}
+.wt b{font-family:"Luckiest Guy";font-weight:400;font-size:15px}.wt small{font-size:11px;font-weight:700;opacity:.8}
+.wt.on{background:linear-gradient(#ffe27a,var(--gold))}
+.wconf{display:flex;gap:8px;align-items:center;margin-bottom:8px}.wconf .buy{flex:1}
 /* title screen */
 #title{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#ffffff55,#ffffff00 50%),#8fd3ff;overflow:hidden;cursor:pointer}
 #title.off{display:none}
@@ -1246,9 +1253,9 @@ function goZone(d){
   S.zone=nz;S.kills=nz<S.maxZone?KPZ:0;
   applyBiome();spawn();dirty=true;
 }
-$('zprev').onclick=()=>{goZone(-1);sfx('ui')};
+$('zprev').onclick=()=>{goZone(-1);S.tutZ=1;sfx('ui')};
 $('znext').onclick=()=>{goZone(1);sfx('ui')};
-$('auto').onclick=()=>{S.auto=!S.auto;if(S.auto&&S.zone<S.maxZone)goZone(S.maxZone-S.zone);dirty=true;sfx('ui')};
+$('auto').onclick=()=>{S.auto=!S.auto;S.tutA=(S.tutA||0)+1;if(S.auto&&S.zone<S.maxZone)goZone(S.maxZone-S.zone);dirty=true;sfx('ui')};
 
 /* ---------- chests ---------- */
 function spawnChest(){
@@ -1493,6 +1500,8 @@ const TUT=[
   {t:'Une cible lumineuse apparaît parfois sur le monstre : touche-la pour faire de gros dégâts !',el:()=>weak?'#weak':null,ok:()=>S.stats.weak>=1},
   {t:'Recrute ton premier allié : il attaque tout seul, même quand tu ne joues pas.',el:()=>tabNow==='comp'?'[data-buy=c0]':'#tabs [data-t=comp]',ok:()=>S.comp[0]>=1,un:'comp'},
   {t:'Bats 10 monstres pour passer à la zone suivante. Toutes les 5 zones, un boss t\'attend avec un chrono. Atteins la zone 3 !',el:'.zt',ok:()=>S.maxZone>=3},
+  {t:'Les flèches ‹ et › en haut changent de zone. Touche ‹ pour revenir à la zone précédente : les monstres y sont plus faibles, pratique pour gagner de l\'or quand tu bloques.',el:'#zprev',ok:()=>S.tutZ},
+  {t:'Le bouton AUTO : allumé (rouge), tu passes tout seul à la zone suivante dès qu\'une zone est finie. Éteint, tu restes sur ta zone pour t\'entraîner. Si un boss te bat, il s\'éteint tout seul. Essaie : éteins-le puis rallume-le.',el:'#auto',ok:()=>(S.tutA||0)>=2&&S.auto},
   {t:'Les missions donnent des étoiles, de l\'or et des essences. Ouvre l\'onglet Missions.',el:'#tabs [data-t=mis]',ok:()=>tabNow==='mis',un:'mis'},
   {t:'Avec des étoiles et des niveaux, ton héros évolue et double ses dégâts. Va voir l\'onglet Évolution.',el:'#tabs [data-t=evo]',ok:()=>tabNow==='evo',un:'evo'},
   {t:'Continue l\'aventure jusqu\'à la zone 5 pour débloquer ton village.',el:null,ok:()=>S.maxZone>=5,quiet:1},
@@ -2300,9 +2309,9 @@ async function vBuildBg(){
 function hexLine(a,b){const n=hdist(a[0]-b[0],a[1]-b[1]),out=[];
   for(let i=0;i<=n;i++){const k=n?i/n:0,fq=a[0]+(b[0]-a[0])*k+1e-6,fr=a[1]+(b[1]-a[1])*k+1e-6,fs=-fq-fr;let rq=Math.round(fq),rr=Math.round(fr);const rs=Math.round(fs),dq=Math.abs(rq-fq),dr=Math.abs(rr-fr),ds=Math.abs(rs-fs);if(dq>dr&&dq>ds)rq=-rr-rs;else if(dr>ds)rr=-rq-rs;out.push([rq,rr])}
   return out}
-function placeWalls(list){const c=bCost('wall',1);let n=0;
+function placeWalls(list,quiet){const c=bCost('wall',1);let n=0;
   for(const [q,r] of list){if(bCount('wall')>=bMax('wall')||S.gold<c)break;if(!hexFree(q,r))continue;S.gold-=c;S.vil.b.push({t:'wall',q,r,l:1});n++}
-  if(n){S.stats.buys+=n;sfx('build');vib(15);vToast(`${n} morceau${n>1?'x':''} de rempart posé${n>1?'s':''} (${fmt(n*c)} or)`)}
+  if(n){S.stats.buys+=n;sfx('build');vib(15);if(!quiet)vToast(`${n} morceau${n>1?'x':''} de rempart posé${n>1?'s':''} (${fmt(n*c)} or)`)}
   else{sfx('miss');vToast(bCount('wall')>=bMax('wall')?'Nombre maximum de remparts atteint':S.gold<c?'Pas assez d\'or':'Aucune case libre sur ce tracé')}
   return n}
 function wallRing(){
@@ -2310,8 +2319,16 @@ function wallRing(){
 function vTapHex(idx,q,r){
   if(vMode&&vMode.k==='wall'){
     if(hdist(q,r)>VR){sfx('miss');return}
-    if(!vMode.a){vMode.a=[q,r];sfx('ui');vRender();return}
-    placeWalls(hexLine(vMode.a,[q,r]));vMode.a=null;if(bCount('wall')>=bMax('wall'))vMode=null;dirty=true;vRender();return;
+    const tl=vMode.tool;
+    if(tl==='one')placeWalls([[q,r]],true);
+    else if(tl==='erase'){const i=S.vil.b.findIndex(b=>b.t==='wall'&&b.q===q&&b.r===r);if(i<0){sfx('miss');vToast('Touche un rempart pour le retirer');return}
+      const x=S.vil.b[i];let g=0;for(let l=1;l<=x.l;l++)g+=bCost('wall',l);g=Math.floor(g*.5);S.gold+=g;S.vil.b.splice(i,1);sfx('miss');vib(8);vToast('Rempart retiré : +'+fmt(g)+' or')}
+    else{
+      if(!vMode.a||vMode.prev){vMode.a=[q,r];vMode.prev=null;sfx('ui')}
+      else{const c=bCost('wall',1),left=bMax('wall')-bCount('wall');vMode.prev=hexLine(vMode.a,[q,r]).filter(h=>hexFree(...h)).slice(0,Math.max(0,Math.min(left,Math.floor(S.gold/c))));
+        if(!vMode.prev.length){vToast(left<=0?'Nombre maximum de remparts atteint':S.gold<c?'Pas assez d\'or':'Aucune case libre sur ce tracé');vMode.prev=null;vMode.a=null;sfx('miss')}else sfx('ui')}
+    }
+    dirty=true;vRender();return;
   }
   if(raidLive()){return}
   if(vMode){
@@ -2347,9 +2364,15 @@ function syncV3(){
   }
   V3.first=false;
   V3.ui.children.filter(c=>c.userData.free).forEach(c=>V3.ui.remove(c));
-  if(vMode&&vMode.k!=='wall'||vMode&&vMode.k==='wall')for(const [q,r] of HEXES){const b=vMode.k==='move'?S.vil.b[vMode.idx]:null;if(!hexFree(q,r,b))continue;const m=new T.Mesh(V3.hexGeo,V3.freeMat);const [x,z]=hx(q,r);m.position.set(x,.04,z);m.userData.free=1;V3.ui.add(m)}
+  if(!V3.prevMat){V3.prevMat=new T.MeshBasicMaterial({color:0xffc93c,transparent:true,opacity:.75,depthWrite:false});V3.eraseMat=new T.MeshBasicMaterial({color:0xff4d6d,transparent:true,opacity:.6,depthWrite:false})}
+  const hl=(q,r,mat,y)=>{const m=new T.Mesh(V3.hexGeo,mat);const [x,z]=hx(q,r);m.position.set(x,y||.04,z);m.userData.free=1;V3.ui.add(m)};
+  if(vMode&&vMode.k==='wall'){
+    if(vMode.tool==='erase'){for(const b of S.vil.b)if(b.t==='wall')hl(b.q,b.r,V3.eraseMat,.3)}
+    else{for(const [q,r] of HEXES)if(hexFree(q,r))hl(q,r,V3.freeMat);for(const h of vMode.prev||[])hl(...h,V3.prevMat,.06)}
+  }
+  else if(vMode)for(const [q,r] of HEXES){const b=vMode.k==='move'?S.vil.b[vMode.idx]:null;if(!hexFree(q,r,b))continue;hl(q,r,V3.freeMat)}
   const sb=S.vil.b[vSel];V3.selMesh.visible=!!sb&&!vMode;if(sb){const [x,z]=hx(sb.q,sb.r);V3.selMesh.position.set(x,.05,z)}
-  if(vMode&&vMode.k==='wall'&&vMode.a){const [x,z]=hx(...vMode.a);V3.selMesh.position.set(x,.05,z);V3.selMesh.visible=true}
+  if(vMode&&vMode.k==='wall'&&vMode.tool==='line'&&vMode.a){const [x,z]=hx(...vMode.a);V3.selMesh.position.set(x,.05,z);V3.selMesh.visible=true}
 }
 function vPop(g){V3.anim.push({g,t:0,d:.45,f:(o,k)=>{const e=k<1?1+2.2*Math.pow(k-1,3)+1.2*Math.pow(k-1,2):1;o.scale.set(1,Math.max(.01,e),1)}})}
 function vBounce(b){if(!V3)return;const g=V3.groups.get(bKey(b));if(g)V3.anim.push({g,t:0,d:.5,f:(o,k)=>{const s=1+Math.sin(k*Math.PI)*.18;o.scale.set(1/(1+(s-1)*.5),s,1/(1+(s-1)*.5))}})}
@@ -2541,8 +2564,8 @@ async function makeThumbs(){
 function vRender(){
   $('vgold').textContent=fmt(S.gold);$('vstars').textContent=fmt(S.stars);$('vtitle').textContent=`Château ${hallL()} · Ouvriers ${2-busyB()}/2`;
   $('vhint').style.display=vMode?'flex':'none';
-  $('vring').style.display=vMode&&vMode.k==='wall'?'':'none';
-  if(vMode&&vMode.k==='wall'){const left=bMax('wall')-bCount('wall'),c=bCost('wall',1);$('vhintt').textContent=vMode.a?`Touche la case d'arrivée du rempart (${left} restants, ${fmt(c)} or chacun)`:`Rempart : touche la case de départ, puis celle d'arrivée. « Entourer » fait le tour du terrain.`}
+  $('vring').style.display='none';$('vcancel').style.display=vMode&&vMode.k==='wall'?'none':'';
+  if(vMode&&vMode.k==='wall'){const tl=vMode.tool;$('vhintt').textContent=tl==='erase'?'Touche un rempart (en rouge) pour le retirer : la moitié du prix est rendue.':tl==='one'?'Touche une case libre pour y poser un rempart.':!vMode.a?'Ligne : touche la case de départ.':!vMode.prev?'Ligne : touche maintenant la case d\'arrivée.':`Le tracé est en jaune : appuie sur « Construire » en bas.`}
   else if(vMode){$('vhintt').textContent=vMode.k==='place'?`Touche une case libre pour placer : ${BLD[vMode.t].n} (${fmt(bCost(vMode.t,1))} or)`:'Touche une case libre pour déplacer le bâtiment'}
   $('vdefn').textContent='Vague '+S.def.lvl+(isWE()?' · ×2':'');$('vdef').classList.toggle('we',isWE());
   syncV3();vBubbles();vSheetRender();
@@ -2554,17 +2577,28 @@ function vSheetRender(){
     const b=S.vil.b[vSel],B=BLD[b.t],cap=bCap(b.t),c=bCost(b.t,b.l+1),canUp=!b.bt&&b.l<cap&&(b.t!=='hall'||b.l<8);
     h=`<div class="vs-h"><div><h3>${B.n}</h3><span class="lv">niv ${b.l}</span></div><button class="vx" data-vclose aria-label="Fermer">✕</button></div><p class="note">${B.d}</p>
     <div class="chips" style="margin:8px 0"><span class="ok">${B.eff(b.l)}</span>${canUp?`<span>Niveau ${b.l+1} : ${B.eff(b.l+1)}</span>`:''}</div>
+    ${canUp&&b.t!=='wall'&&b.t!=='tree'?`<p class="uptime">⏱ Amélioration vers le niveau ${b.l+1} : <b>${fmtT(bTime(b.t,b.l+1))}</b> · occupe 1 ouvrier (${2-busyB()}/2 libres)</p>`:''}
     ${b.t==='mine'?`<p class="note">En stock : ${fmt(b.st||0)} or (max ${fmt(mineRate(b.l)*7200)})</p>`:''}${b.t==='well'?`<p class="note">En stock : ${Math.floor(b.st||0)} essence${(b.st||0)>=2?'s':''} (max ${3*b.l})</p>`:''}
     ${b.bt?`<div class="cons"><b>En construction vers le niveau ${b.nl} · <span class="vtm2" data-i="${vSel}">${fmtT((b.bt-Date.now())/1000)}</span></b><div class="bar"><i style="width:${Math.round(100*(1-(b.bt-Date.now())/1000/bTime(b.t,b.nl)))}%"></i></div><button class="buy" data-vskip ${S.stars<skipCost(b)?'disabled':''}><small>Terminer maintenant</small><span>${STAR}${skipCost(b)}</span></button></div>`:''}
     <div class="vbtns">${(b.t==='mine'||b.t==='well')?`<button class="buy" data-vcol><span>Récolter</span></button>`:''}
-    ${canUp?`<button class="buy" data-vup data-c="${c}"><small>Améliorer</small><span>${COIN}${fmt(c)}</span></button>`:b.t!=='tree'?`<button class="buy" disabled><small>${b.t==='hall'?'Niveau max':'Améliore le Château'}</small><span>niv ${cap} max</span></button>`:''}
+    ${canUp?`<button class="buy" data-vup data-c="${c}"><small>Améliorer${b.t!=='wall'?' · '+fmtT(bTime(b.t,b.l+1)):''}</small><span>${COIN}${fmt(c)}</span></button>`:b.t!=='tree'?`<button class="buy" disabled><small>${b.t==='hall'?'Niveau max':'Améliore le Château'}</small><span>niv ${cap} max</span></button>`:''}
     ${b.t==='wall'?(()=>{const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall'));if(!ws.length)return '';const lo=Math.min(...ws.map(x=>x.l)),n=ws.filter(x=>x.l===lo).length,c=bCost('wall',lo+1);return `<button class="buy" data-vwallall data-c="${c}"><small>Tous niv ${lo} → ${lo+1} (${n})</small><span>${COIN}${fmt(c)} ch.</span></button>`})():''}
-    <button class="vb2" data-vrot>Tourner ↻</button><button class="vb2" data-vmove>Déplacer</button>${b.t!=='hall'?`<button class="vb2" data-vsell>Démolir</button>`:''}</div>`;
+    ${b.t==='wall'?'<button class="vb2" data-vwalls>Outils remparts</button>':''}<button class="vb2" data-vrot>Tourner ↻</button><button class="vb2" data-vmove>Déplacer</button>${b.t!=='hall'?`<button class="vb2" data-vsell>Démolir</button>`:''}</div>`;
+  }else if(vSheet==='wall'&&vMode&&vMode.k==='wall'){
+    const n=bCount('wall'),mx=bMax('wall'),c=bCost('wall',1),left=mx-n,tl=vMode.tool;
+    const ringFree=HEXES.filter(h=>hdist(...h)===VR&&hexFree(...h)).length,rn=Math.max(0,Math.min(ringFree,left,Math.floor(S.gold/c)));
+    const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall')),lo=ws.length?Math.min(...ws.map(x=>x.l)):0,grp=ws.filter(x=>x.l===lo).length,uc=lo?bCost('wall',lo+1):0;
+    h=`<div class="vs-h"><div><h3>Remparts</h3><span class="lv">${n} / ${mx}</span></div><button class="vx" data-vclose aria-label="Fermer">✕</button></div>
+    <button class="big wbig" data-wring ${rn?'':'disabled'}>Entourer tout le terrain<small>${ringFree?`${rn} morceau${rn>1?'x':''} · ${fmt(rn*c)} or`:'Le tour est déjà complet'}</small></button>
+    <div class="wtools">${[['one','Un par un','Touche une case'],['line','Ligne','Départ puis arrivée'],['erase','Retirer','Rend 50 %']].map(([k,a,d])=>`<button class="wt ${tl===k?'on':''}" data-wtool="${k}"><b>${a}</b><small>${d}</small></button>`).join('')}</div>
+    ${tl==='line'&&vMode.prev?`<div class="wconf"><button class="buy" data-wok><small>Construire ${vMode.prev.length}</small><span>${COIN}${fmt(vMode.prev.length*c)}</span></button><button class="vb2" data-wredo>Recommencer</button></div>`:''}
+    ${grp?`<div class="wconf"><button class="buy" data-vwallall data-c="${uc}"><small>Améliorer ${grp} rempart${grp>1?'s':''} niv ${lo} → ${lo+1}</small><span>${COIN}${fmt(uc)} chacun</span></button></div>`:''}
+    <p class="note">${fmt(c)} or le morceau, construit tout de suite. Les remparts bloquent les squelettes pendant les raids (ils doivent les casser pour entrer) et donnent des PV au village en défense. Il en reste ${left} à poser (plus avec un Château plus haut).</p>`;
   }else if(vSheet==='shop'){
     const ex=S.vil.ex||0,ec=exCost(ex);
     h=`<div class="vs-h"><h3>Construire</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div><div class="vexp"><div><b>Agrandir le terrain</b><small>Rayon ${VR} → ${VR+1} · ${ex>=exCap()?(ex>=4?'Taille maximum':`Château niv ${2*(ex+1)} requis`):`+${6*(VR+1)} cases constructibles`}</small></div>${ex<exCap()?`<button class="buy" data-vexp data-c="${ec}"><span>${COIN}${fmt(ec)}</span></button>`:''}</div><div class="shop">`+BKEYS.filter(t=>t!=='hall').map(t=>{
       const B=BLD[t],mx=bMax(t),n=bCount(t),lock=mx<=0,full2=n>=mx,c=bCost(t,1);
-      return `<button class="sh ${lock||full2?'off':''}" data-vbuy="${t}" ${lock||full2||S.gold<c?'disabled':''}>${V3&&V3.thumbs[t]?`<img src="${V3.thumbs[t]}" alt="">`:icon(B.i,'#ffc93c')}<b>${B.n}</b><small>${lock?`Château niv ${bUnlock(t)}`:`${n} / ${mx}`}</small><span>${COIN}${fmt(c)}</span></button>`}).join('')+`</div><p class="note">Améliore le Château de Lumi pour construire plus de bâtiments et monter leur niveau.</p>`;
+      return `<button class="sh ${lock||full2?'off':''}" data-vbuy="${t}" ${lock||full2||S.gold<c?'disabled':''}>${V3&&V3.thumbs[t]?`<img src="${V3.thumbs[t]}" alt="">`:icon(B.i,'#ffc93c')}<b>${B.n}</b><small>${lock?`Château niv ${bUnlock(t)}`:`${n} / ${mx}${t!=='tree'&&t!=='wall'?' · ⏱ '+fmtT(bTime(t,1)):t==='wall'?' · immédiat':''}`}</small><span>${COIN}${fmt(c)}</span></button>`}).join('')+`</div><p class="note">Améliore le Château de Lumi pour construire plus de bâtiments et monter leur niveau.</p>`;
   }else if(vSheet==='arm'){
     const w=eqW(),owned=WEAP.filter(x=>wLvl(x.k)).length;
     h=`<div class="vs-h"><h3>Armurerie</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div><p class="note" style="margin-bottom:8px">${owned} / ${WEAP.length} armes. L'arme équipée renforce tes coups dans l'aventure et arme ta troupe en défense. Les caisses des défenses en donnent de nouvelles.</p>
@@ -2591,18 +2625,23 @@ function vToast(t){const d=document.createElement('div');d.className='toast';d.t
 $('vill').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b||b.disabled)return;
   if(raidLive()&&b.id!=='vadv'){if(b.id!=='vraidb')vToast('Défends ton village d\'abord !');return}
-  if(b.dataset.vclose!==undefined){vSheet='';vSel=-1}
+  if(b.dataset.vclose!==undefined){vSheet='';vSel=-1;if(vMode&&vMode.k==='wall')vMode=null}
   else if(b.id==='vadv'){closeVillage();sfx('ui');full=true;return}
   else if(b.id==='vshop'){vSheet=vSheet==='shop'?'':'shop';vSel=-1;vMode=null;sfx('ui')}
   else if(b.id==='varm'){vSheet=vSheet==='arm'?'':'arm';vSel=-1;vMode=null;sfx('ui')}
   else if(b.id==='vdef'){vSheet='';vMode=null;startDef();return}
   else if(b.id==='vcancel'){vMode=null}
-  else if(b.dataset.vbuy){vMode=b.dataset.vbuy==='wall'?{k:'wall',a:null}:{k:'place',t:b.dataset.vbuy};vSheet='';vSel=-1;sfx('ui')}
+  else if(b.dataset.vbuy==='wall'||b.dataset.vwalls!==undefined){vMode={k:'wall',tool:'one',a:null,prev:null};vSheet='wall';vSel=-1;sfx('ui')}
+  else if(b.dataset.vbuy){vMode={k:'place',t:b.dataset.vbuy};vSheet='';vSel=-1;sfx('ui')}
+  else if(b.dataset.wtool){vMode={k:'wall',tool:b.dataset.wtool,a:null,prev:null};sfx('ui')}
+  else if(b.dataset.wring!==undefined){wallRing()}
+  else if(b.dataset.wok!==undefined){if(vMode&&vMode.prev){placeWalls(vMode.prev);vMode.a=null;vMode.prev=null}}
+  else if(b.dataset.wredo!==undefined){if(vMode){vMode.a=null;vMode.prev=null}}
   else if(b.id==='vring'){wallRing();if(bCount('wall')>=bMax('wall'))vMode=null}
   else if(b.dataset.vexp!==undefined){const e=S.vil.ex||0,c=exCost(e);if(e>=exCap()||S.gold<c)return;S.gold-=c;S.vil.ex=e+1;vGrid();sfx('evolve');vib(40);vToast(`Terrain agrandi : rayon ${VR}`);vSheet='';if(V3)vBuildBg()}
   else if(b.dataset.vwallall!==undefined){const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall')),lo=Math.min(...ws.map(x=>x.l)),grp=ws.filter(x=>x.l===lo),c=bCost('wall',lo+1);let n=0;for(const x of grp){if(S.gold<c)break;S.gold-=c;x.l++;n++}if(n){sfx('build');vib(20);vToast(`${n} rempart${n>1?'s':''} passé${n>1?'s':''} au niveau ${lo+1}`)}}
   else if(b.id==='vraidb'){if(!raidLive())raidStart(true)}
-  else if(b.dataset.vup!==undefined){const x=S.vil.b[vSel],c=bCost(x.t,x.l+1);if(x.bt||S.gold<c||x.l>=bCap(x.t))return;if(x.t==='wall'){S.gold-=c;x.l++;sfx('build');vib(15)}else if(busyB()>=2){vToast('Tes 2 ouvriers sont occupés');sfx('miss')}else{S.gold-=c;x.nl=x.l+1;x.bt=Date.now()+bTime(x.t,x.nl)*1000;S.stats.buys++;sfx('build');vib(20);vToast(`Construction lancée : ${fmtT(bTime(x.t,x.nl))}`)}}
+  else if(b.dataset.vup!==undefined){const x=S.vil.b[vSel],c=bCost(x.t,x.l+1);if(x.bt||S.gold<c||x.l>=bCap(x.t))return;if(x.t==='wall'){S.gold-=c;x.l++;sfx('build');vib(15)}else if(busyB()>=2){vToast('Tes 2 ouvriers sont occupés : attends la fin d\'un chantier');sfx('miss')}else{S.gold-=c;x.nl=x.l+1;x.bt=Date.now()+bTime(x.t,x.nl)*1000;S.stats.buys++;sfx('build');vib(20);vToast(`Construction lancée : ${fmtT(bTime(x.t,x.nl))}`)}}
   else if(b.dataset.vskip!==undefined){const x=S.vil.b[vSel];if(!x||!x.bt)return;const k=skipCost(x);if(S.stars<k)return;S.stars-=k;x.bt=Date.now();vTick();sfx('evolve')}
   else if(b.dataset.vrot!==undefined){const x=S.vil.b[vSel];x.rot=((x.rot||0)+1)%6;sfx('rotate');vib(8)}
   else if(b.dataset.vmove!==undefined){vMode={k:'move',idx:vSel};vSheet=''}
