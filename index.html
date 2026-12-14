@@ -514,6 +514,10 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 .mpk.ep{background:linear-gradient(135deg,#9b5bff,#3dd8ff)}
 .kingtag{background:linear-gradient(#ffe08a,#ffc93c);border:2px solid var(--ink);border-radius:9px;padding:6px 9px;font-weight:700;font-size:13px;margin:0 0 8px}
 #title .ver{opacity:.6;font-size:11px;margin-top:2px}
+#chbar{position:absolute;top:56px;left:8px;right:8px;z-index:6;display:none;align-items:center;gap:8px;background:#24122ee8;color:#fff;border:2px solid var(--gold);border-radius:12px;padding:5px 6px 5px 10px;font-weight:800;font-size:13px}
+#chbar.on{display:flex}#chbar b{font-family:"Luckiest Guy";font-weight:400;color:var(--gold);flex:1;letter-spacing:.03em}
+#chbar button{background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:8px;font-weight:800;font-size:12px;padding:3px 7px}
+.chm.open{background:linear-gradient(#fff3c4,#ffe8b0)}.chm .ft{margin-top:4px}
 /* title screen */
 #title{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#ffffff55,#ffffff00 50%),#8fd3ff;overflow:hidden;cursor:pointer}
 #title.off{display:none}
@@ -598,6 +602,7 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
     <div id="hint">Tape pour attaquer ! Vise les cibles lumineuses.</div>
     <button id="dbtn" aria-label="Coffre du jour"><span class="dimg"></span><i>!</i></button>
     <button id="hudb" aria-label="Agrandir le combat"></button>
+    <div id="chbar"></div>
     <div id="toasts"></div>
     <div id="fx"></div>
     <div id="flash"></div>
@@ -621,6 +626,7 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
       <div id="complist"></div>
     </div>
     <div class="tab" id="t-mis">
+      <div id="chlist"></div>
       <div id="dlylist"></div>
       <div class="ph"><div><h2>Missions</h2><p id="misdone">0 missions réussies</p></div></div>
       <div id="mislist"></div>
@@ -676,7 +682,7 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 <div id="tutb"><p></p><button id="tutskip">Passer le tutoriel</button></div><div id="tutr"></div>
 <div id="title"><svg class="tbg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><path d="M0 80Q80 20 170 60T400 50V200H0Z" fill="#7ccf7f" stroke="#24122e" stroke-width="4"/><path d="M0 130Q120 90 230 120T400 110V200H0Z" fill="#4fa35e" stroke="#24122e" stroke-width="4"/><path d="M0 170Q200 150 400 170V200H0Z" fill="#9b6a3e" stroke="#24122e" stroke-width="4"/></svg>
   <div class="logo">Petit<span>Héros</span></div><div id="tart"></div><div class="sub">La légende de Lumi</div>
-  <button class="big" id="play">Jouer</button><small>Le son est activé · touche l'enceinte en haut pour le couper</small><small id="tload">Chargement…</small><small class="ver">Version 1.0</small></div>
+  <button class="big" id="play">Jouer</button><small>Le son est activé · touche l'enceinte en haut pour le couper</small><small id="tload">Chargement…</small><small class="ver">Version 1.1</small></div>
 </div>
 <div id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
 
@@ -1153,13 +1159,13 @@ const fx=$('fx'),scene=$('scene');
 function biome(z=S.zone){return BIOMES[Math.floor((z-1)/10)%BIOMES.length]}
 const AFX=[{k:'armor',n:'Blindé',c:'b',d:'coups ×0,4'},{k:'agile',n:'Agile',c:'a',d:'esquive'},{k:'regen',n:'Régénère',c:'v',d:'se soigne'},{k:'giant',n:'Géant',c:'',d:'PV et or ×3'}];
 function spawn(){
-  const z=S.zone,b=biome(z),boss=isBoss(z);
+  const z=S.zone,b=biome(z),boss=CH?!!CH.c.boss:isBoss(z);
   const sp=boss?b.boss[z%10===5?0:1]:pick(b.mons);
   const tier=Math.floor((z-1)/(BIOMES.length*10));
   const rare=!boss&&z>=3&&Math.random()<.025;
-  const af=boss?(z>=25?pick(AFX.filter(a=>a.k!=='giant')).k:null):!rare&&z>=6&&Math.random()<.28?pick(AFX).k:null;
-  const hp=hpOf(z)*(af==='giant'?3:1)*(rare?2:1);
-  M={sp,hp,max:hp,boss,rare,af,t:boss?bossTime():0,dead:false};
+  const af=CH&&CH.c.af?CH.c.af:boss?(z>=25?pick(AFX.filter(a=>a.k!=='giant')).k:null):!rare&&z>=6&&Math.random()<.28?pick(AFX).k:null;
+  const hp=hpOf(z)*(af==='giant'?3:1)*(rare?2:1)*(CH&&CH.c.hpM||1);
+  M={sp,hp,max:hp,boss,rare,af,t:boss?(CH?CH.c.T:bossTime()):0,dead:false};
   const col=SPEC[sp].col;
   const el=$('mon');
   spawnArt();
@@ -1246,14 +1252,15 @@ function tap(ev){
   if(!M||M.dead)return;
   if(M.af==='agile'&&Math.random()<.3){const [x,y]=monCenter();floatText('Esquive !',x+rnd(-30,30),y,'info');sfx('miss');return}
   let wk=false;
-  if(weak){const s=scene.getBoundingClientRect(),dx=ev.clientX-s.left-weak.x,dy=ev.clientY-s.top-weak.y;if(dx*dx+dy*dy<48*48){wk=true;S.stats.weak++;hideWeak();nextWeak=now+rnd(2500,5000);vib(15)}}
+  if(weak){const s=scene.getBoundingClientRect(),dx=ev.clientX-s.left-weak.x,dy=ev.clientY-s.top-weak.y;if(dx*dx+dy*dy<48*48){wk=true;S.stats.weak++;hideWeak();nextWeak=now+(CH&&CH.c.weakOnly?rnd(250,600):rnd(2500,5000));vib(15)}}
   const hits=buff('eclipse')?3:1;
   const cm=1+Math.min(combo,comboCap())/100;
   for(let i=0;i<hits;i++){
     if(!M||M.dead)break;
     const crit=wk||Math.random()<critC();
     if(crit)S.stats.crits++;
-    let d=tapDmg()*cm*(crit?critD():1)*(wk?2:1);
+    let d=tapDmg()*cm*(crit?critD():1)*(wk?2:1)*(CH&&CH.c.tapM||1);
+    if(CH&&CH.c.weakOnly&&!wk){if(i===0){const [x,y]=monCenter();floatText('Vise la cible !',x,y-20,'info')}d=0}
     if(M.af==='armor')d*=.4;
     if(M.boss)d*=P().bossDmg*(1+cBonus('r'))*(buff('bouclier')?3:1);
     if(buff('pluie')){const g=goldOf(S.zone)*goldMult()*.06;S.gold+=g;S.stats.earned+=g}
@@ -1282,7 +1289,8 @@ function kill(){
   if(M.boss){S.stats.bosses++;sfx('bosskill');vib(60);if(Math.random()<.35)giveRelic();if(Math.random()<.06+.03*rbT('cartes'))givePack('sur le boss')}
   else sfx('coin');
   gainXp(xpOf(z)*(M.rare?5:1));
-  if(M.boss||++S.kills>=KPZ){
+  if(CH)chKill();
+  else if(M.boss||++S.kills>=KPZ){
     S.kills=M.boss?KPZ:S.kills;
     if(S.zone===S.maxZone){S.maxZone++;if(S.maxZone===REBZ&&!S.reb.n)setTimeout(()=>toast('La Renaissance est disponible (onglet Évolution) !',SOUL),600);S.kills=0;if(S.auto){S.zone++;applyBiome()}}
     else if(S.auto&&S.zone<S.maxZone){S.zone++;S.kills=0;applyBiome()}
@@ -1296,7 +1304,49 @@ function giveRelic(){
   const r=pick(av);S.relics[r.k]=rl(r.k)+1;sfx('relic');
   toast(`Relique : ${r.n} niv ${S.relics[r.k]}`,i3('rl_'+r.k,icon(r.i,'#ffd23f')));full=true;return true;
 }
+/* ---------- challenge zones (v1.1): 3 per day, each with a special rule ---------- */
+const CHUNLOCK=15;
+const CHP=[
+  {k:'solo',n:'Bras seuls',d:'Tes alliés se reposent : seuls tes coups comptent.',need:10,T:60,zo:-8,noAllies:1},
+  {k:'rush',n:'Course folle',d:'Bats 20 monstres en 45 secondes.',need:20,T:45,zo:-12},
+  {k:'armor',n:'Mur de boucliers',d:'Tous les monstres sont blindés : tes coups font ×0,4.',need:12,T:60,zo:-6,af:'armor'},
+  {k:'regen',n:'Increvables',d:'Tous les monstres se régénèrent.',need:12,T:60,zo:-6,af:'regen'},
+  {k:'weak',n:'Œil de lynx',d:'Seuls les points faibles blessent les monstres, mais ils apparaissent souvent.',need:8,T:60,zo:-14,weakOnly:1},
+  {k:'boss',n:'Boss enragé',d:'Un boss deux fois plus fort, et seulement 25 secondes.',need:1,T:25,zo:-4,boss:1,hpM:2},
+  {k:'agile',n:'Insaisissables',d:'Tous les monstres esquivent 30 % de tes coups.',need:12,T:60,zo:-6,af:'agile'},
+  {k:'giant',n:'Pays des géants',d:'Uniquement des géants : PV ×3, mais or ×3.',need:8,T:60,zo:-6,af:'giant'},
+  {k:'glass',n:'Canon de verre',d:'Tes coups font ×3, mais tu n\'as que 30 secondes.',need:15,T:30,zo:-4,tapM:3}
+];
+let CH=null;
+function ensureCh(){const d=dayKey();if(S.chd&&S.chd.day===d)return;const r=rng([...d].reduce((a,c)=>a*37+c.charCodeAt(0)|0,11)>>>0),pool=CHP.slice(),l=[];while(l.length<3){l.push(pool.splice(Math.floor(r()*pool.length),1)[0].k)}S.chd={day:d,list:l,done:{},bonus:false}}
+function chZone(c){let z=Math.max(1,S.maxZone+c.zo);if(c.boss)z=Math.max(5,Math.floor(z/5)*5);else if(isBoss(z))z=Math.max(1,z-1);return z}
+function chReward(c){const z=chZone(c);return{stars:3+Math.floor(z/25),gold:Math.round(goldOf(z)*goldMult()*40),dust:40+z*2}}
+function chStart(k){
+  ensureCh();if(CH||S.maxZone<CHUNLOCK||S.chd.done[k])return;const c=CHP.find(x=>x.k===k);if(!c)return;
+  CH={c,z:chZone(c),prev:S.zone,prevAuto:S.auto,kills:0,t:c.T};S.auto=false;S.zone=CH.z;S.kills=0;applyBiome();spawn();
+  if(c.weakOnly){hideWeak();nextWeak=Date.now()+300}
+  if(S.opt.full===false){}$('chbar').classList.add('on');sfx('boss');vib(30);toast('Défi : '+c.n,'');full=true;
+}
+function chEnd(win){
+  if(!CH)return;const c=CH.c,z=CH.z;S.zone=CH.prev;S.auto=CH.prevAuto;S.kills=0;CH=null;$('chbar').classList.remove('on');applyBiome();spawn();full=true;dirty=true;
+  if(!win){sfx('fail');showModal(`<h2>Défi raté</h2><p><b>${c.n}</b> : ${c.d}</p><p class="note">Renforce-toi et retente-le : tu as jusqu'à minuit.</p><button class="big" data-close>D'accord</button>`);return}
+  const rw=chReward({...c,zo:z-S.maxZone});S.chd.done[c.k]=1;S.stars+=rw.stars;S.gold+=rw.gold;S.stats.earned+=rw.gold;S.dust=(S.dust||0)+rw.dust;
+  let extra='';if(!S.chd.bonus&&S.chd.list.every(k=>S.chd.done[k])){S.chd.bonus=true;S.epacks=(S.epacks||0)+1;extra='<span><i class="mpk ep"></i>Paquet épique (3 défis)</span>'}
+  sfx('evolve');vib(60);save();
+  showModal(`<h2>Défi réussi !</h2><p><b>${c.n}</b></p><div class="chips" style="justify-content:center;margin:8px 0"><span>${STAR}+${rw.stars}</span><span>${COIN}+${fmt(rw.gold)}</span><span><i class="dusti" style="width:16px;height:16px;display:inline-block"></i>+${rw.dust}</span>${extra}</div><button class="big" data-close>Super !</button>`);
+}
+function chKill(){if(!CH)return;CH.kills++;if(CH.kills>=CH.c.need)setTimeout(()=>chEnd(true),300)}
+function chHtml(){
+  if(S.maxZone<CHUNLOCK)return `<div class="ph"><div><h2>Zones de défi</h2><p>Débloquées à la zone ${CHUNLOCK}.</p></div></div>`;
+  ensureCh();
+  return `<div class="ph"><div><h2>Zones de défi</h2><p>3 nouveaux défis chaque jour · réussis les 3 pour un paquet épique</p></div></div>`+S.chd.list.map(k=>{const c=CHP.find(x=>x.k===k),done=S.chd.done[k],rw=chReward(c);
+    return `<div class="mis chm ${done?'':'open'}" ${done?'style="opacity:.55"':''}><h3>${c.n}</h3><p class="note" style="margin:0 0 6px">${c.d}</p>
+    <div class="ft"><div class="chips"><span>Zone ${chZone(c)}</span><span>${c.need} ${c.boss?'boss':'monstres'} · ${c.T} s</span></div></div>
+    <div class="ft"><div class="chips"><span>${STAR}${rw.stars}</span><span>${COIN}${fmt(rw.gold)}</span><span>+${rw.dust} poussière</span></div>${done?'<span>Réussi ✓</span>':`<button class="claim" data-ch="${k}" ${CH?'disabled':''}>Lancer</button>`}</div></div>`}).join('')+
+    (S.chd.bonus?'<p class="note">Paquet épique du jour obtenu. Nouveaux défis à minuit.</p>':'');
+}
 function bossFail(){
+  if(CH){chEnd(false);return}
   floatText('Trop lent !',scene.clientWidth/2,scene.clientHeight/2,'weak');sfx('fail');
   S.zone=Math.max(1,S.zone-1);S.kills=0;S.auto=false;applyBiome();spawn();full=true;
   toast('Renforce-toi puis retente le boss avec ›','');
@@ -1308,13 +1358,14 @@ function gainXp(n){
   if(up){const r=$('hero').getBoundingClientRect(),s=scene.getBoundingClientRect();floatText('Niveau '+S.lvl+' !',r.left-s.left+r.width/2,r.top-s.top+10,'crit');sfx('level');full=true}
 }
 function goZone(d){
+  if(CH){toast('Termine ou abandonne le défi d\'abord','');return}
   const nz=S.zone+d;if(nz<1||nz>S.maxZone)return;
   S.zone=nz;S.kills=nz<S.maxZone?KPZ:0;
   applyBiome();spawn();dirty=true;
 }
 $('zprev').onclick=()=>{goZone(-1);S.tutZ=1;sfx('ui')};
 $('znext').onclick=()=>{goZone(1);sfx('ui')};
-$('auto').onclick=()=>{S.auto=!S.auto;S.tutA=(S.tutA||0)+1;if(S.auto&&S.zone<S.maxZone)goZone(S.maxZone-S.zone);dirty=true;sfx('ui')};
+$('auto').onclick=()=>{if(CH)return;S.auto=!S.auto;S.tutA=(S.tutA||0)+1;if(S.auto&&S.zone<S.maxZone)goZone(S.maxZone-S.zone);dirty=true;sfx('ui')};
 
 /* ---------- chests ---------- */
 function spawnChest(){
@@ -1467,7 +1518,7 @@ function setH(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
 function renderPanel(){
   if(tabNow==='hero'){setH($('herolist'),heroRows());setH($('skilllist'),skillRows());setH($('relics'),relicHtml());statsHtml()}
   if(tabNow==='comp')setH($('complist'),compRows());
-  if(tabNow==='mis'){setH($('dlylist'),dailyHtml());setH($('mislist'),misRows());$('misdone').textContent=S.mdone+' missions réussies'}
+  if(tabNow==='mis'){setH($('chlist'),chHtml());setH($('dlylist'),dailyHtml());setH($('mislist'),misRows());$('misdone').textContent=S.mdone+' missions réussies'}
   if(tabNow==='evo'){evoHtml();setH($('reb'),rebHtml())}
   if(tabNow==='best'&&Date.now()-bestT>3000){bestT=Date.now();setH($('bestlist'),colHtml())}
   updateButtons();
@@ -1495,6 +1546,7 @@ $('panel').addEventListener('click',e=>{
     else{const i=+id.slice(1),n=+b.dataset.n;S.comp[i]+=n;S.stats.buys+=n;renderPets()}
     full=true;
   }
+  if(b.dataset.ch){chStart(b.dataset.ch);return}
   if(b.dataset.dq!==undefined){const q=S.dly.q[+b.dataset.dq];if(q&&!q.c&&dqProg(q)>=q.n){q.c=true;const g=dqGold();S.stars+=q.st;S.gold+=g;S.stats.earned+=g;sfx('claim');toast(`+${q.st} étoiles et ${fmt(g)} or`,STAR);full=true}}
   if(b.dataset.dbonus!==undefined&&dqBonusReady()){S.dly.bonus=true;S.stars+=5;givePack('pour tes quêtes du jour');full=true}
   if(b.dataset.claim){
@@ -1542,6 +1594,7 @@ function rebHtml(){
   return h;
 }
 function doRebirth(){
+  if(CH)chEnd(false);
   const g=soulsFor();if(!g)return;
   S.reb.souls+=g;S.reb.tot+=g;S.reb.n++;
   const z=1+5*rbT('depart')+(S.reb.n>=3?5:0);
@@ -1660,6 +1713,7 @@ function dailyHtml(){
 function setFull(on){S.opt.full=!!on;$('app').classList.toggle('full',S.opt.full);
   $('hudb').innerHTML=S.opt.full?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
   $('hudb').setAttribute('aria-label',S.opt.full?'Afficher le menu':'Agrandir le combat');dirty=true;setTimeout(()=>{if(typeof applyBiome==='function')applyBiome()},50)}
+$('chbar').addEventListener('click',e=>{if(e.target.closest('#chquit')){e.stopPropagation();chEnd(false)}});
 $('hudb').onclick=e=>{e.stopPropagation();audio();sfx('ui');setFull(!S.opt.full)};
 function showModal(h){$('mbox').innerHTML=h;$('modal').classList.add('on')}
 let resetArm=false;
@@ -1692,7 +1746,7 @@ function hud(){
   $('gold').textContent=fmt(S.gold);$('stars').textContent=fmt(S.stars);
   $('lvl').textContent=S.lvl;$('xpf').style.width=(S.xp/xpNeed(S.lvl)*100)+'%';
   $('zn').textContent=S.zone;
-  $('killc').textContent=isBoss(S.zone)?'Combat de boss':(S.zone<S.maxZone?'Zone terminée':`${S.kills} / ${KPZ} monstres`);
+  $('killc').textContent=CH?`Défi : ${CH.c.n}`:isBoss(S.zone)?'Combat de boss':(S.zone<S.maxZone?'Zone terminée':`${S.kills} / ${KPZ} monstres`);
   $('zprev').disabled=S.zone<=1;$('znext').disabled=S.zone>=S.maxZone;
   $('auto').classList.toggle('on',S.auto);$('auto').setAttribute('aria-pressed',S.auto);
   if(now-lastTap>1100&&combo&&!buff('rage'))combo=0;
@@ -1707,7 +1761,7 @@ function hud(){
   });
   $('mon').classList.toggle('burn',buff('brasier')||buff('renaissance'));
   ensureMissions();
-  ensureDaily();const ready=S.missions.filter(mdone).length+S.dly.q.filter(q=>!q.c&&dqProg(q)>=q.n).length+(dqBonusReady()?1:0);
+  ensureDaily();const ready=S.missions.filter(mdone).length+S.dly.q.filter(q=>!q.c&&dqProg(q)>=q.n).length+(dqBonusReady()?1:0)+(S.maxZone>=CHUNLOCK&&S.chd&&S.chd.day===dayKey()?S.chd.list.filter(k=>!S.chd.done[k]).length:S.maxZone>=CHUNLOCK?3:0);
   if(!$('dbtn')._i&&chestImg()){$('dbtn')._i=1;$('dbtn').querySelector('.dimg').style.backgroundImage=`url(${chestImg()})`}
   $('dbtn').classList.toggle('on',chestReady()&&(S.tut>=99||S.tut>=4));
   $('misbadge').style.display=ready?'block':'none';$('misbadge').textContent=ready;
@@ -1720,7 +1774,7 @@ function hud(){
 
 /* ---------- save ---------- */
 let cloud=null,cloudBusy=false,lastCloud=0,cloudDirty=false;
-function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudDirty=true}
+function save(){S.savedAt=Date.now();try{const o=CH?Object.assign({},S,{zone:CH.prev,auto:CH.prevAuto}):S;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}cloudDirty=true}
 async function cloudSave(force){
   if(!cloud||cloudBusy||!cloudDirty)return;
   if(!force&&Date.now()-lastCloud<20000)return;
@@ -1750,7 +1804,7 @@ function loop(now){
   const t=Date.now();
   try{
     if(M&&!M.dead){
-      let d=dps()*dt;
+      let d=CH&&(CH.c.noAllies||CH.c.weakOnly)?0:dps()*dt;
       if(M.boss)d*=P().bossDmg*(1+cBonus('r'))*(buff('bouclier')?3:1);
       if(buff('brasier'))d+=M.max*(M.boss?.015:.06)*dt;
       if(buff('renaissance'))d+=M.max*(M.boss?.01:.03)*dt;
@@ -1760,7 +1814,9 @@ function loop(now){
       if(M&&!M.dead&&!weak&&t>nextWeak)showWeak();
     }
     if(t-vT>2000){vT=t;vTick();try{raidCheck()}catch(e){console.error(e)}if($('vill').classList.contains('on')){vRender();raidBtn()}}
-    if(weak&&t>weak.until){hideWeak();nextWeak=t+rnd(2500,5500)}
+    if(weak&&t>weak.until){hideWeak();nextWeak=t+(CH&&CH.c.weakOnly?rnd(300,700):rnd(2500,5500))}
+    if(CH&&!CH.c.boss){CH.t-=raw;if(CH.t<=0)chEnd(false)}
+    if(CH){const tl=Math.max(0,Math.ceil(CH.c.boss&&M?M.t:CH.t)),h=`<b>${CH.c.n}</b><span>${CH.kills} / ${CH.c.need}</span><span>${tl} s</span><button id="chquit">Abandonner</button>`;if($('chbar')._h!==h){$('chbar')._h=h;$('chbar').innerHTML=h}}
     if(!chestEl&&(chestQ>0||t>nextChest)&&S.maxZone>=2){if(chestQ>0)chestQ--;spawnChest();nextChest=t+rnd(45000,95000)/chestMult()}
     monFrame();heroFrame();hud();tutTick();
     panelT+=raw;

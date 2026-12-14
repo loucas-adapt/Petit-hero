@@ -6,6 +6,10 @@ Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros,
 
 La partie est enregistrée dans le navigateur de chaque joueur.
 
+## Version 1.1
+- Zones de défi (onglet Missions, dès la zone 15) : 3 défis par jour parmi 9 règles spéciales (Bras seuls, Course folle, Mur de boucliers, Increvables, Œil de lynx, Boss enragé, Insaisissables, Pays des géants, Canon de verre). Récompenses : étoiles, or, poussière d'étoile, et un paquet épique pour les 3 défis réussis.
+- Correctif du son sur iPhone après être revenu dans le jeu.
+
 ## Version 1.0
 - Aventure : 100 zones et 10 régions (nouvelles : Abysses, Citadelle d'ombre, Éden céleste) ; à partir de la zone 25, les boss ont une capacité (blindé, agile, régénération).
 - Équilibrage : monstres plus résistants, gains hors connexion à 20 % (30 % après 5 renaissances) sur 6 h maximum.
