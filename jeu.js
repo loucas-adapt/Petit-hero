@@ -107,7 +107,19 @@ const SKILLS={
   renaissance:{s:'Phénix',n:'Renaissance',i:'fluffy-flame',cd:150,dur:20,d:'Compagnons ×6 et flammes éternelles pendant 20 s.'},
   boucle:{s:'Boucle',n:'Boucle temporelle',i:'star-cycle',cd:180,dur:20,d:'Le temps va 3 fois plus vite pour toi et s\'arrête pour les boss (20 s).'},
   eclipse:{s:'Éclipse',n:'Éclipse',i:'evil-moon',cd:150,dur:15,d:'Chaque coup frappe 3 fois, toujours en critique (15 s).'},
-  tresors:{s:'Trésors',n:'Pluie de trésors',i:'open-treasure-chest',cd:180,d:'Fait apparaître 4 coffres volants.'}
+  tresors:{s:'Trésors',n:'Pluie de trésors',i:'open-treasure-chest',cd:180,d:'Fait apparaître 4 coffres volants.'},
+  aube:{s:'Aube',n:'Aube sacrée',i:'sunbeams',cd:180,dur:20,d:'Tous les dégâts ×3 et compagnons ×10 pendant 20 s.'},
+  apotheose:{s:'Apothéose',n:'Apothéose',i:'zeus-sword',cd:240,dur:25,d:'Coups doubles, dégâts ×3 et compagnons ×10 pendant 25 s, plus un coup divin.'},
+  seisme:{s:'Séisme',n:'Séisme',i:'battle-axe',cd:150,dur:15,d:'Un coup de 150 fois tes dégâts, puis rage pendant 15 s.'},
+  armee:{s:'Armée',n:'Armée des morts',i:'shining-claw',cd:200,dur:20,d:'Compagnons ×40 pendant 20 s.'},
+  soleil:{s:'Soleil',n:'Soleil vivant',i:'burning-meteor',cd:150,d:'Trois météores de 60 s de dégâts de tes compagnons.'},
+  tombe:{s:'Tombe',n:'Flammes d\'outre-tombe',i:'fluffy-flame',cd:200,dur:20,d:'Le monstre brûle et tes compagnons font ×6 dégâts pendant 20 s.'},
+  eternite:{s:'Éternité',n:'Éternité',i:'empty-hourglass',cd:200,dur:25,d:'Recharge toutes tes capacités et fige le chrono des boss 25 s.'},
+  cosmos:{s:'Cosmos',n:'Chute des astres',i:'star-swirl',cd:220,dur:20,d:'Le temps s\'accélère, les boss s\'arrêtent et une étoile s\'écrase (20 s).'},
+  neant:{s:'Néant',n:'Lame du néant',i:'evil-moon',cd:180,dur:20,d:'Chaque coup frappe 3 fois, toujours en critique, pendant 20 s.'},
+  hantise:{s:'Hantise',n:'Hantise',i:'flying-dagger',cd:240,dur:25,d:'Coups triples, critiques et doublés par un spectre pendant 25 s.'},
+  eldorado:{s:'Eldorado',n:'Eldorado',i:'crown-coin',cd:200,dur:30,d:'Or ×3 pendant 30 s et 3 coffres volants.'},
+  orpur:{s:'Or pur',n:'Toucher d\'or pur',i:'coins-pile',cd:240,dur:30,d:'Les 40 prochains monstres valent ×8 en or, or ×3 pendant 30 s.'}
 };
 const FORMS={
   egg:{n:'Recrue',d:'Lumi, jeune villageois, part à l\'aventure à mains nues.',pas:{}},
@@ -126,6 +138,18 @@ const FORMS={
   phenix:{n:'Phénix incarné',from:'pyro',lvl:50,stars:40,ess:{feu:20},d:'Il renaît de chaque flamme.',pas:{dps:4},sk:'renaissance',hat:'flamecrest',wings:'fire',wpn:['sun-spear','#ffd23f'],aura:'#ff9f1c'},
   temps:{n:'Maître du temps',from:'chrono',lvl:50,stars:40,ess:{glace:8,astral:5},d:'Passé, présent et futur lui obéissent.',pas:{cd:.5,dps:3},sk:'boucle',hat:'starhood',wpn:['winged-scepter','#ffd23f'],rings:2,cape:'#2a2160',aura:'#c9b8ff'},
   ombre:{n:'Ombre',from:'assassin',lvl:50,stars:40,ess:{ombre:15},d:'On ne la voit jamais venir.',pas:{critC:.1,critD:2,tap:2},sk:'eclipse',hat:'mask',hood:'#1b1546',wpn:['moon-claws','#c9b8ff'],aura:'#7b3dc8',eyes:'#e07bff',smoke:1},
+  archange:{n:'Archange',from:'champion',lvl:100,stars:80,ess:{astral:15,glace:10},d:'Ses ailes de lumière couvrent le champ de bataille.',pas:{tap:3,dps:2,bossDmg:2},sk:'aube'},
+  avatar:{n:'Avatar de lumière',from:'archange',lvl:180,stars:150,ess:{astral:30,glace:20},d:'La lumière elle-même a pris forme humaine.',pas:{tap:4,dps:3,bossDmg:3},sk:'apotheose'},
+  titan:{n:'Titan',from:'seigneur',lvl:100,stars:80,ess:{feu:25,ombre:10},d:'Chaque pas fait trembler le sol.',pas:{tap:4,dps:3},sk:'seisme'},
+  roios:{n:'Roi des os',from:'titan',lvl:180,stars:150,ess:{ombre:35,feu:20},d:'Revenu d\'entre les morts, il commande une armée de squelettes.',pas:{tap:4,dps:5},sk:'armee'},
+  soleil:{n:'Soleil vivant',from:'phenix',lvl:100,stars:80,ess:{feu:35},d:'Sa chaleur fait fondre les armures.',pas:{dps:6},sk:'soleil'},
+  liche:{n:'Liche ardente',from:'soleil',lvl:180,stars:150,ess:{feu:40,ombre:20},d:'Un sorcier immortel aux flammes éternelles.',pas:{dps:9},sk:'tombe'},
+  eternel:{n:'Gardien de l\'éternité',from:'temps',lvl:100,stars:80,ess:{glace:15,astral:12},d:'Il voit chaque instant à la fois.',pas:{cd:.4,dps:4},sk:'eternite'},
+  astre:{n:'Esprit des astres',from:'eternel',lvl:180,stars:150,ess:{astral:35,glace:20},d:'Un squelette d\'étoiles qui plie le cosmos.',pas:{cd:.35,dps:6},sk:'cosmos'},
+  neant:{n:'Lame du néant',from:'ombre',lvl:100,stars:80,ess:{ombre:30},d:'Elle frappe depuis l\'autre côté des ombres.',pas:{critC:.1,critD:3,tap:3},sk:'neant'},
+  spectre:{n:'Spectre royal',from:'neant',lvl:180,stars:150,ess:{ombre:45,astral:10},d:'Un roi-squelette invisible, plus rapide que la peur.',pas:{critC:.1,critD:4,tap:4},sk:'hantise'},
+  eldorado:{n:'Empereur d\'Eldorado',from:'roidor',lvl:100,stars:80,ess:{feu:15,glace:12,ombre:10},d:'Sa cité d\'or attire tous les trésors.',pas:{gold:4,chest:3,dps:3},sk:'eldorado'},
+  midas:{n:'Roi Midas',from:'eldorado',lvl:180,stars:150,ess:{feu:25,glace:20,ombre:20},d:'La légende : tout ce qu\'il touche devient or pur.',pas:{gold:6,chest:3,ess:2,dps:4},sk:'orpur'},
   roidor:{n:'Roi d\'or',from:'chasseur',lvl:50,stars:40,ess:{ombre:6,feu:8,glace:6},d:'Tout ce qu\'il touche se change en or.',pas:{gold:3,chest:2,dps:2},sk:'tresors',hat:'crown',wpn:['sparkling-sabre','#ffe680'],cape:'#e8b931',aura:'#ffd23f',coins:1}
 };
 const FK=Object.keys(FORMS);
@@ -636,6 +660,20 @@ function useSkill(k){
   if(k==='jugement'){sfx('boom');shake();if(!M.dead){if(M.boss)hit(M.max*.25,true,true);else{S.judge=4;hit(M.hp,true,true)}}}
   if(k==='boucle')S.buffs.freeze=now+20000;
   if(k==='tresors'){chestQ+=3;spawnChest()}
+  /* ascension and legend skills combine the effects of the earlier ones */
+  const bf=(ks,ms)=>ks.forEach(b=>{S.buffs[b]=Math.max(S.buffs[b]||0,now+ms)});
+  if(k==='aube')bf(['frenesie','cri'],20000);
+  if(k==='apotheose'){bf(['frenesie','cri','spectre'],25000);if(!M.dead)hit(tapDmg()*100*(M.boss?P().bossDmg:1),true,true);shake()}
+  if(k==='seisme'){combo=comboCap();bf(['rage'],15000);if(!M.dead)hit(tapDmg()*150*(M.boss?P().bossDmg:1),true,true);sfx('boom');shake()}
+  if(k==='armee')bf(['horde','cri'],20000);
+  if(k==='soleil')for(let i=0;i<3;i++)setTimeout(()=>meteor(()=>{if(M&&!M.dead)hit(dps()*60*(M.boss?P().bossDmg:1),true,true);sfx('boom');shake()}),i*250);
+  if(k==='tombe')bf(['brasier','renaissance'],20000);
+  if(k==='eternite'){for(const o in S.cds)if(o!=='eternite')S.cds[o]=0;S.buffs.freeze=now+25000}
+  if(k==='cosmos'){bf(['boucle'],20000);S.buffs.freeze=now+20000;meteor(()=>{if(M&&!M.dead)hit(dps()*40,true,true);sfx('boom')})}
+  if(k==='neant')bf(['eclipse','lame'],20000);
+  if(k==='hantise')bf(['eclipse','lame','spectre'],25000);
+  if(k==='eldorado'){bf(['benediction'],30000);chestQ+=2;spawnChest()}
+  if(k==='orpur'){S.midas=40;bf(['benediction','pluie'],30000)}
   dirty=true;full=true;
 }
 function shake(){scene.classList.remove('shake');void scene.offsetWidth;scene.classList.add('shake')}
@@ -741,7 +779,7 @@ function reqOk(id){const f=FORMS[id];return S.lvl>=f.lvl&&S.stars>=f.stars&&Obje
 function evoHtml(){
   const col=COLORS[S.color].c,cur=curForm(),f=FORMS[cur];
   const pas=pasText(P());
-  setH($('evobox'),`<div>${heroImg(cur)}</div><div><h3>${f.n}</h3><p>Stade ${stage()} sur 4 · ${f.d}</p><ul><li>Dégâts ×${2**stage()}</li>${pas.map(x=>`<li>${x}</li>`).join('')}</ul></div>`);
+  setH($('evobox'),`<div>${heroImg(cur)}</div><div><h3>${f.n}</h3><p>Stade ${stage()} sur 6 · ${f.d}</p><ul><li>Dégâts ×${2**stage()}</li>${pas.map(x=>`<li>${x}</li>`).join('')}</ul></div>`);
   setH($('esslist'),ELK.map(k=>`<div title="${EL[k].n}">${elIcon(k)}${S.ess[k]}</div>`).join(''));
   const ks=kids(cur);
   setH($('choices'),ks.length?`<h4>${ks.length>1?'Choisis ta voie':'Prochaine évolution'}</h4>`+ks.map(k=>{
@@ -753,7 +791,7 @@ function evoHtml(){
       <p><b>Capacité : ${sk.n}.</b> ${sk.d}</p><div class="chips">${chips}</div>
       <button class="big" data-evo="${k}" ${reqOk(k)?'':'disabled'}>Évoluer</button></div></div>`;
   }).join('')+(ks.length>1?'<p class="note">Les essences viennent des monstres de chaque région, des coffres et des missions.</p>':''):`<h4>Forme ultime atteinte</h4><p class="note">Lumi est au sommet de sa voie. Tu peux en explorer une autre en recommençant (bas de page).</p>`);
-  const rows=[['egg'],['lumi'],['guerrier','mage','rodeur'],['paladin','berserker','pyro','chrono','assassin','chasseur'],['champion','seigneur','phenix','temps','ombre','roidor']];
+  const rows=[['egg'],['lumi'],['guerrier','mage','rodeur'],['paladin','berserker','pyro','chrono','assassin','chasseur'],['champion','seigneur','phenix','temps','ombre','roidor'],['archange','titan','soleil','eternel','neant','eldorado'],['avatar','roios','liche','astre','spectre','midas']];
   setH($('tree'),rows.map(r=>`<div class="tr">${r.map(k=>{
     const mine=S.path.includes(k),seen=S.seenPaths.includes(k),nx=ks.includes(k);
     return `<div class="tn ${mine?'mine':''} ${nx?'next':''}">${heroImg(k,mine||seen||nx?'':'sil')}${FORMS[k].n}</div>`}).join('')}</div>`).join(''));
@@ -1485,7 +1523,7 @@ const MJ={};
 function mfetch(name){if(!MJ[name])MJ[name]=fetch('kk/'+name+'.json').then(r=>{if(!r.ok)throw new Error(name);return r.text()}).catch(e=>{delete MJ[name];throw e});return MJ[name]}
 async function prefetchModels(){
   if(await cget('bg'))return;
-  const n=new Set(['ch_Knight','ch_Barbarian','ch_Mage','ch_Rogue','ch_RogueNH','ch_Skeleton_Minion','ch_Skeleton_Warrior','ch_Skeleton_Rogue','ch_Skeleton_Mage','hex_grass','cloud_big','cloud_small']);
+  const n=new Set(['ch_SH_Mage','ch_SH_Warrior','ch_SH_Rogue','ch_Knight','ch_Barbarian','ch_Mage','ch_Rogue','ch_RogueNH','ch_Skeleton_Minion','ch_Skeleton_Warrior','ch_Skeleton_Rogue','ch_Skeleton_Mage','hex_grass','cloud_big','cloud_small']);
   Object.values(ICONDEF).forEach(v=>n.add(v[0]));Object.values(PROPDEF).forEach(v=>n.add(v));Object.values(WMOD).forEach(v=>n.add(v[0]));
   BGDEF.forEach(d=>{d.pool.forEach(p=>n.add(p[0]));d.far.forEach(f=>n.add(f))});
   for(const m of n)mfetch(m).catch(()=>{});
@@ -1657,7 +1695,19 @@ const HERO3D={
   assassin:{c:'Rogue',show:['Knife','Knife_Offhand'],atk:'Dualwield_Melee_Attack_Stab'},
   ombre:{c:'Rogue',show:['Knife','Knife_Offhand'],atk:'Dualwield_Melee_Attack_Stab',f:'brightness(.7) saturate(1.5) hue-rotate(210deg)',glow:'#b06bff'},
   chasseur:{c:'RogueNH',show:['2H_Crossbow'],atk:'2H_Ranged_Shoot'},
-  roidor:{c:'RogueNH',show:['2H_Crossbow'],atk:'2H_Ranged_Shoot',f:'sepia(.8) saturate(2.6) brightness(1.12)',glow:'#ffc93c'}
+  roidor:{c:'RogueNH',show:['2H_Crossbow'],atk:'2H_Ranged_Shoot',f:'sepia(.8) saturate(2.6) brightness(1.12)',glow:'#ffc93c'},
+  archange:{c:'Knight',show:['2H_Sword','Knight_Cape'],atk:'2H_Melee_Attack_Chop',f:'sepia(.35) saturate(1.6) brightness(1.25)',glow:'#fff3a8'},
+  avatar:{c:'Knight',show:['2H_Sword','Knight_Cape'],atk:'2H_Melee_Attack_Chop',f:'grayscale(.5) brightness(1.55) sepia(.25)',glow:'#ffffff'},
+  titan:{c:'Barbarian',show:['2H_Axe'],atk:'2H_Melee_Attack_Chop',f:'sepia(.5) hue-rotate(-30deg) saturate(2.6) contrast(1.15)',glow:'#ff2d2d'},
+  roios:{c:'SH_Warrior',show:[],atk:'2H_Melee_Attack_Chop',f:'sepia(.4) hue-rotate(-25deg) saturate(2)',glow:'#ff4d6d'},
+  soleil:{c:'Mage',show:['2H_Staff'],atk:'Spellcast_Shoot',f:'sepia(.9) saturate(4) brightness(1.25)',glow:'#ffe23d'},
+  liche:{c:'SH_Mage',show:[],atk:'Spellcast_Shoot',f:'sepia(.7) hue-rotate(-20deg) saturate(3)',glow:'#ff7a1c'},
+  eternel:{c:'Mage',show:['1H_Wand','Spellbook_open'],atk:'Spellcast_Shoot',f:'hue-rotate(150deg) saturate(1.8) brightness(1.1)',glow:'#7cf5ff'},
+  astre:{c:'SH_Mage',show:[],atk:'Spellcast_Shoot',f:'hue-rotate(220deg) saturate(2.5) brightness(1.15)',glow:'#c9b8ff'},
+  neant:{c:'Rogue',show:['Knife','Knife_Offhand'],atk:'Dualwield_Melee_Attack_Stab',f:'brightness(.55) saturate(1.8) hue-rotate(240deg)',glow:'#7b3dc8'},
+  spectre:{c:'SH_Rogue',show:[],atk:'Dualwield_Melee_Attack_Stab',f:'hue-rotate(250deg) saturate(2) brightness(.9)',glow:'#e07bff'},
+  eldorado:{c:'RogueNH',show:['2H_Crossbow'],atk:'2H_Ranged_Shoot',f:'sepia(1) saturate(3.5) brightness(1.2)',glow:'#ffd23f'},
+  midas:{c:'Knight',show:['1H_Sword','Badge_Shield'],atk:'1H_Melee_Attack_Chop',f:'sepia(1) saturate(4) brightness(1.3) contrast(1.1)',glow:'#ffe680'}
 };
 let HB=null,hbP=null,HTH={},htP=null,heroAtkT=0;
 const heroFilter=id=>{const H=HERO3D[id];return `${H.f||''} drop-shadow(0 0 7px ${H.glow||COLORS[S.color].c}) drop-shadow(0 3px 0 #24122e55)`};
@@ -1717,7 +1767,7 @@ function bakeHero(){
 function bakeHeroThumbs(){
   if(htP)return htP;
   htP=(async()=>{
-    const ch=await cget('hth');if(ch)Object.assign(HTH,ch);else{
+    const ch=await cget('hth2');if(ch)Object.assign(HTH,ch);else{
     await three();const T=G3.T,{R,sc}=heroRig(T);R.setSize(200,220);
     const cam=new T.PerspectiveCamera(28,200/220,.1,50);cam.position.set(0,1.75,6.4);cam.lookAt(0,1.1,0);
     for(const id of Object.keys(HERO3D)){
@@ -1725,7 +1775,7 @@ function bakeHeroThumbs(){
       const clip=g.animations.find(a=>a.name==='Idle');if(clip){const mx=new T.AnimationMixer(g.scene);mx.clipAction(clip).play();mx.setTime(.2)}
       R.render(sc,cam);HTH[id]=R.domElement.toDataURL('image/png');sc.remove(holder);
     }
-    R.dispose();cset('hth',{...HTH})}
+    R.dispose();cset('hth2',{...HTH})}
     tstep('hth');$('tart').innerHTML=heroImg(curForm());full=true;bakeIcons().then(()=>bakeSprites()).then(()=>bakeBackdrops()).then(()=>bakeExtraThumbs());return HTH;
   })().catch(e=>{console.error(e);htP=null});
   return htP;
@@ -3353,7 +3403,7 @@ function endDef(win){
 const RARC=[{n:'Commune',c:'#8a96a3',bg:'#e9ecef'},{n:'Rare',c:'#2f86ff',bg:'#dbeaff'},{n:'Épique',c:'#9b5bff',bg:'#efe2ff'},{n:'Légendaire',c:'#ff9f1c',bg:'#fff0d4'},{n:'Mythique',c:'#ff3df0',bg:'#ffe0fb'}];
 const CARDS=[];
 BIOMES.forEach((b,bi)=>b.mons.concat(b.boss).forEach((sp,i)=>CARDS.push({id:'m_'+sp,cat:'m',sp,r:i>=8?(bi>=4?3:2):i>=4?1:0,n:SPEC[sp].n,bi})));
-Object.keys(FORMS).forEach(f=>{const st=(()=>{let n=0,x=FORMS[f];while(x.from){n++;x=FORMS[x.from]}return n})();CARDS.push({id:'h_'+f,cat:'h',f,r:st<=1?0:st-1,n:FORMS[f].n})});
+Object.keys(FORMS).forEach(f=>{const st=(()=>{let n=0,x=FORMS[f];while(x.from){n++;x=FORMS[x.from]}return n})();CARDS.push({id:'h_'+f,cat:'h',f,r:st<=1?0:Math.min(3,st-1),n:FORMS[f].n})});
 COMPS.forEach((c,i)=>CARDS.push({id:'a_'+i,cat:'a',i,r:[0,0,0,1,1,1,2,2,3,3][i],n:c.n}));
 WEAP.forEach(w=>CARDS.push({id:'w_'+w.k,cat:'w',k:w.k,r:w.r,n:(WMOD[w.k]&&WMOD[w.k][1])||w.n}));
 RELICS.forEach((r,i)=>CARDS.push({id:'r_'+r.k,cat:'r',k:r.k,r:i<3?0:i<6?1:i<8?2:3,n:r.n}));
