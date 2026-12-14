@@ -1882,16 +1882,39 @@ async function googleRegister(name){
 }
 function googleBtn(){return S.google?`<div class="drow"><span>Google : <b>${String(S.google).replace(/</g,'')}</b></span><button class="vb2" data-glogout>Se déconnecter</button></div>`:`<button class="gbtn" data-glogin><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Se connecter avec Google</button>`}
 $('mbox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.glogin!==undefined)googleLogin();if(b.dataset.glogout!==undefined)googleLogout();if(b.dataset.greg!==undefined)googleRegister($('gname').value)});
+/* ---------- gift codes: stored as SHA-256 hashes, each usable once per game ---------- */
+const GIFTS={'62ce002baee2f7a473bed255dfffa51d6c35157ba6acbef9f1b8ab47b739c6d5':{gold:1e11,n:'100 MD'}};
+function sha256hex(str){
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const b=Array.from(new TextEncoder().encode(str)),l=b.length*8;b.push(0x80);while(b.length%64!==56)b.push(0);for(let i=7;i>=0;i--)b.push(Math.floor(l/2**(i*8))&255);
+  let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const r=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let o=0;o<b.length;o+=64){const w=new Array(64);for(let i=0;i<16;i++)w[i]=(b[o+4*i]<<24)|(b[o+4*i+1]<<16)|(b[o+4*i+2]<<8)|b[o+4*i+3];
+    for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+    let [a,bb,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){const S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])|0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&bb)^(a&c)^(bb&c),t2=(S0+mj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
+    H=H.map((x,i)=>(x+[a,bb,c,d,e,f,g,h][i])|0)}
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+async function redeemGift(code){
+  code=(code||'').trim().toUpperCase();if(!code)return;
+  let h;try{const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code));h=Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,'0')).join('')}catch(e){h=sha256hex(code)}
+  const g=GIFTS[h];if(!g){toast('Code cadeau invalide','');sfx('miss');return}
+  if(!S.gifts)S.gifts={};if(S.gifts[h]){toast('Code cadeau déjà utilisé','');sfx('miss');return}
+  S.gifts[h]=Date.now();S.gold+=g.gold;S.stats.earned+=g.gold;save();try{cloudBackup(true)}catch(e){}
+  sfx('evolve');vib([60,40,120]);$('modal').classList.remove('on');toast('Code cadeau : +'+g.n+' d\'or !','');full=true;dirty=true;
+}
 function saveHtml(){
   const a=S.acct;
   return `<h4>Sauvegarde</h4><div class="duelb">${googleBtn()}<p class="note" style="margin:0">${S.google?'Ta partie est liée à ton compte Google : reconnecte-toi sur n\'importe quel téléphone pour la retrouver.':'Connecte-toi avec Google pour retrouver ta partie sur n\'importe quel téléphone, sans code à noter.'}</p></div>${a?`<div class="duelb"><p style="margin:0"><b>Sauvegarde en ligne active</b> pour <b>${a.name.replace(/</g,'')}</b>.<br><small>Dernière : ${CS.at?CS.at.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):(a.lastBackup?new Date(a.lastBackup).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'pas encore')}${CS.err?' · erreur : '+String(CS.err).replace(/</g,''):''}</small></p>
     <button class="big" data-cbk>Sauvegarder maintenant</button>
     <p class="note" style="margin:0">Ton <b>code de récupération</b> (garde-le secret, il permet de récupérer ta partie sur un autre téléphone) :</p><div class="rcode">${fmtCode(a.secret)}</div><button class="vb2" data-ccopy>Copier le code</button></div>`
   :`<div class="duelb"><p class="note" style="margin:0">Crée un compte (village, bouton « Amis ») pour activer la sauvegarde en ligne automatique.</p></div>`}
+  <details class="duelb"><summary><b>Code cadeau</b></summary><label>Code <input id="gcode" autocomplete="off" autocapitalize="characters"></label><button class="big" data-gift>Valider</button></details>
   <details class="duelb"><summary><b>Récupérer ma partie sur ce téléphone</b></summary><label>Pseudo <input id="rname" maxlength="16"></label><label>Code de récupération <input id="rcode" placeholder="xxxxxx-xxxxxx-…"></label><button class="big alt" data-crest>Récupérer</button><p class="note" style="margin:0">Attention : remplace la partie de ce téléphone.</p></details>
   <details class="duelb"><summary><b>Sauvegarde sans compte (code)</b></summary><button class="vb2" data-cexp>Copier ma sauvegarde</button><label>Coller une sauvegarde <input id="icode" placeholder="Colle le code ici"></label><button class="big alt" data-cimp>Importer</button></details>`;
 }
 $('mbox').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.gift!==undefined){redeemGift($('gcode').value);return}
   if(b.dataset.sndreset!==undefined){S.opt.sfx=true;S.opt.mus=true;sndIcon();resetAudio();setTimeout(()=>sfx('claim'),200);toast('Son relancé. Toujours rien ? Coupe le mode silencieux de l\'iPhone et monte le volume.','');return}
   if(b.dataset.cbk!==undefined){b.disabled=true;await cloudBackup(true);toast(CS.err?'Sauvegarde impossible : '+CS.err:'Partie sauvegardée en ligne','');settings()}
   if(b.dataset.ccopy!==undefined&&S.acct){try{await navigator.clipboard.writeText(fmtCode(S.acct.secret));toast('Code de récupération copié','')}catch(er){toast('Sélectionne le code pour le copier','')}}
