@@ -980,7 +980,7 @@ function loadFrom(o){
   S.missions=S.missions.filter(m=>MT.some(t=>t.k===m.k));
   if(!COLORS[S.color])S.color=0;
   S.reb=Object.assign({n:0,souls:0,tot:0},o.reb||{});S.reb.t=Object.assign({},(o.reb&&o.reb.t)||{});
-  S.tut=o.tut!==undefined?o.tut:((o.maxZone||1)>3||(o.stats&&o.stats.taps>30)?99:0);
+  S.tut=(o.maxZone||1)>=8?99:o.tut!==undefined?o.tut:((o.maxZone||1)>3||(o.stats&&o.stats.taps>30)?99:0);
   S.cards=o.cards||{};S.packs=o.packs===undefined?1:o.packs;
   S.vil=o.vil&&Array.isArray(o.vil.b)?o.vil:null;
   const fd=fresh().def,od=o.def||{};S.def=Object.assign(fd,od);S.def.w=Object.assign({fronde:1},od.w||{});S.def.up=Object.assign({wall:0,tower:0,forge:0},od.up||{});
@@ -1724,6 +1724,7 @@ function tabsLock(){document.querySelectorAll('#tabs button').forEach(b=>b.class
 let tutLast=-1;
 function tutTick(){
   const b=$('tutb'),r=$('tutr'),hide=()=>{b.classList.remove('on');r.style.display='none'};
+  if(S.tut<99&&S.maxZone>=8){S.tut=99;tabsLock();dirty=true}
   if(S.tut>=99)return hide();
   let st=TUT[S.tut],adv=false;
   while(st&&st.ok()){S.tut++;st=TUT[S.tut];adv=true}
