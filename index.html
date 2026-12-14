@@ -444,6 +444,20 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 #hudb svg{width:26px;height:26px}
 #app.full #tabs button{position:relative}
 #tabs{position:relative}
+#vring{background:var(--gold);color:var(--ink);border:2px solid var(--ink);border-radius:8px;font-weight:800;padding:4px 8px}
+#vcancel{flex:none}
+.vexp{display:flex;align-items:center;gap:8px;background:linear-gradient(#d9f5c8,#a8e48a);border:3px solid var(--ink);border-radius:12px;padding:8px 10px;margin-bottom:10px}
+.vexp div{flex:1;display:flex;flex-direction:column}.vexp b{font-family:"Luckiest Guy";font-weight:400;font-size:16px;color:var(--wood)}.vexp small{font-weight:700;font-size:12px}
+#vraidui{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.rbar{position:absolute;width:34px;height:6px;margin:-3px 0 0 -17px;background:#24122e;border:1px solid #24122e;border-radius:3px;overflow:hidden}
+.rbar i{display:block;height:100%;background:#ff4d6d}.rbar.boss{width:60px;margin-left:-30px;height:8px}.rbar.bld{width:44px;margin-left:-22px}.rbar.bld i{background:#5fd068}
+#vraidb{position:absolute;left:8px;bottom:8px;z-index:3;background:linear-gradient(#5b3d8a,#3a2a52);color:#fff;border:2px solid var(--ink);border-radius:10px;padding:5px 10px;font:800 12px "Baloo 2",sans-serif;box-shadow:0 3px 0 var(--ink)}
+#vraidhud{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:none;gap:10px;align-items:center;background:#24122ee6;color:#fff;border:2px solid #ff4d6d;border-radius:12px;padding:6px 12px;font-weight:800;font-size:13px;white-space:nowrap;z-index:3}
+#vill.raid #vraidhud{display:flex}#vraidhud b{font-family:"Luckiest Guy";font-weight:400;color:#ff8a7e;letter-spacing:.03em}
+#vill.raid #vbar{opacity:.5}
+.rstars{display:flex;justify-content:center;gap:6px;margin:4px 0 8px}.rs{font-size:40px;color:#cfc6b4;text-shadow:0 3px 0 var(--ink)}.rs.on{color:var(--gold)}
+#tabs button.alert{animation:wp .4s ease-in-out infinite alternate;color:#ff8a7e}
+#v3d.shake{animation:shake .35s}
 /* title screen */
 #title{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#ffffff55,#ffffff00 50%),#8fd3ff;overflow:hidden;cursor:pointer}
 #title.off{display:none}
@@ -586,7 +600,7 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 <div id="vill" aria-label="Village">
   <div id="vtop"><div class="res"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f" stroke="#c9961a" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#c9961a" stroke-width="1.6"/></svg><b id="vgold">0</b></div><div class="res"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="#ff5d73" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg><b id="vstars">0</b></div><h3 id="vtitle">Village</h3></div>
   <div id="vmapw"><div id="v3d"></div><div id="vbubs"></div><div id="vload"><span id="vloadt">Chargement du village…</span></div>
-    <div id="vhint"><span id="vhintt"></span><button id="vcancel">Annuler</button></div><div id="vtoasts"></div></div>
+    <div id="vhint"><span id="vhintt"></span><button id="vring">Entourer</button><button id="vcancel">Annuler</button></div><div id="vraidui"></div><button id="vraidb"></button><div id="vraidhud"></div><div id="vtoasts"></div></div>
   <div id="vsheet"></div>
   <div id="vbar"><button id="vadv" class="vbb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 19l9-9M14 4l6 6-3 1-4-4zM4 16l4 4"/></svg>Aventure</button>
     <button id="vshop" class="vbb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 21V11l5-4 5 4v10M13 21V13l4-3 4 3v8M2 21h20"/><path d="M17 3v4M15 5h4" stroke-linecap="round"/></svg>Construire</button>
@@ -1624,6 +1638,7 @@ function hud(){
   if(!$('dbtn')._i&&chestImg()){$('dbtn')._i=1;$('dbtn').querySelector('.dimg').style.backgroundImage=`url(${chestImg()})`}
   $('dbtn').classList.toggle('on',chestReady()&&(S.tut>=99||S.tut>=4));
   $('misbadge').style.display=ready?'block':'none';$('misbadge').textContent=ready;
+  {const R=S.vil&&S.vil.raid,w=R&&R.warn&&!RS;const vb=document.querySelector('#tabs [data-t=vil]');if(vb)vb.classList.toggle('alert',!!w)}
   $('pkbadge').style.display=S.packs?'block':'none';$('pkbadge').textContent=S.packs;
   $('evobadge').style.display=kids(curForm()).some(reqOk)?'block':'none';
   $('dmgsum').textContent='Dégâts par coup : '+fmt(tapDmg());
@@ -1671,7 +1686,7 @@ function loop(now){
       if(M&&M.boss&&!M.dead){if(!buff('freeze'))M.t-=raw;$('btf').style.width=Math.max(0,M.t/bossTime()*100)+'%';if(M.t<=0)bossFail()}
       if(M&&!M.dead&&!weak&&t>nextWeak)showWeak();
     }
-    if(t-vT>2000){vT=t;vTick();if($('vill').classList.contains('on'))vRender()}
+    if(t-vT>2000){vT=t;vTick();try{raidCheck()}catch(e){console.error(e)}if($('vill').classList.contains('on')){vRender();raidBtn()}}
     if(weak&&t>weak.until){hideWeak();nextWeak=t+rnd(2500,5500)}
     if(!chestEl&&(chestQ>0||t>nextChest)&&S.maxZone>=2){if(chestQ>0)chestQ--;spawnChest();nextChest=t+rnd(45000,95000)/chestMult()}
     monFrame();heroFrame();hud();tutTick();
@@ -1740,7 +1755,7 @@ const BLD={
 };
 const BKEYS=Object.keys(BLD);
 const hallL=()=>{const h=S.vil.b.find(b=>b.t==='hall');return h?h.l:1};
-function bMax(t,h){h=h||hallL();return{hall:1,wall:6*h,archer:[0,1,2,2,3,3,4,4,4][h],mage:h>=6?2:h>=3?1:0,cata:h>=7?2:h>=4?1:0,barracks:1,home:Math.min(8,1+h),forge:h>=2?1:0,mine:[0,1,1,2,2,2,3,3,3][h],windmill:h>=2?1:0,well:h>=6?2:h>=3?1:0,trap:h>=2?Math.min(4,h-1):0,tree:14}[t]}
+function bMax(t,h){h=h||hallL();return{hall:1,wall:14*h,archer:[0,1,2,2,3,3,4,4,4][h],mage:h>=6?2:h>=3?1:0,cata:h>=7?2:h>=4?1:0,barracks:1,home:Math.min(8,1+h),forge:h>=2?1:0,mine:[0,1,1,2,2,2,3,3,3][h],windmill:h>=2?1:0,well:h>=6?2:h>=3?1:0,trap:h>=2?Math.min(4,h-1):0,tree:14}[t]}
 const bUnlock=t=>{for(let h=1;h<=8;h++)if(bMax(t,h)>0)return h;return 9};
 const bCost=(t,l)=>Math.ceil(BLD[t].base*BLD[t].m**(l-1));
 const bCap=t=>t==='hall'?8:(BLD[t].maxL||hallL());
@@ -1757,11 +1772,15 @@ const vWallMax=()=>100+25*hallL()+20*sumL('wall');
 const vSoldiers=()=>5+2*sumL('barracks')+sumL('home');
 const vForge=()=>1+.15*sumL('forge');
 /* hex grid (pointy-top, KayKit tile size) */
-const HS=1.1547,SQ3=Math.sqrt(3),VR=4;
+const HS=1.1547,SQ3=Math.sqrt(3);let VR=4;
 const hx=(q,r)=>[SQ3*HS*(q+r/2),1.5*HS*r];
 const hdist=(q,r)=>(Math.abs(q)+Math.abs(r)+Math.abs(q+r))/2;
-const HEXES=[];for(let q=-VR;q<=VR;q++)for(let r=-VR;r<=VR;r++)if(hdist(q,r)<=VR)HEXES.push([q,r]);
-HEXES.sort((a,b)=>hdist(...a)-hdist(...b)||Math.atan2(...hx(...a))-Math.atan2(...hx(...b)));
+const HEXES=[];
+function vGrid(){VR=4+((S.vil&&S.vil.ex)||0);HEXES.length=0;for(let q=-VR;q<=VR;q++)for(let r=-VR;r<=VR;r++)if(hdist(q,r)<=VR)HEXES.push([q,r]);
+  HEXES.sort((a,b)=>hdist(...a)-hdist(...b)||Math.atan2(...hx(...a))-Math.atan2(...hx(...b)))}
+vGrid();
+const exCap=()=>Math.floor(hallL()/2);
+const exCost=e=>Math.ceil(600*7**e);
 function hexAt(x,z){const q=(SQ3/3*x-z/3)/HS,r=(2/3*z)/HS,s=-q-r;let rq=Math.round(q),rr=Math.round(r);const rs=Math.round(s),dq=Math.abs(rq-q),dr=Math.abs(rr-r),ds=Math.abs(rs-s);if(dq>dr&&dq>ds)rq=-rr-rs;else if(dr>ds)rr=-rq-rs;return[rq,rr]}
 const bAt=(q,r)=>S.vil.b.findIndex(b=>b.q===q&&b.r===r);
 const hexFree=(q,r,ignore)=>hdist(q,r)<=VR&&S.vil.b.every(b=>b===ignore||b.q!==q||b.r!==r);
@@ -2228,7 +2247,7 @@ function initV3(){
     const scene=new T.Scene();scene.fog=new T.Fog(0xa9dcff,55,110);
     const cam=new T.PerspectiveCamera(34,1,.1,240);
     const ctr=new T.OrbitControls(cam,renderer.domElement);
-    ctr.enableDamping=true;ctr.dampingFactor=.12;ctr.minDistance=10;ctr.maxDistance=64;ctr.minPolarAngle=.4;ctr.maxPolarAngle=1.08;ctr.screenSpacePanning=false;ctr.rotateSpeed=.6;
+    ctr.enableDamping=true;ctr.dampingFactor=.12;ctr.minDistance=10;ctr.maxDistance=90;ctr.minPolarAngle=.4;ctr.maxPolarAngle=1.08;ctr.screenSpacePanning=false;ctr.rotateSpeed=.6;
     ctr.touches={ONE:T.TOUCH.PAN,TWO:T.TOUCH.DOLLY_ROTATE};ctr.mouseButtons={LEFT:T.MOUSE.PAN,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.ROTATE};
     const hemi=new T.HemisphereLight(0xdfefff,0x4a5a3a,.62);scene.add(hemi);
     const lamp=new T.PointLight(0xffb45a,0,16,1.6);lamp.position.set(0,3.2,0);scene.add(lamp);
@@ -2242,15 +2261,11 @@ function initV3(){
     const ns=['hex_grass','hex_water','mountain_A_grass_trees','mountain_B_grass','hills_A_trees','cloud_big','cloud_small','rock_single_C','trees_A_small'];
     let done=0;await Promise.all(ns.map(n=>model(n).then(()=>{$('vloadt').textContent=`Chargement du village… ${Math.round(++done/ns.length*100)} %`})));
     const gt=await G3.cache['hex_grass'];gt.traverse(o=>{if(o.isMesh){o.material.color.setRGB(.72,.95,.55)}});
-    for(const [q,r] of HEXES){const [x,z]=hx(q,r);const g=await model('hex_grass');g.position.set(x,0,z);V3.bg.add(g)}
-    for(let q=-VR-3;q<=VR+3;q++)for(let r=-VR-3;r<=VR+3;r++){const d=hdist(q,r);if(d<=VR||d>VR+3)continue;const [x,z]=hx(q,r),a=Math.atan2(x,z),deco=d>=VR+2&&Math.abs(Math.sin(a*3+q))>.86;
-      const g=await model(deco?'hex_grass':'hex_water');g.position.set(x,0,z);V3.bg.add(g);
-      if(deco){const m=await model(['mountain_A_grass_trees','hills_A_trees','mountain_B_grass'][Math.abs(q*3+r)%3]);m.position.set(x,0,z);m.rotation.y=(q*r)%6*Math.PI/3;V3.bg.add(m)}
-      else if(d===VR+1&&(q*5+r*3)%7===0){const m=await model('rock_single_C');m.position.set(x,-.15,z);V3.bg.add(m)}}
+    await vBuildBg();
     for(let k=0;k<4;k++){const c=await model(k%2?'cloud_small':'cloud_big');c.traverse(o=>{if(o.isMesh)o.castShadow=false});c.userData={a:k*1.6,rad:13+k*2,h:5+k*.7,sp:.025+k*.008};V3.scene.add(c);V3.clouds.push(c)}
     const dist=()=>{const w=wrap.clientWidth||360,h=wrap.clientHeight||480;cam.aspect=w/h;cam.updateProjectionMatrix();renderer.setSize(w,h)};
     dist();const ro=new ResizeObserver(dist);ro.observe(wrap);
-    const fovH=2*Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect),D0=Math.min(48,Math.max(26,11/Math.tan(fovH/2)));
+    const fovH=2*Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect),D0=Math.min(60,Math.max(26,11*VR/4/Math.tan(fovH/2)));
     cam.position.set(0,D0*.72,D0*.7);ctr.target.set(0,0,.6);ctr.update();
     let down=null;
     renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()}});
@@ -2260,7 +2275,15 @@ function initV3(){
   })().catch(err=>{console.error(err);$('vloadt').textContent='Impossible de charger le village 3D. Vérifie ta connexion puis rouvre le village.';v3p=null});
   return v3p;
 }
-function v3Tap(e){
+async function vBuildBg(){
+  V3.bg.clear();V3.bgR=VR;
+    for(const [q,r] of HEXES){const [x,z]=hx(q,r);const g=await model('hex_grass');g.position.set(x,0,z);V3.bg.add(g)}
+    for(let q=-VR-3;q<=VR+3;q++)for(let r=-VR-3;r<=VR+3;r++){const d=hdist(q,r);if(d<=VR||d>VR+3)continue;const [x,z]=hx(q,r),a=Math.atan2(x,z),deco=d>=VR+2&&Math.abs(Math.sin(a*3+q))>.86;
+      const g=await model(deco?'hex_grass':'hex_water');g.position.set(x,0,z);V3.bg.add(g);
+      if(deco){const m=await model(['mountain_A_grass_trees','hills_A_trees','mountain_B_grass'][Math.abs(q*3+r)%3]);m.position.set(x,0,z);m.rotation.y=(q*r)%6*Math.PI/3;V3.bg.add(m)}
+      else if(d===VR+1&&(q*5+r*3)%7===0){const m=await model('rock_single_C');m.position.set(x,-.15,z);V3.bg.add(m)}}
+}
+ function v3Tap(e){
   const T=V3.T,r=V3.renderer.domElement.getBoundingClientRect(),p=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   V3.ray.setFromCamera(p,V3.cam);
   let hitIdx=-1;
@@ -2269,13 +2292,30 @@ function v3Tap(e){
   if(hitIdx<0){const pt=new T.Vector3();if(!V3.ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),pt))return;[q,rr]=hexAt(pt.x,pt.z)}
   vTapHex(hitIdx,q,rr);
 }
+function hexLine(a,b){const n=hdist(a[0]-b[0],a[1]-b[1]),out=[];
+  for(let i=0;i<=n;i++){const k=n?i/n:0,fq=a[0]+(b[0]-a[0])*k+1e-6,fr=a[1]+(b[1]-a[1])*k+1e-6,fs=-fq-fr;let rq=Math.round(fq),rr=Math.round(fr);const rs=Math.round(fs),dq=Math.abs(rq-fq),dr=Math.abs(rr-fr),ds=Math.abs(rs-fs);if(dq>dr&&dq>ds)rq=-rr-rs;else if(dr>ds)rr=-rq-rs;out.push([rq,rr])}
+  return out}
+function placeWalls(list){const c=bCost('wall',1);let n=0;
+  for(const [q,r] of list){if(bCount('wall')>=bMax('wall')||S.gold<c)break;if(!hexFree(q,r))continue;S.gold-=c;S.vil.b.push({t:'wall',q,r,l:1});n++}
+  if(n){S.stats.buys+=n;sfx('build');vib(15);vToast(`${n} morceau${n>1?'x':''} de rempart posé${n>1?'s':''} (${fmt(n*c)} or)`)}
+  else{sfx('miss');vToast(bCount('wall')>=bMax('wall')?'Nombre maximum de remparts atteint':S.gold<c?'Pas assez d\'or':'Aucune case libre sur ce tracé')}
+  return n}
+function wallRing(){
+  const far=Math.max(1,...S.vil.b.filter(b=>b.t!=='wall'&&b.t!=='tree').map(b=>hdist(b.q,b.r)));
+  const R=Math.min(VR,far+1);placeWalls(HEXES.filter(h=>hdist(...h)===R))}
 function vTapHex(idx,q,r){
+  if(vMode&&vMode.k==='wall'){
+    if(hdist(q,r)>VR){sfx('miss');return}
+    if(!vMode.a){vMode.a=[q,r];sfx('ui');vRender();return}
+    placeWalls(hexLine(vMode.a,[q,r]));vMode.a=null;if(bCount('wall')>=bMax('wall'))vMode=null;dirty=true;vRender();return;
+  }
+  if(raidLive()){return}
   if(vMode){
     if(vMode.k==='place'){const t=vMode.t,c=bCost(t,1);
       if(!hexFree(q,r)){sfx('miss');return}
       if(S.gold<c||bCount(t)>=bMax(t)){vMode=null;vRender();return}
-      if(t!=='tree'&&busyB()>=2){vToast('Tes 2 ouvriers sont occupés');sfx('miss');vMode=null;vRender();return}
-      S.gold-=c;const nb=t==='tree'?{t,q,r,l:1}:{t,q,r,l:0,nl:1,bt:Date.now()+bTime(t,1)*1000};if(t==='mine'||t==='well'){nb.st=0;nb.ts=Date.now()}S.vil.b.push(nb);S.stats.buys++;sfx('build');vib(10);V3&&(V3.popKey=bKey(nb));
+      if(t!=='tree'&&t!=='wall'&&busyB()>=2){vToast('Tes 2 ouvriers sont occupés');sfx('miss');vMode=null;vRender();return}
+      S.gold-=c;const nb=t==='tree'||t==='wall'?{t,q,r,l:1}:{t,q,r,l:0,nl:1,bt:Date.now()+bTime(t,1)*1000};if(t==='mine'||t==='well'){nb.st=0;nb.ts=Date.now()}S.vil.b.push(nb);S.stats.buys++;sfx('build');vib(10);V3&&(V3.popKey=bKey(nb));
       if(!(t==='wall'||t==='tree')||bCount(t)>=bMax(t)||S.gold<c)vMode=null;
     }else{const b=S.vil.b[vMode.idx];if(b&&hexFree(q,r,b)){b.q=q;b.r=r;sfx('ui');V3&&(V3.popKey=bKey(b))}vMode=null}
     dirty=true;vRender();return;
@@ -2302,11 +2342,151 @@ function syncV3(){
   }
   V3.first=false;
   V3.ui.children.filter(c=>c.userData.free).forEach(c=>V3.ui.remove(c));
-  if(vMode)for(const [q,r] of HEXES){const b=vMode.k==='move'?S.vil.b[vMode.idx]:null;if(!hexFree(q,r,b))continue;const m=new T.Mesh(V3.hexGeo,V3.freeMat);const [x,z]=hx(q,r);m.position.set(x,.04,z);m.userData.free=1;V3.ui.add(m)}
+  if(vMode&&vMode.k!=='wall'||vMode&&vMode.k==='wall')for(const [q,r] of HEXES){const b=vMode.k==='move'?S.vil.b[vMode.idx]:null;if(!hexFree(q,r,b))continue;const m=new T.Mesh(V3.hexGeo,V3.freeMat);const [x,z]=hx(q,r);m.position.set(x,.04,z);m.userData.free=1;V3.ui.add(m)}
   const sb=S.vil.b[vSel];V3.selMesh.visible=!!sb&&!vMode;if(sb){const [x,z]=hx(sb.q,sb.r);V3.selMesh.position.set(x,.05,z)}
+  if(vMode&&vMode.k==='wall'&&vMode.a){const [x,z]=hx(...vMode.a);V3.selMesh.position.set(x,.05,z);V3.selMesh.visible=true}
 }
 function vPop(g){V3.anim.push({g,t:0,d:.45,f:(o,k)=>{const e=k<1?1+2.2*Math.pow(k-1,3)+1.2*Math.pow(k-1,2):1;o.scale.set(1,Math.max(.01,e),1)}})}
 function vBounce(b){if(!V3)return;const g=V3.groups.get(bKey(b));if(g)V3.anim.push({g,t:0,d:.5,f:(o,k)=>{const s=1+Math.sin(k*Math.PI)*.18;o.scale.set(1/(1+(s-1)*.5),s,1/(1+(s-1)*.5))}})}
+
+/* ---------- raids: skeletons attack the 3D village, towers and walls defend it ---------- */
+let RS=null;
+const raidLive=()=>!!(RS&&RS.live&&!RS.over);
+function raidState(){if(!S.vil)return null;if(!S.vil.raid)S.vil.raid={lvl:1,next:Date.now()+20*60e3,wins:0,losses:0};return S.vil.raid}
+const raidGap=()=>rnd(3,5)*3600e3;
+const NB6=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+const TOW={archer:{rg:3.2,dmg:7,cd:.9,spl:0,c:0xffe08a,sz:.12},mage:{rg:2.8,dmg:15,cd:1.7,spl:1.1,c:0xff7a2e,sz:.2},cata:{rg:4.8,min:1.2,dmg:40,cd:3.6,spl:1.6,c:0x7a6a5a,sz:.3,arc:1},hall:{rg:2.6,dmg:5,cd:1,spl:0,c:0xbfe8ff,sz:.12},trap:{rg:1.6,dmg:9,cd:1,spl:1,c:0xdfe6ee,sz:.1},barracks:{rg:2,dmg:6,cd:1,spl:0,c:0xff5d73,sz:.1}};
+const ETY={min:{m:'Skeleton_Minion',w:'Walking_D_Skeletons',hp:1,sp:.75,dps:1,wall:1,sc:.48},rog:{m:'Skeleton_Rogue',w:'Running_C',hp:.7,sp:1.35,dps:.8,wall:1,sc:.48},war:{m:'Skeleton_Warrior',w:'Walking_D_Skeletons',hp:2.4,sp:.55,dps:1.3,wall:2.5,sc:.55},boss:{m:'Skeleton_Warrior',w:'Walking_D_Skeletons',hp:10,sp:.5,dps:3,wall:3,sc:.8}};
+const bHp=b=>(b.t==='wall'?170:b.t==='hall'?420:130)*1.55**(Math.max(1,b.l)-1);
+const hk=(q,r)=>q+','+r;
+function raidMake(live){
+  const R=raidState(),L=R.lvl,n=Math.min(22,3+Math.ceil(L*1.2)),hp=22*1.33**(L-1),dps=4*1.3**(L-1);
+  const a0=Math.random()*Math.PI*2,ad=h=>{const [x,z]=hx(...h);let d=Math.atan2(x,z)-a0;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))};
+  const edge=HEXES.filter(h=>hdist(...h)===VR).sort((A,B)=>ad(A)-ad(B)).slice(0,Math.max(4,VR+2));
+  const en=[];
+  for(let i=0;i<n;i++){const ty=L>=3&&i%5===4?'war':L>=2&&i%4===3?'rog':'min',E=ETY[ty],[q,r]=edge[i%edge.length];en.push({ty,q,r,hp:hp*E.hp,max:hp*E.hp,dps:dps*E.dps,sp:E.sp,t0:i*.75,on:false,dead:false})}
+  if(L%5===0){const E=ETY.boss,[q,r]=edge[0];en.push({ty:'boss',q,r,hp:hp*E.hp,max:hp*E.hp,dps:dps*E.dps,sp:E.sp,t0:n*.75+1,on:false,dead:false})}
+  for(const e of en){[e.x,e.z]=hx(e.q,e.r)}
+  const bl=S.vil.b.filter(b=>b.t!=='tree').map(b=>({b,t:b.t,q:b.q,r:b.r,l:b.l,hp:bHp(b),max:bHp(b),cd:Math.random(),dead:false}));
+  RS={L,en,bl,t:0,T:80,shots:[],live,over:false,field:null,stolen:0,res:null};
+}
+function raidField(){
+  const N=new Map();for(const h of HEXES)N.set(hk(...h),Infinity);
+  const bm=new Map();for(const x of RS.bl)if(!x.dead)bm.set(hk(x.q,x.r),x);RS.bm=bm;
+  const open=[];for(const x of RS.bl)if(!x.dead&&x.t!=='wall'){N.set(hk(x.q,x.r),0);open.push([x.q,x.r])}
+  while(open.length){let bi=0,bv=Infinity;for(let i=0;i<open.length;i++){const v=N.get(hk(...open[i]));if(v<bv){bv=v;bi=i}}const [q,r]=open.splice(bi,1)[0];
+    for(const [a,b] of NB6){const k=hk(q+a,r+b);if(!N.has(k))continue;const w=bm.get(k),c=bv+(w&&w.t==='wall'?1+w.hp/40:1);if(c<N.get(k)){N.set(k,c);open.push([q+a,r+b])}}}
+  RS.field=N;
+}
+function raidHitEnemy(e,d){if(e.dead)return;e.hp-=d;if(e.hp<=0){e.dead=true;if(RS.live)raidKillVis(e)}else if(RS.live)e.flash=.12}
+function raidStep(dt){
+  const R=RS;if(R.over)return;R.t+=dt;
+  if(!R.field)raidField();
+  for(const e of R.en){
+    if(e.dead)continue;if(!e.on){if(R.t>=e.t0){e.on=true;if(R.live)raidSpawnVis(e)}else continue}
+    if(e.atk){if(e.atk.dead){e.atk=null;continue}e.cd=(e.cd||0)-dt;if(e.cd<=0){e.cd=1;const a=e.atk;a.hp-=e.dps*(a.t==='wall'?ETY[e.ty].wall:1);if(R.live)raidHitBld(a);
+      if(a.hp<=0){a.dead=true;R.field=null;if(a.t==='mine')R.stolen+=a.b.st||0;if(R.live)raidDestroyVis(a);if(a.t==='hall'){raidEnd();return}}}continue}
+    if(e.dest){const [x,z]=hx(...e.dest),dx=x-e.x,dz=z-e.z,d=Math.hypot(dx,dz),st=e.sp*2*dt;e.ry=Math.atan2(dx,dz);if(d<=st){e.x=x;e.z=z;e.q=e.dest[0];e.r=e.dest[1];e.dest=null}else{e.x+=dx/d*st;e.z+=dz/d*st}continue}
+    if(!R.field)raidField();
+    const here=R.bm.get(hk(e.q,e.r));if(here&&!here.dead&&here.t!=='wall'){e.atk=here;continue}
+    let best=null,bv=R.field.get(hk(e.q,e.r));
+    for(const [a,b] of NB6){const k=hk(e.q+a,e.r+b),v=R.field.get(k);if(v!==undefined&&v<bv){bv=v;best=[e.q+a,e.r+b]}}
+    if(!best){continue}
+    const nb=R.bm.get(hk(...best));if(nb&&!nb.dead){e.atk=nb;const [x,z]=hx(nb.q,nb.r);e.ry=Math.atan2(x-e.x,z-e.z);continue}
+    e.dest=best;
+  }
+  for(const x of R.bl){const T=TOW[x.t];if(!T||x.dead||x.l<1||x.b.bt)continue;x.cd-=dt;if(x.cd>0)continue;
+    const [bx,bz]=hx(x.q,x.r);let tg=null,td=Infinity;
+    for(const e of R.en){if(!e.on||e.dead)continue;const d=Math.hypot(e.x-bx,e.z-bz);if(d<=T.rg*2&&d>=(T.min||0)*2&&d<td){td=d;tg=e}}
+    if(!tg){x.cd=.2;continue}
+    x.cd=T.cd;const sh={x0:bx,z0:bz,tg,tx:tg.x,tz:tg.z,t:0,d:T.arc?.9:.35,dmg:T.dmg*1.5**(x.l-1),spl:T.spl*2,T};R.shots.push(sh);if(R.live)raidShotVis(sh,x);
+  }
+  for(const sh of R.shots){sh.t+=dt;if(!sh.tg.dead){sh.tx=sh.tg.x;sh.tz=sh.tg.z}
+    if(sh.t>=sh.d&&!sh.done){sh.done=true;if(sh.spl){for(const e of R.en)if(e.on&&!e.dead&&Math.hypot(e.x-sh.tx,e.z-sh.tz)<=sh.spl)raidHitEnemy(e,sh.dmg)}else raidHitEnemy(sh.tg,sh.dmg);if(R.live)raidLandVis(sh)}}
+  R.shots=R.shots.filter(s=>!s.done||(s.vis&&s.vt>0));
+  if(R.en.every(e=>e.dead)||R.t>=R.T)raidEnd();
+}
+function raidEnd(){
+  const R=RS;if(R.over)return;R.over=true;
+  const RR=raidState(),L=R.L,hall=R.bl.find(x=>x.t==='hall'),cnt=R.bl.filter(x=>x.t!=='wall'),dest=cnt.filter(x=>x.dead).length,f=cnt.length?dest/cnt.length:0;
+  const stars=hall&&hall.dead?0:dest===0?3:f<.34?2:1,won=R.en.every(e=>e.dead);
+  const base=dBase();let gold=0,st=0,pack=false,lost=0;
+  for(const x of R.bl)if(x.dead&&x.t==='mine'){x.b.st=0}
+  if(stars>=2){gold=Math.round(base*(15+5*L)*(stars===3?1.5:1));st=stars===3?1+Math.floor(L/5):0;pack=L%5===0&&stars===3;RR.lvl++;RR.wins++}
+  else if(stars===1){gold=Math.round(base*4*L)}
+  else{lost=Math.round(Math.min(S.gold*.1,base*120)+R.stolen);S.gold=Math.max(0,S.gold-Math.min(S.gold*.1,base*120));for(const b of S.vil.b)if(b.t==='mine')b.st=0;RR.lvl=Math.max(1,L-1);RR.losses++}
+  S.gold+=gold;S.stats.earned+=gold;S.stars+=st;if(pack)S.packs=(S.packs||0)+1;
+  RR.next=Date.now()+raidGap();delete RR.warn;
+  R.res={L,stars,won,gold,st,pack,lost,dest,tot:cnt.length,kills:R.en.filter(e=>e.dead).length,n:R.en.length};
+  save();dirty=true;full=true;
+  if(R.live){sfx(stars>=2?'evolve':'fail');vib(60);setTimeout(()=>{raidCleanVis();raidReport(R.res);RS=null;vRender()},1400)}
+  else{RS=null;RR.report=R.res}
+}
+function raidReport(r){
+  const sv=[0,1,2].map(i=>`<span class="rs ${i<r.stars?'on':''}">★</span>`).join('');
+  showModal(`<h2>${r.stars>=2?'Raid repoussé !':r.stars===1?'Village pillé…':'Le château est tombé !'}</h2><div class="rstars">${sv}</div>
+  <p>Raid niveau ${r.L} : ${r.kills} / ${r.n} squelettes vaincus · ${r.dest} bâtiment${r.dest>1?'s':''} détruit${r.dest>1?'s':''} sur ${r.tot}.</p>
+  <div class="chips" style="justify-content:center;margin:8px 0">${r.gold?`<span>${COIN}+${fmt(r.gold)}</span>`:''}${r.st?`<span>${STAR}+${r.st}</span>`:''}${r.pack?'<span><i class="mpk"></i>Paquet</span>':''}${r.lost?`<span class="no">${COIN}−${fmt(r.lost)}</span>`:''}</div>
+  <p class="note">${r.stars>=2?'Le prochain raid sera plus fort. Améliore tes tours et tes remparts !':'Les squelettes ont pillé tes mines. Construis des remparts autour du village et améliore tes tours d\'archer, de mage et à catapulte.'}</p>
+  <button class="big" data-close>D'accord</button>`);
+}
+function raidCheck(){
+  const R=raidState();if(!R||!tabOpen('vil')||RS)return;
+  const now=Date.now();
+  if(R.report&&!$('modal').classList.contains('on')&&$('title').classList.contains('off')){const r=R.report;delete R.report;raidReport(r);return}
+  if(now<R.next)return;
+  if($('vill').classList.contains('on')&&!(D&&!D.over)&&V3){raidStart(true);return}
+  if(!R.warn){R.warn=now;toast('Un raid attaque ton village ! Va le défendre (1 min)','');sfx('boss');vib(80);return}
+  if(now-R.warn>60000){raidMake(false);let k=0;while(RS&&!RS.over&&k++<2000)raidStep(.1)}
+}
+async function raidStart(live){
+  if(RS)return;if(!live||!V3){raidMake(false);let k=0;while(RS&&!RS.over&&k++<2000)raidStep(.1);return}
+  vSheet='';vSel=-1;vMode=null;raidMake(true);RS.wait=true;vRender();
+  $('vill').classList.add('raid');sfx('boss');vib(80);
+  const ty=[...new Set(RS.en.map(e=>ETY[e.ty].m))];await Promise.all(ty.map(m=>loadGLB('ch_'+m).catch(()=>null)));
+  RS.wait=false;
+}
+function raidSpawnVis(e){
+  const E=ETY[e.ty];e.vis=null;
+  loadChar(E.m).then(g=>{if(!RS||RS.over||e.dead)return;g.scene.scale.setScalar(E.sc);g.scene.position.set(e.x,0,e.z);V3.scene.add(g.scene);
+    const mx=new V3.T.AnimationMixer(g.scene),acts={};for(const a of g.animations)acts[a.name]=mx.clipAction(a);
+    e.vis={o:g.scene,mx,acts,cur:null,w:E.w};const a=acts[E.w]||acts.Idle_Combat;if(a){a.play();e.vis.cur=a}
+    const bar=document.createElement('div');bar.className='rbar'+(e.ty==='boss'?' boss':'');bar.innerHTML='<i></i>';$('vraidui').appendChild(bar);e.bar=bar}).catch(()=>{});
+}
+function raidKillVis(e){sfx(e.ty==='boss'?'bosskill':'coin');if(e.bar)e.bar.remove();const v=e.vis;if(v){const o=v.o;V3.anim.push({g:o,t:0,d:.5,f:(g,k)=>{g.scale.setScalar(ETY[e.ty].sc*(1-k));g.position.y=k*.6},end:()=>V3.scene.remove(o)})}}
+function raidHitBld(a){const g=V3.groups.get(bKey(a.b));if(g&&!a.dead)V3.anim.push({g,t:0,d:.25,f:(o,k)=>{o.position.x=hx(a.q,a.r)[0]+Math.sin(k*30)*.06},end:()=>{g.position.x=hx(a.q,a.r)[0]},keep:1});
+  if(!a.bar){a.bar=document.createElement('div');a.bar.className='rbar bld';a.bar.innerHTML='<i></i>';$('vraidui').appendChild(a.bar)}}
+function raidDestroyVis(a){sfx('boom');shakeV();const g=V3.groups.get(bKey(a.b));if(g){g.userData.ruin=1;V3.anim.push({g,t:0,d:.5,f:(o,k)=>{o.scale.set(1,1-.7*k,1);o.rotation.z=.15*k},keep:1})}if(a.bar){a.bar.remove();a.bar=null}raidPuff(...hx(a.q,a.r),0x5a4a3a,1.4)}
+function shakeV(){const c=$('v3d');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}
+function raidShotVis(sh,x){const T=V3.T,m=new T.Mesh(sh.T.arc?new T.DodecahedronGeometry(sh.T.sz):new T.SphereGeometry(sh.T.sz,8,6),new T.MeshStandardMaterial({color:sh.T.c,emissive:sh.T===TOW.mage?0xff4a00:0,emissiveIntensity:.8}));
+  m.position.set(sh.x0,x.t==='hall'?2.6:1.9,sh.z0);V3.scene.add(m);sh.vis=m;sh.vt=1;if(x.t==='cata')sfx('boom');else if(Math.random()<.5)sfx('shot')}
+function raidLandVis(sh){if(sh.vis){V3.scene.remove(sh.vis);sh.vis.geometry.dispose()}sh.vt=0;if(sh.spl)raidPuff(sh.tx,sh.tz,sh.T.c,sh.spl*.8)}
+function raidPuff(x,z,c,s){const T=V3.T,m=new T.Mesh(new T.SphereGeometry(.5,10,8),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.7,depthWrite:false}));m.position.set(x,.4,z);V3.scene.add(m);
+  V3.anim.push({g:m,t:0,d:.45,f:(o,k)=>{o.scale.setScalar(.3+s*k);o.material.opacity=.7*(1-k)},end:()=>{V3.scene.remove(m);m.geometry.dispose()}})}
+function raidCleanVis(){
+  if(!RS)return;for(const e of RS.en){if(e.vis)V3.scene.remove(e.vis.o);if(e.bar)e.bar.remove()}for(const s of RS.shots)if(s.vis)V3.scene.remove(s.vis);
+  for(const x of RS.bl)if(x.bar)x.bar.remove();
+  $('vraidui').innerHTML='';$('vill').classList.remove('raid');
+  for(const g of V3.groups.values()){if(g.userData.ruin){g.userData.ruin=0;g.scale.set(1,1,1);g.rotation.z=0}}
+}
+function raidFrame(dt){
+  const R=RS;if(!R||!R.live)return;
+  if(!R.wait&&!R.over)raidStep(Math.min(dt,.05));
+  const cam=V3.cam,rc=V3.renderer.domElement.getBoundingClientRect(),v=new V3.T.Vector3();
+  const place=(el,x,y,z)=>{v.set(x,y,z).project(cam);el.style.left=((v.x+1)/2*rc.width)+'px';el.style.top=((1-v.y)/2*rc.height)+'px'};
+  for(const e of R.en){const vi=e.vis;if(!vi||e.dead)continue;vi.mx.update(dt);
+    const want=e.atk?'Idle_Combat':vi.w;const a=vi.acts[want];if(a&&vi.cur!==a){a.reset().fadeIn(.2).play();if(vi.cur)vi.cur.fadeOut(.2);vi.cur=a}
+    const lunge=e.atk?Math.max(0,Math.sin(R.t*6))*.25:0;vi.o.position.set(e.x+Math.sin(e.ry||0)*lunge,0,e.z+Math.cos(e.ry||0)*lunge);vi.o.rotation.y=e.ry||0;
+    if(e.flash>0){e.flash-=dt;vi.o.position.y=.08}
+    if(e.bar){place(e.bar,e.x,ETY[e.ty].sc*4.2,e.z);e.bar.firstChild.style.width=Math.max(0,e.hp/e.max*100)+'%'}}
+  for(const x of R.bl)if(x.bar){if(x.dead){x.bar.remove();x.bar=null;continue}const [bx,bz]=hx(x.q,x.r);place(x.bar,bx,2.4,bz);x.bar.firstChild.style.width=Math.max(0,x.hp/x.max*100)+'%'}
+  for(const s of R.shots){if(!s.vis||s.done)continue;const k=Math.min(1,s.t/s.d),y0=s.vis.userData.y0||(s.vis.userData.y0=s.vis.position.y);
+    s.vis.position.set(s.x0+(s.tx-s.x0)*k,y0+(0.5-y0)*k+(s.T.arc?Math.sin(k*Math.PI)*3:0),s.z0+(s.tz-s.z0)*k)}
+  const left=R.en.filter(e=>!e.dead).length,tl=Math.max(0,Math.ceil(R.T-R.t));
+  setH($('vraidhud'),R.over?'':`<b>Raid niveau ${R.L}</b><span>${left} squelette${left>1?'s':''}</span><span>${R.wait?'Ils arrivent…':`${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}`}</span>`);
+}
+function raidBtn(){const R=raidState();if(!R)return;const b=$('vraidb');if(raidLive()){b.style.display='none';return}b.style.display='';
+  const s=Math.max(0,(R.next-Date.now())/1000);const t=`Raid niv ${R.lvl} dans ${fmtT(s)} · Défendre maintenant`;if(b.textContent!==t)b.textContent=t}
 function vLight(){
   if(!V3)return;const d=new Date(),h=d.getHours()+d.getMinutes()/60;
   const day=Math.max(0,Math.min(1,(Math.cos((h-13)/24*Math.PI*2)+.3)/.85)),n=1-day,dusk=Math.max(0,1-Math.abs(day-.45)/.3);
@@ -2323,8 +2503,9 @@ function v3Frame(){
   if(!V3)return;
   if(!V3.lT||performance.now()-V3.lT>5000){V3.lT=performance.now();vLight()}
   const {ctr,cam}=V3,t=performance.now()/1000,dt=Math.min(.05,t-(V3.lt||t));V3.lt=t;villagersStep(dt);
-  ctr.update();const tg=ctr.target,rd=Math.hypot(tg.x,tg.z);if(rd>8){tg.x*=8/rd;tg.z*=8/rd}tg.y=0;
-  for(const a of V3.anim){a.t+=1/60;a.f(a.g,Math.min(1,a.t/a.d));if(a.t>=a.d){a.g.scale.set(1,1,1);a.done=1}}
+  ctr.update();const tg=ctr.target,rd=Math.hypot(tg.x,tg.z),RM=VR*2;if(rd>RM){tg.x*=RM/rd;tg.z*=RM/rd}tg.y=0;
+  raidFrame(dt);
+  for(const a of V3.anim){a.t+=1/60;a.f(a.g,Math.min(1,a.t/a.d));if(a.t>=a.d){if(!a.keep&&a.g.scale)a.g.scale.set(1,1,1);if(a.end)a.end();a.done=1}}
   V3.anim=V3.anim.filter(a=>!a.done);
   for(const c of V3.clouds){const u=c.userData;u.a+=u.sp/60;c.position.set(Math.cos(u.a)*u.rad,u.h,Math.sin(u.a)*u.rad)}
   if(V3.selMesh.visible)V3.selMesh.material.opacity=.35+Math.sin(t*5)*.2;
@@ -2355,7 +2536,9 @@ async function makeThumbs(){
 function vRender(){
   $('vgold').textContent=fmt(S.gold);$('vstars').textContent=fmt(S.stars);$('vtitle').textContent=`Château ${hallL()} · Ouvriers ${2-busyB()}/2`;
   $('vhint').style.display=vMode?'flex':'none';
-  if(vMode){$('vhintt').textContent=vMode.k==='place'?`Touche une case libre pour placer : ${BLD[vMode.t].n} (${fmt(bCost(vMode.t,1))} or)`:'Touche une case libre pour déplacer le bâtiment'}
+  $('vring').style.display=vMode&&vMode.k==='wall'?'':'none';
+  if(vMode&&vMode.k==='wall'){const left=bMax('wall')-bCount('wall'),c=bCost('wall',1);$('vhintt').textContent=vMode.a?`Touche la case d'arrivée du rempart (${left} restants, ${fmt(c)} or chacun)`:`Rempart : touche la case de départ, puis celle d'arrivée. Ou « Entourer » pour faire le tour.`}
+  else if(vMode){$('vhintt').textContent=vMode.k==='place'?`Touche une case libre pour placer : ${BLD[vMode.t].n} (${fmt(bCost(vMode.t,1))} or)`:'Touche une case libre pour déplacer le bâtiment'}
   $('vdefn').textContent='Vague '+S.def.lvl+(isWE()?' · ×2':'');$('vdef').classList.toggle('we',isWE());
   syncV3();vBubbles();vSheetRender();
 }
@@ -2370,9 +2553,11 @@ function vSheetRender(){
     ${b.bt?`<div class="cons"><b>En construction vers le niveau ${b.nl} · <span class="vtm2" data-i="${vSel}">${fmtT((b.bt-Date.now())/1000)}</span></b><div class="bar"><i style="width:${Math.round(100*(1-(b.bt-Date.now())/1000/bTime(b.t,b.nl)))}%"></i></div><button class="buy" data-vskip ${S.stars<skipCost(b)?'disabled':''}><small>Terminer maintenant</small><span>${STAR}${skipCost(b)}</span></button></div>`:''}
     <div class="vbtns">${(b.t==='mine'||b.t==='well')?`<button class="buy" data-vcol><span>Récolter</span></button>`:''}
     ${canUp?`<button class="buy" data-vup data-c="${c}"><small>Améliorer</small><span>${COIN}${fmt(c)}</span></button>`:b.t!=='tree'?`<button class="buy" disabled><small>${b.t==='hall'?'Niveau max':'Améliore le Château'}</small><span>niv ${cap} max</span></button>`:''}
+    ${b.t==='wall'?(()=>{const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall'));if(!ws.length)return '';const lo=Math.min(...ws.map(x=>x.l)),n=ws.filter(x=>x.l===lo).length,c=bCost('wall',lo+1);return `<button class="buy" data-vwallall data-c="${c}"><small>Tous niv ${lo} → ${lo+1} (${n})</small><span>${COIN}${fmt(c)} ch.</span></button>`})():''}
     <button class="vb2" data-vrot>Tourner ↻</button><button class="vb2" data-vmove>Déplacer</button>${b.t!=='hall'?`<button class="vb2" data-vsell>Démolir</button>`:''}</div>`;
   }else if(vSheet==='shop'){
-    h=`<div class="vs-h"><h3>Construire</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div><div class="shop">`+BKEYS.filter(t=>t!=='hall').map(t=>{
+    const ex=S.vil.ex||0,ec=exCost(ex);
+    h=`<div class="vs-h"><h3>Construire</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div><div class="vexp"><div><b>Agrandir le terrain</b><small>Rayon ${VR} → ${VR+1} · ${ex>=exCap()?(ex>=4?'Taille maximum':`Château niv ${2*(ex+1)} requis`):`+${6*(VR+1)} cases constructibles`}</small></div>${ex<exCap()?`<button class="buy" data-vexp data-c="${ec}"><span>${COIN}${fmt(ec)}</span></button>`:''}</div><div class="shop">`+BKEYS.filter(t=>t!=='hall').map(t=>{
       const B=BLD[t],mx=bMax(t),n=bCount(t),lock=mx<=0,full2=n>=mx,c=bCost(t,1);
       return `<button class="sh ${lock||full2?'off':''}" data-vbuy="${t}" ${lock||full2||S.gold<c?'disabled':''}>${V3&&V3.thumbs[t]?`<img src="${V3.thumbs[t]}" alt="">`:icon(B.i,'#ffc93c')}<b>${B.n}</b><small>${lock?`Château niv ${bUnlock(t)}`:`${n} / ${mx}`}</small><span>${COIN}${fmt(c)}</span></button>`}).join('')+`</div><p class="note">Améliore le Château de Lumi pour construire plus de bâtiments et monter leur niveau.</p>`;
   }else if(vSheet==='arm'){
@@ -2387,10 +2572,11 @@ function vSheetRender(){
 }
 function openVillage(){
   if(!S.vil.hex)migrateVil();
+  vGrid();if(V3&&V3.bgR!==VR)vBuildBg();raidState();
   S.tutV=1;amb(true);vTick();vSel=-1;vMode=null;vSheet='';$('vill').classList.add('on');sfx('ui');
   initV3().then(()=>{if(V3&&$('vill').classList.contains('on')){V3.renderer.setAnimationLoop(v3Frame);vRender()}});vRender();
 }
-function closeVillage(){amb(false);$('vill').classList.remove('on');if(V3)V3.renderer.setAnimationLoop(null)}
+function closeVillage(){if(raidLive()){vToast('Impossible de partir pendant un raid !');sfx('miss');return}amb(false);$('vill').classList.remove('on');if(V3)V3.renderer.setAnimationLoop(null)}
 function vCollect(b){
   if(b.t==='mine'){const g=Math.floor(b.st||0);if(g<1)return;S.gold+=g;S.stats.earned+=g;b.st=0;sfx('coin');vToast('+'+fmt(g)+' or')}
   else{const n=Math.floor(b.st||0);if(n<1)return;const el=biome(S.maxZone).el;S.ess[el]+=n;S.stats.essG+=n;b.st-=n;sfx('chest');vToast(`+${n} essence ${EL[el].n}`)}
@@ -2399,14 +2585,19 @@ function vCollect(b){
 function vToast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('vtoasts').appendChild(d);setTimeout(()=>d.remove(),2600)}
 $('vill').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b||b.disabled)return;
+  if(raidLive()&&b.id!=='vadv'){if(b.id!=='vraidb')vToast('Défends ton village d\'abord !');return}
   if(b.dataset.vclose!==undefined){vSheet='';vSel=-1}
   else if(b.id==='vadv'){closeVillage();sfx('ui');full=true;return}
   else if(b.id==='vshop'){vSheet=vSheet==='shop'?'':'shop';vSel=-1;vMode=null;sfx('ui')}
   else if(b.id==='varm'){vSheet=vSheet==='arm'?'':'arm';vSel=-1;vMode=null;sfx('ui')}
   else if(b.id==='vdef'){vSheet='';vMode=null;startDef();return}
   else if(b.id==='vcancel'){vMode=null}
-  else if(b.dataset.vbuy){vMode={k:'place',t:b.dataset.vbuy};vSheet='';vSel=-1;sfx('ui')}
-  else if(b.dataset.vup!==undefined){const x=S.vil.b[vSel],c=bCost(x.t,x.l+1);if(x.bt||S.gold<c||x.l>=bCap(x.t))return;if(busyB()>=2){vToast('Tes 2 ouvriers sont occupés');sfx('miss')}else{S.gold-=c;x.nl=x.l+1;x.bt=Date.now()+bTime(x.t,x.nl)*1000;S.stats.buys++;sfx('build');vib(20);vToast(`Construction lancée : ${fmtT(bTime(x.t,x.nl))}`)}}
+  else if(b.dataset.vbuy){vMode=b.dataset.vbuy==='wall'?{k:'wall',a:null}:{k:'place',t:b.dataset.vbuy};vSheet='';vSel=-1;sfx('ui')}
+  else if(b.id==='vring'){wallRing();if(bCount('wall')>=bMax('wall'))vMode=null}
+  else if(b.dataset.vexp!==undefined){const e=S.vil.ex||0,c=exCost(e);if(e>=exCap()||S.gold<c)return;S.gold-=c;S.vil.ex=e+1;vGrid();sfx('evolve');vib(40);vToast(`Terrain agrandi : rayon ${VR}`);vSheet='';if(V3)vBuildBg()}
+  else if(b.dataset.vwallall!==undefined){const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall')),lo=Math.min(...ws.map(x=>x.l)),grp=ws.filter(x=>x.l===lo),c=bCost('wall',lo+1);let n=0;for(const x of grp){if(S.gold<c)break;S.gold-=c;x.l++;n++}if(n){sfx('build');vib(20);vToast(`${n} rempart${n>1?'s':''} passé${n>1?'s':''} au niveau ${lo+1}`)}}
+  else if(b.id==='vraidb'){if(!raidLive())raidStart(true)}
+  else if(b.dataset.vup!==undefined){const x=S.vil.b[vSel],c=bCost(x.t,x.l+1);if(x.bt||S.gold<c||x.l>=bCap(x.t))return;if(x.t==='wall'){S.gold-=c;x.l++;sfx('build');vib(15)}else if(busyB()>=2){vToast('Tes 2 ouvriers sont occupés');sfx('miss')}else{S.gold-=c;x.nl=x.l+1;x.bt=Date.now()+bTime(x.t,x.nl)*1000;S.stats.buys++;sfx('build');vib(20);vToast(`Construction lancée : ${fmtT(bTime(x.t,x.nl))}`)}}
   else if(b.dataset.vskip!==undefined){const x=S.vil.b[vSel];if(!x||!x.bt)return;const k=skipCost(x);if(S.stars<k)return;S.stars-=k;x.bt=Date.now();vTick();sfx('evolve')}
   else if(b.dataset.vrot!==undefined){const x=S.vil.b[vSel];x.rot=((x.rot||0)+1)%6;sfx('rotate');vib(8)}
   else if(b.dataset.vmove!==undefined){vMode={k:'move',idx:vSel};vSheet=''}
