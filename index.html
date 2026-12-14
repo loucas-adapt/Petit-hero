@@ -560,6 +560,8 @@ h4::after{content:"";flex:1;height:3px;background:var(--parchd);border-radius:2p
 #vill.raid #vbar{opacity:.5}
 .rcode{font:800 15px ui-monospace,monospace;letter-spacing:.04em;background:#24122e;color:#ffd23f;border-radius:9px;padding:8px;word-break:break-all;text-align:center;margin:6px 0}
 details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-webkit-details-marker{display:none}details.duelb[open] summary{margin-bottom:6px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;background:#fff;color:#1f1f1f;border:2px solid var(--ink);border-radius:12px;font:700 15px "Baloo 2",sans-serif;box-shadow:0 3px 0 var(--ink)}.gbtn svg{width:22px;height:22px}
+.vglog{display:flex;flex-direction:column;gap:4px;margin:4px 0}.vglog small{text-align:center;font-weight:700;opacity:.75}
 /* title screen */
 #title{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#ffffff55,#ffffff00 50%),#8fd3ff;overflow:hidden;cursor:pointer}
 #title.off{display:none}
@@ -1805,9 +1807,46 @@ async function cloudRestore(name,code){
 const fmtCode=c=>(c||'').match(/.{1,6}/g).join('-');
 function exportCode(){return b64e(saveBlob())}
 function importCode(t){try{t=t.trim().replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const o=JSON.parse(decodeURIComponent(escape(atob(t))));if(!o||!o.v||!o.path)throw 0;const acct=S.acct;loadFrom(o);if(acct)S.acct=acct;ensureVil();gearInit();save();applyBiome();renderHero();renderPets();renderSkills();spawn();full=true;$('modal').classList.remove('on');toast('Sauvegarde importée !','');sfx('evolve')}catch(e){toast('Code de sauvegarde invalide','');sfx('miss')}}
+/* ---------- Google sign-in: the Google account keeps the game account (id + secret) ---------- */
+let SBC=null;
+async function sbClient(){if(SBC)return SBC;if(!window.supabase){try{await loadScript('lib/supabase.js')}catch(e){await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js')}}SBC=window.supabase.createClient(SB,SBK,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'pkce'}});return SBC}
+const canGoogle=()=>/^https?:/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.host);
+async function googleLogin(){
+  if(!canGoogle()){toast('La connexion Google marche sur le site du jeu (GitHub), pas ici','');return}
+  try{save();const c=await sbClient();const {error}=await c.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)throw error}
+  catch(e){toast('Connexion Google impossible : '+e.message,'');sfx('miss')}
+}
+async function googleLogout(){try{const c=await sbClient();await c.auth.signOut()}catch(e){}delete S.google;save();toast('Déconnecté de Google (ta partie reste sur ce téléphone)','');settings()}
+async function linkAccount(c){const {error}=await c.from('account_links').upsert({player_id:S.acct.id,secret:S.acct.secret},{onConflict:'user_id'});if(error)throw error}
+async function googleCheck(){
+  if(!canGoogle())return;let c;
+  try{c=await sbClient();const {data}=await c.auth.getSession();const sess=data&&data.session;if(!sess)return;
+    S.google=sess.user.email||'Google';
+    const {data:l,error}=await c.from('account_links').select('player_id,secret').maybeSingle();if(error)throw error;
+    if(l){
+      if(S.acct&&S.acct.id===l.player_id){cloudBackup(true);return}
+      const pl=await sbq('/rest/v1/public_players?id=eq.'+l.player_id+'&select=name');const name=pl&&pl[0]&&pl[0].name;if(!name)return;
+      const r=await sbRpc('load_progress',{p_name:name,p_secret:l.secret});const row=Array.isArray(r)?r[0]:r;
+      if(row&&row.save&&row.save.v){loadFrom(row.save)}
+      S.acct={id:l.player_id,secret:l.secret,name,seen:new Date().toISOString()};S.pname=name;S.google=sess.user.email||'Google';
+      ensureVil();gearInit();save();applyBiome();renderHero();renderPets();renderSkills();spawn();full=true;
+      toast(`Connecté avec Google : partie de ${name} chargée`,'');sfx('evolve');return}
+    if(S.acct){await linkAccount(c);save();toast('Ton compte Google est relié à '+S.acct.name+' : ta partie le suit partout','');cloudBackup(true);return}
+    showModal(`<h2>Bienvenue !</h2><p>Connecté avec <b>${String(S.google).replace(/</g,'')}</b>.<br>Choisis ton pseudo de joueur :</p><div class="duelb"><label>Pseudo <input id="gname" maxlength="16" placeholder="2 à 16 lettres"></label><button class="big" data-greg>Créer mon compte</button></div>`);
+  }catch(e){console.warn('google',e&&e.message)}
+}
+async function googleRegister(name){
+  name=(name||'').trim().slice(0,16);if(name.length<2){toast('Pseudo trop court','');return}
+  const sec=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('');
+  try{const id=await sbRpc('register_player',{p_name:name,p_secret:sec});S.acct={id,secret:sec,name,seen:new Date().toISOString()};S.pname=name;save();
+    const c=await sbClient();await linkAccount(c);await onlUpload(true);await cloudBackup(true);$('modal').classList.remove('on');toast('Compte créé et relié à Google !','');sfx('evolve')}
+  catch(e){toast(/duplicate|unique/i.test(e.message)?'Ce pseudo est déjà pris':'Erreur : '+e.message,'');sfx('miss')}
+}
+function googleBtn(){return S.google?`<div class="drow"><span>Google : <b>${String(S.google).replace(/</g,'')}</b></span><button class="vb2" data-glogout>Se déconnecter</button></div>`:`<button class="gbtn" data-glogin><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Se connecter avec Google</button>`}
+$('mbox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.glogin!==undefined)googleLogin();if(b.dataset.glogout!==undefined)googleLogout();if(b.dataset.greg!==undefined)googleRegister($('gname').value)});
 function saveHtml(){
   const a=S.acct;
-  return `<h4>Sauvegarde</h4>${a?`<div class="duelb"><p style="margin:0"><b>Sauvegarde en ligne active</b> pour <b>${a.name.replace(/</g,'')}</b>.<br><small>Dernière : ${CS.at?CS.at.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):(a.lastBackup?new Date(a.lastBackup).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'pas encore')}${CS.err?' · erreur : '+String(CS.err).replace(/</g,''):''}</small></p>
+  return `<h4>Sauvegarde</h4><div class="duelb">${googleBtn()}<p class="note" style="margin:0">${S.google?'Ta partie est liée à ton compte Google : reconnecte-toi sur n\'importe quel téléphone pour la retrouver.':'Connecte-toi avec Google pour retrouver ta partie sur n\'importe quel téléphone, sans code à noter.'}</p></div>${a?`<div class="duelb"><p style="margin:0"><b>Sauvegarde en ligne active</b> pour <b>${a.name.replace(/</g,'')}</b>.<br><small>Dernière : ${CS.at?CS.at.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):(a.lastBackup?new Date(a.lastBackup).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'pas encore')}${CS.err?' · erreur : '+String(CS.err).replace(/</g,''):''}</small></p>
     <button class="big" data-cbk>Sauvegarder maintenant</button>
     <p class="note" style="margin:0">Ton <b>code de récupération</b> (garde-le secret, il permet de récupérer ta partie sur un autre téléphone) :</p><div class="rcode">${fmtCode(a.secret)}</div><button class="vb2" data-ccopy>Copier le code</button></div>`
   :`<div class="duelb"><p class="note" style="margin:0">Crée un compte (village, bouton « Amis ») pour activer la sauvegarde en ligne automatique.</p></div>`}
@@ -3106,7 +3145,7 @@ async function onlAttack(id){
   catch(e){vToast('Connexion impossible : '+e.message)}
 }
 function onlHtml(){
-  if(!S.acct)return `<div class="duelb"><b>Mode en ligne</b><p class="note" style="margin:0">Crée ton compte (juste un pseudo) pour voir les villages de tes amis et les attaquer sans échanger de code.</p>
+  if(!S.acct)return `<div class="duelb"><b>Mode en ligne</b>${canGoogle()?`<div class="vglog">${googleBtn()}<small>ou crée un compte avec un simple pseudo :</small></div>`:''}<p class="note" style="margin:0">Crée ton compte (juste un pseudo) pour voir les villages de tes amis et les attaquer sans échanger de code.</p>
     <label>Ton pseudo <input id="pname" maxlength="16" value="${(S.pname||'').replace(/"/g,'')}" placeholder="2 à 16 lettres"></label><button class="big" data-oreg ${ONL.busy?'disabled':''}>Créer mon compte</button></div>`;
   const pl=(ONL.players||[]).filter(x=>x.id!==S.acct.id);
   return `<div class="duelb"><div class="drow"><span>Connecté : <b>${S.acct.name.replace(/</g,'')}</b></span><button class="vb2" data-orefresh>Actualiser</button></div>
@@ -3356,6 +3395,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.id==='vring'){wallRing();if(bCount('wall')>=bMax('wall'))vMode=null}
   else if(b.dataset.vexp!==undefined){const e=S.vil.ex||0,c=exCost(e);if(e>=exCap()||S.gold<c)return;S.gold-=c;S.vil.ex=e+1;vGrid();sfx('evolve');vib(40);vToast(`Terrain agrandi : rayon ${VR}`);vSheet='';if(V3)vBuildBg()}
   else if(b.dataset.vwallall!==undefined){const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall')),lo=Math.min(...ws.map(x=>x.l)),grp=ws.filter(x=>x.l===lo),c=bCost('wall',lo+1);let n=0;for(const x of grp){if(S.gold<c)break;S.gold-=c;x.sp=(x.sp||0)+c;x.l++;n++}if(n){sfx('build');vib(20);vToast(`${n} rempart${n>1?'s':''} passé${n>1?'s':''} au niveau ${lo+1}`)}}
+  else if(b.dataset.glogin!==undefined){googleLogin();return}
   else if(b.dataset.oreg!==undefined){onlRegister($('pname')&&$('pname').value);return}
   else if(b.dataset.orefresh!==undefined){onlRefresh(true);return}
   else if(b.dataset.oatk){onlAttack(b.dataset.oatk);return}
@@ -4027,7 +4067,7 @@ function sndIcon(){const on=S.opt.sfx||S.opt.mus;$('snd').classList.toggle('off'
   $('snd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff" stroke="#24122e" stroke-width="2" stroke-linejoin="round"/>${on?'<path d="M16 8q3 4 0 8M18.5 5q5.5 7 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M16 9l5 6M21 9l-5 6" stroke="#ff8a7e" stroke-width="2.8" stroke-linecap="round"/>'}</svg>`}
 $('snd').onclick=()=>{const on=!(S.opt.sfx||S.opt.mus);S.opt.sfx=on;S.opt.mus=on;unlockAudio();if(on)sfx('claim');sndIcon();dirty=true};
 $('tart').innerHTML=heroImg(curForm());bakeHero();bakeHeroThumbs();
-$('title').addEventListener('click',()=>{unlockAudio();sfx('evolve');$('title').classList.add('off');{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
+$('title').addEventListener('click',()=>{unlockAudio();sfx('evolve');$('title').classList.add('off');setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
 
 /* ---------- start ---------- */
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
