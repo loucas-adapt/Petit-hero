@@ -980,7 +980,7 @@ function dailyHtml(){
   <div class="dqb">${mpk()}<p>${S.dly.bonus?'Bonus du jour récupéré. À demain !':'Termine les 3 quêtes : un paquet de cartes et 5 étoiles en plus.'}</p>${S.dly.bonus?'':`<button class="claim" data-dbonus ${all?'':'disabled'}>Bonus</button>`}</div>`;
 }
 function setFull(on){S.opt.full=!!on;$('app').classList.toggle('full',S.opt.full);
-  $('hudb').innerHTML=ICN.ui_full?img3(ICN.ui_full,S.opt.full?'grayscale(.4)':''):PH;
+  $('hudb').innerHTML=S.opt.full?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
   $('hudb').setAttribute('aria-label',S.opt.full?'Afficher le menu':'Agrandir le combat');dirty=true;setTimeout(()=>{if(typeof applyBiome==='function')applyBiome()},50)}
 $('chbar').addEventListener('click',e=>{if(e.target.closest('#chquit')){e.stopPropagation();chEnd(false)}});
 $('hudb').onclick=e=>{e.stopPropagation();audio();sfx('ui');setFull(!S.opt.full)};
@@ -1098,7 +1098,7 @@ function settings(){
   showModal(`<h2>Réglages</h2>${t('sfx','Effets sonores')}${t('mus','Ambiance sonore')}${t('vib','Vibrations')}${t('lite','Mode économie (graphismes allégés, pour les vieux téléphones)')}${t('big','Grand texte')}
   <button class="vb2" data-sndreset style="margin:6px 0 2px">Le son ne marche pas ? Relancer le son</button>
   ${saveHtml()}
-  <h4>Crédits</h4><p class="note" style="margin-bottom:12px">Toutes les images du jeu sont des rendus de modèles 3D libres (sauf l'étoile, modélisée pour le jeu) : village, personnages, monstres, armes, icônes et décors : packs <a href="https://kaylousberg.com">KayKit</a> de Kay Lousberg (Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered, licence CC0) et kit 3D Platformer de <a href="https://kenney.nl">Kenney</a> (pièce, poussière, CC0). Les décors de l'aventure sont rendus à partir de ces modèles, affichés avec three.js. Tous les sons (bruitages et ambiance) : Starter Kits de <a href="https://github.com/KenneyNL">Kenney</a> (licence MIT).</p>
+  <h4>Crédits</h4><p class="note" style="margin-bottom:12px">Toutes les images du jeu sont des rendus de modèles 3D libres (sauf l'étoile, modélisée pour le jeu, et les petits pictogrammes de l'interface ; engrenage des réglages : game-icons.net, CC BY 3.0) : village, personnages, monstres, armes, icônes et décors : packs <a href="https://kaylousberg.com">KayKit</a> de Kay Lousberg (Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered, licence CC0) et kit 3D Platformer de <a href="https://kenney.nl">Kenney</a> (pièce, poussière, CC0). Les décors de l'aventure sont rendus à partir de ces modèles, affichés avec three.js. Tous les sons (bruitages et ambiance) : Starter Kits de <a href="https://github.com/KenneyNL">Kenney</a> (licence MIT).</p>
   <p class="note" style="margin:-6px 0 10px"><a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a></p>
   <button class="big alt" data-reset style="font-size:17px;margin-bottom:10px">Recommencer la partie</button>
   <button class="big" data-close>Fermer</button>`);
@@ -1906,7 +1906,7 @@ function bakeIcons(){
     R.dispose();
     cset('icn3',{...ICN})}
     COIN=img3(ICN.coin);STAR=img3(ICN.star);SOUL=`<span class="soul">${img3(ICN.soul,ICONDEF.soul[1])}</span>`;
-    fillIcons();sndIcon();$('hudb').innerHTML=img3(ICN.ui_full,S.opt.full?'grayscale(.4)':'');
+    fillIcons();sndIcon();
     renderSkills();full=true;if($('vill').classList.contains('on'))vRender();
     tstep('icn');
     FIREIMG=new Image();FIREIMG.src=ICN.fire;DUSTIMG=new Image();DUSTIMG.src=ICN.dust;
@@ -2567,7 +2567,7 @@ function raidFrame(dt){
   setH($('vraidhud'),R.over?'':`<b>${R.king?'Raid du Roi':'Raid niveau '+R.L}</b><span>${left} squelette${left>1?'s':''}</span><span>${R.wait?'Ils arrivent…':`${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}`}</span>`);
 }
 function raidBtn(){const R=raidState();if(!R)return;const b=$('vraidb');$('vwarb').style.display=raidLive()||vMode?'none':'';if(raidLive()||vMode){b.style.display='none';return}b.style.display='';
-  {const s=Math.max(0,(R.next-Date.now())/1000),tt=s>=3600?Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.max(1,Math.floor(s/60))+' min',h=`${ICN.ui_raid?img3(ICN.ui_raid):PH}Raid ${tt}`;b.classList.toggle('soon',s<600);if(b._h!==h){b._h=h;b.innerHTML=h}return}
+  {const s=Math.max(0,(R.next-Date.now())/1000),tt=s>=3600?Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.max(1,Math.floor(s/60))+' min',h=`<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#ff8a7e" stroke="#24122e" stroke-width="1.8"/></svg>Raid ${tt}`;b.classList.toggle('soon',s<600);if(b._h!==h){b._h=h;b.innerHTML=h}return}
   const s=Math.max(0,(R.next-Date.now())/1000);const t=`Raid niv ${R.lvl} dans ${fmtT(s)} · Défendre maintenant`;if(b.textContent!==t)b.textContent=t}
 function vLight(){
   if(!V3)return;const d=new Date(),h=d.getHours()+d.getMinutes()/60;
@@ -3556,7 +3556,7 @@ function unlockAudio(){
 document.addEventListener('visibilitychange',()=>{if(document.hidden){try{silentEl&&silentEl.pause()}catch(e){}}else if(ac&&ac.state!=='running'){ac.resume().catch(()=>{})}});
 window.addEventListener('pageshow',()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{})});
 function sndIcon(){const on=S.opt.sfx||S.opt.mus;$('snd').classList.toggle('off',!on);
-  $('snd').innerHTML=ICN.snd_on?img3(on?ICN.snd_on:ICN.snd_off,on?'':'grayscale(.6) brightness(.8)'):PH}
+  $('snd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff" stroke="#24122e" stroke-width="2" stroke-linejoin="round"/>${on?'<path d="M16 8q3 4 0 8M18.5 5q5.5 7 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M16 9l5 6M21 9l-5 6" stroke="#ff8a7e" stroke-width="2.8" stroke-linecap="round"/>'}</svg>`}
 $('snd').onclick=()=>{const on=!(S.opt.sfx||S.opt.mus);S.opt.sfx=on;S.opt.mus=on;unlockAudio();if(on)sfx('claim');sndIcon();dirty=true};
 $('tart').innerHTML=heroImg(curForm());prefetchModels();bakeHero();bakeHeroThumbs();
 $('title').addEventListener('click',()=>{unlockAudio();sfx('evolve');$('title').classList.add('off');applyOpt();newsCheck();setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
