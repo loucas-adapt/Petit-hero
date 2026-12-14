@@ -856,12 +856,14 @@ const bossTime=()=>30+P().bossTime+2*rl('sablier')+3*rbT('vite');
 const essMult=()=>P().ess*(1+.15*rl('corne'));
 const chestMult=()=>P().chest*(1+.1*rl('cle'));
 const isBoss=z=>z%5===0;
-const KPZ=6;
-const hpOf=z=>Math.ceil(10*1.39**(z-1)*(isBoss(z)?7:1));
-const goldOf=z=>Math.ceil(hpOf(z)/7*(isBoss(z)?1.6:1))+1;
+const KPZ=10;
+/* balance (v24): monster HP grows a bit faster than gold, so the game gets harder and the Renaissance matters */
+const hpOf=z=>Math.ceil(10*1.6**(z-1)*(isBoss(z)?10:1));
+const goldOf=z=>Math.ceil(10*1.52**(z-1)*(isBoss(z)?16:1)/8)+1;
+const COMPR=1.14;
 const xpNeed=l=>Math.floor(8*l**1.55);
 const xpOf=z=>(1+Math.floor(z*0.6))*(isBoss(z)?5:1);
-const TAPC={b:5,r:1.07},CRITC={b:60,r:2.1};
+const TAPC={b:5,r:1.12},CRITC={b:60,r:2.1};
 const costN=(b,r,l,n)=>b*r**l*(r**n-1)/(r-1);
 const maxN=(b,r,l,g)=>Math.max(0,Math.floor(Math.log(g*(r-1)/(b*r**l)+1)/Math.log(r)));
 const mySkills=()=>S.path.map(id=>FORMS[id].sk).filter(Boolean);
@@ -1318,8 +1320,8 @@ function compRows(){
     const l=S.comp[i];
     const shown=i===0||S.comp[i-1]>0||l>0;
     if(!shown)return `<div class="row locked"><div class="ic">${compImg(i,1)}</div><div class="tx"><b>???</b><small>Recrute le compagnon précédent</small></div></div>`;
-    const n=mult||Math.max(1,maxN(c.c,1.12,l,S.gold));
-    const cost=costN(c.c,1.12,l,n);
+    const n=mult||Math.max(1,maxN(c.c,COMPR,l,S.gold));
+    const cost=costN(c.c,COMPR,l,n);
     const next=(compDps(i,l+n)-compDps(i,l))*dpsMult();
     const ms=[10,25,50,100,200].find(x=>x>l);
     return `<div class="row"><div class="ic">${compImg(i)}</div>
@@ -1472,7 +1474,7 @@ const TUT=[
   {t:'Chaque monstre vaincu donne de l\'or. Achète « Force du coup » pour frapper plus fort.',el:()=>tabNow==='hero'?'[data-buy=tap]':'#tabs [data-t=hero]',ok:()=>S.tap>=1},
   {t:'Une cible lumineuse apparaît parfois sur le monstre : touche-la pour faire de gros dégâts !',el:()=>weak?'#weak':null,ok:()=>S.stats.weak>=1},
   {t:'Recrute ton premier allié : il attaque tout seul, même quand tu ne joues pas.',el:()=>tabNow==='comp'?'[data-buy=c0]':'#tabs [data-t=comp]',ok:()=>S.comp[0]>=1,un:'comp'},
-  {t:'Bats 6 monstres pour passer à la zone suivante. Toutes les 10 zones, un boss t\'attend avec un chrono. Atteins la zone 3 !',el:'.zt',ok:()=>S.maxZone>=3},
+  {t:'Bats 10 monstres pour passer à la zone suivante. Toutes les 5 zones, un boss t\'attend avec un chrono. Atteins la zone 3 !',el:'.zt',ok:()=>S.maxZone>=3},
   {t:'Les missions donnent des étoiles, de l\'or et des essences. Ouvre l\'onglet Missions.',el:'#tabs [data-t=mis]',ok:()=>tabNow==='mis',un:'mis'},
   {t:'Avec des étoiles et des niveaux, ton héros évolue et double ses dégâts. Va voir l\'onglet Évolution.',el:'#tabs [data-t=evo]',ok:()=>tabNow==='evo',un:'evo'},
   {t:'Continue l\'aventure jusqu\'à la zone 5 pour débloquer ton village.',el:null,ok:()=>S.maxZone>=5,quiet:1},
@@ -2517,7 +2519,7 @@ async function startDef(){
 function startDefRun(){
   const L=S.def.lvl,bi=Math.floor((L-1)/3)%BIOMES.length,b=BIOMES[bi];
   D={L,bi,b,t:0,n:vSoldiers(),u:0,wall:vWallMax(),en:[],gates:[],crates:[],barrels:[],spikes:[],cages:[],shots:[],bul:[],proj:[],fx:[],txt:[],ev:[],
-    bD:1,bR:1,multi:0,pierce:0,boom:0,shield:0,slow:0,acc:0,boss:null,over:false,paused:false,loot:[],perks:[],kills:0,scroll:0,eh:3.8*1.29**(L-1),
+    bD:1,bR:1,multi:0,pierce:0,boom:0,shield:0,slow:0,acc:0,boss:null,over:false,paused:false,loot:[],perks:[],kills:0,scroll:0,eh:3.8*1.32**(L-1),
     units:[],traps:levels('trap').slice(0,4),hcd:1,hcdT:0,frz:0,mod:null,banner:2.6};
   D.wallMax=D.wall;
   levels('archer').slice(0,4).forEach(l=>D.units.push({k:'archer',l,cd:Math.random()}));
