@@ -1007,7 +1007,11 @@ const REBM=[{n:1,t:'Aura « Âme » débloquée'},{n:2,t:'+1 ouvrier au village'
 const maxB=()=>2+((S.reb&&S.reb.n)>=2?1:0)+((S.reb&&S.reb.n)>=8?1:0);
 const offP=()=>(S.reb&&S.reb.n>=5)?.3:.2;
 const rebGood=()=>{const g=soulsFor();return g>0&&g>=Math.max(8,.5*((S.reb&&S.reb.tot)||0))};
-const soulsFor=()=>S.maxZone>=REBZ?Math.floor((S.maxZone-30)**1.5/3):0;
+const soulF=z=>z>30?Math.floor((z-30)**1.5/3):0;
+const rebZ0=()=>S.reb.z0!==undefined?S.reb.z0:S.reb.n?1+5*rbT('depart')+(S.reb.n>=3?5:0):1;
+const rebNeed=()=>Math.max(REBZ,rebZ0()+10);
+/* souls only count the zones climbed since the last rebirth, so a shortcut start gives none by itself */
+const soulsFor=()=>S.maxZone>=rebNeed()?Math.max(0,soulF(S.maxZone)-soulF(rebZ0())):0;
 const SOUL='<span class="soul"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3-1-5 1-8z" fill="#b06bff" stroke="#24122e" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 13c1.5 1.5 2.5 2.5 2.5 4a2.5 2.5 0 01-5 0c0-1.5 1-2.5 2.5-4z" fill="#f3e2ff"/></svg></span>';
 const curForm=()=>S.path[S.path.length-1];
 const rl=k=>S.relics[k]||0;
@@ -1372,12 +1376,13 @@ function kill(){
   S.best[sp]++;
   if(M.rare)S.stats.rares++;
   const el=biome(z).el;
-  const ch=M.boss||M.rare?1:Math.min(1,.05*essMult());
+  const replay=M.boss&&!CH&&S.zone<S.maxZone,bossD=M.boss&&!replay;
+  const ch=bossD||M.rare?1:Math.min(1,.05*essMult());
   if(Math.random()<ch){
-    const amt=Math.max(1,Math.round((M.boss?2+Math.round(Math.random()):M.rare?2:1)*(M.boss||M.rare?essMult():1)));
+    const amt=Math.max(1,Math.round((bossD?2+Math.round(Math.random()):M.rare?2:1)*(bossD||M.rare?essMult():1)));
     S.ess[el]+=amt;S.stats.essG+=amt;toast(`+${amt} essence ${EL[el].n}`,elIcon(el));
   }
-  if(M.boss){S.stats.bosses++;sfx('bosskill');vib(60);if(Math.random()<.35)giveRelic();if(Math.random()<.06+.03*rbT('cartes'))givePack('sur le boss');if(Math.random()<.1)giveGear('sur le boss')}
+  if(M.boss){S.stats.bosses++;sfx('bosskill');vib(60);if(bossD){if(Math.random()<.35)giveRelic();if(Math.random()<.06+.03*rbT('cartes'))givePack('sur le boss');if(Math.random()<.1)giveGear('sur le boss')}}
   else sfx('coin');
   gainXp(xpOf(z)*(M.rare?5:1));
   if(CH)chKill();
@@ -1464,7 +1469,7 @@ function spawnChest(){
   const b=document.createElement('button');b.className='chest';b.setAttribute('aria-label','Coffre volant');
   b.innerHTML=SPR&&SPR.p_chest?`<img src="${SPR.p_chest.url||(SPR.p_chest.url=SPR.p_chest.cv.toDataURL())}" alt="">`:icon('locked-chest','#ffd23f','#6b4a0a');
   const sw=scene.clientWidth,sh=scene.clientHeight;
-  b.style.left=rnd(.15,.7)*sw+'px';b.style.top=rnd(.22,.42)*sh+'px';
+  b.style.left=rnd(.32,.52)*sw+'px';b.style.top=rnd(.14,.26)*sh+'px';
   b.addEventListener('pointerdown',e=>{e.stopPropagation();openChest()});
   scene.appendChild(b);chestEl=b;
   b._t=setTimeout(()=>{if(chestEl===b){b.remove();chestEl=null}},7000);
@@ -1685,7 +1690,7 @@ function rebHtml(){
   if(S.maxZone<25&&!R.tot)return '';
   let h=`<h4>Renaissance</h4><div class="rebbox"><p><b>${R.souls}</b> ${SOUL} âmes à dépenser · ${R.tot} gagnées au total<br>Bonus permanent : <b>+${R.tot*5} %</b> d'or et de dégâts${R.n?` · ${R.n} renaissance${R.n>1?'s':''}`:''}</p>`;
   h+=g?`<button class="big" data-reb>Renaître (+${g} âmes)</button><p class="rebprev">Puissance après renaissance : <b>×${((1+.05*(R.tot+g))/(1+.05*R.tot)).toFixed(2)}</b> ${rebGood()?'<span class="good">Bon moment pour renaître !</span>':'<span>Avance encore un peu pour gagner plus.</span>'}</p><p class="note">Plus tu vas loin avant de renaître, plus tu gagnes d'âmes.${S.maxZone<REBZ+20?` À la zone ${S.maxZone+10} tu en aurais ${Math.floor((S.maxZone-20)**1.5/3)}.`:''}</p>`
-    :`<button class="big alt" disabled>Renaître (zone ${REBZ})</button><p class="note">Atteins la zone ${REBZ} pour renaître : tu repars de zéro mais beaucoup plus fort.</p>`;
+    :`<button class="big alt" disabled>Renaître (zone ${rebNeed()})</button><p class="note">Atteins la zone ${rebNeed()} pour renaître : tu repars de zéro mais beaucoup plus fort.</p>`;
   h+='</div>';
   h+=`<div class="rebm">${REBM.map(m=>`<div class="${R.n>=m.n?'ok':''}"><b>${m.n}</b><span>${m.t}</span></div>`).join('')}</div>`;
   if(R.tot)h+=RT.map(t=>{const l=rbT(t.k),c=rtCost(t,l),mx=l>=t.max;return `<div class="row"><div class="ic" style="background:#5b3d8a">${SOUL}</div><div class="tx"><b>${t.n}</b><span class="lv">${l}/${t.max}</span><small>${t.d}</small></div>${mx?'':`<button class="buy" data-rt="${t.k}" ${R.souls>=c?'':'disabled'}><span>${SOUL}${c}</span></button>`}</div>`}).join('');
@@ -1695,7 +1700,7 @@ function doRebirth(){
   if(CH)chEnd(false);
   const g=soulsFor();if(!g)return;
   S.reb.souls+=g;S.reb.tot+=g;S.reb.n++;
-  const z=1+5*rbT('depart')+(S.reb.n>=3?5:0);
+  const z=1+5*rbT('depart')+(S.reb.n>=3?5:0);S.reb.z0=z;
   Object.assign(S,{gold:0,zone:z,maxZone:z,kills:0,tap:0,crit:0,cds:{},buffs:{},midas:0,judge:0,auto:true});
   S.comp=COMPS.map(()=>0);
   S.missions=S.missions.filter(m=>m.k!=='zone');ensureMissions();
@@ -2294,7 +2299,7 @@ function bParts(b){
   const l=b.l,v=Math.abs(b.q*7+b.r*13);
   switch(b.t){
     case 'hall':return [['building_castle_blue']].concat(l>=3?[['flag_blue',0,.75,.62,.8]]:[]).concat(l>=5?[['flag_blue',0,-.75,-.6,.8]]:[]).concat(l>=7?[['barrel',0,.7,-.5,1]]:[]);
-    case 'wall':{const n=l>=3?'fence_stone_straight':'fence_wood_straight',d=hdist(b.q,b.r);let e=NB6.map((o,k)=>hdist(b.q+o[0],b.r+o[1])>d?k:-1).filter(k=>k>=0);if(!e.length)e=[0];return e.map(k=>[n,'e'+k,undefined,undefined,l>=5?1.35:undefined])}
+    case 'wall':{const n=l>=3?'fence_stone_straight':'fence_wood_straight',d=hdist(b.q,b.r);const isW=(q,r)=>S.vil.b.some(x=>x.t==='wall'&&x.q===q&&x.r===r);let e=NB6.map((o,k)=>hdist(b.q+o[0],b.r+o[1])>d?k:-1).filter(k=>k>=0);if(!e.length)e=[0];e=e.filter(k=>!isW(b.q+NB6[k][0],b.r+NB6[k][1]));if(!e.length)return [['rock_single_C',0,0,0,.6]];return e.map(k=>[n,'e'+k,undefined,undefined,l>=5?1.35:undefined])}
     case 'archer':return [[l>=4?'building_tower_B_blue':'building_tower_A_blue']].concat(l>=2?[['bucket_arrows',0,.62,.35,1]]:[]);
     case 'mage':return [['building_church_blue']];
     case 'cata':return [['building_tower_catapult_blue']];
