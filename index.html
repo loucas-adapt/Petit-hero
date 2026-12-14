@@ -3497,6 +3497,7 @@ const HSK={
   mage:{n:'Pluie de météores',i:'burning-meteor',cd:16,d:'Six météores tombent sur les monstres'},
   rodeur:{n:'Volée de flèches',i:'bow-arrow',cd:13,d:'Une pluie de flèches sur toute la route'}
 };
+const BOSSK=[{k:'brute',n:'La Brute : frappe le sol'},{k:'invoc',n:'L\'Invocateur : appelle des renforts'},{k:'tireur',n:'Le Bombardier : bombarde ta troupe'},{k:'furtif',n:'Le Furtif : change de côté'}];
 const heroSk=()=>HSK[S.path[2]]||HSK.base;
 function genGate(){
   const L=D.L,good=()=>Math.random()<.07?{op:'×',v:2}:{op:'+',v:1+Math.floor(Math.random()*(2+L*.35))},bad=()=>Math.random()<.25?{op:'÷',v:2}:{op:'−',v:3+Math.floor(Math.random()*(3+L*.8))};
@@ -3512,19 +3513,33 @@ function placeUnits(){
     const s=slots[si++%slots.length];u.y=D.H*s[1];u.x=sx(s[0]*1.3,u.y);
   }
 }
-async function startDef(){
+/* events of one wave, starting at t0 (the infinite mode chains them) */
+function defEvents(t0){
+  const L=D.L,T=D.T;
+  for(let t=1;t<T;t+=rnd(.9,1.5)/(D.we?1.35:1))D.ev.push({t:t0+t,k:'grp'});
+  for(let t=3;t<T-3;t+=rnd(4,5.5))D.ev.push({t:t0+t,k:'gate'});
+  const cr=D.mod&&D.mod.crates?2:1;for(let t=6;t<T-2;t+=rnd(7,9)/cr)D.ev.push({t:t0+t,k:'crate'});
+  if(L>=2){for(let t=5;t<T-2;t+=rnd(6,9))D.ev.push({t:t0+t,k:'barrel'});for(let t=8;t<T-3;t+=rnd(7,10))D.ev.push({t:t0+t,k:'spike'});const cg=D.mod&&D.mod.cages?2:1;for(let t=4;t<T-3;t+=rnd(9,13)/cg)D.ev.push({t:t0+t,k:'cage'})}
+  if(L>=4)for(let t=7;t<T-4;t+=rnd(8,12))D.ev.push({t:t0+t,k:'archer'});
+  if(L>=2){const lg=D.mod&&D.mod.logs||1;for(let t=9;t<T-3;t+=rnd(9,13)/lg)D.ev.push({t:t0+t,k:'log'})}
+  for(let t=4;t<T-2;t+=rnd(6,9)/(D.wx==='etoiles'?2:1))D.ev.push({t:t0+t,k:'bonus'});
+  if(L>=3)D.ev.push({t:t0+T*.55,k:'chief'});
+  D.ev.push({t:t0+T,k:'boss'});D.ev.sort((a,c)=>a.t-c.t);
+}
+async function startDef(opt={}){
   unlockAudio();
-  {const L=S.def.lvl,bi=Math.floor((L-1)/3)%BIOMES.length,v=(L-1)%3;$('def').classList.add('on');const r=dcv.getBoundingClientRect();const key=roadKey(bi,v,r.width,r.height);
+  {const L=opt.inf?infL():S.def.lvl,bi=Math.floor((L-1)/3)%BIOMES.length,v=(L-1)%3;$('def').classList.add('on');const r=dcv.getBoundingClientRect();const key=roadKey(bi,v,r.width,r.height);
     if(!RBC[key]){$('dtitle').textContent='Préparation du terrain…';await Promise.race([bakeRoad(bi,r.width,r.height,v).catch(e=>console.error(e)),new Promise(x=>setTimeout(x,12000))])}}
   if(!SPR){$('def').classList.add('on');$('dtitle').textContent='Préparation des troupes…';const c=dx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,dcv.width,dcv.height);
     await Promise.race([bakeSprites(),new Promise(r=>setTimeout(r,12000))])}
-  startDefRun();
+  startDefRun(opt);
 }
-function startDefRun(){
-  const L=S.def.lvl,bi=Math.floor((L-1)/3)%BIOMES.length,b=BIOMES[bi];
+const INFU=30,infL=()=>Math.max(10,S.def.cleared-10);
+function startDefRun(opt={}){
+  const L=opt.inf?infL():S.def.lvl,bi=Math.floor((L-1)/3)%BIOMES.length,b=BIOMES[bi];
   D={L,bi,b,t:0,n:vSoldiers(),u:0,wall:vWallMax(),en:[],gates:[],crates:[],barrels:[],spikes:[],cages:[],shots:[],bul:[],proj:[],fx:[],txt:[],ev:[],
     bD:1,bR:1,multi:0,pierce:0,boom:0,shield:0,slow:0,acc:0,boss:null,over:false,paused:false,loot:[],perks:[],kills:0,scroll:0,eh:4.6*1.32**(L-1),
-    units:[],traps:levels('trap').slice(0,4),hcd:1,hcdT:0,frz:0,mod:null,banner:2.6,v:(L-1)%3};
+    units:[],traps:levels('trap').slice(0,4),hcd:1,hcdT:0,frz:0,mod:null,banner:2.6,v:(L-1)%3,inf:!!opt.inf,seg:1};
   D.wx=L>=2&&Math.random()<.45?pick(WXB[bi]||['pluie']):null;
   Object.assign(D,{logs:[],pk:[],zones:[],combo:0,lastK:-9,bestC:0,dbl:0,gel:0,pendPerk:0,wind:0,metT2:3,wv:{pluie:.85,neige:.8}[D.wx]||1});if(D.v===2)D.eh*=1.15;
   D.wallMax=D.wall;
@@ -3533,16 +3548,9 @@ function startDefRun(){
   levels('cata').slice(0,2).forEach((l,ci)=>D.units.push({k:'cata',l,ci,cd:1+Math.random()}));
   if(L>=3&&Math.random()<.6)D.mod=pick(MODS);
   const T=28+Math.min(L,25)*1.1;D.T=T;
-  D.we=isWE();for(let t=1;t<T;t+=rnd(.9,1.5)/(D.we?1.35:1))D.ev.push({t,k:'grp'});
-  for(let t=3;t<T-3;t+=rnd(4,5.5))D.ev.push({t,k:'gate'});
-  const cr=D.mod&&D.mod.crates?2:1;for(let t=6;t<T-2;t+=rnd(7,9)/cr)D.ev.push({t,k:'crate'});
-  if(L>=2){for(let t=5;t<T-2;t+=rnd(6,9))D.ev.push({t,k:'barrel'});for(let t=8;t<T-3;t+=rnd(7,10))D.ev.push({t,k:'spike'});const cg=D.mod&&D.mod.cages?2:1;for(let t=4;t<T-3;t+=rnd(9,13)/cg)D.ev.push({t,k:'cage'})}
-  if(L>=4)for(let t=7;t<T-4;t+=rnd(8,12))D.ev.push({t,k:'archer'});
-  if(L>=2){const lg=D.mod&&D.mod.logs||1;for(let t=9;t<T-3;t+=rnd(9,13)/lg)D.ev.push({t,k:'log'})}
-  for(let t=4;t<T-2;t+=rnd(6,9)/(D.wx==='etoiles'?2:1))D.ev.push({t,k:'bonus'});
-  if(L>=3)D.ev.push({t:T*.55,k:'chief'});
-  D.ev.push({t:T,k:'boss'});D.ev.sort((a,c)=>a.t-c.t);
-  $('def').classList.add('on');$('dtitle').textContent=`Vague ${L} · ${D.we?'Horde du week-end':b.n}`;$('perks').classList.remove('on');
+  D.we=isWE();defEvents(0);
+  D.pendPerk=1;
+  $('def').classList.add('on');$('dtitle').textContent=D.inf?`Mode infini · ${b.n}`:`Vague ${L} · ${D.we?'Horde du week-end':b.n}`;$('perks').classList.remove('on');
   dGeo();
   {const k=roadKey(bi,D.v,D.W,D.H);D.bgc=RBC[k]||null;D.lights=RBL[k]||[];if(!D.bgc)bakeRoad(bi,D.W,D.H,D.v).then(cv=>{if(D&&D.bi===bi){D.bgc=cv;D.lights=RBL[k]||[]}}).catch(()=>{})}
   atmoInit();
@@ -3589,7 +3597,7 @@ function dEvent(e){
   if(e.k==='spike')D.spikes.push({y:-30,side:Math.random()<.5?0:1});
   if(e.k==='cage')D.cages.push({u:rnd(-.65,.65),y:-30,hp:D.eh*5,max:D.eh*5,n:3+Math.floor(L/2)});
   if(e.k==='archer'&&D.en.filter(x=>x.type==='archer').length<2){const a=spawnEnemy(pick(b.mons),rnd(-.7,.7),-30,'archer');a.cd=1.5}
-  if(e.k==='boss'){const sp=b.boss[D.L%2],hp=D.eh*80;D.boss={sp,u:0,y:-90,type:'boss',hp,max:hp,pw:999,r:56,v:24+D.L*.5,col:SPEC[sp].col,sh:0,phase:0};D.en.push(D.boss);sfx('boss');vib(40);dTxt('BOSS !',D.W/2,D.H*.35,'#ff4d6d',40)}
+  if(e.k==='boss'){const sp=b.boss[D.L%2],hp=D.eh*80;const kind=BOSSK[(D.L+(D.seg||0))%BOSSK.length];D.boss={sp,u:0,y:-90,type:'boss',hp,max:hp,pw:999,r:56,v:24+D.L*.5,col:SPEC[sp].col,sh:0,phase:0,kind:kind.k,tu:0};D.en.push(D.boss);sfx('boss');vib(40);dTxt('BOSS !',D.W/2,D.H*.33,'#ff4d6d',40);dTxt(kind.n,D.W/2,D.H*.33+34,'#ffc93c',22)}
 }
 const dPow=()=>(1+cBonus('w'))*vForge()*(1+.3*stage())*(1+.02*(S.lvl-1))*D.bD;
 const DEFK=.55;
@@ -3626,7 +3634,7 @@ function dKill(e){
   if(e.type==='bomb'){const s2=sc(e.y);dTxt('BOUM',sx(e.u,e.y),e.y-30,'#ff7a3c',20);explode(sx(e.u,e.y),e.y-e.r*s2,70*s2,D.eh*2.5)}
   if(e.type==='chief'){D.pendPerk++;dTxt('Chef vaincu ! Bonus',sx(e.u,e.y),e.y-50,'#ffc93c',22)}
   if(e!==D.boss){if(D.t-D.lastK<1.6)D.combo++;else D.combo=1;D.lastK=D.t;if(D.combo>D.bestC)D.bestC=D.combo;if(D.combo%25===0){dTxt('Combo ×'+D.combo+' !',D.W/2,D.H*.42,'#ffc93c',26);sfx('claim')}}
-  if(e===D.boss){D.boss=null;sfx('bosskill');vib(60);endDef(true)}else if(Math.random()<.35)sfx('coin');
+  if(e===D.boss){D.boss=null;sfx('bosskill');vib(60);if(D.inf){D.seg++;D.L++;D.eh*=1.32;defEvents(D.t+2);D.ev.sort((a,c)=>a.t-c.t);D.wall=Math.min(D.wallMax,D.wall+D.wallMax*.2);D.pendPerk++;dTxt('Palier '+D.seg+' !',D.W/2,D.H*.35,'#ffc93c',34)}else endDef(true)}else if(Math.random()<.35)sfx('coin');
 }
 function dmgEnemy(e,d){
   if(e.dead)return;
@@ -3742,8 +3750,11 @@ function dUpdate(dt){
     e.aura=e.type!=='chief'&&chiefs.some(ch=>Math.abs(ch.y-e.y)<130&&Math.abs(ch.u-e.u)<.5);
     if(e.burrow){e.u+=Math.sign(D.u-e.u)*Math.min(Math.abs(D.u-e.u),.35*dt);if(e.y>D.ay-140){e.burrow=false;dPuff(sx(e.u,e.y),e.y,'#8a5a34',12,1.3);dTxt('Taupe !',sx(e.u,e.y),e.y-40,'#ffc93c',18);sfx('miss')}}
     if(e===D.boss){const f=e.hp/e.max;if((e.phase===0&&f<.66)||(e.phase===1&&f<.33)){e.phase++;e.v*=1.3;sfx('boss');dTxt('Le boss appelle des renforts !',D.W/2,D.H*.3,'#ffc93c',17);for(let i=0;i<7;i++)spawnEnemy(pick(D.b.mons),e.u+rnd(-.5,.5),e.y-rnd(10,60),i%2?'fast':'norm')}
-      if(e.y>30){e.atkT=(e.atkT===undefined?3:e.atkT)-dt;if(e.atkT<=0){e.atkT=rnd(3.8,5.2)/(1+e.phase*.25);
-        if(e.phase>=1&&Math.random()<.4){D.logs.push({side:D.u<0?0:1,y:e.y+10,hp:D.eh*6,max:D.eh*6,rot:0});dTxt('Il lance un tronc !',D.W/2,D.H*.32,'#ffc93c',18);sfx('boss')}
+      if(e.kind==='furtif'){e.tT=(e.tT||0)-dt;if(e.tT<=0){e.tT=rnd(1.6,2.6);e.tu=rnd(-.75,.75)}e.u+=(e.tu-e.u)*Math.min(1,dt*2.2)}
+      if(e.y>30){e.atkT=(e.atkT===undefined?3:e.atkT)-dt;if(e.atkT<=0){e.atkT=(e.kind==='tireur'?rnd(2.8,3.6):e.kind==='invoc'?rnd(3.2,4):rnd(3.8,5.2))/(1+e.phase*.25);
+        if(e.kind==='invoc'){for(let i=0;i<4;i++){const m=spawnEnemy(pick(D.b.mons),e.u+rnd(-.4,.4),e.y-rnd(5,40),'mini');m.sh=D.eh*.6;m.shMax=m.sh}dTxt('Renforts !',sx(e.u,e.y),e.y-90,'#ffc93c',18);sfx('boss')}
+        else if(e.kind==='tireur'){for(const o of [-60,0,60])D.zones.push({x:ax+o+rnd(-15,15),y:D.ay+rnd(-25,15),R:45,t:0,T:1.4,k:'met',frac:.12});dTxt('Bombardement !',ax,D.ay-90,'#ff4d6d',20)}
+        else if(e.phase>=1&&Math.random()<.4){D.logs.push({side:D.u<0?0:1,y:e.y+10,hp:D.eh*6,max:D.eh*6,rot:0});dTxt('Il lance un tronc !',D.W/2,D.H*.32,'#ffc93c',18);sfx('boss')}
         else{D.zones.push({x:ax,y:D.ay,R:75,t:0,T:1.3,k:'slam',frac:.25});dTxt('Esquive !',ax,D.ay-90,'#ff4d6d',20)}}}}
     if(e.type==='archer'){const stopY=Math.max(40,D.ay-250);if(e.y>=stopY){e.cd-=dt;if(e.cd<=0){e.cd=2.2;D.shots.push({x:sx(e.u,e.y),y:e.y-e.r,tx:ax,ty:D.ay,t:0,T:Math.max(.5,(D.ay-e.y)/330)});sfx('miss')}continue}}
     if(e.type==='healer'){e.hc=(e.hc||0)-dt;if(e.hc<=0){e.hc=1.5;for(const o of D.en)if(o!==e&&!o.dead&&o!==D.boss&&Math.abs(o.y-e.y)<80&&Math.abs(o.u-e.u)<.35){o.hp=Math.min(o.max,o.hp+o.max*.25)}D.fx.push({x:sx(e.u,e.y),y:e.y-e.r,vx:0,vy:-30,c:'#4fd18b',l:.6,r:9})}}
@@ -4015,22 +4026,26 @@ function dLoop(now){
   requestAnimationFrame(dLoop);
 }
 window.addEventListener('resize',()=>{if(D)dGeo()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-dinf]')){$('modal').classList.remove('on');startDef({inf:1})}});
 function endDef(win){
   if(!D||D.over)return;D.over=true;
   {const W0=D.W,H0=D.H;setTimeout(()=>{const n=S.def.lvl;bakeRoad(Math.floor((n-1)/3)%BIOMES.length,W0,H0,(n-1)%3).catch(()=>{})},2500)}
   const L=D.L,base=goldOf(Math.max(1,S.maxZone))*goldMult();
-  const g=Math.ceil(base*(12+L*2)*(win?1:.25)*(D.we?2:1)*(1+Math.min(D.bestC||0,100)/200)*(D.v===2?1.25:1));
+  const rec=S.def.rec||(S.def.rec={k:0,c:0,inf:0}),nk=D.kills>rec.k,nc=(D.bestC||0)>rec.c,ni=D.inf&&D.seg-1>rec.inf;rec.k=Math.max(rec.k,D.kills);rec.c=Math.max(rec.c,D.bestC||0);if(D.inf)rec.inf=Math.max(rec.inf,D.seg-1);
+  const recTxt=[nk?`monstres vaincus (${D.kills})`:'',nc?`combo (×${D.bestC})`:'',ni?`mode infini (palier ${D.seg-1})`:''].filter(Boolean);
+  if(D.inf)win=false;
+  const g=Math.ceil(base*(12+L*2)*(D.inf?Math.max(.25,(D.seg-1)*.8):win?1:.25)*(D.we?2:1)*(1+Math.min(D.bestC||0,100)/200)*(D.v===2?1.25:1));
   S.gold+=g;S.stats.earned+=g;
   let stars=0,ess=0;const el=D.b.el;
   if(win){stars=1+(L>S.def.cleared?1:0);ess=2+Math.floor(L/5);S.stars+=stars;S.ess[el]+=ess;S.stats.essG+=ess;S.def.cleared=Math.max(S.def.cleared,L);seaAdd(20);S.def.lvl++;if(Math.random()<.35)S.packs=(S.packs||0)+1;S.def.wins++;S.stats.defwins++;if(D.we){stars++;ess*=2;S.stars++;S.ess[el]+=ess/2;S.packs++}}
   sfx(win?'evolve':'fail');
   $('perks').classList.remove('on');
   const loot=D.loot.map(l=>`<div class="lootr">${weaponImg(l.w)}<span style="color:${RAR[l.w.r].c}">${l.msg}</span></div>`).join('');
-  showModal(`<div class="vpic" style="overflow:hidden;border-radius:14px;margin-bottom:10px;border:3px solid #24122e">${villageSVG()}</div><h2>${win?'Village sauvé !':'Le village a cédé…'}</h2>${D.we?'<p class="wetag">Horde du week-end : récompenses doublées</p>':''}
+  showModal(`<div class="vpic" style="overflow:hidden;border-radius:14px;margin-bottom:10px;border:3px solid #24122e">${villageSVG()}</div><h2>${D.inf?`Mode infini : palier ${D.seg-1}`:win?'Village sauvé !':'Le village a cédé…'}</h2>${recTxt.length?`<p class="wetag">Nouveau record : ${recTxt.join(', ')} !</p>`:''}${D.we?'<p class="wetag">Horde du week-end : récompenses doublées</p>':''}
     <p>${win?`Vague ${L} repoussée avec ${D.n} soldats et ${D.kills} monstres vaincus.${D.bestC>=10?` Meilleur combo ×${D.bestC} : +${Math.round(Math.min(D.bestC,100)/2)} % d'or.`:''}`:'Améliore tes tours, tes palissades et ta caserne, ramasse de meilleures armes, puis réessaie.'}</p>
     <div class="chips" style="justify-content:center;margin-bottom:10px"><span>${COIN}${fmt(g)}</span>${stars?`<span>${STAR}${stars}</span>`:''}${ess?`<span>${elIcon(el)}${ess}</span>`:''}</div>
     ${loot?`<div class="loot">${loot}</div>`:'<p class="note">Aucune caisse ouverte cette fois.</p>'}
-    <button class="big" data-close>Retour au village</button>`);
+    ${S.def.cleared>=INFU?`<button class="big alt" data-dinf style="margin-bottom:8px">Mode infini (record : palier ${rec.inf})</button>`:''}<button class="big" data-close>Retour au village</button>`);
   $('def').classList.remove('on');full=true;dirty=true;save();if($('vill').classList.contains('on'))vRender();
 }
 
