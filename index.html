@@ -1066,85 +1066,35 @@ function audio(){
   if(ac.state!=='running')ac.resume().catch(()=>{});
   return ac;
 }
-function tone(f0,f1,dur,type,vol,t,dest){
-  const o=ac.createOscillator(),g=ac.createGain();o.type=type;
-  o.frequency.setValueAtTime(f0,t);if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.connect(g);g.connect(dest||sfxG);o.start(t);o.stop(t+dur+.03);
-}
-function noise(dur,vol,t,freq,dest,type){
-  const s=ac.createBufferSource();s.buffer=nbuf;const f=ac.createBiquadFilter();f.type=type||'highpass';f.frequency.value=freq;
-  const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  s.connect(f);f.connect(g);g.connect(dest||sfxG);s.start(t,Math.random()*.5);s.stop(t+dur+.02);
-}
-const arp=(notes,step,type,vol,t)=>notes.forEach((f,i)=>tone(f,f,step*1.6,type,vol,t+i*step));
-const SFX={
-  hit:t=>{noise(.07,.3,t,1400+Math.random()*1200);tone(200+Math.random()*80,70,.09,'square',.1,t)},
-  crit:t=>{noise(.12,.4,t,2600);tone(900,180,.16,'sawtooth',.14,t)},
-  weak:t=>{noise(.16,.4,t,3200);tone(1200,2600,.12,'square',.13,t);tone(1800,3600,.16,'triangle',.12,t+.05)},
-  miss:t=>{noise(.18,.12,t,500,null,'bandpass');tone(500,250,.12,'triangle',.1,t)},
-  coin:t=>{tone(988,988,.06,'square',.08,t);tone(1319,1319,.12,'square',.08,t+.06)},
-  boss:t=>{tone(110,55,.8,'sawtooth',.2,t);noise(.6,.25,t,250,null,'lowpass');tone(147,73,.8,'square',.08,t+.1)},
-  bosskill:t=>arp([523,659,784,1047,1319],.08,'square',.1,t),
-  level:t=>arp([392,523,659,784,1047],.06,'triangle',.18,t),
-  evolve:t=>{arp([262,330,392,523,659,784,1047,1319],.09,'square',.09,t);arp([523,659,784,1047,1319,1568,2093],.09,'triangle',.08,t+.2);noise(1,.15,t+.4,5000)},
-  skill:t=>{noise(.35,.3,t,900,null,'bandpass');tone(300,1200,.3,'sawtooth',.08,t)},
-  boom:t=>{noise(.6,.5,t,200,null,'lowpass');tone(160,40,.5,'sine',.4,t)},
-  chest:t=>arp([1047,1319,1568,2093],.05,'triangle',.14,t),
-  claim:t=>arp([659,880,1175],.07,'square',.09,t),
-  buy:t=>tone(700,1100,.07,'square',.07,t),
-  fail:t=>arp([392,330,262,196],.12,'triangle',.16,t),
-  rare:t=>arp([1568,2093,2637,3136],.04,'triangle',.1,t),
-  relic:t=>{arp([523,784,1047,1568,2093],.07,'triangle',.14,t);noise(.6,.1,t+.2,6000)},
-  ui:t=>tone(600,600,.04,'square',.05,t),
-  shot:t=>tone(1000+Math.random()*300,500,.035,'square',.025,t)
-};
 /* recorded sounds (Kenney starter kits, MIT) layered over the synth effects */
 let SMP=null,smpP=null,ambSrc=null,ambBuf=null,ambP=null;
-const SMAP={coin:['coin',.55],ui:['ui',.7],buy:['buy',.8],chest:['chest',.6],shot:['shot',.22],hit:['hurt',.2,1],boom:['destroy',.4,1],bosskill:['destroy',.6,1],relic:['equip',.5,1],build:['build',.8],rotate:['rotate',.8]};
+const SMAP={coin:['coin',.55],ui:['ui',.7],buy:['buy',.8],chest:['chest',.6],shot:['shot',.22],hit:['hurt',.22],crit:['ehurt',.45,0,1.2],weak:['brk',.5,0,1.3],miss:['tog',.35,0,.8],
+  boss:['eatk',.7,0,.6],bosskill:['edie',.6],level:['jmpa',.5,0,1.25],evolve:['chest',.7,0,.8],skill:['wpn',.6],boom:['destroy',.5],claim:['coin',.5,0,1.25],
+  fail:['fall',.6],rare:['coin',.5,0,1.6],relic:['equip',.55],build:['build',.8],rotate:['rotate',.8]};
 const b64buf=u=>Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0)).buffer;
 const decA=buf=>new Promise((res,rej)=>ac.decodeAudioData(buf,res,rej));
 function loadSmp(){if(smpP||!ac)return smpP;smpP=fetch('kk/sfx.json').then(r=>r.json()).then(async j=>{const o={};for(const k in j){try{o[k]=await decA(b64buf(j[k]))}catch(e){}}SMP=o}).catch(()=>{});return smpP}
 function playSmp(k,vol,rate=1){const b=SMP&&SMP[k];if(!b)return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g);g.connect(sfxG);s.start();return true}
 function amb(on){
-  if(!on||!S.opt.sfx||!audio()){if(ambSrc){try{ambSrc.stop()}catch(e){}ambSrc=null}return}
+  if(!on||!S.opt.mus||!audio()){if(ambSrc){try{ambSrc.stop()}catch(e){}ambSrc=null}return}
   if(ambSrc)return;
-  if(!ambBuf){if(!ambP)ambP=fetch('kk/amb.json').then(r=>r.json()).then(j=>decA(b64buf(j.amb))).then(b=>{ambBuf=b;if($('vill').classList.contains('on'))amb(true)}).catch(()=>{});return}
+  if(!ambBuf){if(!ambP)ambP=fetch('kk/amb.json').then(r=>r.json()).then(j=>decA(b64buf(j.amb))).then(b=>{ambBuf=b;amb(!!S.opt.mus)}).catch(()=>{});return}
   const s=ac.createBufferSource(),g=ac.createGain();s.buffer=ambBuf;s.loop=true;g.gain.value=.45;s.connect(g);g.connect(sfxG);s.start();ambSrc=s;
 }
 function sfx(n){
   if(!S.opt.sfx||!audio())return;
   const t=ac.currentTime;
-  {const m=SMAP[n];if(m){if(!SMP)loadSmp();if(n!=='hit'||t-lastHitS>=.04){const ok=playSmp(m[0],m[1],.92+Math.random()*.16);if(ok&&!m[2])return}}}
+  const m=SMAP[n];if(!m)return;if(!SMP)loadSmp();
   if(n==='hit'){if(t-lastHitS<.04)return;lastHitS=t}
-  try{SFX[n](t)}catch(e){}
+  playSmp(m[0],m[1],(m[3]||1)*(.92+Math.random()*.16));
 }
 let touched=false;document.addEventListener('pointerdown',()=>{touched=true},true);
 function vib(ms){if(S.opt.vib&&touched)try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
-let musT=0,mstep=0,song=null,songKey='';
 function rng(seed){return()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}}
-function makeSong(bi,boss){
-  const r=rng(bi*977+(boss?31:7)),mel=[];
-  for(let i=0;i<32;i++)mel.push(r()<(i%4===0?.8:.45)?Math.floor(r()*8):-1);
-  const minor=boss||bi===4||bi===5||bi===8;
-  return{mel,root:([60,57,62,64,57,55,59,56,54,65][bi]||60)-(boss?3:0),sc:minor?[0,3,5,7,10]:[0,2,4,7,9],ch:minor?[0,8,5,7]:[0,9,5,7],bpm:boss?150:100+bi*5};
-}
-const mtof=m=>440*2**((m-69)/12);
+/* background: the recorded Kenney ambience loop (no generated music) */
 function musicTick(){
-  if(!ac||!S.opt.mus||ac.state!=='running'||document.hidden)return;
-  const dm=D&&!D.over,bi=dm?D.bi:Math.floor((S.zone-1)/10)%BIOMES.length,bo=dm?!!D.boss:isBoss(S.zone),key=(dm?'d':'')+bi+'-'+bo;
-  if(key!==songKey){song=makeSong(bi,bo);if(dm&&!bo)song.bpm+=16;songKey=key;mstep=0}
-  if(musT<ac.currentTime)musT=ac.currentTime+.05;
-  const sp=60/song.bpm/4;
-  while(musT<ac.currentTime+.2){
-    const bar=Math.floor(mstep/16)%4,c=song.root+song.ch[bar];
-    if(mstep%4===0)tone(mtof(c-24+(mstep%8===4?7:0)),0,sp*3,'triangle',.16,musT,musG);
-    if(mstep%8===0)tone(120,40,.12,'sine',.22,musT,musG);
-    if(mstep%2===0)noise(.03,.025,musT,7000,musG);
-    const d=song.mel[mstep%32];
-    if(d>=0){const n=c+song.sc[d%5]+12*Math.floor(d/5);tone(mtof(n),0,sp*1.8,'square',.035,musT,musG)}
-    musT+=sp;mstep++;
-  }
+  if(!ac)return;
+  amb(!!S.opt.mus&&ac.state==='running'&&!document.hidden);
 }
 setInterval(musicTick,60);
 
@@ -1853,10 +1803,10 @@ $('mbox').addEventListener('click',async e=>{const b=e.target.closest('button');
 });
 function settings(){
   const t=(k,n)=>`<div class="opt">${n}<button class="tog ${S.opt[k]?'on':''}" data-opt="${k}">${S.opt[k]?'Oui':'Non'}</button></div>`;
-  showModal(`<h2>Réglages</h2>${t('sfx','Effets sonores')}${t('mus','Musique')}${t('vib','Vibrations')}
+  showModal(`<h2>Réglages</h2>${t('sfx','Effets sonores')}${t('mus','Ambiance sonore')}${t('vib','Vibrations')}
   <button class="vb2" data-sndreset style="margin:6px 0 2px">Le son ne marche pas ? Relancer le son</button>
   ${saveHtml()}
-  <h4>Crédits</h4><p class="note" style="margin-bottom:12px">Toutes les images du jeu sont des rendus de modèles 3D libres : village, personnages, monstres, armes, icônes et décors : packs <a href="https://kaylousberg.com">KayKit</a> de Kay Lousberg (Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered, licence CC0) et kit 3D Platformer de <a href="https://kenney.nl">Kenney</a> (pièce, poussière, CC0). Les décors de l'aventure sont rendus à partir de ces modèles, affichés avec three.js. Bruitages enregistrés : Starter Kits de <a href="https://github.com/KenneyNL">Kenney</a> (licence MIT). Les autres sons et la musique sont créés pour le jeu.</p>
+  <h4>Crédits</h4><p class="note" style="margin-bottom:12px">Toutes les images du jeu sont des rendus de modèles 3D libres : village, personnages, monstres, armes, icônes et décors : packs <a href="https://kaylousberg.com">KayKit</a> de Kay Lousberg (Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered, licence CC0) et kit 3D Platformer de <a href="https://kenney.nl">Kenney</a> (pièce, poussière, CC0). Les décors de l'aventure sont rendus à partir de ces modèles, affichés avec three.js. Tous les sons (bruitages et ambiance) : Starter Kits de <a href="https://github.com/KenneyNL">Kenney</a> (licence MIT).</p>
   <p class="note" style="margin:-6px 0 10px"><a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a></p>
   <button class="big alt" data-reset style="font-size:17px;margin-bottom:10px">Recommencer la partie</button>
   <button class="big" data-close>Fermer</button>`);
