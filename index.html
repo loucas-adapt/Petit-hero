@@ -1779,6 +1779,7 @@ const vForge=()=>1+.15*sumL('forge');
 const HS=1.1547,SQ3=Math.sqrt(3);let VR=4;
 const hx=(q,r)=>[SQ3*HS*(q+r/2),1.5*HS*r];
 const hdist=(q,r)=>(Math.abs(q)+Math.abs(r)+Math.abs(q+r))/2;
+const NB6=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
 const HEXES=[];
 function vGrid(){VR=4+((S.vil&&S.vil.ex)||0);HEXES.length=0;for(let q=-VR;q<=VR;q++)for(let r=-VR;r<=VR;r++)if(hdist(q,r)<=VR)HEXES.push([q,r]);
   HEXES.sort((a,b)=>hdist(...a)-hdist(...b)||Math.atan2(...hx(...a))-Math.atan2(...hx(...b)))}
@@ -1819,7 +1820,7 @@ function bParts(b){
   const l=b.l,v=Math.abs(b.q*7+b.r*13);
   switch(b.t){
     case 'hall':return [['building_castle_blue']].concat(l>=3?[['flag_blue',0,.75,.62,.8]]:[]).concat(l>=5?[['flag_blue',0,-.75,-.6,.8]]:[]).concat(l>=7?[['barrel',0,.7,-.5,1]]:[]);
-    case 'wall':return l>=5?[['wall_straight','tan']]:l>=3?[['fence_stone_straight','out'],['fence_stone_straight','out-'],['fence_stone_straight','out+']]:[['fence_wood_straight','out'],['fence_wood_straight','out-'],['fence_wood_straight','out+']];
+    case 'wall':{const n=l>=3?'fence_stone_straight':'fence_wood_straight',d=hdist(b.q,b.r);let e=NB6.map((o,k)=>hdist(b.q+o[0],b.r+o[1])>d?k:-1).filter(k=>k>=0);if(!e.length)e=[0];return e.map(k=>[n,'e'+k,undefined,undefined,l>=5?1.35:undefined])}
     case 'archer':return [[l>=4?'building_tower_B_blue':'building_tower_A_blue']].concat(l>=2?[['bucket_arrows',0,.62,.35,1]]:[]);
     case 'mage':return [['building_church_blue']];
     case 'cata':return [['building_tower_catapult_blue']];
@@ -2305,8 +2306,7 @@ function placeWalls(list){const c=bCost('wall',1);let n=0;
   else{sfx('miss');vToast(bCount('wall')>=bMax('wall')?'Nombre maximum de remparts atteint':S.gold<c?'Pas assez d\'or':'Aucune case libre sur ce tracé')}
   return n}
 function wallRing(){
-  const far=Math.max(1,...S.vil.b.filter(b=>b.t!=='wall'&&b.t!=='tree').map(b=>hdist(b.q,b.r)));
-  const R=Math.min(VR,far+1);placeWalls(HEXES.filter(h=>hdist(...h)===R))}
+  placeWalls(HEXES.filter(h=>hdist(...h)===VR))}
 function vTapHex(idx,q,r){
   if(vMode&&vMode.k==='wall'){
     if(hdist(q,r)>VR){sfx('miss');return}
@@ -2329,7 +2329,7 @@ function vTapHex(idx,q,r){
   else{vSel=-1;vSheet=''}
   vRender();
 }
-const bKey=b=>`${b.t}|${b.q}|${b.r}|${b.rot||0}|${bParts(b).map(p=>p[0]).join(',')}`;
+const bKey=b=>`${b.t}|${b.q}|${b.r}|${b.rot||0}|${bParts(b).map(p=>p[0]+(p[1]||'')+(p[4]||'')).join(',')}`;
 function syncV3(){
   if(!V3)return;
   const T=V3.T,want=new Set(S.vil.b.map(bKey));
@@ -2340,7 +2340,8 @@ function syncV3(){
     const a=Math.atan2(x,z),snap=v=>Math.round(v/(Math.PI/3))*Math.PI/3;
     const pop=!V3.first&&(V3.popKey===k||true);
     Promise.all(bParts(b).map(async([n,rot,ox,oz,s])=>{const m=await model(n);
-      if(rot==='tan')m.rotation.y=snap(a);else if(typeof rot==='string'&&rot.startsWith('out'))m.rotation.y=snap(a+Math.PI/2)+(rot==='out-'?-Math.PI/3:rot==='out+'?Math.PI/3:0);
+      if(typeof rot==='string'&&rot[0]==='e'){const o=NB6[+rot.slice(1)],[nx,nz]=hx(o[0],o[1]);m.rotation.y=Math.atan2(nx,nz)+Math.PI/2}
+      else if(rot==='tan')m.rotation.y=snap(a);else if(typeof rot==='string'&&rot.startsWith('out'))m.rotation.y=snap(a+Math.PI/2)+(rot==='out-'?-Math.PI/3:rot==='out+'?Math.PI/3:0);
       else if(b.t!=='wall')m.rotation.y=snap(a+Math.PI)-Math.PI/6*0;
       if(ox!==undefined)m.position.set(ox,0,oz);if(s)m.scale.setScalar(s);g.add(m)})).then(()=>{if(pop)vPop(g)});
   }
@@ -2358,7 +2359,6 @@ let RS=null;
 const raidLive=()=>!!(RS&&RS.live&&!RS.over);
 function raidState(){if(!S.vil)return null;if(!S.vil.raid)S.vil.raid={lvl:1,next:Date.now()+20*60e3,wins:0,losses:0};return S.vil.raid}
 const raidGap=()=>rnd(3,5)*3600e3;
-const NB6=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
 const TOW={archer:{rg:3.2,dmg:7,cd:.9,spl:0,c:0xffe08a,sz:.12},mage:{rg:2.8,dmg:15,cd:1.7,spl:1.1,c:0xff7a2e,sz:.2},cata:{rg:4.8,min:1.2,dmg:40,cd:3.6,spl:1.6,c:0x7a6a5a,sz:.3,arc:1},hall:{rg:2.6,dmg:5,cd:1,spl:0,c:0xbfe8ff,sz:.12},trap:{rg:1.6,dmg:9,cd:1,spl:1,c:0xdfe6ee,sz:.1},barracks:{rg:2,dmg:6,cd:1,spl:0,c:0xff5d73,sz:.1}};
 const ETY={min:{m:'Skeleton_Minion',w:'Walking_D_Skeletons',hp:1,sp:.75,dps:1,wall:1,sc:.48},rog:{m:'Skeleton_Rogue',w:'Running_C',hp:.7,sp:1.35,dps:.8,wall:1,sc:.48},war:{m:'Skeleton_Warrior',w:'Walking_D_Skeletons',hp:2.4,sp:.55,dps:1.3,wall:2.5,sc:.55},boss:{m:'Skeleton_Warrior',w:'Walking_D_Skeletons',hp:10,sp:.5,dps:3,wall:3,sc:.8}};
 const bHp=b=>(b.t==='wall'?170:b.t==='hall'?420:130)*1.55**(Math.max(1,b.l)-1);
@@ -2366,7 +2366,8 @@ const hk=(q,r)=>q+','+r;
 function raidMake(live){
   const R=raidState(),L=R.lvl,n=Math.min(22,3+Math.ceil(L*1.2)),hp=22*1.33**(L-1),dps=4*1.3**(L-1);
   const a0=Math.random()*Math.PI*2,ad=h=>{const [x,z]=hx(...h);let d=Math.atan2(x,z)-a0;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))};
-  const edge=HEXES.filter(h=>hdist(...h)===VR).sort((A,B)=>ad(A)-ad(B)).slice(0,Math.max(4,VR+2));
+  const ring=[];for(let q=-VR-1;q<=VR+1;q++)for(let r=-VR-1;r<=VR+1;r++)if(hdist(q,r)===VR+1)ring.push([q,r]);
+  const edge=ring.sort((A,B)=>ad(A)-ad(B)).slice(0,Math.max(4,VR+2));
   const en=[];
   for(let i=0;i<n;i++){const ty=L>=3&&i%5===4?'war':L>=2&&i%4===3?'rog':'min',E=ETY[ty],[q,r]=edge[i%edge.length];en.push({ty,q,r,hp:hp*E.hp,max:hp*E.hp,dps:dps*E.dps,sp:E.sp,t0:i*.75,on:false,dead:false})}
   if(L%5===0){const E=ETY.boss,[q,r]=edge[0];en.push({ty:'boss',q,r,hp:hp*E.hp,max:hp*E.hp,dps:dps*E.dps,sp:E.sp,t0:n*.75+1,on:false,dead:false})}
@@ -2375,7 +2376,7 @@ function raidMake(live){
   RS={L,en,bl,t:0,T:80,shots:[],live,over:false,field:null,stolen:0,res:null};
 }
 function raidField(){
-  const N=new Map();for(const h of HEXES)N.set(hk(...h),Infinity);
+  const N=new Map();for(const h of HEXES)N.set(hk(...h),Infinity);for(let q=-VR-1;q<=VR+1;q++)for(let r=-VR-1;r<=VR+1;r++)if(hdist(q,r)===VR+1)N.set(hk(q,r),Infinity);
   const bm=new Map();for(const x of RS.bl)if(!x.dead)bm.set(hk(x.q,x.r),x);RS.bm=bm;
   const open=[];for(const x of RS.bl)if(!x.dead&&x.t!=='wall'){N.set(hk(x.q,x.r),0);open.push([x.q,x.r])}
   while(open.length){let bi=0,bv=Infinity;for(let i=0;i<open.length;i++){const v=N.get(hk(...open[i]));if(v<bv){bv=v;bi=i}}const [q,r]=open.splice(bi,1)[0];
@@ -2475,7 +2476,7 @@ function raidCleanVis(){
 }
 function raidFrame(dt){
   const R=RS;if(!R||!R.live)return;
-  if(!R.wait&&!R.over)raidStep(Math.min(dt,.05));
+  if(!R.wait&&!R.over){let left=Math.min(dt,.3);while(left>0&&!R.over){const st=Math.min(left,.05);raidStep(st);left-=st}}
   const cam=V3.cam,rc=V3.renderer.domElement.getBoundingClientRect(),v=new V3.T.Vector3();
   const place=(el,x,y,z)=>{v.set(x,y,z).project(cam);el.style.left=((v.x+1)/2*rc.width)+'px';el.style.top=((1-v.y)/2*rc.height)+'px'};
   for(const e of R.en){const vi=e.vis;if(!vi||e.dead)continue;vi.mx.update(dt);
@@ -2506,9 +2507,9 @@ function vLight(){
 function v3Frame(){
   if(!V3)return;
   if(!V3.lT||performance.now()-V3.lT>5000){V3.lT=performance.now();vLight()}
-  const {ctr,cam}=V3,t=performance.now()/1000,dt=Math.min(.05,t-(V3.lt||t));V3.lt=t;villagersStep(dt);
+  const {ctr,cam}=V3,t=performance.now()/1000,rdt=Math.min(.3,t-(V3.lt||t)),dt=Math.min(.05,rdt);V3.lt=t;villagersStep(dt);
   ctr.update();const tg=ctr.target,rd=Math.hypot(tg.x,tg.z),RM=VR*2;if(rd>RM){tg.x*=RM/rd;tg.z*=RM/rd}tg.y=0;
-  raidFrame(dt);
+  raidFrame(rdt);
   for(const a of V3.anim){a.t+=1/60;a.f(a.g,Math.min(1,a.t/a.d));if(a.t>=a.d){if(!a.keep&&a.g.scale)a.g.scale.set(1,1,1);if(a.end)a.end();a.done=1}}
   V3.anim=V3.anim.filter(a=>!a.done);
   for(const c of V3.clouds){const u=c.userData;u.a+=u.sp/60;c.position.set(Math.cos(u.a)*u.rad,u.h,Math.sin(u.a)*u.rad)}
@@ -2541,7 +2542,7 @@ function vRender(){
   $('vgold').textContent=fmt(S.gold);$('vstars').textContent=fmt(S.stars);$('vtitle').textContent=`Château ${hallL()} · Ouvriers ${2-busyB()}/2`;
   $('vhint').style.display=vMode?'flex':'none';
   $('vring').style.display=vMode&&vMode.k==='wall'?'':'none';
-  if(vMode&&vMode.k==='wall'){const left=bMax('wall')-bCount('wall'),c=bCost('wall',1);$('vhintt').textContent=vMode.a?`Touche la case d'arrivée du rempart (${left} restants, ${fmt(c)} or chacun)`:`Rempart : touche la case de départ, puis celle d'arrivée. Ou « Entourer » pour faire le tour.`}
+  if(vMode&&vMode.k==='wall'){const left=bMax('wall')-bCount('wall'),c=bCost('wall',1);$('vhintt').textContent=vMode.a?`Touche la case d'arrivée du rempart (${left} restants, ${fmt(c)} or chacun)`:`Rempart : touche la case de départ, puis celle d'arrivée. « Entourer » fait le tour du terrain.`}
   else if(vMode){$('vhintt').textContent=vMode.k==='place'?`Touche une case libre pour placer : ${BLD[vMode.t].n} (${fmt(bCost(vMode.t,1))} or)`:'Touche une case libre pour déplacer le bâtiment'}
   $('vdefn').textContent='Vague '+S.def.lvl+(isWE()?' · ×2':'');$('vdef').classList.toggle('we',isWE());
   syncV3();vBubbles();vSheetRender();
