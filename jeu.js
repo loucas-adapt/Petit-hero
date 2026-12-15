@@ -1685,7 +1685,12 @@ const BAKEV='b27_';let idbP=null,firstBake=false;
 function idb(){return idbP||(idbP=new Promise(res=>{try{const q=indexedDB.open('petitheros',1);q.onupgradeneeded=()=>q.result.createObjectStore('bake');
   q.onsuccess=()=>{const db=q.result;res(db);try{const c=db.transaction('bake','readwrite').objectStore('bake').openCursor();c.onsuccess=()=>{const k=c.result;if(!k)return;if(!String(k.key).startsWith(BAKEV))k.delete();k.continue()}}catch(e){}};
   q.onerror=()=>res(null)}catch(e){res(null)}}))}
-async function cget(k){const db=await idb();if(!db){firstBake=true;return null}return new Promise(r=>{try{const q=db.transaction('bake').objectStore('bake').get(BAKEV+k);q.onsuccess=()=>{if(!q.result)firstBake=true;r(q.result||null)};q.onerror=()=>r(null)}catch(e){r(null)}})}
+async function cget0(k){const db=await idb();if(!db)return null;return new Promise(r=>{try{const q=db.transaction('bake').objectStore('bake').get(BAKEV+k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
+/* images prepared in advance and shipped with the game (outils/precalcul.js): on a first visit the phone downloads them instead of rendering them in 3D */
+const PRE=['icn3','hth2','xth','spr','bg','dgi','vth'];
+async function revive(v){if(v&&typeof v==='object'){if(v.__b)return await (await fetch(v.__b)).blob();if(Array.isArray(v))return Promise.all(v.map(revive));const o={};for(const k in v)o[k]=await revive(v[k]);return o}return v}
+async function preGet(k){if(!PRE.includes(k))return null;try{const r=await fetch('pre/'+BAKEV+k+'.json');if(!r.ok)return null;return await revive(await r.json())}catch(e){return null}}
+async function cget(k){let v=await cget0(k);if(v)return v;v=await preGet(k);if(v){cset(k,v);return v}firstBake=true;return null}
 /* the value is fully prepared before the transaction opens: a transaction left waiting closes by itself and the save was silently lost */
 async function cset(k,v){try{const val=await v,db=await idb();if(!db)return;const tx=db.transaction('bake','readwrite');tx.onabort=tx.onerror=()=>console.warn('cache',k,tx.error&&tx.error.name);tx.objectStore('bake').put(val,BAKEV+k)}catch(e){console.warn('cache',k,e&&e.name)}}
 const cv2b=cv=>new Promise(r=>cv.toBlob(b=>r(b),'image/png'));
@@ -2763,6 +2768,7 @@ function vBubbles(){
 }
 $('vbubs').addEventListener('click',e=>{const b=e.target.closest('.vbub');if(!b)return;const x=S.vil.b[+b.dataset.i];if(x&&x.bt){vSel=+b.dataset.i;vSheet='info';vRender();return}if(x){vCollect(x);vBounce(x);vRender()}});
 async function makeThumbs(){
+  {const ch=await cget('vth');if(ch&&BKEYS.every(t=>t==='hall'||ch[t])){Object.assign(V3.thumbs,ch);vSheetRender();return}}
   const T=V3.T,R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(140,140);R.outputEncoding=T.sRGBEncoding;
   const sc=new T.Scene();sc.add(new T.HemisphereLight(0xdfefff,0x4a5a3a,.75));const l=new T.DirectionalLight(0xfff0d8,1.0);l.position.set(-4,8,6);sc.add(l);
   const cam=new T.PerspectiveCamera(30,1,.1,100);
@@ -2773,7 +2779,7 @@ async function makeThumbs(){
     const box=new T.Box3().setFromObject(g),c=box.getCenter(new T.Vector3()),sz=box.getSize(new T.Vector3()).length();
     cam.position.set(c.x+sz*.55,c.y+sz*.62,c.z+sz*.95);cam.lookAt(c);R.render(sc,cam);V3.thumbs[t]=R.domElement.toDataURL('image/png');sc.remove(g);
   }
-  R.dispose();vSheetRender();
+  R.dispose();cset('vth',{...V3.thumbs});vSheetRender();
 }
 function vRender(){
   $('vgold').textContent=fmt(S.gold);$('vstars').textContent=fmt(S.stars);$('vtitle').textContent=`Château ${hallL()} · Ouvriers ${maxB()-busyB()}/${maxB()}`;

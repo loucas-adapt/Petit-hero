@@ -45,6 +45,7 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 - `supabase/v1.5.sql` : mise à jour du serveur pour le classement, les cadeaux, les clans et le journal anti-triche.
 - `tests/` : tests automatiques (voir `tests/LISEZ-MOI.md`).
 - `outils/inventaire.py` : génère `ASSETS.md`, l'inventaire des modèles 3D et des sons.
+- `pre/` : images 3D préparées à l'avance (icônes, héros, monstres, décors), pour un premier lancement rapide. À refaire avec `node outils/precalcul.js` après un changement de modèle ou d'icône.
 - `kk/` : modèles 3D (convertis en JSON), textures, bruitages et leurs licences.
 - `lib/` : three.js r147 (licence MIT).
 - `sw.js`, `manifest.json`, `icon-*.png` : installation et jeu hors connexion.
