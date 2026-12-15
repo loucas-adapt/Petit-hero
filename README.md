@@ -6,6 +6,9 @@ Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros,
 
 La partie est enregistrée dans le navigateur de chaque joueur.
 
+## Version 2.4
+- Remparts : retour aux palissades posées sur les bords des cases (réglage automatique d'origine). En touchant un rempart, on pose ou enlève chacune de ses 6 palissades, et « Pareil pour toute l'enceinte » copie le choix (côté extérieur, côté château) sur tous les remparts de la même enceinte. Les liaisons de la version 2.3 sont retirées.
+
 ## Version 2.3
 - Remparts : les remparts d'une même enceinte se relient entre eux, deux enceintes côte à côte restent séparées. En touchant un rempart, on choisit à la main vers quels remparts voisins il est relié ou coupé (bouton « Revenir en automatique »).
 

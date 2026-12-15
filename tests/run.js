@@ -12,7 +12,7 @@ async function game(save){
   await ctx.route('http://game.local/**',r=>{const f=path.join(ROOT,decodeURIComponent(new URL(r.request().url()).pathname));if(!fs.existsSync(f))return r.fulfill({status:404,body:''});
     let body=fs.readFileSync(f);
     /* expose a few internals to the tests */
-    if(f.endsWith('jeu.js')){const t=body.toString(),i=t.lastIndexOf('}');body=t.slice(0,i)+';window.__t={S:()=>S,M:()=>M,souls:()=>soulsFor(),need:()=>rebNeed(),kill:()=>{M.hp=0;hit(1,false)},parts:b=>bParts(b),openAll:()=>openAllPacks(),ach:k=>achClaim(k),tap:()=>tapDmg(),slots:()=>deckSlots(),ids:()=>CARDS.map(c=>c.id),tour:()=>{ensureDaily();return tourDone()},dkReset:()=>{dkC.t=0;cbC.t=0},links:b=>wallLinks(b),wtog:(b,k)=>wallToggle(b,k)};'+t.slice(i)}
+    if(f.endsWith('jeu.js')){const t=body.toString(),i=t.lastIndexOf('}');body=t.slice(0,i)+';window.__t={S:()=>S,M:()=>M,souls:()=>soulsFor(),need:()=>rebNeed(),kill:()=>{M.hp=0;hit(1,false)},parts:b=>bParts(b),openAll:()=>openAllPacks(),ach:k=>achClaim(k),tap:()=>tapDmg(),slots:()=>deckSlots(),ids:()=>CARDS.map(c=>c.id),tour:()=>{ensureDaily();return tourDone()},dkReset:()=>{dkC.t=0;cbC.t=0},edges:b=>wallEdges(b),etog:(b,k)=>wallEdgeToggle(b,k),ering:b=>wallEdgeRing(b)};'+t.slice(i)}
     r.fulfill({status:200,body})});
   await ctx.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({status:200,body:fs.readFileSync(path.join(ROOT,'lib',path.basename(new URL(r.request().url()).pathname))),contentType:'application/javascript'}));
   await ctx.route('https://*.supabase.co/**',r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));
@@ -41,7 +41,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     check('Succès : récompense donnée une seule fois',r[0]===before+5&&r[1]===1,r);await p.evaluate(()=>__t.ach('kills'));
     check('Succès : le palier suivant n\'est pas donné trop tôt',await p.evaluate(()=>__t.S().ach.kills)===1);await ctx.close()}
   {const {p,ctx}=await game(base({vil:{hex:1,b:[{t:'hall',q:0,r:0,l:3},{t:'wall',q:2,r:0,l:3},{t:'wall',q:3,r:0,l:3}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0,wk:0}}}));
-    const r=await p.evaluate(()=>__t.S().vil.b.filter(b=>b.t==='wall').map(b=>__t.parts(b).length));check('Murs collés : chaque rempart est relié à son voisin par un seul muret',r[0]===1&&r[1]===1,r);await ctx.close()}
+    const r=await p.evaluate(()=>__t.S().vil.b.filter(b=>b.t==='wall').map(b=>__t.parts(b).length));check('Murs collés : pas de palissade entre deux murs',r[0]===2&&r[1]===3,r);await ctx.close()}
   {const {p,ctx}=await game(base({}));await p.waitForTimeout(4000);
     const n=await p.evaluate(()=>[...document.querySelectorAll('svg')].filter(s=>!s.classList.contains('ph3')&&!s.classList.contains('i3s')&&!s.dataset.ic&&!s.closest('#tabs,#vbar,#gear,#snd,#hudb,#vwarb,#vraidb')).length);
     check('Aucun dessin 2D à l\'écran (hors pictogrammes de l\'interface)',n===0,n);await ctx.close()}
@@ -69,10 +69,11 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     check('Guide : le bouton mène à l\'onglet Cartes',await p.evaluate(()=>document.querySelector('#tabs [data-t=best]').classList.contains('on')));await ctx.close()}
   {const hd=(q,r)=>(Math.abs(q)+Math.abs(r)+Math.abs(q+r))/2,w=[{t:'hall',q:0,r:0,l:3}];for(let q=-3;q<=3;q++)for(let r=-3;r<=3;r++)if(hd(q,r)===2||hd(q,r)===3)w.push({t:'wall',q,r,l:2});
     const {p,ctx}=await game(base({vil:{hex:1,b:w,raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0,wk:0}}}));
-    const r=await p.evaluate(()=>{const ws=__t.S().vil.b.filter(b=>b.t==='wall');const hd=(q,r)=>(Math.abs(q)+Math.abs(r)+Math.abs(q+r))/2;
-      const cross=ws.filter(b=>__t.links(b).length!==2).length;const a=ws.find(b=>b.q===2&&b.r===0);const before=__t.links(a).length;__t.wtog(a,0);const nb=ws.find(b=>b.q===3&&b.r===0);
-      return [cross,before,__t.links(a).length,__t.links(nb).includes(3)]});
-    check('Remparts : deux enceintes côte à côte ne sont pas reliées entre elles',r[0]===0,r);
-    check('Remparts : relier à la main deux remparts marche des deux côtés',r[1]===2&&r[2]===3&&r[3],r);await ctx.close()}
+    const r=await p.evaluate(()=>{const ws=__t.S().vil.b.filter(b=>b.t==='wall');const a=ws.find(b=>b.q===2&&b.r===0);const e0=__t.edges(a).length;
+      __t.etog(a,0);const e1=__t.edges(a).length;const ring=ws.filter(b=>Math.max(Math.abs(b.q),Math.abs(b.r),Math.abs(b.q+b.r))===2);
+      a.ed=0;[3,4].forEach(k=>__t.etog(a,k));const n=__t.ering(a);const inner=ring.every(b=>__t.edges(b).every(k=>{const o=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]][k],q=b.q+o[0],rr=b.r+o[1];return Math.max(Math.abs(q),Math.abs(rr),Math.abs(q+rr))<2}));
+      return [e0,e1,n,ring.length,inner]});
+    check('Remparts : chaque palissade se pose ou s\'enlève à la main',r[1]===r[0]+1||r[1]===r[0]-1,r);
+    check('Remparts : le réglage se copie sur toute l\'enceinte (palissades côté château)',r[2]===r[3]&&r[4],r);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();
