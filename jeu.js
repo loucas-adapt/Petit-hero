@@ -1096,7 +1096,7 @@ const TUT=[
   {t:'Ton village est débloqué ! Construis des bâtiments et défends-le contre les vagues de monstres.',el:'#tabs [data-t=vil]',ok:()=>S.tutV,un:'vil'},
   {t:'Tu as un paquet de cartes ! Dans l\'onglet Cartes, chaque carte donne un bonus permanent.',el:'#tabs [data-t=best]',ok:()=>tabNow==='best',un:'best'}
 ];
-const VER='2.2',NEWS=['Remparts redessinés : chaque rempart est posé sur sa case et relié par un muret droit à ses voisins, une enceinte fait un contour net','De petites explications apparaissent au bon moment pour le deck, les familles de cartes et le Tour du jour','Le premier boss de chaque dizaine de zones donne toujours un paquet de cartes','Les cadeaux de Noël en défense sont limités à 3 par partie','Mon deck (onglet Cartes) : choisis jusqu\'à 5 cartes, chacune donne un gros bonus dans son mode (monstres en aventure, armes en défense, bâtiments au village…)','Familles complètes : chaque famille de cartes donne son propre bonus permanent','Tour du jour (Missions) : une action en aventure, en défense, au village et aux cartes donne un paquet épique et 10 étoiles','La défense donne de la poussière d\'étoile, les raids repoussés donnent des étoiles et des paquets','Étoiles plus rares : la défense en donne seulement pour un nouveau record (3 tous les 5 niveaux), les missions 1 ou 2, et finir une construction coûte 1 étoile par tranche de 2 minutes','Le héros tient ses armes, livres, potions et torches bien droits','Le portail des Terres sauvages (dès la zone 30) : Marais brumeux, Forêt des géants et Vallée du Tyran, avec crapauds, araignées, raptors et le Tyran','Noël : calendrier de l\'Avent (onglet Missions), village et défense sous la neige, squelettes qui portent des cadeaux, carte « Lumi des neiges » et décorations de Noël','Familiers : renard, husky, shiba, loup, cerf ou alpaga suivent Lumi (onglet Héros)','Compagnons animés en 3D à côté de Lumi','Boss de clan à battre ensemble chaque semaine','Villages ennemis en rouge pendant les guerres','Nouveaux sons et nouvelle étoile 3D'];
+const VER='2.3',NEWS=['Remparts : deux enceintes côte à côte ne se relient plus entre elles. Touche un rempart pour choisir à la main vers quels voisins il est relié ou coupé','De petites explications apparaissent au bon moment pour le deck, les familles de cartes et le Tour du jour','Le premier boss de chaque dizaine de zones donne toujours un paquet de cartes','Les cadeaux de Noël en défense sont limités à 3 par partie','Mon deck (onglet Cartes) : choisis jusqu\'à 5 cartes, chacune donne un gros bonus dans son mode (monstres en aventure, armes en défense, bâtiments au village…)','Familles complètes : chaque famille de cartes donne son propre bonus permanent','Tour du jour (Missions) : une action en aventure, en défense, au village et aux cartes donne un paquet épique et 10 étoiles','La défense donne de la poussière d\'étoile, les raids repoussés donnent des étoiles et des paquets','Étoiles plus rares : la défense en donne seulement pour un nouveau record (3 tous les 5 niveaux), les missions 1 ou 2, et finir une construction coûte 1 étoile par tranche de 2 minutes','Le héros tient ses armes, livres, potions et torches bien droits','Le portail des Terres sauvages (dès la zone 30) : Marais brumeux, Forêt des géants et Vallée du Tyran, avec crapauds, araignées, raptors et le Tyran','Noël : calendrier de l\'Avent (onglet Missions), village et défense sous la neige, squelettes qui portent des cadeaux, carte « Lumi des neiges » et décorations de Noël','Familiers : renard, husky, shiba, loup, cerf ou alpaga suivent Lumi (onglet Héros)','Compagnons animés en 3D à côté de Lumi','Boss de clan à battre ensemble chaque semaine','Villages ennemis en rouge pendant les guerres','Nouveaux sons et nouvelle étoile 3D'];
 function newsCheck(){if(S.tut<99){S.seenVer=VER;return}if(S.seenVer===VER)return;S.seenVer=VER;dirty=true;setTimeout(()=>{if($('modal').classList.contains('on'))return;showModal(`<h2>Quoi de neuf ?</h2><p style="text-align:left">${NEWS.map(n=>'• '+n).join('<br>')}</p><button class="big" data-close>C'est parti !</button>`)},1400)}
 function applyOpt(){document.body.classList.toggle('bigtxt',!!S.opt.big);document.body.classList.toggle('lite',!!S.opt.lite)}
 const tabOpen=t=>t==='hero'||S.tut>=99||TUT.findIndex(x=>x.un===t)<=S.tut;
@@ -1795,6 +1795,22 @@ function vTick(){
 }
 function fitScale(m,size){const T=G3.T,z=new T.Box3().setFromObject(m).getSize(new T.Vector3());return size/Math.max(z.x,z.z,.01)}
 const REDB=new Set(['castle','barracks','home_A','home_B','blacksmith','mine','windmill','well','lumbermill','tower_A','tower_B','tower_catapult','tavern','market','church','watermill','archeryrange'].map(n=>'building_'+n+'_blue'));
+/* walls: which neighbouring walls a wall is joined to.
+   Automatic: walls of the same ring (same distance from the castle) join each other, so two rings side by side stay two clean rings;
+   a wall with fewer than 2 neighbours on its ring also joins the others (lines going outwards); inside a block only the outline is drawn.
+   By hand: b.lk holds the 6 links chosen in the wall's sheet. A link is drawn when either of the two walls wants it. */
+const wallAt=(q,r)=>S.vil.b.find(x=>x.t==='wall'&&x.q===q&&x.r===r);
+function wallWant(b){const ks=NB6.map((o,k)=>wallAt(b.q+o[0],b.r+o[1])?k:-1).filter(k=>k>=0);
+  if(b.lk!==undefined)return ks.filter(k=>b.lk>>k&1);
+  const d=hdist(b.q,b.r),same=ks.filter(k=>hdist(b.q+NB6[k][0],b.r+NB6[k][1])===d);
+  let w=same.length>=2?same:ks;const W=k=>{const o=NB6[(k+6)%6];return !!wallAt(b.q+o[0],b.r+o[1])};
+  return w.filter(k=>!(W(k-1)&&W(k+1)))}
+function wallLinks(b){const wa=wallWant(b);return NB6.map((o,k)=>{const nb=wallAt(b.q+o[0],b.r+o[1]);if(!nb)return -1;
+  const A=wa.includes(k),B=wallWant(nb).includes((k+3)%6),ma=b.lk!==undefined,mb=nb.lk!==undefined;
+  return (ma&&!mb?A:mb&&!ma?B:A||B)?k:-1}).filter(k=>k>=0)}
+const lkMask=ks=>ks.reduce((m,k)=>m|1<<k,0);
+function wallToggle(b,k){const nb=wallAt(b.q+NB6[k][0],b.r+NB6[k][1]);if(!nb)return;const on=!wallLinks(b).includes(k);
+  const mb=lkMask(wallLinks(b)),mn=lkMask(wallLinks(nb)),k2=(k+3)%6;b.lk=on?mb|1<<k:mb&~(1<<k);nb.lk=on?mn|1<<k2:mn&~(1<<k2)}
 function bParts(b){const p=bParts0(b);return WAR?p.map(x=>REDB.has(x[0])?[x[0].replace('_blue','_red')].concat(x.slice(1)):x):p}
 function bParts0(b){
   if(b.bt)return [['building_scaffolding']];
@@ -1802,12 +1818,10 @@ function bParts0(b){
   const l=b.l,v=Math.abs(b.q*7+b.r*13);
   switch(b.t){
     case 'hall':return [['building_castle_blue']].concat(l>=3?[['flag_blue',0,.75,.62,.8]]:[]).concat(l>=5?[['flag_blue',0,-.75,-.6,.8]]:[]).concat(l>=7?[['barrel',0,.7,-.5,1]]:[]);
-    case 'wall':{/* a wall stands on its own tile: a straight piece from the tile centre to each neighbouring wall, so a ring of walls makes one clean enclosure; a lone wall is a short barrier across its tile */
-      const n=l>=3?'fence_stone_straight':'fence_wood_straight',sc=l>=5?1.35:undefined;const isW=(q,r)=>S.vil.b.some(x=>x.t==='wall'&&x.q===q&&x.r===r);
-      const W=k=>{const o=NB6[(k+6)%6];return isW(b.q+o[0],b.r+o[1])};const ks=NB6.map((o,k)=>W(k)?k:-1).filter(k=>k>=0);
-      /* inside a block of walls only the outline is drawn: a link with walls on both of its sides is hidden */
-      const show=ks.filter(k=>!(W(k-1)&&W(k+1)));
-      return show.length?show.map(k=>[n,'c'+k,undefined,undefined,sc]):ks.length?[['rock_single_C',0,0,0,.5]]:[[n,'x',undefined,undefined,sc]]}
+    case 'wall':{/* a wall stands on its own tile, joined by a straight piece to the walls it is linked to (see wallLinks); a lone wall is a short barrier across its tile */
+      const n=l>=3?'fence_stone_straight':'fence_wood_straight',sc=l>=5?1.35:undefined;
+      const ks=wallLinks(b);if(ks.length)return ks.map(k=>[n,'c'+k,undefined,undefined,sc]);
+      return NB6.some(o=>wallAt(b.q+o[0],b.r+o[1]))?[['rock_single_C',0,0,0,.5]]:[[n,'x',undefined,undefined,sc]]}
     case 'archer':return [[l>=4?'building_tower_B_blue':'building_tower_A_blue']].concat(l>=2?[['bucket_arrows',0,.62,.35,1]]:[]);
     case 'mage':return [['building_church_blue']];
     case 'cata':return [['building_tower_catapult_blue']];
@@ -3025,6 +3039,11 @@ function vRender(){
 }
 
 let vShopTab='b';
+/* the six neighbours of the selected wall, placed as they look from the village camera: tap one to join or cut the link */
+function wallLinkHtml(b){const L=wallLinks(b);
+  const pos=NB6.map(([q,r])=>{const [x,z]=hx(q,r);return [50+x*19,50+z*19]});
+  const bt=NB6.map((o,k)=>{const nb=wallAt(b.q+o[0],b.r+o[1]),[x,y]=pos[k];return nb?`<button class="wlk ${L.includes(k)?'on':''}" data-wlk="${k}" style="left:${x}%;top:${y}%">${L.includes(k)?'Relié':'Coupé'}</button>`:`<span class="wlk none" style="left:${x}%;top:${y}%"></span>`}).join('');
+  return `<div class="wlinks"><b>Liaisons de ce rempart</b><small>Touche un rempart voisin pour le relier ou le couper.</small><div class="wlhex"><span class="wlc">Ici</span>${bt}</div>${b.lk!==undefined?'<button class="vb2" data-wlkauto>Revenir en automatique</button>':'<small>Liaisons automatiques</small>'}</div>`}
 function vSheetRender(){
   let h='';
   if(vSheet==='info'&&S.vil.b[vSel]){
@@ -3037,7 +3056,7 @@ function vSheetRender(){
     <div class="vbtns">${(b.t==='mine'||b.t==='well')?`<button class="buy" data-vcol><span>Récolter</span></button>`:''}
     ${canUp?`<button class="buy" data-vup data-c="${c}"><small>Améliorer${b.t!=='wall'?' · '+fmtT(bTime(b.t,b.l+1)):''}</small><span>${COIN}${fmt(c)}</span></button>`:!isDeco(b.t)?`<button class="buy" disabled><small>${b.t==='hall'?'Niveau max':'Améliore le Château'}</small><span>niv ${cap} max</span></button>`:''}
     ${b.t==='wall'?(()=>{const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall'));if(!ws.length)return '';const lo=Math.min(...ws.map(x=>x.l)),n=ws.filter(x=>x.l===lo).length,c=bCost('wall',lo+1);return `<button class="buy" data-vwallall data-c="${c}"><small>Tous niv ${lo} → ${lo+1} (${n})</small><span>${COIN}${fmt(c)} ch.</span></button>`})():''}
-    ${b.t==='wall'?'<button class="vb2" data-vwalls>Outils remparts</button>':''}<button class="vb2" data-vrot>Tourner ↻</button><button class="vb2" data-vmove>Déplacer</button>${b.t!=='hall'?`<button class="vb2" data-vsell>Démolir</button>`:''}</div>`;
+    ${b.t==='wall'?wallLinkHtml(b):''}${b.t==='wall'?'<button class="vb2" data-vwalls>Outils remparts</button>':''}<button class="vb2" data-vrot>Tourner ↻</button><button class="vb2" data-vmove>Déplacer</button>${b.t!=='hall'?`<button class="vb2" data-vsell>Démolir</button>`:''}</div>`;
   }else if(vSheet==='wall'&&vMode&&vMode.k==='wall'){
     const n=bCount('wall'),mx=bMax('wall'),c=bCost('wall',1),left=mx-n,tl=vMode.tool;
     const ringFree=HEXES.filter(h=>hdist(...h)===VR&&hexFree(...h)).length,rn=Math.max(0,Math.min(ringFree,left,Math.floor(S.gold/c)));
@@ -3127,6 +3146,8 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.vup!==undefined){const x=S.vil.b[vSel],c=bCost(x.t,x.l+1);if(x.bt||S.gold<c||x.l>=bCap(x.t))return;if(x.t==='wall'){S.gold-=c;x.sp=(x.sp||0)+c;x.l++;sfx('build');vib(15)}else if(busyB()>=maxB()){vToast('Tes ouvriers sont tous occupés : attends la fin d\'un chantier');sfx('miss')}else{S.gold-=c;x.sp=(x.sp||0)+c;x.nl=x.l+1;x.bt=Date.now()+bTime(x.t,x.nl)*1000;S.stats.buys++;S.stats.builds=(S.stats.builds||0)+1;sfx('build');vib(20);vToast(`Construction lancée : ${fmtT(bTime(x.t,x.nl))}`)}}
   else if(b.dataset.vskip!==undefined){const x=S.vil.b[vSel];if(!x||!x.bt)return;const k=skipCost(x);if(S.stars<k)return;S.stars-=k;x.bt=Date.now();vTick();sfx('evolve')}
   else if(b.dataset.vstab){vShopTab=b.dataset.vstab;sfx('ui');vSheetRender();return}
+  else if(b.dataset.wlk!==undefined){const x=S.vil.b[vSel];if(x&&x.t==='wall'){wallToggle(x,+b.dataset.wlk);sfx('build');vib(8)}}
+  else if(b.dataset.wlkauto!==undefined){const x=S.vil.b[vSel];if(x){delete x.lk;sfx('ui')}}
   else if(b.dataset.vrot!==undefined){const x=S.vil.b[vSel];x.rot=((x.rot||0)+1)%6;sfx('rotate');vib(8)}
   else if(b.dataset.vmove!==undefined){vMode={k:'move',idx:vSel};vSheet=''}
   else if(b.dataset.vsell!==undefined){const x=S.vil.b[vSel];if(x.t==='hall')return;const r=refundOf(x);S.gold+=r;S.vil.b.splice(vSel,1);vSel=-1;vSheet='';sfx('miss');vToast('+'+fmt(r)+' or rendus')}

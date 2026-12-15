@@ -664,3 +664,12 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
 .tourl{display:flex;flex-direction:column;gap:2px;width:100%;font-size:.8rem;font-weight:700}
 .tourl .ok{color:#2a7a2a}
 .dks .card .cf,.dks .card .cpb{display:none}
+/* wall links: the six neighbours of the selected wall */
+.wlinks{margin:8px 0;padding:8px;border-radius:12px;background:#ffffff70;text-align:center}
+.wlinks b{display:block}.wlinks small{display:block;opacity:.8;font-size:.75rem}
+.wlhex{position:relative;width:220px;height:170px;margin:6px auto}
+.wlhex .wlk,.wlhex .wlc{position:absolute;transform:translate(-50%,-50%);width:64px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.75rem}
+.wlhex .wlc{left:50%;top:50%;background:#5a4a6a;color:#fff}
+.wlhex .wlk{border:3px solid #24122e;background:#ccc;color:#333}
+.wlhex .wlk.on{background:#7ccf5a;color:#123}
+.wlhex .wlk.none{border:2px dashed #b9a6c9;background:transparent}

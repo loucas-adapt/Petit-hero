@@ -6,6 +6,9 @@ Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros,
 
 La partie est enregistrée dans le navigateur de chaque joueur.
 
+## Version 2.3
+- Remparts : les remparts d'une même enceinte se relient entre eux, deux enceintes côte à côte restent séparées. En touchant un rempart, on choisit à la main vers quels remparts voisins il est relié ou coupé (bouton « Revenir en automatique »).
+
 ## Version 2.2
 - Remparts redessinés : chaque rempart est posé sur sa case et relié par un muret droit aux remparts voisins ; une enceinte forme un contour net, un bloc de remparts n'affiche que son contour.
 
