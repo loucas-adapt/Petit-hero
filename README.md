@@ -8,6 +8,7 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 
 ## Version 2.4
 - Une rangée de remparts forme une seule palissade continue, même dans les virages ; chaque rempart garde sa ligne dans un rempart épais ; un rempart posé à l'unité doit toucher un autre rempart ; améliorer ou retirer toute une enceinte depuis la fiche d'un rempart ; bouton pour séparer une rangée.
+- Un bâtiment peut être construit sur une case qui a un rempart (et un rempart sur la case d'un bâtiment) : la palissade suit les bords, le bâtiment est au milieu. En raid, les ennemis cassent d'abord le rempart de la case.
 - Remparts : retour aux palissades posées sur les bords des cases (réglage automatique d'origine). En touchant un rempart, on pose ou enlève chacune de ses 6 palissades, et « Pareil pour toute l'enceinte » copie le choix (côté extérieur, côté château) sur tous les remparts de la même enceinte. Les liaisons de la version 2.3 sont retirées.
 
 ## Version 2.3

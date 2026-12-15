@@ -12,7 +12,7 @@ async function game(save){
   await ctx.route('http://game.local/**',r=>{const f=path.join(ROOT,decodeURIComponent(new URL(r.request().url()).pathname));if(!fs.existsSync(f))return r.fulfill({status:404,body:''});
     let body=fs.readFileSync(f);
     /* expose a few internals to the tests */
-    if(f.endsWith('jeu.js')){const t=body.toString(),i=t.lastIndexOf('}');body=t.slice(0,i)+';window.__t={S:()=>S,M:()=>M,souls:()=>soulsFor(),need:()=>rebNeed(),kill:()=>{M.hp=0;hit(1,false)},parts:b=>bParts(b),openAll:()=>openAllPacks(),ach:k=>achClaim(k),tap:()=>tapDmg(),slots:()=>deckSlots(),ids:()=>CARDS.map(c=>c.id),tour:()=>{ensureDaily();return tourDone()},dkReset:()=>{dkC.t=0;cbC.t=0},edges:b=>wallEdges(b),etog:(b,k)=>wallEdgeToggle(b,k),ering:b=>wallEdgeRing(b)};'+t.slice(i)}
+    if(f.endsWith('jeu.js')){const t=body.toString(),i=t.lastIndexOf('}');body=t.slice(0,i)+';window.__t={S:()=>S,M:()=>M,souls:()=>soulsFor(),need:()=>rebNeed(),kill:()=>{M.hp=0;hit(1,false)},parts:b=>bParts(b),openAll:()=>openAllPacks(),ach:k=>achClaim(k),tap:()=>tapDmg(),slots:()=>deckSlots(),ids:()=>CARDS.map(c=>c.id),tour:()=>{ensureDaily();return tourDone()},dkReset:()=>{dkC.t=0;cbC.t=0},edges:b=>wallEdges(b),etog:(b,k)=>wallEdgeToggle(b,k),ering:b=>wallEdgeRing(b),hf:(q,r,t)=>hexFreeFor(q,r,t),bat:(q,r)=>bAt(q,r)};'+t.slice(i)}
     r.fulfill({status:200,body})});
   await ctx.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({status:200,body:fs.readFileSync(path.join(ROOT,'lib',path.basename(new URL(r.request().url()).pathname))),contentType:'application/javascript'}));
   await ctx.route('https://*.supabase.co/**',r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));
@@ -76,5 +76,8 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     {const v=await p.evaluate(()=>__t.S().vil.b.filter(b=>b.t==='wall').filter(b=>!__t.parts(b).length).length);check('Remparts : chaque rempart est visible, même collé à une autre enceinte',v===0,v)}
     check('Remparts : chaque palissade se pose ou s\'enlève à la main',r[1]===r[0]+1||r[1]===r[0]-1,r);
     check('Remparts : le réglage se copie sur toute l\'enceinte (palissades côté château)',r[2]===r[3]&&r[4],r);await ctx.close()}
+  {const {p,ctx}=await game(base({vil:{hex:1,b:[{t:'hall',q:0,r:0,l:3},{t:'wall',q:2,r:0,l:3},{t:'mine',q:2,r:-1,l:2}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0,wk:0}}}));
+    const r=await p.evaluate(()=>{const S=__t.S();const a=__t.hf(2,0,'mine'),w=__t.hf(2,0,'wall'),w2=__t.hf(2,-1,'wall');S.vil.b.push({t:'archer',q:2,r:0,l:1});return [a,w,w2,S.vil.b[__t.bat(2,0)].t]});
+    check('Remparts : on peut construire un bâtiment sur une case avec un rempart (et l\'inverse), jamais deux remparts',r[0]&&!r[1]&&r[2]&&r[3]==='archer',r);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();
