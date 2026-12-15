@@ -6,6 +6,10 @@ Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros,
 
 La partie est enregistrée dans le navigateur de chaque joueur.
 
+## Version 1.8
+- Histoire du jeu : un prologue de 5 pages au premier lancement (le royaume de l'Étoile, le Roi-Liche, Lumi, le but du jeu) et toute l'histoire avec les dix régions dans Réglages > L'histoire du royaume.
+- Chargement rapide : les images 3D sont préparées à l'avance (dossier `pre/`) au lieu d'être fabriquées par le téléphone.
+
 ## Version 1.7
 - Village : 5 nouveaux bâtiments (taverne, marché, église, moulin à eau, stand de tir) et 30 décorations tirées de la bibliothèque (chaque décoration : +0,5 % d'or, 40 maximum).
 - Donjons : 5 salles de squelettes dans un décor de donjon en 3D, un boss au bout, 3 entrées par jour.

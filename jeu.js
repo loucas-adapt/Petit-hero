@@ -1003,7 +1003,7 @@ const TUT=[
   {t:'Ton village est débloqué ! Construis des bâtiments et défends-le contre les vagues de monstres.',el:'#tabs [data-t=vil]',ok:()=>S.tutV,un:'vil'},
   {t:'Tu as un paquet de cartes ! Dans l\'onglet Cartes, chaque carte donne un bonus permanent.',el:'#tabs [data-t=best]',ok:()=>tabNow==='best',un:'best'}
 ];
-const VER='1.7',NEWS=['Village : taverne, marché, église, moulin à eau, stand de tir et 30 décorations (+0,5 % d\'or chacune)','Donjons : 5 salles et un boss, 3 entrées par jour (bouton Donjon du village ou onglet Missions)','Arbre d\'évolution : 2 étages de plus et 12 formes, dont des squelettes','Début de partie plus fluide, défense mieux dosée (le boss frappe le rempart au lieu de tout détruire)','Protection contre la triche renforcée']
+const VER='1.8',NEWS=['L\'histoire du royaume : un prologue pour les nouveaux joueurs, et toute l\'histoire dans Réglages > L\'histoire du royaume','Chargement bien plus rapide : les images 3D sont livrées toutes prêtes','Remparts de haut niveau bien alignés sur leurs cases'];
 function newsCheck(){if(S.tut<99){S.seenVer=VER;return}if(S.seenVer===VER)return;S.seenVer=VER;dirty=true;setTimeout(()=>{if($('modal').classList.contains('on'))return;showModal(`<h2>Quoi de neuf ?</h2><p style="text-align:left">${NEWS.map(n=>'• '+n).join('<br>')}</p><button class="big" data-close>C'est parti !</button>`)},1400)}
 function applyOpt(){document.body.classList.toggle('bigtxt',!!S.opt.big);document.body.classList.toggle('lite',!!S.opt.lite)}
 const tabOpen=t=>t==='hero'||S.tut>=99||TUT.findIndex(x=>x.un===t)<=S.tut;
@@ -1013,6 +1013,7 @@ function tutTick(){
   const b=$('tutb'),r=$('tutr'),hide=()=>{b.classList.remove('on');r.style.display='none'};
   if(S.tut<99&&S.maxZone>=6){S.tut=99;tabsLock();dirty=true}
   if(S.tut>=99)return hide();
+  if($('modal').classList.contains('on'))return hide();
   let st=TUT[S.tut],adv=false;
   while(st&&st.ok()){S.tut++;st=TUT[S.tut];adv=true}
   if(adv){tabsLock();dirty=true;full=true;sfx('claim')}
@@ -1210,10 +1211,33 @@ $('mbox').addEventListener('click',async e=>{const b=e.target.closest('button');
   if(b.dataset.cexp!==undefined){const c=exportCode();try{await navigator.clipboard.writeText(c);toast('Sauvegarde copiée : colle-la dans tes notes','')}catch(er){showModal(`<h2>Ta sauvegarde</h2><textarea class="dcodebox" readonly>${c}</textarea><button class="big" data-close>OK</button>`)}}
   if(b.dataset.cimp!==undefined){if(confirm('Remplacer la partie de ce téléphone par cette sauvegarde ?'))importCode($('icode').value)}
 });
+
+/* ---------- lore: a short prologue for new players, and the full story in the settings ---------- */
+const PROLOG=[
+  {t:'Le royaume de l\'Étoile',x:'Il y a bien longtemps, une Étoile veillait sur le royaume. Sa lumière protégeait dix régions, des prés verts jusqu\'à l\'Éden céleste, et dans chaque village on vivait en paix.',bg:0,img:()=>ICN.star,cls:'pls'},
+  {t:'Le Roi-Liche',x:'Mais au fond de la Citadelle d\'ombre, le Roi-Liche du Néant s\'est réveillé. Il a brisé l\'Étoile en mille éclats. Partout où un éclat est tombé, les squelettes se sont relevés.',bg:8,img:()=>SPR&&SPR.ad_war&&SPR.ad_war.thumb,f:SKTINT[8],cls:'plm'},
+  {t:'Lumi',x:'Dans un petit village, un jeune garçon a ramassé le premier éclat. Il s\'appelle Lumi. Il n\'a pas encore d\'épée, mais l\'éclat brille dans sa main… et il peut grandir.',bg:0,img:()=>HTH.egg},
+  {t:'Ton aventure',x:'Tape sur les squelettes pour les vaincre, gagne de l\'or et recrute des compagnons. Traverse les dix régions et bats leurs boss. Chaque étoile ramassée te permet de faire évoluer Lumi : guerrier, mage ou rôdeur, puis bien plus encore.',bg:2,img:()=>HTH.guerrier,img2:()=>HTH.mage,img3:()=>HTH.rodeur},
+  {t:'Protège ton village',x:'Le Roi-Liche envoie ses armées vers ton village. Construis des tours et des remparts, défends-le, explore les donjons et collectionne les cartes des héros et des monstres rencontrés. Ton but : rallumer l\'Étoile en battant le Roi-Liche.',bg:9,img:()=>HTH.champion}
+];
+function prologue(i=0){
+  const P2=PROLOG[i];if(!P2){S.prolog=1;dirty=true;$('modal').classList.remove('on');return}
+  const im=f=>{const u=f&&f();return u?`<img src="${u}" alt=""${P2.f&&P2.f!=='none'?` style="filter:${P2.f}"`:''}>`:''};
+  showModal(`<div class="plimg ${P2.cls||''}" style="${BGI&&BGI[P2.bg]?`background-image:url(${BGI[P2.bg]})`:''}">${im(P2.img2)}${im(P2.img)}${im(P2.img3)}</div>
+    <h2>${P2.t}</h2><p class="plx">${P2.x}</p><div class="pldots">${PROLOG.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+    <div class="plb">${i<PROLOG.length-1?`<button class="vb2" data-plskip>Passer</button><button class="big" data-pl="${i+1}">Suivant</button>`:`<button class="big" data-pl="${i+1}">Commencer l'aventure</button>`}</div>`);
+}
+const REGL=[['Prairie','Les prés où tout a commencé. Les squelettes y sont encore maladroits.'],['Forêt sombre','Des arbres si serrés que le soleil n\'y entre plus.'],['Désert','Les dunes cachent des os blanchis par le soleil.'],['Glacier','Un froid qui fige même les morts.'],['Crypte','Les tombes du vieux royaume se sont ouvertes.'],['Volcan','Les éclats de l\'Étoile y ont enflammé la roche.'],['Cosmos','Là où l\'Étoile brillait autrefois, il ne reste que le vide.'],['Abysses','Les squelettes noyés remontent des profondeurs.'],['Citadelle d\'ombre','La forteresse du Roi-Liche du Néant.'],['Éden céleste','Le dernier refuge de la lumière, assiégé à son tour.']];
+function lore(){showModal(`<h2>L'histoire du royaume</h2>${PROLOG.map(p=>`<h4 style="margin:10px 0 2px">${p.t}</h4><p class="plx" style="text-align:left">${p.x}</p>`).join('')}
+  <h4 style="margin:12px 0 4px">Les dix régions</h4>${REGL.map(([n,d],i)=>`<p class="note" style="text-align:left;margin:0 0 4px"><b>${i+1}. ${n}</b> · ${d}</p>`).join('')}
+  <h4 style="margin:12px 0 2px">La Renaissance</h4><p class="plx" style="text-align:left">Quand le chemin devient trop dur, Lumi peut confier son éclat à l'Étoile et renaître au début de l'aventure. Il garde ses âmes, qui le rendent plus fort à chaque nouvelle vie.</p>
+  <button class="vb2" data-plagain style="margin:8px 0">Revoir le prologue</button><button class="big" data-close>Fermer</button>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pl],[data-plskip],[data-plagain],[data-lore]');if(!b)return;
+  if(b.dataset.plskip!==undefined){prologue(99)}else if(b.dataset.plagain!==undefined)prologue(0);else if(b.dataset.lore!==undefined)lore();else prologue(+b.dataset.pl);sfx('ui')});
 function settings(){
   const t=(k,n)=>`<div class="opt">${n}<button class="tog ${S.opt[k]?'on':''}" data-opt="${k}">${S.opt[k]?'Oui':'Non'}</button></div>`;
   showModal(`<h2>Réglages</h2>${t('sfx','Effets sonores')}${t('mus','Ambiance sonore')}${t('vib','Vibrations')}${t('lite','Mode économie (graphismes allégés, pour les vieux téléphones)')}${t('big','Grand texte')}
-  <button class="vb2" data-sndreset style="margin:6px 0 2px">Le son ne marche pas ? Relancer le son</button>
+  <button class="vb2" data-lore style="margin:6px 0 2px">L'histoire du royaume</button><button class="vb2" data-sndreset style="margin:6px 0 2px">Le son ne marche pas ? Relancer le son</button>
   ${saveHtml()}
   <h4>Crédits</h4><p class="note" style="margin-bottom:12px">Toutes les images du jeu sont des rendus de modèles 3D libres (sauf l'étoile, modélisée pour le jeu, et les petits pictogrammes de l'interface ; engrenage des réglages : game-icons.net, CC BY 3.0) : village, personnages, monstres, armes, icônes et décors : packs <a href="https://kaylousberg.com">KayKit</a> de Kay Lousberg (Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered, licence CC0) et kit 3D Platformer de <a href="https://kenney.nl">Kenney</a> (pièce, poussière, CC0). Les décors de l'aventure sont rendus à partir de ces modèles, affichés avec three.js. Tous les sons (bruitages et ambiance) : Starter Kits de <a href="https://github.com/KenneyNL">Kenney</a> (licence MIT).</p>
   <p class="note" style="margin:-6px 0 10px"><a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a></p>
@@ -3730,7 +3754,7 @@ function sndIcon(){const on=S.opt.sfx||S.opt.mus;$('snd').classList.toggle('off'
   $('snd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff" stroke="#24122e" stroke-width="2" stroke-linejoin="round"/>${on?'<path d="M16 8q3 4 0 8M18.5 5q5.5 7 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M16 9l5 6M21 9l-5 6" stroke="#ff8a7e" stroke-width="2.8" stroke-linecap="round"/>'}</svg>`}
 $('snd').onclick=()=>{const on=!(S.opt.sfx||S.opt.mus);S.opt.sfx=on;S.opt.mus=on;unlockAudio();if(on)sfx('claim');sndIcon();dirty=true};
 $('tart').innerHTML=heroImg(curForm());prefetchModels();bakeHero();bakeHeroThumbs();
-$('title').addEventListener('click',()=>{unlockAudio();sfx('evolve');$('title').classList.add('off');applyOpt();newsCheck();clockCheck();setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
+$('title').addEventListener('click',()=>{unlockAudio();sfx('evolve');$('title').classList.add('off');applyOpt();newsCheck();clockCheck();if(!S.prolog&&S.tut<99&&S.maxZone<=2)setTimeout(()=>prologue(0),350);setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
 
 /* ---------- start ---------- */
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

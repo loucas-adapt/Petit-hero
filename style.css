@@ -630,3 +630,10 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 #vdgb{position:absolute;right:8px;top:80px;z-index:3;background:#24122ecc;color:#fff;border:2px solid #b06bff;border-radius:99px;padding:3px 10px;font:800 13px 'Baloo 2',sans-serif}
+
+.plimg{height:170px;border-radius:14px;border:3px solid var(--ink);background:#2a1f3d center 70%/cover;display:flex;align-items:flex-end;justify-content:center;gap:2px;margin:-4px 0 10px;overflow:hidden;position:relative}
+.plimg img{height:150px;width:auto;filter:drop-shadow(0 4px 0 #24122e88);animation:bob 2.4s ease-in-out infinite}
+.plimg img:not(:only-child){height:118px}.plimg.pls{align-items:center}.plimg.pls img{height:96px;filter:drop-shadow(0 0 18px #ff8fb1)}
+.plimg.plm{box-shadow:inset 0 0 60px #000c}.plimg.plm img{height:160px}
+.plx{line-height:1.45;margin:0 0 10px}.pldots{display:flex;justify-content:center;gap:6px;margin-bottom:10px}.pldots i{width:8px;height:8px;border-radius:50%;background:#24122e33}.pldots i.on{background:var(--gold);box-shadow:0 0 0 2px var(--ink)}
+.plb{display:flex;gap:8px;align-items:center}.plb .big{flex:1}
