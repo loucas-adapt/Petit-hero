@@ -679,7 +679,7 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
 .army>b{display:block}.army>small{display:block;opacity:.8;font-size:.75rem;margin-bottom:4px}
 .arow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px dashed #c9b7d6}
 .arow small{display:block;font-size:.72rem;opacity:.8}.arow.off{opacity:.55}
-.astep{display:flex;align-items:center;gap:6px}.astep button{width:34px;height:34px;border-radius:10px;border:3px solid #24122e;background:#ffd23f;font-weight:900;font-size:1.1rem}
+.astep{display:flex;align-items:center;gap:6px;flex:none}.astep button{flex:none;padding:0;width:34px;height:34px;border-radius:10px;border:3px solid #24122e;background:#ffd23f;font-weight:900;font-size:1.1rem}
 .astep button:disabled{opacity:.4}.astep b{min-width:22px;text-align:center}
 .wscout{flex:1;color:#fff;text-shadow:0 2px 0 #000;display:flex;flex-direction:column;justify-content:center;padding:0 6px}
 .wscout small{font-size:.72rem}
@@ -742,6 +742,17 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
   #title .tfoot{left:auto;right:10px;bottom:8px;flex-direction:column;align-items:flex-end;gap:5px}
   #title .tfoot .ver{flex-basis:auto;text-align:right}
   #title .tglow{top:50%}
+  #title{background-position:50% 40%!important}
+  #zbar{z-index:6}
+  #mon{max-width:min(210px,40vh)}
+  #hero{max-width:min(200px,40vh)}
+  #minfo{top:62px}
+  #hint{display:none!important}
+  #modal{padding:8px}
+  #modal .box{max-width:min(620px,92vw);max-height:96dvh;padding:12px 16px}
+  #modal h2{font-size:24px}
+  #modal .plimg{height:26vh!important;aspect-ratio:auto!important;background-position:center 45%}
+  #modal .pic svg,#modal .pic img.himg{width:min(170px,30vh);height:min(170px,30vh)}
 }
 /* windows opened from the title screen (legal notice) go above it */
 body:has(#title:not(.off)) #modal{z-index:45}
