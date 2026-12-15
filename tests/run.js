@@ -41,7 +41,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     check('Succès : récompense donnée une seule fois',r[0]===before+5&&r[1]===1,r);await p.evaluate(()=>__t.ach('kills'));
     check('Succès : le palier suivant n\'est pas donné trop tôt',await p.evaluate(()=>__t.S().ach.kills)===1);await ctx.close()}
   {const {p,ctx}=await game(base({vil:{hex:1,b:[{t:'hall',q:0,r:0,l:3},{t:'wall',q:2,r:0,l:3},{t:'wall',q:3,r:0,l:3}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0,wk:0}}}));
-    const r=await p.evaluate(()=>__t.S().vil.b.filter(b=>b.t==='wall').map(b=>__t.parts(b).length));check('Murs collés : pas de palissade entre deux murs',r[0]===2&&r[1]===3,r);await ctx.close()}
+    const r=await p.evaluate(()=>__t.S().vil.b.filter(b=>b.t==='wall').map(b=>__t.parts(b).map(x=>x[1]).join(',')));check('Murs collés : la rangée est reliée, sans palissade entre les deux murs',!r[0].includes('e0')&&!r[1].includes('e3')&&r[0].split(',').length===2&&r[1].split(',').length===2&&r[0]===r[1],r);await ctx.close()}
   {const {p,ctx}=await game(base({}));await p.waitForTimeout(4000);
     const n=await p.evaluate(()=>[...document.querySelectorAll('svg')].filter(s=>!s.classList.contains('ph3')&&!s.classList.contains('i3s')&&!s.dataset.ic&&!s.closest('#tabs,#vbar,#gear,#snd,#hudb,#vwarb,#vraidb')).length);
     check('Aucun dessin 2D à l\'écran (hors pictogrammes de l\'interface)',n===0,n);await ctx.close()}
