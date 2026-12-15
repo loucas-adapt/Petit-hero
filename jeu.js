@@ -531,7 +531,7 @@ function kill(){
     const amt=Math.max(1,Math.round((bossD?2+Math.round(Math.random()):M.rare?2:1)*(bossD||M.rare?essMult():1)));
     S.ess[el]+=amt;S.stats.essG+=amt;toast(`+${amt} essence ${EL[el].n}`,elIcon(el));
   }
-  if(M.boss){S.stats.bosses++;wkBoss();sfx('bosskill');vib(60);if(bossD){seaAdd(5);bossCard(M.sp);if(Math.random()<.35)giveRelic();if(Math.random()<.06+.03*rbT('cartes'))givePack('sur le boss');if(Math.random()<.1)giveGear('sur le boss')}}
+  if(M.boss){S.stats.bosses++;wkBoss();sfx('bosskill');vib(60);if(bossD){seaAdd(5);bossCard(M.sp);if(Math.random()<.35)giveRelic();if(S.zone%10===0||Math.random()<.06+.03*rbT('cartes'))givePack('sur le boss');if(Math.random()<.1)giveGear('sur le boss')}}
   else sfx('coin');
   gainXp(xpOf(z)*(M.rare?5:1));
   if(CH)chKill();
@@ -1068,6 +1068,22 @@ function doRebirth(){
   showModal(`<div class="pic rebpic">${heroImg(curForm())}</div><h2>Renaissance !</h2><p>+${g} âmes ${SOUL}<br>Ton héros est désormais <b>+${S.reb.tot*5} %</b> plus fort et rapporte autant d'or en plus.<br><br>Dépense tes âmes dans l'onglet Évolution.</p><button class="big" data-close>Repartir à l'aventure</button>`);
 }
 $('mbox').addEventListener('click',e=>{if(e.target.closest('[data-rebok]'))doRebirth()});
+/* guide: short tips shown once, at the moment a new feature becomes useful */
+const deckFree=()=>{try{return deckIds().length<deckSlots()&&CARDS.some(c=>cCount(c.id)&&!deckIds().includes(c.id))}catch(e){return false}};
+let hintT=0;
+function hintShow(h,txt,tab,btn){S.hint[h]=1;showModal(`<h2>${txt[0]}</h2><p>${txt[1]}</p>${tab?`<button class="big" data-close data-hintgo="${tab}">${btn}</button>`:''}<button class="big alt" data-close style="margin-top:8px">${tab?'Plus tard':'Super !'}</button>`);sfx('claim');return true}
+function hintTick(){
+  if(S.tut<99||!$('title').classList.contains('off')||$('modal').classList.contains('on')||$('vill').classList.contains('on')||(D&&!D.over)||RS||CH)return;
+  const now=Date.now();if(now-hintT<20000)return;hintT=now;
+  if(!S.hint){S.hint={slots:1,sets:{}};for(const st of SETS())if(st.ids.every(id=>cCount(id)))S.hint.sets[st.k]=1;S.hint.setsOld=Object.keys(S.hint.sets).length}
+  const H=S.hint;
+  if(!H.deck&&ownN()>=1&&!deckIds().length)return hintShow('deck',['Nouveau : ton deck !','Choisis jusqu\'à 5 cartes. Chacune donne un gros bonus dans son mode : les monstres rapportent plus d\'or en aventure, les armes frappent plus fort en défense, les bâtiments renforcent le village…<br><br>Dans l\'onglet Cartes, touche une carte puis « Mettre dans le deck ».'],'best','Voir mes cartes');
+  if(deckSlots()>(H.slots||1)){const n=deckSlots();H.slots=n;return hintShow('slot'+n,[`Emplacement de deck n°${n} !`,`Tu as assez de cartes différentes pour mettre ${n} cartes dans ton deck. Ajoute la meilleure de ta collection.`],'best','Choisir une carte')}
+  if(H.setsOld&&!H.setsMsg){H.setsMsg=1;return hintShow('setsMsg',['Tes familles complètes','Chaque famille de cartes complète donne maintenant son propre bonus permanent : +25 % d\'or pour une région de monstres, défense ×1,5 pour les armes, tours ×1,5 pour le village…'],'best','Voir')}
+  for(const st of SETS())if(!H.sets[st.k]&&st.ids.every(id=>cCount(id))){H.sets[st.k]=1;return hintShow('set_'+st.k,['Famille complète : '+st.n+' !','Bonus permanent : '+SETBN[st.cat]+'.'],null)}
+  if(!H.tour&&S.maxZone>=6&&tabOpen('mis')&&tabOpen('vil'))return hintShow('tour',['Nouveau : le Tour du jour','Chaque jour, fais une action dans chaque mode : bats un boss, gagne une défense, construis au village et ouvre un paquet de cartes. Tu gagnes un paquet épique et 10 étoiles.'],'mis','Voir les missions');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hintgo]');if(b){const t=document.querySelector('#tabs [data-t='+b.dataset.hintgo+']');if(t)setTimeout(()=>t.click(),50)}});
 const TUT=[
   {t:'Tape sur le squelette pour l\'attaquer !',el:'#mon',ok:()=>S.stats.taps>=8},
   {t:'Chaque monstre vaincu donne de l\'or. Achète « Force du coup » pour frapper plus fort.',el:()=>tabNow==='hero'?'[data-buy=tap]':'#tabs [data-t=hero]',ok:()=>S.tap>=1},
@@ -1080,7 +1096,7 @@ const TUT=[
   {t:'Ton village est débloqué ! Construis des bâtiments et défends-le contre les vagues de monstres.',el:'#tabs [data-t=vil]',ok:()=>S.tutV,un:'vil'},
   {t:'Tu as un paquet de cartes ! Dans l\'onglet Cartes, chaque carte donne un bonus permanent.',el:'#tabs [data-t=best]',ok:()=>tabNow==='best',un:'best'}
 ];
-const VER='2.0',NEWS=['Mon deck (onglet Cartes) : choisis jusqu\'à 5 cartes, chacune donne un gros bonus dans son mode (monstres en aventure, armes en défense, bâtiments au village…)','Familles complètes : chaque famille de cartes donne son propre bonus permanent','Tour du jour (Missions) : une action en aventure, en défense, au village et aux cartes donne un paquet épique et 10 étoiles','La défense donne de la poussière d\'étoile, les raids repoussés donnent des étoiles et des paquets','Étoiles plus rares : la défense en donne seulement pour un nouveau record (3 tous les 5 niveaux), les missions 1 ou 2, et finir une construction coûte 1 étoile par tranche de 2 minutes','Le héros tient ses armes, livres, potions et torches bien droits','Le portail des Terres sauvages (dès la zone 30) : Marais brumeux, Forêt des géants et Vallée du Tyran, avec crapauds, araignées, raptors et le Tyran','Noël : calendrier de l\'Avent (onglet Missions), village et défense sous la neige, squelettes qui portent des cadeaux, carte « Lumi des neiges » et décorations de Noël','Familiers : renard, husky, shiba, loup, cerf ou alpaga suivent Lumi (onglet Héros)','Compagnons animés en 3D à côté de Lumi','Boss de clan à battre ensemble chaque semaine','Villages ennemis en rouge pendant les guerres','Nouveaux sons et nouvelle étoile 3D'];
+const VER='2.1',NEWS=['De petites explications apparaissent au bon moment pour le deck, les familles de cartes et le Tour du jour','Le premier boss de chaque dizaine de zones donne toujours un paquet de cartes','Les cadeaux de Noël en défense sont limités à 3 par partie','Mon deck (onglet Cartes) : choisis jusqu\'à 5 cartes, chacune donne un gros bonus dans son mode (monstres en aventure, armes en défense, bâtiments au village…)','Familles complètes : chaque famille de cartes donne son propre bonus permanent','Tour du jour (Missions) : une action en aventure, en défense, au village et aux cartes donne un paquet épique et 10 étoiles','La défense donne de la poussière d\'étoile, les raids repoussés donnent des étoiles et des paquets','Étoiles plus rares : la défense en donne seulement pour un nouveau record (3 tous les 5 niveaux), les missions 1 ou 2, et finir une construction coûte 1 étoile par tranche de 2 minutes','Le héros tient ses armes, livres, potions et torches bien droits','Le portail des Terres sauvages (dès la zone 30) : Marais brumeux, Forêt des géants et Vallée du Tyran, avec crapauds, araignées, raptors et le Tyran','Noël : calendrier de l\'Avent (onglet Missions), village et défense sous la neige, squelettes qui portent des cadeaux, carte « Lumi des neiges » et décorations de Noël','Familiers : renard, husky, shiba, loup, cerf ou alpaga suivent Lumi (onglet Héros)','Compagnons animés en 3D à côté de Lumi','Boss de clan à battre ensemble chaque semaine','Villages ennemis en rouge pendant les guerres','Nouveaux sons et nouvelle étoile 3D'];
 function newsCheck(){if(S.tut<99){S.seenVer=VER;return}if(S.seenVer===VER)return;S.seenVer=VER;dirty=true;setTimeout(()=>{if($('modal').classList.contains('on'))return;showModal(`<h2>Quoi de neuf ?</h2><p style="text-align:left">${NEWS.map(n=>'• '+n).join('<br>')}</p><button class="big" data-close>C'est parti !</button>`)},1400)}
 function applyOpt(){document.body.classList.toggle('bigtxt',!!S.opt.big);document.body.classList.toggle('lite',!!S.opt.lite)}
 const tabOpen=t=>t==='hero'||S.tut>=99||TUT.findIndex(x=>x.un===t)<=S.tut;
@@ -1416,12 +1432,12 @@ function hud(){
   });
   $('mon').classList.toggle('burn',buff('brasier')||buff('renaissance'));
   ensureMissions();
-  ensureDaily();const ready=S.missions.filter(mdone).length+S.dly.q.filter(q=>!q.c&&dqProg(q)>=q.n).length+(dqBonusReady()?1:0)+(S.maxZone>=CHUNLOCK&&S.chd&&S.chd.day===dayKey()?S.chd.list.filter(k=>!S.chd.done[k]).length:S.maxZone>=CHUNLOCK?3:0);
+  ensureDaily();const ready=S.missions.filter(mdone).length+S.dly.q.filter(q=>!q.c&&dqProg(q)>=q.n).length+(dqBonusReady()?1:0)+(S.dly.tb&&!S.dly.tour&&tourDone().every(x=>x)?1:0)+(S.maxZone>=CHUNLOCK&&S.chd&&S.chd.day===dayKey()?S.chd.list.filter(k=>!S.chd.done[k]).length:S.maxZone>=CHUNLOCK?3:0);
   if(!$('dbtn')._i&&chestImg()){$('dbtn')._i=1;$('dbtn').querySelector('.dimg').style.backgroundImage=`url(${chestImg()})`}
   $('dbtn').classList.toggle('on',chestReady()&&(S.tut>=99||S.tut>=4));
   $('misbadge').style.display=ready?'block':'none';$('misbadge').textContent=ready;
   {const R=S.vil&&S.vil.raid,w=R&&R.warn&&!RS;const vb=document.querySelector('#tabs [data-t=vil]');if(vb)vb.classList.toggle('alert',!!w)}
-  {const np=(S.packs||0)+(S.epacks||0)+(S.colObj?COBJ.filter(o=>!S.colObj[o.k]&&o.ok()).length:0);$('pkbadge').style.display=np?'block':'none';$('pkbadge').textContent=np}
+  {const np=(S.packs||0)+(S.epacks||0)+(S.colObj?COBJ.filter(o=>!S.colObj[o.k]&&o.ok()).length:0)+(deckFree()?1:0);$('pkbadge').style.display=np?'block':'none';$('pkbadge').textContent=np}
   $('evobadge').style.display=kids(curForm()).some(reqOk)||rebGood()?'block':'none';
   $('dmgsum').textContent='Dégâts par coup : '+fmt(tapDmg());
   $('dpssum').textContent='Ils attaquent tout seuls : '+fmt(dps())+' / s';
@@ -1477,7 +1493,7 @@ function loop(now){
       if(M&&M.boss&&!M.dead){if(!buff('freeze'))M.t-=raw;$('btf').style.width=Math.max(0,M.t/bossTime()*100)+'%';if(M.t<=0)bossFail()}
       if(M&&!M.dead&&!weak&&t>nextWeak)showWeak();
     }
-    if(t-vT>2000){vT=t;vTick();try{raidCheck()}catch(e){console.error(e)}
+    if(t-vT>2000){vT=t;vTick();try{hintTick()}catch(e){console.error(e)}try{raidCheck()}catch(e){console.error(e)}
       if(S.acct&&$('title').classList.contains('off')){onlUpload();cloudBackup();if(Date.now()-ONL.t>60000)onlRefresh(true).then(()=>{if(!$('modal').classList.contains('on')&&!RS)onlNews()})}if($('vill').classList.contains('on')){vRender();raidBtn()}}
     if(weak&&t>weak.until){hideWeak();nextWeak=t+(CH&&CH.c.weakOnly?rnd(300,700):rnd(2500,5500))}
     if(CH&&!CH.c.boss){CH.t-=raw;if(CH.t<=0)chEnd(false)}
@@ -3256,7 +3272,7 @@ function lose(n){const a=Math.min(D.shield,n);D.shield-=a;n-=a;if(a)dTxt('Boucli
 function spawnEnemy(sp,u,y,type,hpm=1){
   const T=ETYPE[type],hp=D.eh*T.hp*hpm;
   const e={sp,u:Math.max(-.92,Math.min(.92,u)),y,type,hp,max:hp,pw:T.pw,r:T.r,v:(66+D.L*2)*T.v*rnd(.92,1.08),col:SPEC[sp].col,sh:T.sh?D.eh*T.sh:0,ph:Math.random()*6};
-  e.u0=e.u;e.shMax=e.sh;if(type==='mole')e.burrow=true;if(D.xm&&type!=='boss'&&Math.random()<.08)e.gift=true;D.en.push(e);return e;
+  e.u0=e.u;e.shMax=e.sh;if(type==='mole')e.burrow=true;if(D.xm&&type!=='boss'&&(D.giftN||0)<3&&Math.random()<.08){e.gift=true;D.giftN=(D.giftN||0)+1}D.en.push(e);return e;
 }
 function pickType(){
   const L=D.L,m=(D.mod&&D.mod.w)||{};
@@ -3329,7 +3345,7 @@ function explode(x,y,R,d){
 }
 const PKB={gift:['Cadeau de Noël !','locked-chest','#ff4d6d'],double:['Double tir !','ninja-star','#ffc93c'],gel:['Gel !','ice-bolt','#7cc8ff'],bombe:['Bombe !','burning-meteor','#ff7a3c'],repar:['Réparation !','stone-tower','#9be26b']};
 function pkApply(k,x){const [n,,col]=PKB[k.k];dTxt(n,x,k.y-40,col,22);dPuff(x,k.y-26,col,14,1.3);sfx('claim');vib(15);
-  if(k.k==='gift'){const x=xmGet();x.gifts++;const r=Math.random();if(r<.35)S.stars+=3;else if(r<.6){const el=D.b.el;S.ess[el]+=3;S.stats.essG+=3}else if(r<.75)S.packs=(S.packs||0)+1;else{const g=goldOf(Math.max(1,S.maxZone))*goldMult()*30;S.gold+=g;S.stats.earned+=g}sfx('xmas');return}
+  if(k.k==='gift'){const x=xmGet();x.gifts++;const r=Math.random();if(r<.3)S.stars+=2;else if(r<.6){const el=D.b.el;S.ess[el]+=3;S.stats.essG+=3}else if(r<.7)S.packs=(S.packs||0)+1;else{const g=goldOf(Math.max(1,S.maxZone))*goldMult()*30;S.gold+=g;S.stats.earned+=g}sfx('xmas');return}
   if(k.k==='double')D.dbl=D.t+8;else if(k.k==='gel'){D.gel=D.t+4;sfx('skill')}
   else if(k.k==='repar')D.wall=Math.min(D.wallMax,D.wall+D.wallMax*.25);
   else{const tot=dpsTotal();D.en.filter(e=>!e.dead&&!e.burrow&&e.y>0).slice(0,12).forEach((e,i)=>setTimeout(()=>{if(D&&!D.over&&!e.dead)explode(sx(e.u,e.y),e.y-e.r,60,tot*1.2)},i*70))}}
@@ -3723,7 +3739,7 @@ function endDef(win){
   const g=Math.ceil(base*(12+L*2)*(D.inf?Math.max(.25,(D.seg-1)*.8):win?1:.25)*(D.we?2:1)*(1+Math.min(D.bestC||0,100)/200)*(D.v===2?1.25:1));
   S.gold+=g;S.stats.earned+=g;
   let stars=0,ess=0;const el=D.b.el,dust=win?10+2*L:5+L;S.dust=(S.dust||0)+dust;
-  if(win){stars=L>S.def.cleared?(L%5===0?3:1):0;ess=2+Math.floor(L/5);S.stars+=stars;S.ess[el]+=ess;S.stats.essG+=ess;S.def.cleared=Math.max(S.def.cleared,L);seaAdd(20);S.def.lvl++;if(Math.random()<.25)S.packs=(S.packs||0)+1;S.def.wins++;S.stats.defwins++;if(D.we){stars+=stars?1:0;ess*=2;S.stars+=stars?1:0;S.ess[el]+=ess/2;S.packs++}}
+  if(win){stars=L>S.def.cleared?(L%5===0?3:1):0;ess=2+Math.floor(L/5);S.stars+=stars;S.ess[el]+=ess;S.stats.essG+=ess;S.def.cleared=Math.max(S.def.cleared,L);seaAdd(20);S.def.lvl++;if(Math.random()<.18)S.packs=(S.packs||0)+1;S.def.wins++;S.stats.defwins++;if(D.we){stars+=stars?1:0;ess*=2;S.stars+=stars?1:0;S.ess[el]+=ess/2;S.packs++}}
   sfx(win?'evolve':'fail');
   $('perks').classList.remove('on');
   const loot=D.loot.map(l=>`<div class="lootr">${weaponImg(l.w)}<span style="color:${RAR[l.w.r].c}">${l.msg}</span></div>`).join('');

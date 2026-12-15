@@ -61,5 +61,11 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
   {const {p,ctx}=await game(base({}));
     const r=await p.evaluate(()=>{const a=__t.tour();__t.S().stats.bosses++;const b=__t.tour();return [a,b]});
     check('Tour du jour : rien n\'est coché au départ, battre un boss coche l\'aventure',r[0].every(x=>!x)&&r[1][0]&&!r[1][1],r);await ctx.close()}
+  {const {p,ctx}=await game(base({cards:{m_x:0}}));
+    await p.evaluate(()=>{const S=__t.S();S.cards[__t.ids()[0]]=1;S.deck=[];delete S.hint;document.querySelectorAll('[data-close]').forEach(b=>b.click())});
+    await p.waitForTimeout(4500);const r=await p.evaluate(()=>{const m=document.getElementById('modal');return m.classList.contains('on')?m.querySelector('h2').textContent:''});
+    check('Guide : le deck est présenté quand le joueur a une carte',/deck/i.test(r),r);
+    await p.evaluate(()=>document.querySelector('[data-hintgo]').click());await p.waitForTimeout(800);
+    check('Guide : le bouton mène à l\'onglet Cartes',await p.evaluate(()=>document.querySelector('#tabs [data-t=best]').classList.contains('on')));await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();

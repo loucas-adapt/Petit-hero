@@ -6,6 +6,15 @@ Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros,
 
 La partie est enregistrée dans le navigateur de chaque joueur.
 
+## Version 2.1 (et 2.0)
+- Mon deck (onglet Cartes) : jusqu'à 5 cartes choisies, chacune multiplie un effet dans son mode (monstres : or en aventure, héros : coups, alliés : alliés et héros en raid, armes : défense, reliques : boss, bâtiments : tours et mines, capacités : recharge, mythiques : tout le deck). Emplacements débloqués à 8, 20, 40 et 70 cartes différentes.
+- Familles complètes : chaque famille donne son propre bonus permanent.
+- Tour du jour (Missions) : une action en aventure, en défense, au village et aux cartes donne un paquet épique et 10 étoiles.
+- La défense donne de la poussière d'étoile ; les raids repoussés donnent des étoiles et des paquets ; le premier boss de chaque dizaine de zones donne toujours un paquet.
+- Étoiles plus rares (défense : seulement les records ; missions : 1 ou 2), finir une construction coûte 1 étoile par tranche de 2 minutes, cadeaux de Noël limités à 3 par défense.
+- Guide : de courtes explications apparaissent au bon moment (deck, nouvel emplacement, famille complète, Tour du jour), et une pastille signale un emplacement de deck libre.
+- Le héros tient ses armes, livres, potions et torches droits ; le carquois pend à la ceinture.
+
 ## Version 1.9
 - Noël (1er décembre – 6 janvier) : calendrier de l'Avent de 24 cases, village enneigé, défense sous la neige avec des squelettes porteurs de cadeaux, carte mythique « Lumi des neiges » (seulement par le calendrier), 9 décorations de Noël.
 - Familiers (onglet Héros) : 6 animaux animés qui suivent Lumi et donnent un bonus.
@@ -57,6 +66,7 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 - `index.html` : la page ; `style.css` : le style ; `jeu.js` : tout le code du jeu.
 - `supabase/v1.5.sql` : mise à jour du serveur pour le classement, les cadeaux, les clans et le journal anti-triche.
 - `tests/` : tests automatiques (voir `tests/LISEZ-MOI.md`).
+- `outils/robot.js` : robot de test qui joue au vrai jeu en accéléré (2 heures de jeu en 1 à 5 minutes) avec 5 styles : clicker pur, clicker + deck, village, défense, un peu de tout. Il note toutes les 10 minutes la zone, le niveau, les étoiles, le village, les cartes et la défense, et d'où viennent les étoiles. Lancer : `NODE_PATH=$(npm root -g) node outils/robot.js 120` (résultats dans `outils/robot-resultats.json`).
 - `outils/inventaire.py` : génère `ASSETS.md`, l'inventaire des modèles 3D et des sons.
 - `pre/` : images 3D préparées à l'avance (icônes, héros, monstres, décors), pour un premier lancement rapide. À refaire avec `node outils/precalcul.js` après un changement de modèle ou d'icône.
 - `kk/` : modèles 3D (convertis en JSON), textures, bruitages et leurs licences.
