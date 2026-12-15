@@ -674,3 +674,14 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
 .wlhex .wlk.on{background:#7ccf5a;color:#123}
 .wlhex .wlk.none{border:2px dashed #b9a6c9;background:transparent}
 .wring{margin-top:8px;padding-top:8px;border-top:2px dashed #b9a6c9;display:flex;flex-direction:column;gap:6px;align-items:center}
+/* attack army and scouting */
+.army{margin:6px 0 10px;padding:8px;border-radius:12px;background:#ffffff70}
+.army>b{display:block}.army>small{display:block;opacity:.8;font-size:.75rem;margin-bottom:4px}
+.arow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px dashed #c9b7d6}
+.arow small{display:block;font-size:.72rem;opacity:.8}.arow.off{opacity:.55}
+.astep{display:flex;align-items:center;gap:6px}.astep button{width:34px;height:34px;border-radius:10px;border:3px solid #24122e;background:#ffd23f;font-weight:900;font-size:1.1rem}
+.astep button:disabled{opacity:.4}.astep b{min-width:22px;text-align:center}
+.wscout{flex:1;color:#fff;text-shadow:0 2px 0 #000;display:flex;flex-direction:column;justify-content:center;padding:0 6px}
+.wscout small{font-size:.72rem}
+#warui [data-wm=go]{width:auto;min-width:130px;padding:0 12px}
+#warui [data-wm=go] b{font-size:1rem;line-height:1.1}

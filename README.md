@@ -6,6 +6,10 @@ Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros,
 
 La partie est enregistrée dans le navigateur de chaque joueur.
 
+## Version 2.5
+- Village plus grand : un agrandissement par niveau de château, jusqu'à 8 (rayon 12) ; 25 remparts par niveau de château ; jusqu'à 8 archers, 4 mages, 3 catapultes et 8 pièges, utilisés aussi en défense.
+- Attaques contre les joueurs : armée composée à la main (places de la caserne et des maisons ; chevalier, voleuse → mines et marché, barbare → remparts, mage → tours), phase d'éclaireur avec la portée des tours avant de lancer, sorts posés sur une zone (gel des tours, rage, soin, saut par-dessus les remparts, séisme contre les remparts, dégâts). Les cartes Alliés du deck renforcent les troupes.
+
 ## Version 2.4
 - Une rangée de remparts forme une seule palissade continue, même dans les virages ; chaque rempart garde sa ligne dans un rempart épais ; un rempart posé à l'unité doit toucher un autre rempart ; améliorer ou retirer toute une enceinte depuis la fiche d'un rempart ; bouton pour séparer une rangée.
 - Un bâtiment peut être construit sur une case qui a un rempart (et un rempart sur la case d'un bâtiment) : la palissade suit les bords, le bâtiment est au milieu. En raid, les ennemis cassent d'abord le rempart de la case.
