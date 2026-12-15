@@ -7,7 +7,7 @@ Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros,
 La partie est enregistrée dans le navigateur de chaque joueur.
 
 ## Version 2.6
-- Troupe volante pour les attaques : la Guêpe dressée (il faut un stand de tir, 3 places) vole par-dessus les remparts et vise les tours.
+- Troupe volante pour les attaques : le Dragon (Animated Monsters de Quaternius, CC0 ; il faut un stand de tir, 3 places) vole par-dessus les remparts et vise les tours.
 - Pendant une attaque contre un joueur, le héros du village défenseur ne réapparaît plus une fois vaincu.
 
 ## Version 2.5

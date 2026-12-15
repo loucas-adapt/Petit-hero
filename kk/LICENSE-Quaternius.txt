@@ -1,4 +1,4 @@
 Modèles 3D de Quaternius (https://quaternius.com) : Ultimate Animated Animals, Easy Enemy Pack,
-Animated Dinosaurs, Ultimate Nature Pack (neige), Platformer Pack, Holiday Pack 2016.
+Animated Dinosaurs, Ultimate Nature Pack (neige), Platformer Pack, Holiday Pack 2016, Animated Monsters (dragon).
 Licence : CC0 1.0 Universal (domaine public). https://creativecommons.org/publicdomain/zero/1.0/
 Fichiers du jeu : kk/q_*.json (convertis depuis les fichiers GLB/FBX d'origine).
