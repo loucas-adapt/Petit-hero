@@ -705,3 +705,43 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
 .skrow{display:flex;gap:8px}
 .skrow button{flex:1;min-height:40px;border:3px solid #24122e;border-radius:12px;background:#efe3c8;font-weight:900;font-size:.95rem;color:#24122e}
 .skrow button.on{background:linear-gradient(#ffe27a,#ffc93c)}
+/* ---------- title screen ---------- */
+#title{background:linear-gradient(180deg,#5fb8f5 0%,#9fdcff 42%,#ffe7b0 100%)}
+#title::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 60% at 50% 115%,#24122e55,transparent 60%),radial-gradient(90% 45% at 50% -5%,#ffffff70,transparent 70%);pointer-events:none;z-index:0}
+#title .tglow{position:absolute;left:50%;top:44%;width:min(110vw,560px);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff6c8cc 0%,#ffe27a55 30%,transparent 62%);animation:tglow 4s ease-in-out infinite;pointer-events:none}
+@keyframes tglow{50%{transform:translate(-50%,-50%) scale(1.06);opacity:.85}}
+#title .logo{display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 6px 0 #24122e55)}
+#title .logo .lstar{width:.62em;height:.62em;margin-bottom:-.12em;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 3px 0 var(--ink))}
+#title #tart{filter:drop-shadow(0 14px 10px #24122e44)}
+#title .sub{background:#24122e99;padding:4px 14px;border-radius:999px;font-size:15px}
+#title #play{width:min(78vw,320px);font-size:26px;animation:tpulse 1.8s ease-in-out infinite}
+@keyframes tpulse{50%{box-shadow:0 5px 0 var(--ink),0 0 0 7px #ffe27a99,0 0 24px #ffe27a}}
+#title .tfoot{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;z-index:2}
+#title .tlink{background:#24122ecc;color:#fff;border:2px solid #fff6;border-radius:999px;padding:6px 12px;font-weight:800;font-size:12px;font-family:inherit}
+#title .tfoot .ver{flex-basis:100%;text-align:center;margin:0}
+/* ---------- phone held sideways: game on the left, menu on the right; village sheet beside the map ---------- */
+@media (orientation:landscape) and (max-height:559px) and (min-width:600px){
+  body{display:block}
+  #app{max-width:none;width:100vw;height:100dvh;border-radius:0;border:0;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,42%);grid-template-rows:auto minmax(0,1fr) auto}
+  #top{grid-column:1/3}
+  #scene{grid-column:1;grid-row:2/4;flex:none;min-height:0;border-bottom:0;border-right:4px solid var(--ink)}
+  #panel{grid-column:2;grid-row:2;min-height:0}
+  #tabs{grid-column:2;grid-row:3}
+  #app.full #scene{grid-column:1/3;grid-row:2;border-right:0}
+  #app.full #tabs{grid-column:1/3}
+  #vill.on{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto}
+  #vtop,#vbar{grid-column:1/3}
+  #vmapw{grid-column:1;grid-row:2;min-height:0}
+  #vsheet{grid-column:2;grid-row:2;max-height:none;width:min(46vw,420px);border-top:0;border-left:4px solid var(--ink)}
+  #title{gap:2px;justify-content:center}
+  #title .logo{font-size:clamp(28px,9vh,44px)}
+  #title #tart{width:min(28vh,120px);margin-top:0}
+  #title .sub{font-size:12px;margin-top:2px}
+  #title #play{width:min(40vw,260px);font-size:20px;padding:6px 0}
+  #title>small:not(#tload){display:none}
+  #title .tfoot{left:auto;right:10px;bottom:8px;flex-direction:column;align-items:flex-end;gap:5px}
+  #title .tfoot .ver{flex-basis:auto;text-align:right}
+  #title .tglow{top:50%}
+}
+/* windows opened from the title screen (legal notice) go above it */
+body:has(#title:not(.off)) #modal{z-index:45}
