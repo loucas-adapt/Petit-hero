@@ -673,3 +673,4 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
 .wlhex .wlk{border:3px solid #24122e;background:#ccc;color:#333}
 .wlhex .wlk.on{background:#7ccf5a;color:#123}
 .wlhex .wlk.none{border:2px dashed #b9a6c9;background:transparent}
+.wring{margin-top:8px;padding-top:8px;border-top:2px dashed #b9a6c9;display:flex;flex-direction:column;gap:6px;align-items:center}

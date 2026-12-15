@@ -73,6 +73,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
       __t.etog(a,0);const e1=__t.edges(a).length;const ring=ws.filter(b=>Math.max(Math.abs(b.q),Math.abs(b.r),Math.abs(b.q+b.r))===2);
       a.ed=0;[3,4].forEach(k=>__t.etog(a,k));const n=__t.ering(a);const inner=ring.every(b=>__t.edges(b).every(k=>{const o=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]][k],q=b.q+o[0],rr=b.r+o[1];return Math.max(Math.abs(q),Math.abs(rr),Math.abs(q+rr))<2}));
       return [e0,e1,n,ring.length,inner]});
+    {const v=await p.evaluate(()=>__t.S().vil.b.filter(b=>b.t==='wall').filter(b=>!__t.parts(b).length).length);check('Remparts : chaque rempart est visible, même collé à une autre enceinte',v===0,v)}
     check('Remparts : chaque palissade se pose ou s\'enlève à la main',r[1]===r[0]+1||r[1]===r[0]-1,r);
     check('Remparts : le réglage se copie sur toute l\'enceinte (palissades côté château)',r[2]===r[3]&&r[4],r);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);

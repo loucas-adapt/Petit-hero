@@ -1096,7 +1096,7 @@ const TUT=[
   {t:'Ton village est débloqué ! Construis des bâtiments et défends-le contre les vagues de monstres.',el:'#tabs [data-t=vil]',ok:()=>S.tutV,un:'vil'},
   {t:'Tu as un paquet de cartes ! Dans l\'onglet Cartes, chaque carte donne un bonus permanent.',el:'#tabs [data-t=best]',ok:()=>tabNow==='best',un:'best'}
 ];
-const VER='2.4',NEWS=['Remparts : retour aux palissades sur les bords des cases. Touche un rempart pour poser ou enlever chacune de ses palissades, puis copie le réglage sur toute l\'enceinte. Plus de petits poteaux au milieu du village','De petites explications apparaissent au bon moment pour le deck, les familles de cartes et le Tour du jour','Le premier boss de chaque dizaine de zones donne toujours un paquet de cartes','Les cadeaux de Noël en défense sont limités à 3 par partie','Mon deck (onglet Cartes) : choisis jusqu\'à 5 cartes, chacune donne un gros bonus dans son mode (monstres en aventure, armes en défense, bâtiments au village…)','Familles complètes : chaque famille de cartes donne son propre bonus permanent','Tour du jour (Missions) : une action en aventure, en défense, au village et aux cartes donne un paquet épique et 10 étoiles','La défense donne de la poussière d\'étoile, les raids repoussés donnent des étoiles et des paquets','Étoiles plus rares : la défense en donne seulement pour un nouveau record (3 tous les 5 niveaux), les missions 1 ou 2, et finir une construction coûte 1 étoile par tranche de 2 minutes','Le héros tient ses armes, livres, potions et torches bien droits','Le portail des Terres sauvages (dès la zone 30) : Marais brumeux, Forêt des géants et Vallée du Tyran, avec crapauds, araignées, raptors et le Tyran','Noël : calendrier de l\'Avent (onglet Missions), village et défense sous la neige, squelettes qui portent des cadeaux, carte « Lumi des neiges » et décorations de Noël','Familiers : renard, husky, shiba, loup, cerf ou alpaga suivent Lumi (onglet Héros)','Compagnons animés en 3D à côté de Lumi','Boss de clan à battre ensemble chaque semaine','Villages ennemis en rouge pendant les guerres','Nouveaux sons et nouvelle étoile 3D'];
+const VER='2.4',NEWS=['Remparts : retour aux palissades sur les bords des cases. Touche un rempart pour poser ou enlever chacune de ses palissades, puis copie le réglage sur toute l\'enceinte. Chaque rempart reste visible : dans un rempart épais, chaque rang garde sa propre ligne de palissades. Un rempart posé seul doit toucher un autre rempart. Améliore ou retire toute une enceinte d\'un coup','De petites explications apparaissent au bon moment pour le deck, les familles de cartes et le Tour du jour','Le premier boss de chaque dizaine de zones donne toujours un paquet de cartes','Les cadeaux de Noël en défense sont limités à 3 par partie','Mon deck (onglet Cartes) : choisis jusqu\'à 5 cartes, chacune donne un gros bonus dans son mode (monstres en aventure, armes en défense, bâtiments au village…)','Familles complètes : chaque famille de cartes donne son propre bonus permanent','Tour du jour (Missions) : une action en aventure, en défense, au village et aux cartes donne un paquet épique et 10 étoiles','La défense donne de la poussière d\'étoile, les raids repoussés donnent des étoiles et des paquets','Étoiles plus rares : la défense en donne seulement pour un nouveau record (3 tous les 5 niveaux), les missions 1 ou 2, et finir une construction coûte 1 étoile par tranche de 2 minutes','Le héros tient ses armes, livres, potions et torches bien droits','Le portail des Terres sauvages (dès la zone 30) : Marais brumeux, Forêt des géants et Vallée du Tyran, avec crapauds, araignées, raptors et le Tyran','Noël : calendrier de l\'Avent (onglet Missions), village et défense sous la neige, squelettes qui portent des cadeaux, carte « Lumi des neiges » et décorations de Noël','Familiers : renard, husky, shiba, loup, cerf ou alpaga suivent Lumi (onglet Héros)','Compagnons animés en 3D à côté de Lumi','Boss de clan à battre ensemble chaque semaine','Villages ennemis en rouge pendant les guerres','Nouveaux sons et nouvelle étoile 3D'];
 function newsCheck(){if(S.tut<99){S.seenVer=VER;return}if(S.seenVer===VER)return;S.seenVer=VER;dirty=true;setTimeout(()=>{if($('modal').classList.contains('on'))return;showModal(`<h2>Quoi de neuf ?</h2><p style="text-align:left">${NEWS.map(n=>'• '+n).join('<br>')}</p><button class="big" data-close>C'est parti !</button>`)},1400)}
 function applyOpt(){document.body.classList.toggle('bigtxt',!!S.opt.big);document.body.classList.toggle('lite',!!S.opt.lite)}
 const tabOpen=t=>t==='hero'||S.tut>=99||TUT.findIndex(x=>x.un===t)<=S.tut;
@@ -1802,13 +1802,18 @@ const REDB=new Set(['castle','barracks','home_A','home_B','blacksmith','mine','w
    By hand: b.ed holds the 6 edges chosen in the wall's sheet (one bit per edge, edge k faces neighbour NB6[k]). */
 const wallAt=(q,r)=>S.vil.b.find(x=>x.t==='wall'&&x.q===q&&x.r===r);
 function wallEdges(b){if(b.ed!==undefined)return [0,1,2,3,4,5].filter(k=>b.ed>>k&1);
-  const d=hdist(b.q,b.r);let e=NB6.map((o,k)=>hdist(b.q+o[0],b.r+o[1])>d?k:-1).filter(k=>k>=0);if(!e.length)e=[0];
-  return e.filter(k=>!wallAt(b.q+NB6[k][0],b.r+NB6[k][1]))}
+  /* like the joints of Clash of Clans walls, every wall shows and joins its neighbours on the same ring:
+     fences on the edges facing away from the castle that are free; when another wall stands right outside (a thick wall),
+     on all its outer edges, so each ring of a thick wall keeps its own line */
+  const out=[0,1,2,3,4,5].filter(k=>edSide(b,k)==='out');if(!out.length)return [0];
+  const free=out.filter(k=>!wallAt(b.q+NB6[k][0],b.r+NB6[k][1]));return free.length?free:out}
 const edMask=ks=>ks.reduce((m,k)=>m|1<<k,0);
 /* side of an edge seen from the castle: 'out' (away), 'in' (towards) or 'side' (along the ring) */
 const edSide=(b,k)=>{const d=hdist(b.q,b.r),d2=hdist(b.q+NB6[k][0],b.r+NB6[k][1]);return d2>d?'out':d2<d?'in':'side'};
 function wallEdgeToggle(b,k){b.ed=edMask(wallEdges(b))^(1<<k)}
 /* copies this wall's choice (outer / inner / side edges) to every wall of the same enclosure: walls at the same distance that touch each other */
+/* the enclosure of a wall: the walls at the same distance from the castle that touch each other (like a row in Clash of Clans) */
+function wallRingOf(b){const d=hdist(b.q,b.r),seen=new Set([b]),q=[b];while(q.length){const x=q.pop();for(const o of NB6){const y=wallAt(x.q+o[0],x.r+o[1]);if(y&&!seen.has(y)&&hdist(y.q,y.r)===d){seen.add(y);q.push(y)}}}return [...seen]}
 function wallEdgeRing(b){const d=hdist(b.q,b.r),want={out:0,in:0,side:0},have={out:0,in:0,side:0},on=wallEdges(b);
   for(let k=0;k<6;k++){const sd=edSide(b,k);have[sd]++;if(on.includes(k))want[sd]++}
   const pick=sd=>have[sd]&&want[sd]*2>=have[sd];
@@ -1823,7 +1828,7 @@ function bParts0(b){
   switch(b.t){
     case 'hall':return [['building_castle_blue']].concat(l>=3?[['flag_blue',0,.75,.62,.8]]:[]).concat(l>=5?[['flag_blue',0,-.75,-.6,.8]]:[]).concat(l>=7?[['barrel',0,.7,-.5,1]]:[]);
     case 'wall':{/* a wall puts fences on the edges of its own tile (see wallEdges): by default the edges facing away from the castle */
-      const n=l>=3?'fence_stone_straight':'fence_wood_straight',e=wallEdges(b);/* no fence left (all its edges touch other walls): nothing is drawn, no post */return e.map(k=>[n,'e'+k,undefined,undefined,l>=5?1.35:undefined])}
+      const n=l>=3?'fence_stone_straight':'fence_wood_straight',e=wallEdges(b);return e.map(k=>[n,'e'+k,undefined,undefined,l>=5?1.35:undefined])}
     case 'archer':return [[l>=4?'building_tower_B_blue':'building_tower_A_blue']].concat(l>=2?[['bucket_arrows',0,.62,.35,1]]:[]);
     case 'mage':return [['building_church_blue']];
     case 'cata':return [['building_tower_catapult_blue']];
@@ -2457,7 +2462,7 @@ function vTapHex(idx,q,r){
   if(vMode&&vMode.k==='wall'){
     if(hdist(q,r)>VR){sfx('miss');return}
     const tl=vMode.tool;
-    if(tl==='one')placeWalls([[q,r]],true);
+    if(tl==='one'){if(bCount('wall')&&!NB6.some(o=>wallAt(q+o[0],r+o[1]))){sfx('miss');vToast('Un rempart doit toucher un autre rempart. Pour commencer une nouvelle enceinte, utilise « Ligne ».');return}placeWalls([[q,r]],true)}
     else if(tl==='erase'){const i=S.vil.b.findIndex(b=>b.t==='wall'&&b.q===q&&b.r===r);if(i<0){sfx('miss');vToast('Touche un rempart pour le retirer');return}
       const x=S.vil.b[i];const g=refundOf(x);S.gold+=g;S.vil.b.splice(i,1);sfx('miss');vib(8);vToast('Rempart retiré : +'+fmt(g)+' or')}
     else{
@@ -3042,7 +3047,8 @@ let vShopTab='b';
 function wallLinkHtml(b){const E=wallEdges(b);
   const bt=NB6.map(([q,r],k)=>{const [x,z]=hx(q,r),on=E.includes(k);return `<button class="wlk ${on?'on':''}" data-wed="${k}" style="left:${50+x*19}%;top:${50+z*19}%">${on?'Palissade':'Vide'}</button>`}).join('');
   return `<div class="wlinks"><b>Palissades de ce rempart</b><small>Touche un bord pour poser ou enlever sa palissade.</small><div class="wlhex"><span class="wlc">Ici</span>${bt}</div>
-    <button class="vb2" data-wedring>Pareil pour toute l'enceinte</button>${b.ed!==undefined?'<button class="vb2" data-wedauto>Revenir en automatique</button>':'<small>Réglage automatique</small>'}</div>`}
+    <button class="vb2" data-wedring>Pareil pour toute l'enceinte</button>${(()=>{const R=wallRingOf(b),up=R.filter(x=>x.l<bCap('wall')),c=up.reduce((a,x)=>a+bCost('wall',x.l+1),0);
+      return `<div class="wring"><b>Toute l'enceinte : ${R.length} rempart${R.length>1?'s':''}</b>${up.length?`<button class="buy" data-wringup data-c="${c}"><small>Améliorer les ${up.length}</small><span>${COIN}${fmt(c)}</span></button>`:''}<button class="vb2" data-wringdel>Retirer l'enceinte (+${fmt(R.reduce((a,x)=>a+refundOf(x),0))} or)</button></div>`})()}${b.ed!==undefined?'<button class="vb2" data-wedauto>Revenir en automatique</button>':'<small>Réglage automatique</small>'}</div>`}
 function vSheetRender(){
   let h='';
   if(vSheet==='info'&&S.vil.b[vSel]){
@@ -3147,6 +3153,8 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.vstab){vShopTab=b.dataset.vstab;sfx('ui');vSheetRender();return}
   else if(b.dataset.wed!==undefined){const x=S.vil.b[vSel];if(x&&x.t==='wall'){wallEdgeToggle(x,+b.dataset.wed);sfx('build');vib(8)}}
   else if(b.dataset.wedring!==undefined){const x=S.vil.b[vSel];if(x&&x.t==='wall'){const n=wallEdgeRing(x);vToast(n>1?`Réglage copié sur ${n} remparts de l'enceinte`:'Ce rempart est seul dans son enceinte');sfx('build')}}
+  else if(b.dataset.wringup!==undefined){const x=S.vil.b[vSel];if(x&&x.t==='wall'){let n=0;for(const y of wallRingOf(x).sort((a,c)=>a.l-c.l)){if(y.l>=bCap('wall'))continue;const c=bCost('wall',y.l+1);if(S.gold<c)break;S.gold-=c;y.sp=(y.sp||0)+c;y.l++;n++}if(n){sfx('build');vib(20);vToast(`${n} rempart${n>1?'s':''} amélioré${n>1?'s':''}`)}else{sfx('miss');vToast('Pas assez d\'or')}}}
+  else if(b.dataset.wringdel!==undefined){const x=S.vil.b[vSel];if(x&&x.t==='wall'){const R=new Set(wallRingOf(x));let g=0;for(const y of R)g+=refundOf(y);S.gold+=g;S.vil.b=S.vil.b.filter(y=>!R.has(y));vSel=-1;vSheet='';sfx('miss');vib(15);vToast(`${R.size} rempart${R.size>1?'s':''} retiré${R.size>1?'s':''} : +${fmt(g)} or`)}}
   else if(b.dataset.wedauto!==undefined){const x=S.vil.b[vSel];if(x){delete x.ed;sfx('ui')}}
   else if(b.dataset.vrot!==undefined){const x=S.vil.b[vSel];x.rot=((x.rot||0)+1)%6;sfx('rotate');vib(8)}
   else if(b.dataset.vmove!==undefined){vMode={k:'move',idx:vSel};vSheet=''}
