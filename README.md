@@ -6,6 +6,11 @@ Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros,
 
 La partie est enregistrée dans le navigateur de chaque joueur.
 
+## Version 3.1
+- Terrain par parcelles : le joueur choisit l'endroit (une case d'eau au bord de l'île) et achète une parcelle de 7 cases ; pas de limite (prix ×1,45 par parcelle, 30 cases du château au plus). Chaque parcelle tire une surprise : rien (35 %), forêt (25 %), coffre (15 %), filon d'or (10 %), essences (8 %), paquet de cartes (5 %), 10 étoiles (2 %). Les anneaux achetés avant restent.
+- Château et bâtiments jusqu'au niveau 15 (nouvelles teintes de niveau) ; au-delà du château 8, les nombres de bâtiments continuent de monter doucement.
+- Apparences de bâtiment : pack de Noël exclusif (givre et petit sapin, sapin et bonhomme de neige au château), donné seulement aux joueurs présents entre le 1er décembre et le 6 janvier ; choix dans la fiche du bâtiment ou pour tout le village.
+
 ## Version 3.0 : gestion du village
 - Camp d'entraînement (+5 places d'armée par niveau, 1 à 4 selon le château), Laboratoire (recherches de troupes, une à la fois, sans ouvrier : +25 % de vie et de dégâts par niveau, niveau max = labo + 1), Cabane d'ouvrier (+1 ouvrier chacune), Entrepôt (+1 h de réserve d'or dans chaque mine par niveau).
 - Nouvelle troupe : l'Artificier (2 places, il faut un laboratoire) lance des bombes à dégâts de zone et casse les remparts ×5, +3 par niveau de recherche.

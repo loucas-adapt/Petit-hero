@@ -12,7 +12,7 @@ async function game(save){
   await ctx.route('http://game.local/**',r=>{const f=path.join(ROOT,decodeURIComponent(new URL(r.request().url()).pathname));if(!fs.existsSync(f))return r.fulfill({status:404,body:''});
     let body=fs.readFileSync(f);
     /* expose a few internals to the tests */
-    if(f.endsWith('jeu.js')){const t=body.toString(),i=t.lastIndexOf('}');body=t.slice(0,i)+';window.__t={S:()=>S,M:()=>M,souls:()=>soulsFor(),need:()=>rebNeed(),kill:()=>{M.hp=0;hit(1,false)},parts:b=>bParts(b),openAll:()=>openAllPacks(),ach:k=>achClaim(k),tap:()=>tapDmg(),slots:()=>deckSlots(),ids:()=>CARDS.map(c=>c.id),tour:()=>{ensureDaily();return tourDone()},dkReset:()=>{dkC.t=0;cbC.t=0},edges:b=>wallEdges(b),etog:(b,k)=>wallEdgeToggle(b,k),ering:b=>wallEdgeRing(b),hf:(q,r,t)=>hexFreeFor(q,r,t),bat:(q,r)=>bAt(q,r),vil:()=>{const n=roadNet();return {roads:n.size,ok:[...n.values()].every(m=>!!roadPick(m)),cap:armyCap(),workers:maxB(),mc:mineCap(3)/mineRate(3)/3600,tl:tLvl("pz")}}};'+t.slice(i)}
+    if(f.endsWith('jeu.js')){const t=body.toString(),i=t.lastIndexOf('}');body=t.slice(0,i)+';window.__t={S:()=>S,M:()=>M,souls:()=>soulsFor(),need:()=>rebNeed(),kill:()=>{M.hp=0;hit(1,false)},parts:b=>bParts(b),openAll:()=>openAllPacks(),ach:k=>achClaim(k),tap:()=>tapDmg(),slots:()=>deckSlots(),ids:()=>CARDS.map(c=>c.id),tour:()=>{ensureDaily();return tourDone()},dkReset:()=>{dkC.t=0;cbC.t=0},edges:b=>wallEdges(b),etog:(b,k)=>wallEdgeToggle(b,k),ering:b=>wallEdgeRing(b),hf:(q,r,t)=>hexFreeFor(q,r,t),bat:(q,r)=>bAt(q,r),vil:()=>{const n=roadNet();return {roads:n.size,ok:[...n.values()].every(m=>!!roadPick(m)),cap:armyCap(),workers:maxB(),mc:mineCap(3)/mineRate(3)/3600,tl:tLvl("pz")}},land:()=>{const n0=HEXES.length,b=BORDER[0];buyParcel(b[0],b[1]);skinGrant();return [n0,HEXES.length,(S.vil.pc||[]).length,bCap("hall"),!!(S.skins&&S.skins.xmas)===isXmas()]}};'+t.slice(i)}
     r.fulfill({status:200,body})});
   await ctx.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({status:200,body:fs.readFileSync(path.join(ROOT,'lib',path.basename(new URL(r.request().url()).pathname))),contentType:'application/javascript'}));
   await ctx.route('https://*.supabase.co/**',r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));
@@ -92,5 +92,8 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     const r=await p.evaluate(()=>__t.vil());
     check('Village : des chemins relient les bâtiments au château, avec une tuile de route pour chaque croisement',r.roads>=4&&r.ok,r);
     check('Village : camp (+10 places), cabane (+1 ouvrier), entrepôt (+2 h de réserve des mines)',r.cap===8+10&&r.workers===3&&r.mc===4,r);await ctx.close()}
+  {const {p,ctx}=await game(base({gold:1e30}));
+    const r=await p.evaluate(()=>__t.land());
+    check('Terrain : acheter une parcelle ajoute des cases, château jusqu\'au niveau 15, pack de Noël seulement pendant les fêtes',r[1]>r[0]&&r[2]===1&&r[3]===15&&r[4],r);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();

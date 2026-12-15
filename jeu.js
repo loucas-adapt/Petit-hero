@@ -1098,7 +1098,7 @@ const TUT=[
   {t:'Ton village est débloqué ! Construis des bâtiments et défends-le contre les vagues de monstres.',el:'#tabs [data-t=vil]',ok:()=>S.tutV,un:'vil'},
   {t:'Tu as un paquet de cartes ! Dans l\'onglet Cartes, chaque carte donne un bonus permanent.',el:'#tabs [data-t=best]',ok:()=>tabNow==='best',un:'best'}
 ];
-const VER='3.0',NEWS=['Grosse mise à jour du village, inspirée des jeux de stratégie','Camp d\'entraînement : +5 places d\'armée par niveau (jusqu\'à 4 camps)','Laboratoire : améliore tes troupes (+25 % de vie et de dégâts par niveau), une recherche à la fois, sans ouvrier','Nouvelle troupe : l\'Artificier lance des bombes (dégâts de zone) et casse les remparts de plus en plus vite en l\'améliorant','Cabane d\'ouvrier : un ouvrier de plus par cabane','Entrepôt : les mines gardent plus d\'or quand tu ne joues pas','Des chemins relient automatiquement chaque bâtiment au château','Entraînement du héros : achat par ×1, ×10 ou Max, comme pour les alliés','La fenêtre « Quoi de neuf » ne s\'ouvre plus qu\'aux grosses mises à jour ; les nouveautés restent dans les réglages','En attaque, choisis la troupe à envoyer : un bouton par troupe avec le nombre restant (le dragon part un par un)','Deck de combat (dans Amis) : 3 cartes qui deviennent des atouts à jouer une fois pendant l\'attaque (renforts, bombardement, pluie de flèches, bouclier, furie, sort, héros galvanisé, pouvoir mythique)','Nouvelle troupe volante : le Dragon (stand de tir, 3 places) passe par-dessus les remparts et fonce sur les tours','Pendant une attaque contre un joueur, le héros du village vaincu ne revient plus','Décorations de Noël corrigées : elles n\'éclairent plus tout le village (plus d\'image saturée) et retrouvent leurs couleurs','Village plus grand : un agrandissement par niveau de château (rayon jusqu\'à 12), plus de remparts, d\'archers, de mages, de catapultes et de pièges','Attaques plus stratégiques : compose ton armée (chevaliers, voleuses qui visent l\'or, barbares qui cassent les remparts, mages qui visent les tours), observe le village en éclaireur avec la portée des tours, puis pose tes sorts sur la carte (gel, rage, soin, saut, séisme, dégâts). Les cartes Alliés du deck renforcent tes troupes','Remparts : retour aux palissades sur les bords des cases. Touche un rempart pour poser ou enlever chacune de ses palissades, puis copie le réglage sur toute l\'enceinte. Chaque rempart reste visible : dans un rempart épais, chaque rang garde sa propre ligne de palissades. Une rangée de remparts forme une seule palissade continue, même dans les virages (bouton « séparer » dans la fiche). Un rempart posé seul doit toucher un autre rempart. Un bâtiment peut être construit sur une case qui a un rempart. Améliore ou retire toute une enceinte d\'un coup','De petites explications apparaissent au bon moment pour le deck, les familles de cartes et le Tour du jour','Le premier boss de chaque dizaine de zones donne toujours un paquet de cartes','Les cadeaux de Noël en défense sont limités à 3 par partie','Mon deck (onglet Cartes) : choisis jusqu\'à 5 cartes, chacune donne un gros bonus dans son mode (monstres en aventure, armes en défense, bâtiments au village…)','Familles complètes : chaque famille de cartes donne son propre bonus permanent','Tour du jour (Missions) : une action en aventure, en défense, au village et aux cartes donne un paquet épique et 10 étoiles','La défense donne de la poussière d\'étoile, les raids repoussés donnent des étoiles et des paquets','Étoiles plus rares : la défense en donne seulement pour un nouveau record (3 tous les 5 niveaux), les missions 1 ou 2, et finir une construction coûte 1 étoile par tranche de 2 minutes','Le héros tient ses armes, livres, potions et torches bien droits','Le portail des Terres sauvages (dès la zone 30) : Marais brumeux, Forêt des géants et Vallée du Tyran, avec crapauds, araignées, raptors et le Tyran','Noël : calendrier de l\'Avent (onglet Missions), village et défense sous la neige, squelettes qui portent des cadeaux, carte « Lumi des neiges » et décorations de Noël','Familiers : renard, husky, shiba, loup, cerf ou alpaga suivent Lumi (onglet Héros)','Compagnons animés en 3D à côté de Lumi','Boss de clan à battre ensemble chaque semaine','Villages ennemis en rouge pendant les guerres','Nouveaux sons et nouvelle étoile 3D'];
+const VER='3.1',NEWS=['Agrandis ton terrain où tu veux, une parcelle de 7 cases à la fois, sans limite : chaque parcelle peut cacher une forêt, un coffre, un filon d\'or, des essences, un paquet ou des étoiles','Château et bâtiments jusqu\'au niveau 15, avec de nouvelles couleurs (rose, turquoise, noir, blanc, cramoisi, émeraude, légendaire)','Pack de Noël exclusif : une apparence givrée avec sapin pour tes bâtiments, seulement pour ceux qui jouent pendant les fêtes','Grosse mise à jour du village, inspirée des jeux de stratégie','Camp d\'entraînement : +5 places d\'armée par niveau (jusqu\'à 4 camps)','Laboratoire : améliore tes troupes (+25 % de vie et de dégâts par niveau), une recherche à la fois, sans ouvrier','Nouvelle troupe : l\'Artificier lance des bombes (dégâts de zone) et casse les remparts de plus en plus vite en l\'améliorant','Cabane d\'ouvrier : un ouvrier de plus par cabane','Entrepôt : les mines gardent plus d\'or quand tu ne joues pas','Des chemins relient automatiquement chaque bâtiment au château','Entraînement du héros : achat par ×1, ×10 ou Max, comme pour les alliés','La fenêtre « Quoi de neuf » ne s\'ouvre plus qu\'aux grosses mises à jour ; les nouveautés restent dans les réglages','En attaque, choisis la troupe à envoyer : un bouton par troupe avec le nombre restant (le dragon part un par un)','Deck de combat (dans Amis) : 3 cartes qui deviennent des atouts à jouer une fois pendant l\'attaque (renforts, bombardement, pluie de flèches, bouclier, furie, sort, héros galvanisé, pouvoir mythique)','Nouvelle troupe volante : le Dragon (stand de tir, 3 places) passe par-dessus les remparts et fonce sur les tours','Pendant une attaque contre un joueur, le héros du village vaincu ne revient plus','Décorations de Noël corrigées : elles n\'éclairent plus tout le village (plus d\'image saturée) et retrouvent leurs couleurs','Village plus grand : un agrandissement par niveau de château (rayon jusqu\'à 12), plus de remparts, d\'archers, de mages, de catapultes et de pièges','Attaques plus stratégiques : compose ton armée (chevaliers, voleuses qui visent l\'or, barbares qui cassent les remparts, mages qui visent les tours), observe le village en éclaireur avec la portée des tours, puis pose tes sorts sur la carte (gel, rage, soin, saut, séisme, dégâts). Les cartes Alliés du deck renforcent tes troupes','Remparts : retour aux palissades sur les bords des cases. Touche un rempart pour poser ou enlever chacune de ses palissades, puis copie le réglage sur toute l\'enceinte. Chaque rempart reste visible : dans un rempart épais, chaque rang garde sa propre ligne de palissades. Une rangée de remparts forme une seule palissade continue, même dans les virages (bouton « séparer » dans la fiche). Un rempart posé seul doit toucher un autre rempart. Un bâtiment peut être construit sur une case qui a un rempart. Améliore ou retire toute une enceinte d\'un coup','De petites explications apparaissent au bon moment pour le deck, les familles de cartes et le Tour du jour','Le premier boss de chaque dizaine de zones donne toujours un paquet de cartes','Les cadeaux de Noël en défense sont limités à 3 par partie','Mon deck (onglet Cartes) : choisis jusqu\'à 5 cartes, chacune donne un gros bonus dans son mode (monstres en aventure, armes en défense, bâtiments au village…)','Familles complètes : chaque famille de cartes donne son propre bonus permanent','Tour du jour (Missions) : une action en aventure, en défense, au village et aux cartes donne un paquet épique et 10 étoiles','La défense donne de la poussière d\'étoile, les raids repoussés donnent des étoiles et des paquets','Étoiles plus rares : la défense en donne seulement pour un nouveau record (3 tous les 5 niveaux), les missions 1 ou 2, et finir une construction coûte 1 étoile par tranche de 2 minutes','Le héros tient ses armes, livres, potions et torches bien droits','Le portail des Terres sauvages (dès la zone 30) : Marais brumeux, Forêt des géants et Vallée du Tyran, avec crapauds, araignées, raptors et le Tyran','Noël : calendrier de l\'Avent (onglet Missions), village et défense sous la neige, squelettes qui portent des cadeaux, carte « Lumi des neiges » et décorations de Noël','Familiers : renard, husky, shiba, loup, cerf ou alpaga suivent Lumi (onglet Héros)','Compagnons animés en 3D à côté de Lumi','Boss de clan à battre ensemble chaque semaine','Villages ennemis en rouge pendant les guerres','Nouveaux sons et nouvelle étoile 3D'];
 /* the "what's new" window opens by itself only for big updates (a new first number: 2.x → 3.0); small updates are listed in the settings */
 const newsHtml=()=>`<h2>Quoi de neuf ?</h2><p style="text-align:left">${NEWS.map(n=>'• '+n).join('<br>')}</p><button class="big" data-close>C'est parti !</button>`;
 function newsCheck(){if(S.tut<99){S.seenVer=VER;return}if(S.seenVer===VER)return;const big=String(S.seenVer||'0').split('.')[0]!==VER.split('.')[0];S.seenVer=VER;dirty=true;if(!big)return;setTimeout(()=>{if($('modal').classList.contains('on'))return;showModal(newsHtml())},1400)}
@@ -1500,7 +1500,7 @@ function loop(now){
       if(M&&M.boss&&!M.dead){if(!buff('freeze'))M.t-=raw;$('btf').style.width=Math.max(0,M.t/bossTime()*100)+'%';if(M.t<=0)bossFail()}
       if(M&&!M.dead&&!weak&&t>nextWeak)showWeak();
     }
-    if(t-vT>2000){vT=t;vTick();try{hintTick()}catch(e){console.error(e)}try{raidCheck()}catch(e){console.error(e)}
+    if(t-vT>2000){vT=t;vTick();try{skinGrant()}catch(e){}try{hintTick()}catch(e){console.error(e)}try{raidCheck()}catch(e){console.error(e)}
       if(S.acct&&$('title').classList.contains('off')){onlUpload();cloudBackup();if(Date.now()-ONL.t>60000)onlRefresh(true).then(()=>{if(!$('modal').classList.contains('on')&&!RS)onlNews()})}if($('vill').classList.contains('on')){vRender();raidBtn()}}
     if(weak&&t>weak.until){hideWeak();nextWeak=t+(CH&&CH.c.weakOnly?rnd(300,700):rnd(2500,5500))}
     if(CH&&!CH.c.boss){CH.t-=raw;if(CH.t<=0)chEnd(false)}
@@ -1745,13 +1745,15 @@ const decoN=()=>S.vil.b.filter(b=>isDeco(b.t)).length;
 for(const t of ['forge','barracks','archer','mage','cata']){const f=BLD[t].eff;BLD[t].eff=l=>f(l)+` · Aventure : dégâts +${4*l} %`}
 const BKEYS=Object.keys(BLD);
 const hallL=()=>{const h=S.vil.b.find(b=>b.t==='hall');return h?h.l:1};
-function bMax(t,h){h=h||hallL();if(BLD[t]&&BLD[t].deco)return BLD[t].xm&&!isXmas()?0:6;return{hall:1,wall:25*h,archer:[0,1,2,3,4,5,6,7,8][h],mage:[0,0,0,1,1,2,2,3,4][h],cata:[0,0,0,0,1,1,2,2,3][h],barracks:1,home:Math.min(8,1+h),forge:h>=2?1:0,mine:[0,1,1,2,2,2,3,3,3][h],windmill:h>=2?1:0,well:h>=6?2:h>=3?1:0,tavern:h>=3?1:0,market:h>=3?1:0,church:h>=4?1:0,watermill:h>=4?1:0,archery:h>=5?1:0,camp:[0,1,1,2,2,3,3,4,4][h],lab:h>=3?1:0,hut:[0,0,1,1,2,2,2,3,3][h],store:[0,1,1,1,2,2,2,3,3][h],trap:h>=2?Math.min(8,h):0,tree:14}[t]}
-const bUnlock=t=>{for(let h=1;h<=8;h++)if(bMax(t,h)>0)return h;return 9};
+/* counts per castle level; tables stop at 8, later castle levels keep growing a little */
+const hv=(a,h)=>h<a.length?a[h]:a[a.length-1]+Math.floor((h-a.length+1)/2);
+function bMax(t,h){h=h||hallL();if(BLD[t]&&BLD[t].deco)return BLD[t].xm&&!isXmas()?0:6;return{hall:1,wall:25*h,archer:hv([0,1,2,3,4,5,6,7,8],h),mage:hv([0,0,0,1,1,2,2,3,4],h),cata:hv([0,0,0,0,1,1,2,2,3],h),barracks:1,home:Math.min(8,1+h),forge:h>=2?1:0,mine:hv([0,1,1,2,2,2,3,3,3],h),windmill:h>=2?1:0,well:h>=6?2:h>=3?1:0,tavern:h>=3?1:0,market:h>=3?1:0,church:h>=4?1:0,watermill:h>=4?1:0,archery:h>=5?1:0,camp:hv([0,1,1,2,2,3,3,4,4],h),lab:h>=3?1:0,hut:Math.min(5,hv([0,0,1,1,2,2,2,3,3],h)),store:hv([0,1,1,1,2,2,2,3,3],h),trap:h>=2?Math.min(12,h):0,tree:14}[t]}
+const bUnlock=t=>{for(let h=1;h<=15;h++)if(bMax(t,h)>0)return h;return 16};
 /* village prices follow the adventure economy, so upgrades always cost a few minutes of play */
 const vEco=()=>Math.max(1,goldOf(Math.max(1,S.maxZone))/20);
 const bCost=(t,l)=>Math.ceil(BLD[t].base*BLD[t].m**(l-1)*vEco());
 const refundOf=x=>Math.floor(x.sp!==undefined?x.sp*.5:(()=>{let r=0;for(let l=1;l<=x.l;l++)r+=BLD[x.t].base*BLD[x.t].m**(l-1);return r*.5})());
-const bCap=t=>t==='hall'?8:(BLD[t].maxL||hallL());
+const bCap=t=>t==='hall'?15:(BLD[t].maxL||hallL());
 const bCount=t=>S.vil.b.filter(b=>b.t===t).length;
 const sumL=t=>S.vil.b.filter(b=>b.t===t).reduce((a,b)=>a+b.l,0);
 const levels=t=>S.vil.b.filter(b=>b.t===t&&b.l>0).map(b=>b.l).sort((a,c)=>c-a);
@@ -1771,18 +1773,45 @@ const hx=(q,r)=>[SQ3*HS*(q+r/2),1.5*HS*r];
 const hdist=(q,r)=>(Math.abs(q)+Math.abs(r)+Math.abs(q+r))/2;
 const NB6=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
 const HEXES=[];
-function vGrid(){VR=4+((S.vil&&S.vil.ex)||0);HEXES.length=0;for(let q=-VR;q<=VR;q++)for(let r=-VR;r<=VR;r++)if(hdist(q,r)<=VR)HEXES.push([q,r]);
+/* land: the starting hexagon (radius 4, plus the rings bought before 3.1) and the parcels bought since, where the player chose.
+   A parcel is a tile and its 6 neighbours. LAND holds every tile, BORDER the water tiles that touch the land (where raids land) */
+const LAND=new Set(),BORDER=[];let LANDSIG='';
+const inLand=(q,r)=>LAND.has(q+','+r);
+function vGrid(){const R0=4+((S.vil&&S.vil.ex)||0);LAND.clear();HEXES.length=0;BORDER.length=0;
+  for(let q=-R0;q<=R0;q++)for(let r=-R0;r<=R0;r++)if(hdist(q,r)<=R0)LAND.add(q+','+r);
+  for(const [q,r] of (S.vil&&Array.isArray(S.vil.pc)?S.vil.pc:[])){LAND.add(q+','+r);for(const [a,c] of NB6)LAND.add((q+a)+','+(r+c))}
+  VR=0;for(const k of LAND){const [q,r]=k.split(',').map(Number);HEXES.push([q,r]);VR=Math.max(VR,hdist(q,r))}
+  const bs=new Set();for(const [q,r] of HEXES)for(const [a,c] of NB6){const k=(q+a)+','+(r+c);if(!LAND.has(k)&&!bs.has(k)){bs.add(k);BORDER.push([q+a,r+c])}}
+  LANDSIG=[...LAND].sort().join(';');
   HEXES.sort((a,b)=>hdist(...a)-hdist(...b)||Math.atan2(...hx(...a))-Math.atan2(...hx(...b)))}
+/* the land tiles on the edge (a neighbour is water) */
+const landEdge=()=>HEXES.filter(([q,r])=>NB6.some(([a,c])=>!inLand(q+a,r+c)));
 vGrid();
 /* bigger villages for real builds: one more ring of land per castle level, up to 8 (radius 12) */
 const EXMAX=8,exCap=()=>Math.min(EXMAX,hallL());
+/* land parcels: price grows with the land already owned; each parcel may hide something */
+const pcCount=()=>((S.vil&&S.vil.pc)||[]).length+6*((S.vil&&S.vil.ex)||0);
+const pcCost=()=>Math.ceil(450*1.45**pcCount()*vEco());
+const PCFIND=[[35,'Terrain dégagé',null],[25,'Une petite forêt pousse sur ta parcelle','trees'],[15,'Un coffre enterré !','chest'],[10,'Un filon d\'or !','vein'],[8,'Des cristaux d\'essence','ess'],[5,'Un paquet de cartes oublié','pack'],[2,'Une étoile filante tombée ici : 10 étoiles !','stars']];
+function buyParcel(q,r){if(!BORDER.some(b=>b[0]===q&&b[1]===r)){vToast('Touche l\'eau au bord de ton île');sfx('miss');return}if(hdist(q,r)>30){vToast('Trop loin du château');sfx('miss');return}
+  const c=pcCost();if(S.gold<c){vToast('Pas assez d\'or');sfx('miss');vMode=null;return}S.gold-=c;if(!Array.isArray(S.vil.pc))S.vil.pc=[];S.vil.pc.push([q,r]);vGrid();
+  let x=Math.random()*100,f=PCFIND[0];for(const p of PCFIND){if(x<p[0]){f=p;break}x-=p[0]}
+  let extra='';const fresh=[[q,r],...NB6.map(([a,b])=>[q+a,r+b])].filter(h=>hexFree(...h));
+  if(f[2]==='trees'){const n=2+Math.floor(Math.random()*2);for(const h of fresh.slice(0,n))S.vil.b.push({t:'tree',q:h[0],r:h[1],l:1})}
+  else if(f[2]==='chest'){const g=Math.round(c*(.6+Math.random()));S.gold+=g;S.stats.earned+=g;extra=` +${fmt(g)} or`}
+  else if(f[2]==='vein'){const g=Math.round(c*2.2);S.gold+=g;S.stats.earned+=g;extra=` +${fmt(g)} or`}
+  else if(f[2]==='ess'){const el=biome(S.maxZone).el,n=5+hallL();S.ess[el]+=n;S.stats.essG+=n;extra=` +${n} essences`}
+  else if(f[2]==='pack'){S.packs=(S.packs||0)+1}
+  else if(f[2]==='stars'){S.stars+=10}
+  sfx(f[2]?'chest':'evolve');vib(30);vToast(f[1]+extra);if(V3)vBuildBg();save();dirty=true;
+  if(S.gold<pcCost())vMode=null}
 const exCost=e=>Math.ceil(600*7**Math.min(e,4)*3**Math.max(0,e-4)*vEco());
 function hexAt(x,z){const q=(SQ3/3*x-z/3)/HS,r=(2/3*z)/HS,s=-q-r;let rq=Math.round(q),rr=Math.round(r);const rs=Math.round(s),dq=Math.abs(rq-q),dr=Math.abs(rr-r),ds=Math.abs(rs-s);if(dq>dr&&dq>ds)rq=-rr-rs;else if(dr>ds)rr=-rq-rs;return[rq,rr]}
 /* a tile can hold one building and one wall: the wall's fences stand on the tile edges, the building in the middle. Tapping the tile picks the building first */
 const bAt=(q,r)=>{const i=S.vil.b.findIndex(b=>b.q===q&&b.r===r&&b.t!=='wall');return i>=0?i:S.vil.b.findIndex(b=>b.q===q&&b.r===r)};
-const hexFree=(q,r,ignore)=>hdist(q,r)<=VR&&S.vil.b.every(b=>b===ignore||b.q!==q||b.r!==r);
+const hexFree=(q,r,ignore)=>inLand(q,r)&&S.vil.b.every(b=>b===ignore||b.q!==q||b.r!==r);
 /* free for a building of type t: a wall only needs a tile without another wall, a building a tile without another building */
-const hexFreeFor=(q,r,t,ignore)=>hdist(q,r)<=VR&&S.vil.b.every(b=>b===ignore||b.q!==q||b.r!==r||((b.t==='wall')!==(t==='wall')));
+const hexFreeFor=(q,r,t,ignore)=>inLand(q,r)&&S.vil.b.every(b=>b===ignore||b.q!==q||b.r!==r||((b.t==='wall')!==(t==='wall')));
 function newVillage(){
   const up=(S.def&&S.def.up)||{},now=Date.now();
   const b=[{t:'hall',q:0,r:0,l:1},{t:'mine',q:-2,r:1,l:1,st:0,ts:now},{t:'barracks',q:2,r:-1,l:Math.max(1,up.tower||0)},{t:'archer',q:0,r:-2,l:1},{t:'home',q:1,r:1,l:1},
@@ -1865,7 +1894,14 @@ function wallEdgeRing(b){const d=hdist(b.q,b.r),want={out:0,in:0,side:0},have={o
   const seen=new Set([b]),q=[b];while(q.length){const x=q.pop();for(const o of NB6){const y=wallAt(x.q+o[0],x.r+o[1]);if(y&&!seen.has(y)&&hdist(y.q,y.r)===d){seen.add(y);q.push(y)}}}
   for(const x of seen)x.ed=edMask([0,1,2,3,4,5].filter(k=>pick(edSide(x,k))&&!(edSide(x,k)==='side'&&wallAt(x.q+NB6[k][0],x.r+NB6[k][1]))));
   return seen.size}
-function bParts(b){const p=bParts0(b);return WAR?p.map(x=>REDB.has(x[0])?[x[0].replace('_blue','_red')].concat(x.slice(1)):x):p}
+/* building skins. The Christmas pack is given only to those who play during the Christmas period (1 Dec - 6 Jan) and cannot be obtained afterwards:
+   a frosty tint and a small Christmas tree next to each building (a tree and a snowman next to the castle) */
+const SKINS={xmas:{n:'Noël',d:'Pack exclusif de Noël 2026'}};
+const skinOk=b=>b.t!=='wall'&&!isDeco(b.t)&&b.t!=='trap';
+function skinParts(b){if(b.sk!=='xmas'||!skinOk(b)||b.bt)return [];return b.t==='hall'?[['q_xmas_tree',0,-.75,.55,.45],['q_snowman',0,.78,.5,.3]]:[['q_xmas_tree',0,.62,.55,.32]]}
+function skinGrant(){if(!isXmas()||CLOCKBAD)return;if(!S.skins)S.skins={};if(S.skins.xmas)return;S.skins.xmas=Date.now();dirty=true;
+  setTimeout(()=>{if(!$('modal').classList.contains('on'))showModal(`<h2>Pack de Noël débloqué !</h2><p>Parce que tu joues pendant les fêtes, tu gagnes une apparence de Noël pour tes bâtiments : givre et petit sapin. Elle ne pourra plus être obtenue après le 6 janvier.<br><br>Touche un bâtiment du village, puis « Apparence ».</p><button class="big" data-close>Super !</button>`)},2500)}
+function bParts(b){const p=bParts0(b).concat(skinParts(b));return WAR?p.map(x=>REDB.has(x[0])?[x[0].replace('_blue','_red')].concat(x.slice(1)):x):p}
 function bParts0(b){
   if(b.bt)return [['building_scaffolding']];
   if(BLD[b.t]&&BLD[b.t].parts)return BLD[b.t].parts;
@@ -2373,9 +2409,9 @@ function vAct(v,n){const a=v.acts[n]||v.acts.Idle;if(!a||v.cur===a)return;a.rese
 const WROLE={build:['Knight','1H_Melee_Attack_Chop'],mine:['Barbarian','2H_Melee_Attack_Chop','hall'],forge:['Knight','1H_Melee_Attack_Chop'],trap:['Barbarian','2H_Melee_Attack_Chop'],
   windmill:['Knight','Cheer','hall'],well:['Mage','Spellcasting','hall'],barracks:['Knight','2H_Melee_Attack_Chop'],archer:['Rogue','2H_Ranged_Shooting'],mage:['Mage','Spellcast_Shoot'],cata:['Barbarian','2H_Melee_Attack_Chop'],home:['Knight','Cheer']};
 const WPRIO=['build','mine','forge','trap','well','windmill','barracks','archer','mage','cata','home'];
-function wSpot(b){const ns=NB6.map(([a,c])=>[b.q+a,b.r+c]).filter(([q,r])=>hdist(q,r)<=VR&&hexFree(q,r));if(!ns.length)return null;ns.sort((A,B)=>hdist(...A)-hdist(...B));return ns[0]}
+function wSpot(b){const ns=NB6.map(([a,c])=>[b.q+a,b.r+c]).filter(([q,r])=>inLand(q,r)&&hexFree(q,r));if(!ns.length)return null;ns.sort((A,B)=>hdist(...A)-hdist(...B));return ns[0]}
 function hexPath(a,b){const k=h=>h[0]+','+h[1],seen=new Map([[k(a),null]]),qu=[a];
-  while(qu.length){const c=qu.shift();if(c[0]===b[0]&&c[1]===b[1])break;for(const [x,y] of NB6){const n=[c[0]+x,c[1]+y],kk=k(n);if(seen.has(kk)||hdist(...n)>VR)continue;if(!(hexFree(...n)||(n[0]===b[0]&&n[1]===b[1])))continue;seen.set(kk,c);qu.push(n)}}
+  while(qu.length){const c=qu.shift();if(c[0]===b[0]&&c[1]===b[1])break;for(const [x,y] of NB6){const n=[c[0]+x,c[1]+y],kk=k(n);if(seen.has(kk)||!inLand(...n))continue;if(!(hexFree(...n)||(n[0]===b[0]&&n[1]===b[1])))continue;seen.set(kk,c);qu.push(n)}}
   if(!seen.has(k(b)))return [b];const out=[];let c=b;while(c&&k(c)!==k(a)){out.unshift(c);c=seen.get(k(c))}return out}
 const wPos=(sp,b)=>{const [sx,sz]=hx(...sp),[bx,bz]=hx(b.q,b.r);return [sx+(bx-sx)*.4,sz+(bz-sz)*.4]};
 let wBusy=false;
@@ -2476,12 +2512,15 @@ function initV3(){
   return v3p;
 }
 async function vBuildBg(){
-  V3.bg.clear();V3.bgR=VR;
+  V3.bg.clear();V3.bgR=LANDSIG;
     for(const [q,r] of HEXES){const [x,z]=hx(q,r);const g=await model('hex_grass');g.position.set(x,0,z);g.userData.hk=q+','+r;V3.bg.add(g)}V3.roadSig='';
-    for(let q=-VR-3;q<=VR+3;q++)for(let r=-VR-3;r<=VR+3;r++){const d=hdist(q,r);if(d<=VR||d>VR+3)continue;const [x,z]=hx(q,r),a=Math.atan2(x,z),deco=d>=VR+2&&Math.abs(Math.sin(a*3+q))>.86;
+    /* water around the land, islands a bit farther: distance to the land measured tile by tile */
+    const dl=new Map();let fr=HEXES.map(h=>h.join(','));for(const k of fr)dl.set(k,0);
+    for(let step=1;step<=3;step++){const nf=[];for(const k of fr){const [q,r]=k.split(',').map(Number);for(const [a2,c2] of NB6){const kk=(q+a2)+','+(r+c2);if(!dl.has(kk)){dl.set(kk,step);nf.push(kk)}}}fr=nf}
+    for(const [kk,dd] of dl){if(!dd)continue;const [q,r]=kk.split(',').map(Number),d=VR+dd;const [x,z]=hx(q,r),a=Math.atan2(x,z),deco=dd>=2&&Math.abs(Math.sin(a*3+q))>.86;
       const g=await model(deco?'hex_grass':'hex_water');g.position.set(x,0,z);V3.bg.add(g);
       if(deco){const m=await model(['mountain_A_grass_trees','hills_A_trees','mountain_B_grass'][Math.abs(q*3+r)%3]);m.position.set(x,0,z);m.rotation.y=(q*r)%6*Math.PI/3;V3.bg.add(m)}
-      else if(d===VR+1&&(q*5+r*3)%7===0){const m=await model('rock_single_C');m.position.set(x,-.15,z);V3.bg.add(m)}}
+      else if(dd===1&&(q*5+r*3)%7===0){const m=await model('rock_single_C');m.position.set(x,-.15,z);V3.bg.add(m)}}
 }
  function v3Tap(e){
   const T=V3.T,r=V3.renderer.domElement.getBoundingClientRect(),p=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
@@ -2504,10 +2543,11 @@ function placeWalls(list,quiet){const c=bCost('wall',1);let n=0;
   else{sfx('miss');vToast(bCount('wall')>=bMax('wall')?'Nombre maximum de remparts atteint':S.gold<c?'Pas assez d\'or':'Aucune case libre sur ce tracé')}
   return n}
 function wallRing(){
-  placeWalls(HEXES.filter(h=>hdist(...h)===VR))}
+  placeWalls(landEdge())}
 function vTapHex(idx,q,r){
+  if(vMode&&vMode.k==='expand'){buyParcel(q,r);vRender();return}
   if(vMode&&vMode.k==='wall'){
-    if(hdist(q,r)>VR){sfx('miss');return}
+    if(!inLand(q,r)){sfx('miss');return}
     const tl=vMode.tool;
     if(tl==='one'){if(bCount('wall')&&!NB6.some(o=>wallAt(q+o[0],r+o[1]))){sfx('miss');vToast('Un rempart doit toucher un autre rempart. Pour commencer une nouvelle enceinte, utilise « Ligne ».');return}placeWalls([[q,r]],true)}
     else if(tl==='erase'){const i=S.vil.b.findIndex(b=>b.t==='wall'&&b.q===q&&b.r===r);if(i<0){sfx('miss');vToast('Touche un rempart pour le retirer');return}
@@ -2536,8 +2576,9 @@ function vTapHex(idx,q,r){
   vRender();
 }
 /* roof colour by building level: KayKit only ships blue, so the blue part of the texture atlas is recoloured */
-const LVLCOL=[null,[200,.75,.14],null,[222,1,-.16],[125,.85,-.04],[30,1.1,.02],[355,1,-.05],[275,.9,-.04],[46,1.25,.08]];
-const LVLN=['','Bleu clair','Bleu','Bleu foncé','Vert','Orange','Rouge','Violet','Doré'];
+const LVLCOL=[null,[200,.75,.14],null,[222,1,-.16],[125,.85,-.04],[30,1.1,.02],[355,1,-.05],[275,.9,-.04],[46,1.25,.08],[320,.95,.02],[175,.95,-.02],[0,0,-.3],[0,0,.28],[345,1.2,-.14],[145,1.15,-.08],[50,1.45,.16]];
+const LVMAX=15;LVLCOL.x=[205,.35,.24];
+const LVLN=['','Bleu clair','Bleu','Bleu foncé','Vert','Orange','Rouge','Violet','Doré','Rose','Turquoise','Noir','Blanc','Cramoisi','Émeraude','Légendaire'];
 const tintTex={},tintMat=new Map();
 function lvlTex(map,lv){
   const key=map.uuid+'_'+lv;if(tintTex[key])return tintTex[key];
@@ -2565,7 +2606,7 @@ function roadNet(){const out=new Map();if(!S.vil||!Array.isArray(S.vil.b))return
   const key=(q,r)=>q+','+r,occ=new Map();for(const b of S.vil.b)if(b.t!=='wall')occ.set(key(b.q,b.r),b);
   /* breadth-first search from the castle over free tiles */
   const par=new Map(),Q=[[hall.q,hall.r]];par.set(key(hall.q,hall.r),null);
-  while(Q.length){const [q,r]=Q.shift();for(const [a,c] of NB6){const n=[q+a,r+c],k=key(...n);if(par.has(k)||hdist(...n)>VR||occ.has(k))continue;par.set(k,[q,r]);Q.push(n)}}
+  while(Q.length){const [q,r]=Q.shift();for(const [a,c] of NB6){const n=[q+a,r+c],k=key(...n);if(par.has(k)||!inLand(...n)||occ.has(k))continue;par.set(k,[q,r]);Q.push(n)}}
   const link=(t,k)=>{const kk=key(...t);out.set(kk,(out.get(kk)||0)|1<<k)};
   const dirTo=(a,b)=>NB6.findIndex(([x,y])=>a[0]+x===b[0]&&a[1]+y===b[1]);
   for(const b of S.vil.b){if(b.t==='wall'||b.t==='hall'||isDeco(b.t))continue;
@@ -2578,7 +2619,7 @@ function roadNet(){const out=new Map();if(!S.vil||!Array.isArray(S.vil.b))return
 let rdTex=null;
 function roadTexXmas(tex){if(rdTex)return rdTex;const im=tex&&tex.image;if(!im||!im.width)return null;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
   for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],b=p[i+2];if(g>150&&b<130&&g>b+70&&r>90){p[i]=230;p[i+1]=238;p[i+2]=248}else if(r>150&&g>120&&b>80&&r>=b){p[i]=Math.round(r*.6);p[i+1]=Math.round(g*.52);p[i+2]=Math.round(b*.48)}}x.putImageData(d,0,0);rdTex=new G3.T.CanvasTexture(c);rdTex.flipY=tex.flipY;rdTex.encoding=tex.encoding;return rdTex}
-async function roadSync(){if(!V3)return;const net=roadNet();const sig=VR+'|'+[...net].map(([k,m])=>k+':'+m).join(';');if(V3.roadSig===sig)return;V3.roadSig=sig;
+async function roadSync(){if(!V3)return;const net=roadNet();const sig=LANDSIG.length+'|'+[...net].map(([k,m])=>k+':'+m).join(';');if(V3.roadSig===sig)return;V3.roadSig=sig;
   if(V3.roadG)V3.scene.remove(V3.roadG);const g=new V3.T.Group();V3.roadG=g;V3.scene.add(g);
   /* the road tile replaces the grass tile under it (its road is slightly sunk, the grass would show through) */
   for(const c of V3.bg.children)if(c.userData.hk)c.visible=!net.has(c.userData.hk);
@@ -2597,7 +2638,7 @@ function syncV3(){
       if(typeof rot==='string'&&rot[0]==='e'){const o=NB6[+rot.slice(1)],[nx,nz]=hx(o[0],o[1]);m.rotation.y=Math.atan2(nx,nz)+Math.PI/2}
       else if(rot==='tan')m.rotation.y=snap(a);else if(typeof rot==='string'&&rot.startsWith('out'))m.rotation.y=snap(a+Math.PI/2)+(rot==='out-'?-Math.PI/3:rot==='out+'?Math.PI/3:0);
       else if(b.t!=='wall')m.rotation.y=snap(a+Math.PI)-Math.PI/6*0;
-      if(ox!==undefined)m.position.set(ox,0,oz);if(BLD[b.t]&&BLD[b.t].deco&&!b.bt)m.scale.setScalar(fitScale(m,s||1.2));else if(b.t==='wall'&&s)m.scale.set(1,s,1);else if(s)m.scale.setScalar(s);if(b.t!=='wall'&&!isDeco(b.t)&&!b.bt)tintLvl(m,b.l);g.add(m)})).then(()=>{if(pop)vPop(g)});
+      if(ox!==undefined)m.position.set(ox,0,oz);if(/^q_(xmas_tree|snowman)$/.test(n))m.scale.setScalar(fitScale(m,s));else if(BLD[b.t]&&BLD[b.t].deco&&!b.bt)m.scale.setScalar(fitScale(m,s||1.2));else if(b.t==='wall'&&s)m.scale.set(1,s,1);else if(s)m.scale.setScalar(s);if(b.t!=='wall'&&!isDeco(b.t)&&!b.bt&&!/^q_(xmas_tree|snowman)$/.test(n))tintLvl(m,b.sk==='xmas'?'x':b.l);g.add(m)})).then(()=>{if(pop)vPop(g)});
   }
   V3.first=false;roadSync().catch(e=>console.error(e));
   V3.ui.children.filter(c=>c.userData.free).forEach(c=>V3.ui.remove(c));
@@ -2607,6 +2648,7 @@ function syncV3(){
     if(vMode.tool==='erase'){for(const b of S.vil.b)if(b.t==='wall')hl(b.q,b.r,V3.eraseMat,.3)}
     else{for(const [q,r] of HEXES)if(hexFreeFor(q,r,'wall'))hl(q,r,V3.freeMat);for(const h of vMode.prev||[])hl(...h,V3.prevMat,.06)}
   }
+  else if(vMode&&vMode.k==='expand'){for(const [q,r] of BORDER)if(hdist(q,r)<=30)hl(q,r,V3.prevMat,-.02)}
   else if(vMode)for(const [q,r] of HEXES){const b=vMode.k==='move'?S.vil.b[vMode.idx]:null;if(!hexFreeFor(q,r,b?b.t:vMode.t,b))continue;hl(q,r,V3.freeMat)}
   const sb=S.vil.b[vSel];V3.selMesh.visible=!!sb&&!vMode;if(sb){const [x,z]=hx(sb.q,sb.r);V3.selMesh.position.set(x,.05,z)}
   syncWorkers();
@@ -2654,7 +2696,7 @@ const kingNext=()=>{const R=raidState();return R&&R.wk!==weekKey()};
 function raidMake(live){
   const R=raidState(),L=R.lvl,king=R.wk!==weekKey(),n=Math.min(28,Math.round((3+Math.ceil(L*1.3))*(king?1.3:1))),hp=28*1.34**(L-1),dps=5*1.3**(L-1);
   const a0=Math.random()*Math.PI*2,ad=h=>{const [x,z]=hx(...h);let d=Math.atan2(x,z)-a0;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))};
-  const ring=[];for(let q=-VR-1;q<=VR+1;q++)for(let r=-VR-1;r<=VR+1;r++)if(hdist(q,r)===VR+1)ring.push([q,r]);
+  const ring=BORDER.slice();
   const edge=ring.sort((A,B)=>ad(A)-ad(B)).slice(0,Math.max(4,VR+2));
   const en=[];
   for(let i=0;i<n;i++){const ty=i<2?'min':pickRaidType(L),E=ETY[ty],[q,r]=edge[i%edge.length];en.push({ty,q,r,hp:hp*E.hp,max:hp*E.hp,dps:dps*E.dps,sp:E.sp,t0:i*.75,on:false,dead:false})}
@@ -2666,7 +2708,7 @@ function raidMake(live){
     hero:{x:hx0+.9,z:hz0+.9,hp:heroRaidHp(),max:heroRaidHp(),dps:heroRaidDps(),cd:0,dead:false,resp:0,tg:null,focus:null,hx0,hz0:hz0+.9,ry:0,kills:0}};
 }
 function raidField(){
-  const N=new Map();for(const h of HEXES)N.set(hk(...h),Infinity);for(let q=-VR-1;q<=VR+1;q++)for(let r=-VR-1;r<=VR+1;r++)if(hdist(q,r)===VR+1)N.set(hk(q,r),Infinity);
+  const N=new Map();for(const h of HEXES)N.set(hk(...h),Infinity);for(const [q,r] of BORDER)if(true)N.set(hk(q,r),Infinity);
   const bm=new Map();for(const x of RS.bl)if(!x.dead){const k=hk(x.q,x.r),o=bm.get(k);if(!o||x.t==='wall')bm.set(k,x)}RS.bm=bm;
   const open=[];for(const x of RS.bl)if(!x.dead&&x.t!=='wall'){N.set(hk(x.q,x.r),0);open.push([x.q,x.r])}
   while(open.length){let bi=0,bv=Infinity;for(let i=0;i<open.length;i++){const v=N.get(hk(...open[i]));if(v<bv){bv=v;bi=i}}const [q,r]=open.splice(bi,1)[0];
@@ -2760,7 +2802,7 @@ function raidEnd(){
 let WAR=null;
 function warCode(){
   const b=S.vil.b.filter(x=>!isDeco(x.t)&&x.l>0).map(x=>[BKEYS.indexOf(x.t),x.q,x.r,x.l]);
-  return b64e({v:2,n:(S.pname||'Lumi').slice(0,16),b,ex:S.vil.ex||0,f:curForm(),l:S.lvl,st:stage(),h:hallL(),res:S.warRes||{}});
+  return b64e({v:2,n:(S.pname||'Lumi').slice(0,16),b,ex:S.vil.ex||0,pc:S.vil.pc||[],f:curForm(),l:S.lvl,st:stage(),h:hallL(),res:S.warRes||{}});
 }
 function warDecode(t){const o=b64d2(t);if(o&&o.v===2&&Array.isArray(o.b)&&o.b.length&&FORMS[o.f])return o;return null}
 function b64d2(t){try{t=t.trim().replace(/^.*[?&]guerre=/,'').replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return JSON.parse(decodeURIComponent(escape(atob(t))))}catch(e){return null}}
@@ -2788,7 +2830,7 @@ function warImport(o){
 function warStart(o){
   if(!o||RS||!V3)return;
   const army=myArmy();WAR={o,saved:S.vil,foe:String(o.n).slice(0,16)};
-  S.vil={b:o.b.map(([ti,q,r,l])=>({t:BKEYS[ti]||'home',q,r,l})),hex:1,ex:Math.min(EXMAX,o.ex||0),raid:WAR.saved.raid};
+  S.vil={b:o.b.map(([ti,q,r,l])=>({t:BKEYS[ti]||'home',q,r,l})),hex:1,ex:Math.min(EXMAX,o.ex||0),pc:Array.isArray(o.pc)?o.pc.slice(0,200):[],raid:WAR.saved.raid};
   vSheet='';vSel=-1;vMode=null;vGrid();vBuildBg();syncV3();
   const bl=S.vil.b.map(b=>({b,t:b.t,q:b.q,r:b.r,l:b.l,hp:bHp(b),max:bHp(b),cd:Math.random(),dead:false}));
   const hb=bl.find(x=>x.t==='hall'),[hx0,hz0]=hb?hx(hb.q,hb.r):[0,0],H=o.h||1,hdps=6.5*1.45**(H-1)*(1+.02*((o.l||1)-1))*(1+.2*(o.st||0)),hhp=160*1.5**(H-1)*(1+.02*((o.l||1)-1));
@@ -2848,7 +2890,7 @@ function warTap(x,z){
     if(t==='quake'){for(const b of R.bl){if(b.dead||b.t!=='wall')continue;const [bx,bz]=hx(b.q,b.r);if(inZ(bx,bz))raidDmgBld(R,b,b.max*.5)}raidPuff(x,z,0x9a7a5a,SPR3);sfx('boom');shakeV();R.field=null}
     warUI()}
 }
-function warEdge(x,z){let best=null,bd=Infinity;for(let q=-VR-1;q<=VR+1;q++)for(let r=-VR-1;r<=VR+1;r++){if(hdist(q,r)!==VR+1)continue;const [hx1,hz1]=hx(q,r),d=Math.hypot(hx1-x,hz1-z);if(d<bd){bd=d;best=[q,r]}}return best}
+function warEdge(x,z){let best=null,bd=Infinity;for(const [q,r] of BORDER){const [hx1,hz1]=hx(q,r),d=Math.hypot(hx1-x,hz1-z);if(d<bd){bd=d;best=[q,r]}}return best}
 function warHeroStep(R,e,dt){
   const H=R.hero,bf=R.buffT>R.t||e.bufT>R.t?2:1;e.moving=false;
   if(H&&!H.dead&&Math.hypot(e.x-H.x,e.z-H.z)<1.1){e.atk=null;e.fightH=true;e.ry=Math.atan2(H.x-e.x,H.z-e.z);e.hcd=(e.hcd||0)-dt;if(e.hcd<=0){e.hcd=.6;raidDmgHero(R,e.dps*.6*bf)}return}
@@ -2861,7 +2903,7 @@ function warHeroStep(R,e,dt){
 }
 function warDeploy(x,z,ty){
   const R=RS;if(!R||!R.war||R.over)return;const left=R.en.filter(e=>e.t0===Infinity&&!e.hero&&(!ty||e.ty===ty));if(!left.length){vToast(ty?'Plus de '+TRP[ty].n.toLowerCase()+' à envoyer':'Toutes tes troupes sont déjà envoyées');return}
-  let best=null,bd=Infinity;for(let q=-VR-1;q<=VR+1;q++)for(let r=-VR-1;r<=VR+1;r++){if(hdist(q,r)!==VR+1)continue;const [hx1,hz1]=hx(q,r),d=Math.hypot(hx1-x,hz1-z);if(d<bd){bd=d;best=[q,r]}}
+  let best=null,bd=Infinity;for(const [q,r] of BORDER){const [hx1,hz1]=hx(q,r),d=Math.hypot(hx1-x,hz1-z);if(d<bd){bd=d;best=[q,r]}}
   if(!best)return;const [bx,bz]=hx(...best);
   left.slice(0,ty&&TRP[ty].pl>=3?1:3).forEach((e,i)=>{e.q=best[0];e.r=best[1];e.x=bx;e.z=bz;e.t0=R.t+i*.35});raidPuff(bx,bz,0x7cf5ff,1);sfx('ui');vib(10);
 }
@@ -2891,7 +2933,7 @@ let ONL={players:null,atk:null,err:null,busy:false,t:0,lastUp:0,v15:false,clans:
 const weekId=()=>Math.floor((Date.now()/864e5+3)/7);
 function wkBoss(){if(!S.wkb||S.wkb.w!==weekId())S.wkb={w:weekId(),n:0};S.wkb.n++}
 const myStats=()=>({z:S.stats.zmax||S.maxZone,d:S.def.cleared||0,inf:(S.def.rec&&S.def.rec.inf)||0,lvl:S.lvl,w:weekId(),wb:S.wkb&&S.wkb.w===weekId()?S.wkb.n:0});
-function myVillageObj(){const b=S.vil.b.filter(x=>!isDeco(x.t)&&x.l>0).map(x=>[BKEYS.indexOf(x.t),x.q,x.r,x.l]);return{v:2,n:S.acct?S.acct.name:(S.pname||'Lumi'),b,ex:S.vil.ex||0,f:curForm(),l:S.lvl,st:stage(),h:hallL()}}
+function myVillageObj(){const b=S.vil.b.filter(x=>!isDeco(x.t)&&x.l>0).map(x=>[BKEYS.indexOf(x.t),x.q,x.r,x.l]);return{v:2,n:S.acct?S.acct.name:(S.pname||'Lumi'),b,ex:S.vil.ex||0,pc:S.vil.pc||[],f:curForm(),l:S.lvl,st:stage(),h:hallL()}}
 async function onlRegister(name){
   name=(name||'').trim().slice(0,16);if(name.length<2){vToast('Pseudo trop court (2 lettres minimum)');return}
   const sec=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -3182,6 +3224,7 @@ function vRender(){
   $('vhint').style.display=vMode?'flex':'none';
   $('vring').style.display='none';$('vcancel').style.display=vMode&&vMode.k==='wall'?'none':'';
   if(vMode&&vMode.k==='wall'){const tl=vMode.tool;$('vhintt').textContent=tl==='erase'?'Touche un rempart (en rouge) pour le retirer : la moitié du prix est rendue.':tl==='one'?'Touche une case libre pour y poser un rempart.':!vMode.a?'Ligne : touche la case de départ.':!vMode.prev?'Ligne : touche maintenant la case d\'arrivée.':`Le tracé est en jaune : appuie sur « Construire » en bas.`}
+  else if(vMode&&vMode.k==='expand'){$('vhintt').textContent=`Touche l'eau en jaune pour acheter une parcelle de 7 cases (${fmt(pcCost())} or)`}
   else if(vMode){$('vhintt').textContent=vMode.k==='place'?`Touche une case libre pour placer : ${BLD[vMode.t].n} (${fmt(bCost(vMode.t,1))} or)`:'Touche une case libre pour déplacer le bâtiment'}
   $('vdefn').textContent='Vague '+S.def.lvl+(isWE()?' · ×2':'');$('vdef').classList.toggle('we',isWE());
   syncV3();vBubbles();vSheetRender();try{raidBtn()}catch(e){}
@@ -3206,10 +3249,10 @@ function vSheetRender(){
     <div class="vbtns">${(b.t==='mine'||b.t==='well')?`<button class="buy" data-vcol><span>Récolter</span></button>`:''}
     ${canUp?`<button class="buy" data-vup data-c="${c}"><small>Améliorer${b.t!=='wall'?' · '+fmtT(bTime(b.t,b.l+1)):''}</small><span>${COIN}${fmt(c)}</span></button>`:!isDeco(b.t)?`<button class="buy" disabled><small>${b.t==='hall'?'Niveau max':'Améliore le Château'}</small><span>niv ${cap} max</span></button>`:''}
     ${b.t==='wall'?(()=>{const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall'));if(!ws.length)return '';const lo=Math.min(...ws.map(x=>x.l)),n=ws.filter(x=>x.l===lo).length,c=bCost('wall',lo+1);return `<button class="buy" data-vwallall data-c="${c}"><small>Tous niv ${lo} → ${lo+1} (${n})</small><span>${COIN}${fmt(c)} ch.</span></button>`})():''}
-    ${b.t==='lab'&&b.l>0&&!b.bt?labHtml():''}${b.t==='wall'?wallLinkHtml(b):''}${b.t!=='wall'&&wallAt(b.q,b.r)?'<button class="vb2" data-vselwall>Rempart de cette case</button>':''}${b.t==='wall'?'<button class="vb2" data-vwalls>Outils remparts</button>':''}<button class="vb2" data-vrot>Tourner ↻</button><button class="vb2" data-vmove>Déplacer</button>${b.t!=='hall'?`<button class="vb2" data-vsell>Démolir</button>`:''}</div>`;
+    ${skinOk(b)&&S.skins&&S.skins.xmas?`<div class="army"><b>Apparence</b><div class="astep" style="gap:8px;margin-top:4px"><button class="vb2 ${!b.sk?'on':''}" data-skin="">Normale</button><button class="vb2 ${b.sk==='xmas'?'on':''}" data-skin="xmas">Noël ❄</button><button class="vb2" data-skinall="${b.sk||''}">Pareil pour tout le village</button></div><small>Pack exclusif : joueurs de Noël 2026</small></div>`:''}${b.t==='lab'&&b.l>0&&!b.bt?labHtml():''}${b.t==='wall'?wallLinkHtml(b):''}${b.t!=='wall'&&wallAt(b.q,b.r)?'<button class="vb2" data-vselwall>Rempart de cette case</button>':''}${b.t==='wall'?'<button class="vb2" data-vwalls>Outils remparts</button>':''}<button class="vb2" data-vrot>Tourner ↻</button><button class="vb2" data-vmove>Déplacer</button>${b.t!=='hall'?`<button class="vb2" data-vsell>Démolir</button>`:''}</div>`;
   }else if(vSheet==='wall'&&vMode&&vMode.k==='wall'){
     const n=bCount('wall'),mx=bMax('wall'),c=bCost('wall',1),left=mx-n,tl=vMode.tool;
-    const ringFree=HEXES.filter(h=>hdist(...h)===VR&&hexFreeFor(...h,'wall')).length,rn=Math.max(0,Math.min(ringFree,left,Math.floor(S.gold/c)));
+    const ringFree=landEdge().filter(h=>hexFreeFor(...h,'wall')).length,rn=Math.max(0,Math.min(ringFree,left,Math.floor(S.gold/c)));
     const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall')),lo=ws.length?Math.min(...ws.map(x=>x.l)):0,grp=ws.filter(x=>x.l===lo).length,uc=lo?bCost('wall',lo+1):0;
     h=`<div class="vs-h"><div><h3>Remparts</h3><span class="lv">${n} / ${mx}</span></div><button class="vx" data-vclose aria-label="Fermer">✕</button></div>
     <button class="big wbig" data-wring ${rn?'':'disabled'}>Entourer tout le terrain<small>${ringFree?`${rn} morceau${rn>1?'x':''} · ${fmt(rn*c)} or`:'Le tour est déjà complet'}</small></button>
@@ -3229,7 +3272,7 @@ function vSheetRender(){
     <button class="big" data-vraidgo style="margin-top:8px">Défendre maintenant</button>`;
   }else if(vSheet==='shop'){
     const ex=S.vil.ex||0,ec=exCost(ex);
-    h=`<div class="vs-h"><h3>Construire</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div><div class="vexp"><div><b>Agrandir le terrain</b><small>Rayon ${VR} → ${VR+1} · ${ex>=exCap()?(ex>=EXMAX?'Taille maximum':`Château niv ${ex+1} requis`):`+${6*(VR+1)} cases constructibles`}</small></div>${ex<exCap()?`<button class="buy" data-vexp data-c="${ec}"><span>${COIN}${fmt(ec)}</span></button>`:''}</div><div class="seg" style="margin:6px 0"><button class="${vShopTab!=='d'?'on':''}" data-vstab="b">Bâtiments</button><button class="${vShopTab==='d'?'on':''}" data-vstab="d">Décorations (${vDeco()})</button></div>${vShopTab==='d'?'<p class="note">Chaque décoration donne +0,5 % d\'or dans l\'aventure (40 au maximum). Construites tout de suite, sans ouvrier.</p>':''}<div class="shop">`+BKEYS.filter(t=>t!=='hall'&&(vShopTab==='d'?isDeco(t):!isDeco(t))).map(t=>{
+    h=`<div class="vs-h"><h3>Construire</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div><div class="vexp"><div><b>Agrandir le terrain</b><small>Choisis où : une parcelle de 7 cases à la fois, sans limite. Chaque parcelle peut cacher une surprise ! (${HEXES.length} cases)</small></div><button class="buy" data-vexp data-c="${pcCost()}"><span>${COIN}${fmt(pcCost())}</span></button></div><div class="seg" style="margin:6px 0"><button class="${vShopTab!=='d'?'on':''}" data-vstab="b">Bâtiments</button><button class="${vShopTab==='d'?'on':''}" data-vstab="d">Décorations (${vDeco()})</button></div>${vShopTab==='d'?'<p class="note">Chaque décoration donne +0,5 % d\'or dans l\'aventure (40 au maximum). Construites tout de suite, sans ouvrier.</p>':''}<div class="shop">`+BKEYS.filter(t=>t!=='hall'&&(vShopTab==='d'?isDeco(t):!isDeco(t))).map(t=>{
       const B=BLD[t],mx=bMax(t),n=bCount(t),lock=mx<=0,full2=n>=mx,c=bCost(t,1);
       return `<button class="sh ${lock||full2?'off':''}" data-vbuy="${t}" ${lock||full2||S.gold<c?'disabled':''}>${V3&&V3.thumbs[t]?`<img src="${V3.thumbs[t]}" alt="">`:icon(B.i,'#ffc93c')}<b>${B.n}</b><small>${lock?`Château niv ${bUnlock(t)}`:`${n} / ${mx}${!isDeco(t)&&t!=='wall'?' · ⏱ '+fmtT(bTime(t,1)):' · immédiat'}`}</small><span>${COIN}${fmt(c)}</span></button>`}).join('')+`</div><p class="note">Améliore le Château de Lumi pour construire plus de bâtiments et monter leur niveau.</p>${lvlLegend()}`;
   }else if(vSheet==='arm'){
@@ -3244,7 +3287,7 @@ function vSheetRender(){
 }
 function openVillage(){
   if(!S.vil.hex)migrateVil();
-  vGrid();if(V3&&V3.bgR!==VR)vBuildBg();raidState();
+  vGrid();if(V3&&V3.bgR!==LANDSIG)vBuildBg();raidState();
   S.tutV=1;amb(true);vTick();setTimeout(preDef,3000);vSel=-1;vMode=null;vSheet='';$('vill').classList.add('on');sfx('ui');
   initV3().then(()=>{if(V3&&$('vill').classList.contains('on')){V3.renderer.setAnimationLoop(v3Frame);vRender()}});vRender();
 }
@@ -3272,7 +3315,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.wok!==undefined){if(vMode&&vMode.prev){placeWalls(vMode.prev);vMode.a=null;vMode.prev=null}}
   else if(b.dataset.wredo!==undefined){if(vMode){vMode.a=null;vMode.prev=null}}
   else if(b.id==='vring'){wallRing();if(bCount('wall')>=bMax('wall'))vMode=null}
-  else if(b.dataset.vexp!==undefined){const e=S.vil.ex||0,c=exCost(e);if(e>=exCap()||S.gold<c)return;S.gold-=c;S.vil.ex=e+1;vGrid();sfx('evolve');vib(40);vToast(`Terrain agrandi : rayon ${VR}`);vSheet='';if(V3)vBuildBg()}
+  else if(b.dataset.vexp!==undefined){if(S.gold<pcCost()){vToast('Pas assez d\'or');sfx('miss');return}vMode={k:'expand'};vSheet='';vSel=-1;sfx('ui')}
   else if(b.dataset.vwallall!==undefined){const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall')),lo=Math.min(...ws.map(x=>x.l)),grp=ws.filter(x=>x.l===lo),c=bCost('wall',lo+1);let n=0;for(const x of grp){if(S.gold<c)break;S.gold-=c;x.sp=(x.sp||0)+c;x.l++;n++}if(n){sfx('build');vib(20);vToast(`${n} rempart${n>1?'s':''} passé${n>1?'s':''} au niveau ${lo+1}`)}}
   else if(b.dataset.glogin!==undefined){googleLogin();return}
   else if(b.dataset.oreg!==undefined){onlRegister($('pname')&&$('pname').value);return}
@@ -3307,6 +3350,8 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.wnl!==undefined){const x=S.vil.b[vSel];if(x&&x.t==='wall'){const on=!x.nl,seen=new Set([x]),q=[x];while(q.length){const y=q.pop();for(const o of NB6){const z=wallAt(y.q+o[0],y.r+o[1]);if(z&&!seen.has(z)){seen.add(z);q.push(z)}}}
     for(const y of seen){if(on)y.nl=1;else delete y.nl}vToast(on?`${seen.size} remparts : rangée séparée`:`${seen.size} remparts : rangée reliée`);sfx('build')}}
   else if(b.dataset.vselwall!==undefined){const x=S.vil.b[vSel];const w=x&&wallAt(x.q,x.r);if(w){vSel=S.vil.b.indexOf(w);sfx('ui')}}
+  else if(b.dataset.skin!==undefined){const x=S.vil.b[vSel];if(x&&skinOk(x)&&(!b.dataset.skin||(S.skins&&S.skins[b.dataset.skin]))){if(b.dataset.skin)x.sk=b.dataset.skin;else delete x.sk;sfx('build')}}
+  else if(b.dataset.skinall!==undefined){const k=b.dataset.skinall;if(k&&!(S.skins&&S.skins[k]))return;for(const x of S.vil.b)if(skinOk(x)){if(k)x.sk=k;else delete x.sk}vToast(k?'Tout le village passe en Noël':'Apparence normale partout');sfx('build')}
   else if(b.dataset.wedauto!==undefined){const x=S.vil.b[vSel];if(x){delete x.ed;sfx('ui')}}
   else if(b.dataset.vrot!==undefined){const x=S.vil.b[vSel];x.rot=((x.rot||0)+1)%6;sfx('rotate');vib(8)}
   else if(b.dataset.vmove!==undefined){vMode={k:'move',idx:vSel};vSheet=''}
