@@ -79,5 +79,13 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
   {const {p,ctx}=await game(base({vil:{hex:1,b:[{t:'hall',q:0,r:0,l:3},{t:'wall',q:2,r:0,l:3},{t:'mine',q:2,r:-1,l:2}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0,wk:0}}}));
     const r=await p.evaluate(()=>{const S=__t.S();const a=__t.hf(2,0,'mine'),w=__t.hf(2,0,'wall'),w2=__t.hf(2,-1,'wall');S.vil.b.push({t:'archer',q:2,r:0,l:1});return [a,w,w2,S.vil.b[__t.bat(2,0)].t]});
     check('Remparts : on peut construire un bâtiment sur une case avec un rempart (et l\'inverse), jamais deux remparts',r[0]&&!r[1]&&r[2]&&r[3]==='archer',r);await ctx.close()}
+  {const ctx=await browser.newContext({viewport:{width:390,height:780}});const r=[];
+    for(const v of ['2.6','1.9']){const save=base({seenVer:v});const p=await ctx.newPage();
+      await ctx.route('http://game.local/**',rr=>{const f=path.join(ROOT,decodeURIComponent(new URL(rr.request().url()).pathname));if(!fs.existsSync(f))return rr.fulfill({status:404,body:''});rr.fulfill({status:200,body:fs.readFileSync(f)})});
+      await ctx.route('https://cdn.jsdelivr.net/**',rr=>rr.fulfill({status:200,body:fs.readFileSync(path.join(ROOT,'lib',path.basename(new URL(rr.request().url()).pathname))),contentType:'application/javascript'}));
+      await p.addInitScript(`localStorage.setItem('petitheros.v2',${JSON.stringify(JSON.stringify(save))})`);
+      await p.goto('http://game.local/index.html');await p.waitForFunction(()=>document.getElementById('tload').style.display==='none',null,{timeout:300000});
+      await p.click('#play');await p.waitForTimeout(2600);r.push(await p.evaluate(()=>{const m=document.getElementById('modal');return m.classList.contains('on')&&/Quoi de neuf/.test(m.textContent)}));await p.close();await ctx.unroute('**')}
+    check('Quoi de neuf : pas de fenêtre pour une petite mise à jour, une fenêtre pour une grosse',r[0]===false&&r[1]===true,r);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();

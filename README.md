@@ -6,6 +6,9 @@ Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros,
 
 La partie est enregistrée dans le navigateur de chaque joueur.
 
+## Version 2.7.1
+- La fenêtre « Quoi de neuf » ne s'ouvre d'elle-même qu'aux grosses mises à jour (changement du premier chiffre, par exemple 2.x → 3.0) ; la liste reste accessible dans les réglages.
+
 ## Version 2.7
 - En attaque, un bouton par troupe (avec le nombre restant) pour choisir quoi envoyer ; le dragon part un par un, les autres par trois.
 - Deck de combat : 3 cartes choisies dans « Amis », chacune jouée une fois pendant l'attaque. Effet selon la famille : Alliés = renforts de chevaliers, Bâtiments = bombardement (remparts compris), Armes = pluie de flèches, Reliques = bouclier (dégâts ÷2), Monstres = furie (troupes ×2), Capacités = le sort de la carte, Héros = Lumi soigné et ×2, Mythiques = toutes les troupes ×2 et soignées. Plus la carte est rare et montée, plus l'effet est fort.
