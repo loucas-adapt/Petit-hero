@@ -15,6 +15,10 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 - Noël : calendrier de l'Avent et pack d'apparences exclusif.
 
 ## Journal de développement (de la plus récente à la plus ancienne étape)
+### 1.0.1 bêta
+- Chargement plus rapide au premier lancement : les images préparées se téléchargent en parallèle (environ 9 s → 5 s sur une connexion moyenne) et le héros 3D se prépare après l'écran de chargement (2,1 Mo au lieu de 3,4 Mo avant de pouvoir jouer).
+- Équilibre vérifié par le robot sur 2 heures de jeu pour 5 styles : aucune erreur, progression proche entre les styles.
+
 ### Étape 18
 - En ligne : la liste de tous les joueurs est remplacée par une recherche d'adversaire au hasard parmi les 5 joueurs dont la puissance est la plus proche (« Suivant » pour en voir un autre) ; le classement s'ouvre avec un bouton.
 
