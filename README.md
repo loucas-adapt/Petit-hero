@@ -6,6 +6,10 @@ Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros,
 
 La partie est enregistrée dans le navigateur de chaque joueur.
 
+## Version 2.6
+- Troupe volante pour les attaques : la Guêpe dressée (il faut un stand de tir, 3 places) vole par-dessus les remparts et vise les tours.
+- Pendant une attaque contre un joueur, le héros du village défenseur ne réapparaît plus une fois vaincu.
+
 ## Version 2.5
 - Village plus grand : un agrandissement par niveau de château, jusqu'à 8 (rayon 12) ; 25 remparts par niveau de château ; jusqu'à 8 archers, 4 mages, 3 catapultes et 8 pièges, utilisés aussi en défense.
 - Attaques contre les joueurs : armée composée à la main (places de la caserne et des maisons ; chevalier, voleuse → mines et marché, barbare → remparts, mage → tours), phase d'éclaireur avec la portée des tours avant de lancer, sorts posés sur une zone (gel des tours, rage, soin, saut par-dessus les remparts, séisme contre les remparts, dégâts). Les cartes Alliés du deck renforcent les troupes.
