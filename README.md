@@ -6,6 +6,10 @@ Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros,
 
 La partie est enregistrée dans le navigateur de chaque joueur.
 
+## Version 2.7
+- En attaque, un bouton par troupe (avec le nombre restant) pour choisir quoi envoyer ; le dragon part un par un, les autres par trois.
+- Deck de combat : 3 cartes choisies dans « Amis », chacune jouée une fois pendant l'attaque. Effet selon la famille : Alliés = renforts de chevaliers, Bâtiments = bombardement (remparts compris), Armes = pluie de flèches, Reliques = bouclier (dégâts ÷2), Monstres = furie (troupes ×2), Capacités = le sort de la carte, Héros = Lumi soigné et ×2, Mythiques = toutes les troupes ×2 et soignées. Plus la carte est rare et montée, plus l'effet est fort.
+
 ## Version 2.6
 - Troupe volante pour les attaques : le Dragon (Animated Monsters de Quaternius, CC0 ; il faut un stand de tir, 3 places) vole par-dessus les remparts et vise les tours.
 - Pendant une attaque contre un joueur, le héros du village défenseur ne réapparaît plus une fois vaincu.

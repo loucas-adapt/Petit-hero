@@ -1096,7 +1096,7 @@ const TUT=[
   {t:'Ton village est débloqué ! Construis des bâtiments et défends-le contre les vagues de monstres.',el:'#tabs [data-t=vil]',ok:()=>S.tutV,un:'vil'},
   {t:'Tu as un paquet de cartes ! Dans l\'onglet Cartes, chaque carte donne un bonus permanent.',el:'#tabs [data-t=best]',ok:()=>tabNow==='best',un:'best'}
 ];
-const VER='2.6',NEWS=['Nouvelle troupe volante : le Dragon (stand de tir, 3 places) passe par-dessus les remparts et fonce sur les tours','Pendant une attaque contre un joueur, le héros du village vaincu ne revient plus','Décorations de Noël corrigées : elles n\'éclairent plus tout le village (plus d\'image saturée) et retrouvent leurs couleurs','Village plus grand : un agrandissement par niveau de château (rayon jusqu\'à 12), plus de remparts, d\'archers, de mages, de catapultes et de pièges','Attaques plus stratégiques : compose ton armée (chevaliers, voleuses qui visent l\'or, barbares qui cassent les remparts, mages qui visent les tours), observe le village en éclaireur avec la portée des tours, puis pose tes sorts sur la carte (gel, rage, soin, saut, séisme, dégâts). Les cartes Alliés du deck renforcent tes troupes','Remparts : retour aux palissades sur les bords des cases. Touche un rempart pour poser ou enlever chacune de ses palissades, puis copie le réglage sur toute l\'enceinte. Chaque rempart reste visible : dans un rempart épais, chaque rang garde sa propre ligne de palissades. Une rangée de remparts forme une seule palissade continue, même dans les virages (bouton « séparer » dans la fiche). Un rempart posé seul doit toucher un autre rempart. Un bâtiment peut être construit sur une case qui a un rempart. Améliore ou retire toute une enceinte d\'un coup','De petites explications apparaissent au bon moment pour le deck, les familles de cartes et le Tour du jour','Le premier boss de chaque dizaine de zones donne toujours un paquet de cartes','Les cadeaux de Noël en défense sont limités à 3 par partie','Mon deck (onglet Cartes) : choisis jusqu\'à 5 cartes, chacune donne un gros bonus dans son mode (monstres en aventure, armes en défense, bâtiments au village…)','Familles complètes : chaque famille de cartes donne son propre bonus permanent','Tour du jour (Missions) : une action en aventure, en défense, au village et aux cartes donne un paquet épique et 10 étoiles','La défense donne de la poussière d\'étoile, les raids repoussés donnent des étoiles et des paquets','Étoiles plus rares : la défense en donne seulement pour un nouveau record (3 tous les 5 niveaux), les missions 1 ou 2, et finir une construction coûte 1 étoile par tranche de 2 minutes','Le héros tient ses armes, livres, potions et torches bien droits','Le portail des Terres sauvages (dès la zone 30) : Marais brumeux, Forêt des géants et Vallée du Tyran, avec crapauds, araignées, raptors et le Tyran','Noël : calendrier de l\'Avent (onglet Missions), village et défense sous la neige, squelettes qui portent des cadeaux, carte « Lumi des neiges » et décorations de Noël','Familiers : renard, husky, shiba, loup, cerf ou alpaga suivent Lumi (onglet Héros)','Compagnons animés en 3D à côté de Lumi','Boss de clan à battre ensemble chaque semaine','Villages ennemis en rouge pendant les guerres','Nouveaux sons et nouvelle étoile 3D'];
+const VER='2.7',NEWS=['En attaque, choisis la troupe à envoyer : un bouton par troupe avec le nombre restant (le dragon part un par un)','Deck de combat (dans Amis) : 3 cartes qui deviennent des atouts à jouer une fois pendant l\'attaque (renforts, bombardement, pluie de flèches, bouclier, furie, sort, héros galvanisé, pouvoir mythique)','Nouvelle troupe volante : le Dragon (stand de tir, 3 places) passe par-dessus les remparts et fonce sur les tours','Pendant une attaque contre un joueur, le héros du village vaincu ne revient plus','Décorations de Noël corrigées : elles n\'éclairent plus tout le village (plus d\'image saturée) et retrouvent leurs couleurs','Village plus grand : un agrandissement par niveau de château (rayon jusqu\'à 12), plus de remparts, d\'archers, de mages, de catapultes et de pièges','Attaques plus stratégiques : compose ton armée (chevaliers, voleuses qui visent l\'or, barbares qui cassent les remparts, mages qui visent les tours), observe le village en éclaireur avec la portée des tours, puis pose tes sorts sur la carte (gel, rage, soin, saut, séisme, dégâts). Les cartes Alliés du deck renforcent tes troupes','Remparts : retour aux palissades sur les bords des cases. Touche un rempart pour poser ou enlever chacune de ses palissades, puis copie le réglage sur toute l\'enceinte. Chaque rempart reste visible : dans un rempart épais, chaque rang garde sa propre ligne de palissades. Une rangée de remparts forme une seule palissade continue, même dans les virages (bouton « séparer » dans la fiche). Un rempart posé seul doit toucher un autre rempart. Un bâtiment peut être construit sur une case qui a un rempart. Améliore ou retire toute une enceinte d\'un coup','De petites explications apparaissent au bon moment pour le deck, les familles de cartes et le Tour du jour','Le premier boss de chaque dizaine de zones donne toujours un paquet de cartes','Les cadeaux de Noël en défense sont limités à 3 par partie','Mon deck (onglet Cartes) : choisis jusqu\'à 5 cartes, chacune donne un gros bonus dans son mode (monstres en aventure, armes en défense, bâtiments au village…)','Familles complètes : chaque famille de cartes donne son propre bonus permanent','Tour du jour (Missions) : une action en aventure, en défense, au village et aux cartes donne un paquet épique et 10 étoiles','La défense donne de la poussière d\'étoile, les raids repoussés donnent des étoiles et des paquets','Étoiles plus rares : la défense en donne seulement pour un nouveau record (3 tous les 5 niveaux), les missions 1 ou 2, et finir une construction coûte 1 étoile par tranche de 2 minutes','Le héros tient ses armes, livres, potions et torches bien droits','Le portail des Terres sauvages (dès la zone 30) : Marais brumeux, Forêt des géants et Vallée du Tyran, avec crapauds, araignées, raptors et le Tyran','Noël : calendrier de l\'Avent (onglet Missions), village et défense sous la neige, squelettes qui portent des cadeaux, carte « Lumi des neiges » et décorations de Noël','Familiers : renard, husky, shiba, loup, cerf ou alpaga suivent Lumi (onglet Héros)','Compagnons animés en 3D à côté de Lumi','Boss de clan à battre ensemble chaque semaine','Villages ennemis en rouge pendant les guerres','Nouveaux sons et nouvelle étoile 3D'];
 function newsCheck(){if(S.tut<99){S.seenVer=VER;return}if(S.seenVer===VER)return;S.seenVer=VER;dirty=true;setTimeout(()=>{if($('modal').classList.contains('on'))return;showModal(`<h2>Quoi de neuf ?</h2><p style="text-align:left">${NEWS.map(n=>'• '+n).join('<br>')}</p><button class="big" data-close>C'est parti !</button>`)},1400)}
 function applyOpt(){document.body.classList.toggle('bigtxt',!!S.opt.big);document.body.classList.toggle('lite',!!S.opt.lite)}
 const tabOpen=t=>t==='hero'||S.tut>=99||TUT.findIndex(x=>x.un===t)<=S.tut;
@@ -2648,7 +2648,7 @@ function raidField(){
 }
 function raidDmgBld(R,a,d){if(a.dead)return false;a.hp-=d;if(R.live)raidHitBld(a);if(a.hp<=0){a.dead=true;R.field=null;if(a.t==='mine')R.stolen+=a.b.st||0;if(R.live)raidDestroyVis(a);if(a.t==='hall'&&!R.war){raidEnd();return true}}return false}
 function raidDmgHero(R,d){const H=R.hero;if(!H||H.dead)return;H.hp-=d;if(H.hp<=0){H.dead=true;H.resp=R.war?Infinity:8;H.focus=null;if(R.live)heroVisDown()}}
-function raidHitEnemy(e,d){if(e.dead)return;d*=ETY[e.ty].arm||1;e.hp-=d;if(e.hp<=0){e.dead=true;if(RS.live)raidKillVis(e)}else if(RS.live)e.flash=.12}
+function raidHitEnemy(e,d){if(e.dead)return;d*=ETY[e.ty].arm||1;if(RS&&e.shT>RS.t)d*=.5;e.hp-=d;if(e.hp<=0){e.dead=true;if(RS.live)raidKillVis(e)}else if(RS.live)e.flash=.12}
 function raidStep(dt){
   const R=RS;if(R.over||R.scout)return;R.t+=dt;
   if(!R.field)raidField();
@@ -2755,7 +2755,7 @@ function warStart(o){
   const hb=bl.find(x=>x.t==='hall'),[hx0,hz0]=hb?hx(hb.q,hb.r):[0,0],H=o.h||1,hdps=6.5*1.45**(H-1)*(1+.02*((o.l||1)-1))*(1+.2*(o.st||0)),hhp=160*1.5**(H-1)*(1+.02*((o.l||1)-1));
   const en=army.tys.map(ty=>{const E=ETY[ty],hp=60*army.F*E.hp;return{ty,pref:(TRP[ty]&&TRP[ty].pref)||'',q:0,r:0,x:0,z:0,hp,max:hp,dps:7*army.F*E.dps,sp:E.sp,t0:Infinity,on:false,dead:false}});
   {const hp=heroRaidHp()*1.2,dp=heroRaidDps()*.9;en.push({ty:'lumi',hero:1,q:0,r:0,x:0,z:0,hp,max:hp,dps:dp,sp:ETY.lumi.sp,t0:Infinity,on:false,dead:false})}
-  RS={L:0,war:true,scout:true,F:army.F,mode:'troops',used:{},buffT:0,frz:0,foe:WAR.foe,heroForm:o.f,en,bl,t:0,T:120,shots:[],live:true,over:false,field:null,stolen:0,res:null,
+  RS={L:0,war:true,scout:true,cards:cdeckGet(),cused:{},F:army.F,mode:'troops',used:{},buffT:0,frz:0,foe:WAR.foe,heroForm:o.f,en,bl,t:0,T:120,shots:[],live:true,over:false,field:null,stolen:0,res:null,
     hero:{x:hx0+.9,z:hz0+.9,hp:hhp,max:hhp,dps:hdps,cd:0,dead:false,resp:0,tg:null,focus:null,hx0,hz0:hz0+.9,ry:0,kills:0}};
   $('vill').classList.add('raid');sfx('boss');vib(60);heroVisLoad();warUI();
   warRanges(true);vToast('Éclaireur : observe le village. Les cercles rouges montrent la portée des tours. Prépare ton plan, puis lance l\'attaque.');vRender();
@@ -2774,13 +2774,17 @@ function warUI(){
     setH($('warui'),`<div class="wscout"><b>Éclaireur</b><small>${n('archer')} archers · ${n('mage')} mages · ${n('cata')} catapultes · ${n('trap')} pièges · ${n('wall')} remparts</small></div><button data-wm="go" class="on"><b>À l'attaque !</b></button>`);return}
   const left=R.en.filter(e=>e.t0===Infinity&&!e.hero).length,me=R.en.find(e=>e.hero),sk=mySkills().slice(0,4);
   $('warui').classList.add('on');
-  setH($('warui'),`<button data-wm="troops" class="${R.mode==='troops'?'on':''}"><b>${left}</b><small>Troupes</small></button>
+  const tys=['pk','pr','pb','pm','pf'].filter(t=>R.en.some(e=>e.ty===t&&!e.hero));
+  setH($('warui'),`${tys.map(t=>{const n=R.en.filter(e=>e.ty===t&&e.t0===Infinity).length;return `<button data-wm="t:${t}" class="${R.mode==='t:'+t?'on':''} ${n?'':'off'}"><b>${n}</b><small>${TRP[t].n}</small></button>`}).join('')}
+  ${(R.cards||[]).map((id,i)=>{const c=CBYID[id];return `<button data-wm="cd:${i}" class="wcard r${c.r} ${R.mode==='cd:'+i?'on':''} ${R.cused[i]?'off':''}"><b>${CATN[c.cat]}</b><small>${c.n}</small></button>`}).join('')}
   <button data-wm="hero" class="${R.mode==='hero'?'on':''} ${me&&me.dead?'off':''}">${heroImg(curForm())}<small>${!me||me.t0===Infinity?'Lumi':me.dead?'K.O.':'Diriger'}</small></button>
   ${sk.map(k=>`<button data-wm="sp:${k}" class="${R.mode==='sp:'+k?'on':''} ${R.used[k]?'off':''}">${i3('sk_'+k,icon(SKILLS[k].i,'#ffd23f','#000'))}<small>${SKILLS[k].s}</small></button>`).join('')}`);
 }
 function warMode(m){
   const R=RS;if(!R||!R.war||R.over)return;
-  if(m==='go'){R.scout=false;warRanges(false);sfx('boss');vToast('Touche l\'eau au bord de l\'île pour envoyer tes troupes, fais entrer Lumi et pose tes sorts !');warUI();return}
+  if(m.startsWith('cd:')){const i=+m.slice(3),c=CBYID[R.cards[i]];if(!c||R.cused[i])return;if(CDZ[c.cat]){R.mode=m;vToast(CDK[c.cat][0]+' : '+CDK[c.cat][1]);sfx('ui');warUI()}else cdPlay(i,0,0);return}
+  if(m.startsWith('t:')){R.mode=m;sfx('ui');warUI();vToast('Touche le bord de l\'île pour envoyer : '+TRP[m.slice(2)].n);return}
+  if(m==='go'){R.scout=false;warRanges(false);{const t0=['pk','pr','pb','pm','pf'].find(t=>R.en.some(e=>e.ty===t));if(t0)R.mode='t:'+t0}sfx('boss');vToast('Touche l\'eau au bord de l\'île pour envoyer tes troupes, fais entrer Lumi et pose tes sorts !');warUI();return}
   if(m.startsWith('sp:')){const k=m.slice(3);if(R.used[k]){vToast('Sort déjà utilisé dans cette attaque');return}const t=wspT(k);
     R.mode=m;vToast(WSPD[t])
   }else{R.mode=m;if(m==='hero'){const me=R.en.find(e=>e.hero);vToast(me&&me.t0!==Infinity?'Touche un bâtiment ou un endroit : Lumi y va':'Touche le bord de l\'île pour faire entrer Lumi')}}
@@ -2789,6 +2793,8 @@ function warMode(m){
 function warTap(x,z){
   const R=RS;if(!R||!R.war||R.over||R.scout)return;const m=R.mode;
   if(m==='troops'){warDeploy(x,z);return}
+  if(m.startsWith('t:')){warDeploy(x,z,m.slice(2));warUI();return}
+  if(m.startsWith('cd:')){cdPlay(+m.slice(3),x,z);return}
   if(m==='hero'){const me=R.en.find(e=>e.hero);if(!me||me.dead)return;
     if(me.t0===Infinity){const p=warEdge(x,z);if(!p)return;const [bx,bz]=hx(...p);me.q=p[0];me.r=p[1];me.x=bx;me.z=bz;me.t0=R.t;raidPuff(bx,bz,0xffd23f,1.2);sfx('evolve');warUI();return}
     let best=null,bd=1.6;for(const b of R.bl){if(b.dead)continue;const [bx,bz]=hx(b.q,b.r),d=Math.hypot(bx-x,bz-z);if(d<bd){bd=d;best=b}}
@@ -2814,11 +2820,11 @@ function warHeroStep(R,e,dt){
     else{e.atk=tg;e.cd=(e.cd||0)-dt;if(e.cd<=0){e.cd=.6;raidDmgBld(R,tg,e.dps*.6*bf*(tg.t==='wall'?2:1))}}}
   else if(e.dest){const dx=e.dest.x-e.x,dz=e.dest.z-e.z,d=Math.hypot(dx,dz);e.ry=Math.atan2(dx,dz);e.atk=null;if(d<.1)e.dest=null;else{e.moving=true;const st=Math.min(d,e.sp*2*dt);e.x+=dx/d*st;e.z+=dz/d*st}}
 }
-function warDeploy(x,z){
-  const R=RS;if(!R||!R.war||R.over)return;const left=R.en.filter(e=>e.t0===Infinity&&!e.hero);if(!left.length){vToast('Toutes tes troupes sont déjà envoyées');return}
+function warDeploy(x,z,ty){
+  const R=RS;if(!R||!R.war||R.over)return;const left=R.en.filter(e=>e.t0===Infinity&&!e.hero&&(!ty||e.ty===ty));if(!left.length){vToast(ty?'Plus de '+TRP[ty].n.toLowerCase()+' à envoyer':'Toutes tes troupes sont déjà envoyées');return}
   let best=null,bd=Infinity;for(let q=-VR-1;q<=VR+1;q++)for(let r=-VR-1;r<=VR+1;r++){if(hdist(q,r)!==VR+1)continue;const [hx1,hz1]=hx(q,r),d=Math.hypot(hx1-x,hz1-z);if(d<bd){bd=d;best=[q,r]}}
   if(!best)return;const [bx,bz]=hx(...best);
-  left.slice(0,3).forEach((e,i)=>{e.q=best[0];e.r=best[1];e.x=bx;e.z=bz;e.t0=R.t+i*.35});raidPuff(bx,bz,0x7cf5ff,1);sfx('ui');vib(10);
+  left.slice(0,ty&&TRP[ty].pl>=3?1:3).forEach((e,i)=>{e.q=best[0];e.r=best[1];e.x=bx;e.z=bz;e.t0=R.t+i*.35});raidPuff(bx,bz,0x7cf5ff,1);sfx('ui');vib(10);
 }
 function warEnd(R){warRanges(false);
   const online=!!(WAR&&WAR.o.onlineId);
@@ -2953,10 +2959,29 @@ function onlHtml(){
 function armyHtml(){const a=armyGet(),cap=armyCap(),u=armyUsed(a);
   return `<div class="army"><b>Mon armée d'attaque : ${u} / ${cap} places</b><small>Plus de places avec la caserne et les maisons. Les cartes Alliés de ton deck rendent tes troupes plus fortes.</small>
   ${Object.entries(TRP).map(([k,T])=>{const lk=T.need&&!T.need();return `<div class="arow ${lk?'off':''}"><span><b>${T.n}</b> <small>${T.pl} place${T.pl>1?'s':''} · ${lk?'Il faut : '+T.how:T.d}</small></span>${lk?'':`<span class="astep"><button data-arm="${k}:-1">−</button><b>${a[k]||0}</b><button data-arm="${k}:1" ${u+T.pl>cap?'disabled':''}>+</button></span>`}</div>`}).join('')}</div>`}
+/* combat deck: 3 cards chosen before the attack, each played once as a trump card. The effect depends on the card's family, its power on rarity and level */
+const CDK={m:['Furie des monstres','Toutes tes troupes frappent ×2'],h:['Héros galvanisé','Lumi est soigné et frappe ×2'],a:['Renforts','Touche le bord : des chevaliers arrivent'],w:['Pluie de flèches','Touche une zone : dégâts aux bâtiments'],
+  r:['Bouclier sacré','Touche une zone : tes troupes y prennent 2 fois moins de dégâts'],v:['Bombardement','Touche une zone : gros dégâts, remparts compris'],s:['Sort de la carte','Touche une zone : lance le sort de cette capacité'],x:['Pouvoir mythique','Toutes tes troupes ×2, soignées']};
+const CDZ={a:1,w:1,r:1,v:1,s:1};
+function cdeckGet(){return (Array.isArray(S.cdeck)?S.cdeck:[]).filter(id=>CBYID[id]&&cCount(id)).slice(0,3)}
+function cdeckHtml(){const d=cdeckGet(),own=CARDS.filter(c=>cCount(c.id)&&!c.ev).sort((a,b)=>deckPct(b)-deckPct(a)).slice(0,18);
+  return `<div class="army"><b>Deck de combat : ${d.length} / 3</b><small>Chaque carte devient un atout à jouer une fois pendant l'attaque. Plus elle est rare et montée, plus elle est forte.</small>
+  <div class="cdk">${own.map(c=>`<button data-cdk="${c.id}" class="${d.includes(c.id)?'on':''} r${c.r}"><b>${c.n}</b><small>${CDK[c.cat][0]} · ${RARC[c.r].n}</small></button>`).join('')||'<small>Ouvre des paquets de cartes pour remplir ton deck de combat.</small>'}</div></div>`}
+function cdPlay(i,x,z){const R=RS;if(!R||R.over||R.cused[i])return;const c=CBYID[R.cards[i]];if(!c)return;const p=deckPct(c)/100,inZ=(px,pz,rr)=>Math.hypot(px-x,pz-z)<(rr||SPR3);
+  const mine=R.en.filter(e=>e.on&&!e.dead);
+  if(c.cat==='m'){for(const e of mine)e.bufT=R.t+8+6*p}
+  else if(c.cat==='h'){const me=R.en.find(e=>e.hero);if(me&&!me.dead){me.hp=me.max;me.bufT=R.t+10+5*p;raidPuff(me.x,me.z,0xffd23f,1.2)}}
+  else if(c.cat==='x'){for(const e of mine){e.bufT=R.t+12;e.hp=e.max;raidPuff(e.x,e.z,0xff7cf5,.8)}}
+  else if(c.cat==='a'){const p0=warEdge(x,z);if(!p0)return;const [bx,bz]=hx(...p0),n=2+Math.round(3*p),E=ETY.pk;for(let k=0;k<n;k++){const hp=60*R.F*E.hp;R.en.push({ty:'pk',pref:'',q:p0[0],r:p0[1],x:bx,z:bz,hp,max:hp,dps:7*R.F*E.dps,sp:E.sp,t0:R.t+k*.3,on:false,dead:false})}raidPuff(bx,bz,0x7cf5ff,1.5)}
+  else if(c.cat==='w'){const d=R.F*120*(1+p);for(const b of R.bl){if(b.dead||b.t==='wall')continue;const [bx,bz]=hx(b.q,b.r);if(inZ(bx,bz))raidDmgBld(R,b,d)}raidPuff(x,z,0xffe08a,SPR3);shakeV()}
+  else if(c.cat==='v'){const d=R.F*200*(1+p);for(const b of R.bl){if(b.dead)continue;const [bx,bz]=hx(b.q,b.r);if(inZ(bx,bz))raidDmgBld(R,b,b.t==='wall'?Math.max(d,b.max*.6):d)}raidPuff(x,z,0xff7a2e,SPR3);sfx('boom');shakeV();R.field=null}
+  else if(c.cat==='r'){for(const e of mine)if(inZ(e.x,e.z))e.shT=R.t+10+5*p;raidPuff(x,z,0x7cc8ff,SPR3)}
+  else if(c.cat==='s'){R.used['__cd']=0;const k=c.k;R.used[k]=0;R.mode='sp:'+k;warTap(x,z)}
+  R.cused[i]=1;R.mode='troops';sfx('relic');vib(30);vToast('Atout : '+CDK[c.cat][0]);warUI()}
 function warHtml(){
   const list=Object.keys(S.war||{});
   if(!ONL.players&&!ONL.err)onlRefresh(true);
-  return `<div class="vs-h"><h3>Guerre entre amis</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div>${armyHtml()}${onlHtml()}`;
+  return `<div class="vs-h"><h3>Guerre entre amis</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div>${armyHtml()}${cdeckHtml()}${onlHtml()}`;
 }
 async function warShare(){
   const t=warLink(),msg=`Attaque mon village dans Petit Héros ! ${/^https?:/.test(t)?t:'Code : '+t}`;
@@ -3214,6 +3239,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.oclanw!==undefined){if(S.clanW===weekId())return;S.clanW=weekId();S.epacks=(S.epacks||0)+1;toast('Paquet épique du clan gagné !','');sfx('relic');dirty=true;vRender();return}
   else if(b.id==='vptb'){if(S.maxZone<PTUNLOCK){vToast('Le portail s\'ouvre à la zone '+PTUNLOCK);return}if(ptGet().runs>=PTRUNS){vToast('Plus de passage aujourd\'hui, reviens demain');return}closeVillage();ptStart();return}
   else if(b.id==='vdgb'){if(S.maxZone<DGUNLOCK){vToast('Le donjon s\'ouvre à la zone '+DGUNLOCK);return}if(dgGet().runs>=DGRUNS){vToast('Plus d\'entrée aujourd\'hui, reviens demain');return}closeVillage();dgStart();return}
+  else if(b.dataset.cdk){const id=b.dataset.cdk;let d=cdeckGet();if(d.includes(id))d=d.filter(x=>x!==id);else if(d.length<3)d.push(id);else{vToast('Deck de combat plein : retire d\'abord une carte');sfx('miss');return}S.cdeck=d;sfx('ui')}
   else if(b.dataset.arm){const [k,d]=b.dataset.arm.split(':'),a=armyGet();a[k]=Math.max(0,(a[k]||0)+(+d));if(armyUsed(a)<=armyCap()){S.army=a;sfx('ui')}else sfx('miss')}
   else if(b.id==='vwarb'){onlRefresh();vSheet=vSheet==='war'?'':'war';vSel=-1;vMode=null;sfx('ui')}
   else if(b.dataset.wshare!==undefined){warShare();return}
