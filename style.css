@@ -628,3 +628,5 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
 }
 @media(max-height:640px) and (max-width:560px){#scene{flex-basis:44%;min-height:250px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#vdgb{position:absolute;right:8px;top:80px;z-index:3;background:#24122ecc;color:#fff;border:2px solid #b06bff;border-radius:99px;padding:3px 10px;font:800 13px 'Baloo 2',sans-serif}

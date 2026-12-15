@@ -292,11 +292,13 @@ const tapBase=()=>(1+S.tap)*2**Math.floor(S.tap/25);
 const tapDmg=()=>tapBase()*glob()*(1+armTap())*soulMult()*(1+.3*rbT('frappe'))*P().tap*(1+.15*rl('gant'))*(1+eqTap())*(1+cBonus('h'))*setMult()*(buff('frenesie')?3:1)*(buff('rage')?5:1);
 function compDps(i,l=S.comp[i]){if(!l)return 0;const m=[10,25,50,100,200].filter(x=>l>=x).length;return COMPS[i].dps*l*2**m}
 const dpsMult=()=>glob()*soulMult()*(1+.3*rbT('allies'))*P().dps*(1+.15*rl('plume'))*(1+cBonus('a'))*setMult()*(buff('frenesie')?3:1)*(buff('cri')?10:1)*(buff('renaissance')?6:1)*(buff('horde')?4:1);
-const dps=()=>COMPS.reduce((s,_,i)=>s+compDps(i),0)*dpsMult()+(S.cards?tapDmg()*mythAuto():0);
+const vSum=t=>S&&S.vil&&Array.isArray(S.vil.b)?S.vil.b.filter(b=>b.t===t).reduce((a,b)=>a+b.l,0):0;
+const vDeco=()=>S&&S.vil&&Array.isArray(S.vil.b)?S.vil.b.filter(b=>b.t==='tree'||(b.t.startsWith('d_'))).length:0;
+const dps=()=>COMPS.reduce((s,_,i)=>s+compDps(i),0)*dpsMult()*(1+.08*vSum('tavern'))+(S.cards?tapDmg()*mythAuto():0);
 const critC=()=>buff('lame')||buff('eclipse')||buff('potion')?1:Math.min(.9,.05+.01*S.crit+P().critC+.01*rl('oeil')+.01*legCount()+gearStat('crit'));
 const critD=()=>5*P().critD;
 const vHallB=()=>S.vil&&S.vil.b?1+.1*(hallL()-1):1;
-const goldMult=()=>vHallB()*(buff('benediction')?3:1)*(1+gearStat('gold'))*soulMult()*(1+.3*rbT('or'))*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'));
+const goldMult=()=>(1+.06*vSum('market'))*(1+.005*Math.min(40,vDeco()))*vHallB()*(buff('benediction')?3:1)*(1+gearStat('gold'))*soulMult()*(1+.3*rbT('or'))*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'));
 const comboCap=()=>Math.round(100*(P().combo-1)*(1+.1*rl('totem')));
 const cdMult=()=>P().cd*(1-.04*rl('cristal'))/(1+cBonus('s'))*(1-Math.min(.4,gearStat('cd')));
 const bossTime=()=>30+P().bossTime+2*rl('sablier')+3*rbT('vite');
@@ -441,6 +443,7 @@ function applyBiome(){
   r.setProperty('--sky',b.sky);r.setProperty('--far',b.far);r.setProperty('--near',b.near);r.setProperty('--ground',b.gr);r.setProperty('--sunc',b.sun);
   $('biome').textContent=b.n;
   const bi=Math.floor((S.zone-1)/10)%BIOMES.length;
+  if(CH&&CH.dg&&DGI){scene.style.backgroundImage=`url(${DGI[CH.c.boss?1:0]})`;scene.classList.add('b3d');$('biome').textContent='Donjon';return}
   if(BGI&&BGI[bi]){scene.style.backgroundImage=`url(${BGI[bi]})`;scene.classList.add('b3d')}else{scene.style.backgroundImage='';scene.classList.remove('b3d')}
 }
 function showWeak(){
@@ -568,14 +571,84 @@ function chStart(k){
   if(S.opt.full===false){}$('chbar').classList.add('on');sfx('boss');vib(30);toast('Défi : '+c.n,'');full=true;
 }
 function chEnd(win){
-  if(!CH)return;const c=CH.c,z=CH.z;S.zone=CH.prev;S.auto=CH.prevAuto;S.kills=0;CH=null;$('chbar').classList.remove('on');applyBiome();spawn();full=true;dirty=true;
+  if(!CH)return;if(CH.dg){dgEnd(win);return}const c=CH.c,z=CH.z;S.zone=CH.prev;S.auto=CH.prevAuto;S.kills=0;CH=null;$('chbar').classList.remove('on');applyBiome();spawn();full=true;dirty=true;
   if(!win){sfx('fail');showModal(`<h2>Défi raté</h2><p><b>${c.n}</b> : ${c.d}</p><p class="note">Renforce-toi et retente-le : tu as jusqu'à minuit.</p><button class="big" data-close>D'accord</button>`);return}
   const rw=chReward({...c,zo:z-S.maxZone});S.chd.done[c.k]=1;S.stars+=rw.stars;S.gold+=rw.gold;S.stats.earned+=rw.gold;S.dust=(S.dust||0)+rw.dust;
   let extra='';if(!S.chd.bonus&&S.chd.list.every(k=>S.chd.done[k])){S.chd.bonus=true;S.epacks=(S.epacks||0)+1;extra=`<span>${mpk(1)}Paquet épique (3 défis)</span>`}
   sfx('evolve');vib(60);giveGear('du défi');save();
   showModal(`<h2>Défi réussi !</h2><p><b>${c.n}</b></p><div class="chips" style="justify-content:center;margin:8px 0"><span>${STAR}+${rw.stars}</span><span>${COIN}+${fmt(rw.gold)}</span><span><i class="dusti" style="width:16px;height:16px;display:inline-block"></i>+${rw.dust}</span>${extra}</div><button class="big" data-close>Super !</button>`);
 }
-function chKill(){if(!CH)return;CH.kills++;if(CH.kills>=CH.c.need)setTimeout(()=>chEnd(true),300)}
+
+/* ---------- dungeons: 5 rooms in a row, the last one with a boss, 3 runs a day ---------- */
+const DGUNLOCK=10,DGRUNS=3,DGROOMS=5;
+let DGI=null,dgP=null;
+function dgGet(){const d=dayKey();if(!S.dg)S.dg={lvl:1,best:0};if(S.dg.day!==d){S.dg.day=d;S.dg.runs=0}return S.dg}
+function dgZone(){return Math.max(5,S.maxZone-12+2*Math.min(dgGet().lvl,10))}
+function dgRoom(i){const L=dgGet().lvl,boss=i===DGROOMS;return{k:'dg',dg:1,n:boss?'Donjon · salle du boss':`Donjon · salle ${i} / ${DGROOMS}`,d:'',need:boss?1:5+i,T:boss?35:40,zo:0,boss,hpM:(1+.12*(L-1))*(boss?1.5:1)}}
+/* the dungeon rooms are rendered from KayKit Dungeon pieces: stone floor, walls, torches, banners and furniture */
+function bakeDungeon(){
+  if(dgP)return dgP;
+  dgP=(async()=>{
+    let out=await cget('dgi');if(!out){
+    await three();const T=G3.T,W=720,H=760;
+    const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H);R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;
+    out=[];
+    for(let v=0;v<2;v++){
+      const sc=new T.Scene(),bg=new T.Color(v?0x1c0d14:0x120e1c);sc.background=bg;sc.fog=new T.Fog(bg,12,30);
+      sc.add(new T.HemisphereLight(0x8a90c0,0x2a1a10,.55));const mn=new T.DirectionalLight(0xbfc8ff,.35);mn.position.set(4,10,6);sc.add(mn);
+      const room=new T.Group();sc.add(room);const k=.5;
+      const add=async(n,x,z,ry=0,s2=1,y=0)=>{const m=await model(n);m.position.set(x,y,z);m.rotation.y=ry;m.scale.setScalar(k*s2);room.add(m);return m};
+      const size=async n=>{const m=await model(n);const b=new T.Box3().setFromObject(m);return b.getSize(new T.Vector3()).multiplyScalar(k)};
+      const fs=await size('dg_floor'),fw=Math.max(.5,fs.x),fd=Math.max(.5,fs.z);
+      for(let x=-14;x<=14;x+=fw)for(let z=-12;z<=8;z+=fd)await add('dg_floor',x,z);
+      const ws=await size('dg_wall'),ww=Math.max(.5,ws.x);
+      let i=0;for(let x=-14;x<=14;x+=ww,i++)await add(i%3===1?'dg_wall_arched':'dg_wall',x,-9);
+      for(const x of [-ww*1.5,ww*1.5]){const t=await add('dg_torch_mounted',x,-8.7,0,1,1.4);const L=new T.PointLight(0xff9a40,2.2,9,1.6);L.position.set(x,1.9,-8);sc.add(L)}
+      for(const x of [-5.2,5.2])for(const z of [-5,-1])await add('dg_column',x,z);
+      await add(v?'dg_banner_patternA_red':'dg_banner_shield_blue',-ww*.5,-8.75);await add(v?'dg_banner_patternA_red':'dg_banner_shield_blue',ww*.5,-8.75);
+      await add('dg_barrel_large',-4.3,-7.4,.4);await add('dg_box_stacked',4.2,-7.3,-.3);await add('dg_shelf_candles',-2.6,-8.6);
+      await add('dg_table',3.6,-3.2,.5);await add('dg_candle_triple',-3.8,-2.6);
+      if(v){const c=await add('dg_chest_gold',0,-7.6,0,1.4);const L=new T.PointLight(0xffc040,1.6,6,1.5);L.position.set(0,1.2,-6.5);sc.add(L)}
+      room.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+      const cam=new T.PerspectiveCamera(38,W/H,.1,80);cam.position.set(0,3.4,9.5);cam.lookAt(0,1.4,-4);
+      R.render(sc,cam);out[v]=R.domElement.toDataURL('image/jpeg',.86);
+    }
+    R.dispose();cset('dgi',out)}
+    DGI=out;return out;
+  })().catch(e=>{console.error(e);dgP=null});
+  return dgP;
+}
+async function dgStart(){
+  const g=dgGet();if(CH||S.maxZone<DGUNLOCK||g.runs>=DGRUNS)return;
+  toast('Préparation du donjon…','');await bakeDungeon();if(CH)return;
+  g.runs++;const c=dgRoom(1),z=dgZone();
+  CH={c,z,prev:S.zone,prevAuto:S.auto,kills:0,t:c.T,dg:{room:1,gold:0,stars:0,dust:0}};S.auto=false;S.zone=z;S.kills=0;applyBiome();spawn();
+  $('chbar').classList.add('on');sfx('boss');vib(30);toast('Donjon : salle 1','');full=true;dirty=true;
+}
+function dgRoomDone(){
+  const d=CH.dg,z=CH.z;d.gold+=Math.round(goldOf(z)*goldMult()*15*d.room);d.dust+=20+5*d.room;d.stars+=d.room>=3?2:1;
+  if(d.room>=DGROOMS){dgEnd(true);return}
+  d.room++;CH.c=dgRoom(d.room);CH.kills=0;CH.t=CH.c.T;applyBiome();spawn();sfx('chest');vib(20);
+  toast(d.room===DGROOMS?'La salle du boss !':`Salle ${d.room} / ${DGROOMS}`,'');full=true;
+}
+function dgEnd(win){
+  if(!CH||!CH.dg)return;const d=CH.dg,g=dgGet(),done=win?DGROOMS:d.room-1;
+  S.zone=CH.prev;S.auto=CH.prevAuto;S.kills=0;CH=null;$('chbar').classList.remove('on');applyBiome();spawn();
+  S.gold+=d.gold;S.stats.earned+=d.gold;S.stars+=d.stars;S.dust=(S.dust||0)+d.dust;g.best=Math.max(g.best||0,done);
+  let ext='';if(win){g.lvl++;S.packs=(S.packs||0)+1;giveGear('dans le donjon');if(Math.random()<.5)giveRelic();ext=`<span>${mpk()}1</span>`;seaAdd(15)}
+  sfx(win?'evolve':'fail');save();full=true;dirty=true;
+  showModal(`<h2>${win?'Donjon terminé !':'Le donjon t\'a repoussé…'}</h2><p>${done} salle${done>1?'s':''} sur ${DGROOMS}${win?` · prochain donjon : niveau ${g.lvl}`:''}</p>
+    <div class="chips" style="justify-content:center;margin:8px 0">${d.gold?`<span>${COIN}+${fmt(d.gold)}</span>`:''}${d.stars?`<span>${STAR}+${d.stars}</span>`:''}${d.dust?`<span>+${d.dust} poussière</span>`:''}${ext}</div>
+    <p class="note">${DGRUNS-g.runs} entrée${DGRUNS-g.runs>1?'s':''} restante${DGRUNS-g.runs>1?'s':''} aujourd'hui.</p><button class="big" data-close>Continuer</button>`);
+}
+function dgHtml(){
+  if(S.maxZone<DGUNLOCK)return `<div class="ph"><div><h2>Donjon</h2><p>Débloqué à la zone ${DGUNLOCK}.</p></div></div>`;
+  const g=dgGet(),left=DGRUNS-g.runs;
+  return `<div class="ph"><div><h2>Donjon</h2><p>5 salles de squelettes, un boss au bout · ${left} entrée${left>1?'s':''} aujourd'hui</p></div></div>
+  <div class="mis ${left&&!CH?'done':''}"><h3>Donjon niveau ${g.lvl}</h3><p class="note" style="margin:0 0 6px">Chaque salle franchie rapporte or, étoiles et poussière, même si tu échoues plus loin. Au bout : un paquet, un équipement et peut-être une relique.</p>
+  <div class="ft"><div class="chips"><span>Zone ${dgZone()}</span><span>Record : ${g.best||0} / ${DGROOMS}</span></div>${left?`<button class="claim" data-dg ${CH?'disabled':''}>Entrer</button>`:'<span>Reviens demain</span>'}</div></div>`;
+}
+function chKill(){if(!CH)return;CH.kills++;if(CH.kills>=CH.c.need){if(CH.dg){if(!CH.dg.busy){CH.dg.busy=1;setTimeout(()=>{if(CH&&CH.dg){CH.dg.busy=0;dgRoomDone()}},300)}}else setTimeout(()=>chEnd(true),300)}}
 function chHtml(){
   if(S.maxZone<CHUNLOCK)return `<div class="ph"><div><h2>Zones de défi</h2><p>Débloquées à la zone ${CHUNLOCK}.</p></div></div>`;
   ensureCh();
@@ -817,7 +890,7 @@ function setH(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
 function renderPanel(){
   if(tabNow==='hero'){setH($('gearbox'),gearHtml());setH($('duelbox'),`<div class="ph"><div><h2>Guerre entre amis</h2><p>Attaque le village de ton ami, il attaque le tien : rendez-vous au village, bouton « Amis ».</p></div></div><button class="big" data-gowar>Aller au village</button>`);setH($('herolist'),heroRows());setH($('skilllist'),skillRows());setH($('relics'),relicHtml());statsHtml()}
   if(tabNow==='comp')setH($('complist'),compRows());
-  if(tabNow==='mis'){setH($('sealist'),seaHtml());setH($('achlist'),achHtml());setH($('chlist'),chHtml());setH($('dlylist'),dailyHtml());setH($('mislist'),misRows());$('misdone').textContent=S.mdone+' missions réussies'}
+  if(tabNow==='mis'){setH($('dglist'),dgHtml());setH($('sealist'),seaHtml());setH($('achlist'),achHtml());setH($('chlist'),chHtml());setH($('dlylist'),dailyHtml());setH($('mislist'),misRows());$('misdone').textContent=S.mdone+' missions réussies'}
   if(tabNow==='evo'){evoHtml();setH($('reb'),rebHtml())}
   if(tabNow==='best'&&Date.now()-bestT>3000){bestT=Date.now();setH($('bestlist'),colHtml())}
   updateButtons();
@@ -845,6 +918,7 @@ $('panel').addEventListener('click',e=>{
     else{const i=+id.slice(1),n=+b.dataset.n;S.comp[i]+=n;S.stats.buys+=n;renderPets()}
     full=true;
   }
+  if(b.dataset.dg!==undefined){dgStart();return}
   if(b.dataset.ch){chStart(b.dataset.ch);return}
   if(b.dataset.gslot){gearPick(b.dataset.gslot);return}
   if(b.dataset.gowar!==undefined){openVillage();vSheet='war';vRender();return}
@@ -1433,12 +1507,32 @@ const BLD={
   windmill:{n:'Moulin',i:'star-cycle',base:900,m:2.7,d:'Fait tourner l\'économie : toutes les mines produisent plus.',eff:l=>`Mines +${10*l} %`},
   well:{n:'Puits d\'essence',i:'gems',base:2500,m:2.8,d:'Produit des essences de la région la plus lointaine que tu as atteinte.',eff:l=>`1 essence toutes les ${Math.round(30/l)} min`},
   trap:{n:'Atelier de pièges',i:'shining-claw',base:400,m:2.7,d:'Pose une rangée de pointes sur la route. Chaque monstre qui passe dessus est blessé.',eff:l=>`Retire ${25+5*l} % des PV d'un monstre`},
-  tree:{n:'Arbres',i:'flamed-leaf',base:15,m:1,maxL:1,d:'Pour faire joli.',eff:()=>'Décoration'}
+  tree:{n:'Arbres',i:'flamed-leaf',base:15,m:1,maxL:1,d:'Pour faire joli.',eff:()=>'Décoration'},
+  tavern:{n:'Taverne',i:'village',base:1200,m:2.8,d:'Les aventuriers s\'y reposent puis rejoignent tes compagnons.',eff:l=>`Aventure : compagnons +${8*l} % · +${l} soldat${l>1?'s':''} en défense`,parts:[['building_tavern_blue']]},
+  market:{n:'Marché',i:'coins-pile',base:2000,m:2.8,d:'Les marchands font grimper le prix de tes trouvailles.',eff:l=>`Aventure : or +${6*l} %`,parts:[['building_market_blue']]},
+  church:{n:'Église',i:'sunbeams',base:3000,m:2.8,d:'Les prières protègent le village.',eff:l=>`Village +${10*l} % PV en défense`,parts:[['building_church_blue']]},
+  watermill:{n:'Moulin à eau',i:'star-cycle',base:1800,m:2.7,d:'La roue tourne jour et nuit pour les mines.',eff:l=>`Mines +${8*l} %`,parts:[['building_watermill_blue']]},
+  archery:{n:'Stand de tir',i:'bow-arrow',base:2500,m:2.8,d:'Les archers du village s\'y entraînent chaque jour.',eff:l=>`Tours d'archer : dégâts +${12*l} %`,parts:[['building_archeryrange_blue']]}
 };
+/* decorations: cheap, built at once, each one gives +0.5 % gold in the adventure (up to 40) */
+const DECO=[
+  ['tent','Tente',[['tent',0,0,0,1.5]]],['crates','Caisses',[['crate_A_big',0,-.25,.1,.9],['crate_A_small',0,.45,-.2,.6]]],['barrels','Tonneaux',[['barrel',0,-.35,0,.6],['barrel',0,.3,.25,.6],['sack',0,.1,-.45,.5]]],
+  ['cart','Brouette',[['wheelbarrow',0,0,0,1.1]]],['wood','Tas de bois',[['resource_lumber',0,0,0,1.2]]],['stone','Tas de pierres',[['resource_stone',0,0,0,1]]],['flag','Drapeau',[['flag_red',0,0,0,.5]]],
+  ['target','Cible',[['target',0,0,0,.8]]],['bucket','Seau d\'eau',[['bucket_water',0,0,0,.5]]],['rocks','Rochers',[['rock_single_B',0,-.3,0,.8],['rock_single_D',0,.35,.2,.6]]],
+  ['hill','Colline',[['hill_single_A',0,0,0,1.6]]],['stage','Estrade',[['building_stage_A',0,0,0,1.5]]],['bigtree','Grand arbre',[['trees_B_large',0,0,0,1.6]]],['stumps','Souches',[['trees_A_cut',0,0,0,1.3]]],
+  ['plants','Buissons',[['waterplant_A',0,-.3,0,.6],['waterplant_A',0,.35,.25,.5]]],['pumpkins','Citrouilles',[['hw_pumpkin_orange',0,-.3,0,.6],['hw_pumpkin_orange_jackolantern',0,.35,.15,.6],['hw_pumpkin_orange_small',0,0,-.45,.4]]],
+  ['grave','Tombes',[['hw_gravestone',0,-.3,0,.6],['hw_grave_A',0,.35,.1,.8]]],['arch','Arche',[['hw_arch',0,0,0,1.4]]],['bench','Banc',[['hw_bench',0,0,0,1.2]]],['pine','Sapin d\'automne',[['hw_tree_pine_orange_large',0,0,0,1]]],
+  ['coffin','Cercueil',[['hw_coffin',0,0,0,1]]],['lamp','Lanterne',[['hw_post_lantern',0,0,0,.5]]],['shrine','Autel',[['hw_shrine_candles',0,0,0,.9]]],['keg','Tonneau de bière',[['dg_barrel_large',0,0,0,.7]]],
+  ['column','Colonne',[['dg_column',0,0,0,.6]]],['table','Table de banquet',[['dg_table',0,0,0,1.3]]],['banner','Bannière',[['dg_banner_shield_blue',0,0,0,.8]]],
+  ['candles','Chandelier',[['dg_candle_triple',0,0,0,.5]]],['boxes','Pile de caisses',[['dg_box_stacked',0,0,0,1]]],['tower','Tour de guet',[['building_tower_B_blue',0,0,0,1.3]]]
+];
+DECO.forEach(([k,n,parts])=>{BLD['d_'+k]={n,i:'flamed-leaf',base:40,m:1,maxL:1,deco:1,d:'Pour embellir le village. Chaque décoration donne +0,5 % d\'or dans l\'aventure (40 au maximum).',eff:()=>'Décoration · or +0,5 %',parts}});
+const isDeco=t=>t==='tree'||!!(BLD[t]&&BLD[t].deco);
+const decoN=()=>S.vil.b.filter(b=>isDeco(b.t)).length;
 for(const t of ['forge','barracks','archer','mage','cata']){const f=BLD[t].eff;BLD[t].eff=l=>f(l)+` · Aventure : dégâts +${4*l} %`}
 const BKEYS=Object.keys(BLD);
 const hallL=()=>{const h=S.vil.b.find(b=>b.t==='hall');return h?h.l:1};
-function bMax(t,h){h=h||hallL();return{hall:1,wall:14*h,archer:[0,1,2,2,3,3,4,4,4][h],mage:h>=6?2:h>=3?1:0,cata:h>=7?2:h>=4?1:0,barracks:1,home:Math.min(8,1+h),forge:h>=2?1:0,mine:[0,1,1,2,2,2,3,3,3][h],windmill:h>=2?1:0,well:h>=6?2:h>=3?1:0,trap:h>=2?Math.min(4,h-1):0,tree:14}[t]}
+function bMax(t,h){h=h||hallL();if(BLD[t]&&BLD[t].deco)return 6;return{hall:1,wall:14*h,archer:[0,1,2,2,3,3,4,4,4][h],mage:h>=6?2:h>=3?1:0,cata:h>=7?2:h>=4?1:0,barracks:1,home:Math.min(8,1+h),forge:h>=2?1:0,mine:[0,1,1,2,2,2,3,3,3][h],windmill:h>=2?1:0,well:h>=6?2:h>=3?1:0,tavern:h>=3?1:0,market:h>=3?1:0,church:h>=4?1:0,watermill:h>=4?1:0,archery:h>=5?1:0,trap:h>=2?Math.min(4,h-1):0,tree:14}[t]}
 const bUnlock=t=>{for(let h=1;h<=8;h++)if(bMax(t,h)>0)return h;return 9};
 /* village prices follow the adventure economy, so upgrades always cost a few minutes of play */
 const vEco=()=>Math.max(1,goldOf(Math.max(1,S.maxZone))/20);
@@ -1448,14 +1542,14 @@ const bCap=t=>t==='hall'?8:(BLD[t].maxL||hallL());
 const bCount=t=>S.vil.b.filter(b=>b.t===t).length;
 const sumL=t=>S.vil.b.filter(b=>b.t===t).reduce((a,b)=>a+b.l,0);
 const levels=t=>S.vil.b.filter(b=>b.t===t&&b.l>0).map(b=>b.l).sort((a,c)=>c-a);
-const BT={hall:60,wall:5,archer:30,mage:60,cata:90,barracks:30,home:20,forge:40,mine:20,windmill:45,well:60,trap:40,tree:0};
-const bTime=(t,l)=>Math.min(21600,Math.round(BT[t]*1.9**(l-1)));
+const BT={hall:60,wall:5,archer:30,mage:60,cata:90,barracks:30,home:20,forge:40,mine:20,windmill:45,well:60,trap:40,tree:0,tavern:60,market:60,church:90,watermill:60,archery:75};
+const bTime=(t,l)=>isDeco(t)?0:Math.min(21600,Math.round((BT[t]||60)*1.9**(l-1)));
 const busyB=()=>S.vil.b.filter(b=>b.bt).length;
 const fmtT=x=>{x=Math.max(0,Math.ceil(x));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s2=x%60;return h?`${h} h ${String(m).padStart(2,'0')}`:m?`${m} min ${String(s2).padStart(2,'0')}`:`${s2} s`};
 const skipCost=b=>Math.max(1,Math.ceil((b.bt-Date.now())/300000));
-const mineRate=l=>l*goldOf(Math.max(1,S.maxZone))*goldMult()*.02*(1+.1*sumL('windmill'));
-const vWallMax=()=>100+25*hallL()+20*sumL('wall');
-const vSoldiers=()=>3+2*sumL('barracks')+sumL('home');
+const mineRate=l=>l*goldOf(Math.max(1,S.maxZone))*goldMult()*.02*(1+.1*sumL('windmill')+.08*sumL('watermill'));
+const vWallMax=()=>Math.round((100+25*hallL()+20*sumL('wall'))*(1+.1*sumL('church')));
+const vSoldiers=()=>3+2*sumL('barracks')+sumL('home')+sumL('tavern');
 const vForge=()=>1+.15*sumL('forge');
 /* hex grid (pointy-top, KayKit tile size) */
 const HS=1.1547,SQ3=Math.sqrt(3);let VR=4;
@@ -1497,8 +1591,10 @@ function vTick(){
     else b.st=Math.min(3*b.l,(b.st||0)+dt*b.l/1800);
   }
 }
+function fitScale(m,size){const T=G3.T,z=new T.Box3().setFromObject(m).getSize(new T.Vector3());return size/Math.max(z.x,z.z,.01)}
 function bParts(b){
   if(b.bt)return [['building_scaffolding']];
+  if(BLD[b.t]&&BLD[b.t].parts)return BLD[b.t].parts;
   const l=b.l,v=Math.abs(b.q*7+b.r*13);
   switch(b.t){
     case 'hall':return [['building_castle_blue']].concat(l>=3?[['flag_blue',0,.75,.62,.8]]:[]).concat(l>=5?[['flag_blue',0,-.75,-.6,.8]]:[]).concat(l>=7?[['barrel',0,.7,-.5,1]]:[]);
@@ -2138,9 +2234,9 @@ function vTapHex(idx,q,r){
     if(vMode.k==='place'){const t=vMode.t,c=bCost(t,1);
       if(!hexFree(q,r)){sfx('miss');return}
       if(S.gold<c||bCount(t)>=bMax(t)){vMode=null;vRender();return}
-      if(t!=='tree'&&t!=='wall'&&busyB()>=maxB()){vToast('Tes ouvriers sont tous occupés');sfx('miss');vMode=null;vRender();return}
-      S.gold-=c;const nb=t==='tree'||t==='wall'?{t,q,r,l:1}:{t,q,r,l:0,nl:1,bt:Date.now()+bTime(t,1)*1000};nb.sp=c;if(t==='mine'||t==='well'){nb.st=0;nb.ts=Date.now()}S.vil.b.push(nb);S.stats.buys++;sfx('build');vib(10);V3&&(V3.popKey=bKey(nb));
-      if(!(t==='wall'||t==='tree')||bCount(t)>=bMax(t)||S.gold<c)vMode=null;
+      if(!isDeco(t)&&t!=='wall'&&busyB()>=maxB()){vToast('Tes ouvriers sont tous occupés');sfx('miss');vMode=null;vRender();return}
+      S.gold-=c;const nb=isDeco(t)||t==='wall'?{t,q,r,l:1}:{t,q,r,l:0,nl:1,bt:Date.now()+bTime(t,1)*1000};nb.sp=c;if(t==='mine'||t==='well'){nb.st=0;nb.ts=Date.now()}S.vil.b.push(nb);S.stats.buys++;sfx('build');vib(10);V3&&(V3.popKey=bKey(nb));
+      if(!(t==='wall'||isDeco(t))||bCount(t)>=bMax(t)||S.gold<c)vMode=null;
     }else{const b=S.vil.b[vMode.idx];if(b&&hexFree(q,r,b)){b.q=q;b.r=r;sfx('ui');V3&&(V3.popKey=bKey(b))}vMode=null}
     dirty=true;vRender();return;
   }
@@ -2170,7 +2266,7 @@ function tintLvl(o,lv){
   o.traverse(m=>{if(!m.isMesh||!m.material||!m.material.map||!m.material.map.image)return;const k=m.material.uuid+'_'+lv;
     if(!tintMat.has(k)){const nm=m.material.clone();nm.map=lvlTex(m.material.map,lv);tintMat.set(k,nm)}m.material=tintMat.get(k)});
 }
-const bKey=b=>`${b.t}|${b.q}|${b.r}|${b.rot||0}|${b.t==='wall'||b.t==='tree'?'':b.l}|${bParts(b).map(p=>p[0]+(p[1]||'')+(p[4]||'')).join(',')}`;
+const bKey=b=>`${b.t}|${b.q}|${b.r}|${b.rot||0}|${b.t==='wall'||isDeco(b.t)?'':b.l}|${bParts(b).map(p=>p[0]+(p[1]||'')+(p[4]||'')).join(',')}`;
 function syncV3(){
   if(!V3)return;
   const T=V3.T,want=new Set(S.vil.b.map(bKey));
@@ -2184,7 +2280,7 @@ function syncV3(){
       if(typeof rot==='string'&&rot[0]==='e'){const o=NB6[+rot.slice(1)],[nx,nz]=hx(o[0],o[1]);m.rotation.y=Math.atan2(nx,nz)+Math.PI/2}
       else if(rot==='tan')m.rotation.y=snap(a);else if(typeof rot==='string'&&rot.startsWith('out'))m.rotation.y=snap(a+Math.PI/2)+(rot==='out-'?-Math.PI/3:rot==='out+'?Math.PI/3:0);
       else if(b.t!=='wall')m.rotation.y=snap(a+Math.PI)-Math.PI/6*0;
-      if(ox!==undefined)m.position.set(ox,0,oz);if(s)m.scale.setScalar(s);if(b.t!=='wall'&&b.t!=='tree'&&!b.bt)tintLvl(m,b.l);g.add(m)})).then(()=>{if(pop)vPop(g)});
+      if(ox!==undefined)m.position.set(ox,0,oz);if(BLD[b.t]&&BLD[b.t].deco&&!b.bt)m.scale.setScalar(fitScale(m,s||1.2));else if(s)m.scale.setScalar(s);if(b.t!=='wall'&&!isDeco(b.t)&&!b.bt)tintLvl(m,b.l);g.add(m)})).then(()=>{if(pop)vPop(g)});
   }
   V3.first=false;
   V3.ui.children.filter(c=>c.userData.free).forEach(c=>V3.ui.remove(c));
@@ -2245,7 +2341,7 @@ function raidMake(live){
   for(let i=0;i<n;i++){const ty=i<2?'min':pickRaidType(L),E=ETY[ty],[q,r]=edge[i%edge.length];en.push({ty,q,r,hp:hp*E.hp,max:hp*E.hp,dps:dps*E.dps,sp:E.sp,t0:i*.75,on:false,dead:false})}
   if(L%5===0||king){const bt=L%10===0?'liche':'boss',E=ETY[bt],[q,r]=edge[0];en.push({ty:bt,q,r,hp:hp*E.hp,max:hp*E.hp,dps:dps*E.dps,sp:E.sp,t0:n*.75+1,on:false,dead:false})}
   for(const e of en){[e.x,e.z]=hx(e.q,e.r)}
-  const bl=S.vil.b.filter(b=>b.t!=='tree').map(b=>({b,t:b.t,q:b.q,r:b.r,l:b.l,hp:bHp(b),max:bHp(b),cd:Math.random(),dead:false}));
+  const bl=S.vil.b.filter(b=>!isDeco(b.t)).map(b=>({b,t:b.t,q:b.q,r:b.r,l:b.l,hp:bHp(b),max:bHp(b),cd:Math.random(),dead:false}));
   const hb=bl.find(x=>x.t==='hall'),[hx0,hz0]=hb?hx(hb.q,hb.r):[0,0];
   RS={L,king,en,bl,t:0,T:80,shots:[],live,over:false,field:null,stolen:0,res:null,
     hero:{x:hx0+.9,z:hz0+.9,hp:heroRaidHp(),max:heroRaidHp(),dps:heroRaidDps(),cd:0,dead:false,resp:0,tg:null,focus:null,hx0,hz0:hz0+.9,ry:0,kills:0}};
@@ -2336,7 +2432,7 @@ function raidEnd(){
 /* ---------- village wars between friends (v1.2): attack the friend's village, he attacks yours ---------- */
 let WAR=null;
 function warCode(){
-  const b=S.vil.b.filter(x=>x.t!=='tree'&&x.l>0).map(x=>[BKEYS.indexOf(x.t),x.q,x.r,x.l]);
+  const b=S.vil.b.filter(x=>!isDeco(x.t)&&x.l>0).map(x=>[BKEYS.indexOf(x.t),x.q,x.r,x.l]);
   return b64e({v:2,n:(S.pname||'Lumi').slice(0,16),b,ex:S.vil.ex||0,f:curForm(),l:S.lvl,st:stage(),h:hallL(),res:S.warRes||{}});
 }
 function warDecode(t){const o=b64d2(t);if(o&&o.v===2&&Array.isArray(o.b)&&o.b.length&&FORMS[o.f])return o;return null}
@@ -2441,7 +2537,7 @@ let ONL={players:null,atk:null,err:null,busy:false,t:0,lastUp:0,v15:false,clans:
 const weekId=()=>Math.floor((Date.now()/864e5+3)/7);
 function wkBoss(){if(!S.wkb||S.wkb.w!==weekId())S.wkb={w:weekId(),n:0};S.wkb.n++}
 const myStats=()=>({z:S.stats.zmax||S.maxZone,d:S.def.cleared||0,inf:(S.def.rec&&S.def.rec.inf)||0,lvl:S.lvl,w:weekId(),wb:S.wkb&&S.wkb.w===weekId()?S.wkb.n:0});
-function myVillageObj(){const b=S.vil.b.filter(x=>x.t!=='tree'&&x.l>0).map(x=>[BKEYS.indexOf(x.t),x.q,x.r,x.l]);return{v:2,n:S.acct?S.acct.name:(S.pname||'Lumi'),b,ex:S.vil.ex||0,f:curForm(),l:S.lvl,st:stage(),h:hallL()}}
+function myVillageObj(){const b=S.vil.b.filter(x=>!isDeco(x.t)&&x.l>0).map(x=>[BKEYS.indexOf(x.t),x.q,x.r,x.l]);return{v:2,n:S.acct?S.acct.name:(S.pname||'Lumi'),b,ex:S.vil.ex||0,f:curForm(),l:S.lvl,st:stage(),h:hallL()}}
 async function onlRegister(name){
   name=(name||'').trim().slice(0,16);if(name.length<2){vToast('Pseudo trop court (2 lettres minimum)');return}
   const sec=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -2657,8 +2753,8 @@ async function makeThumbs(){
   const sc=new T.Scene();sc.add(new T.HemisphereLight(0xdfefff,0x4a5a3a,.75));const l=new T.DirectionalLight(0xfff0d8,1.0);l.position.set(-4,8,6);sc.add(l);
   const cam=new T.PerspectiveCamera(30,1,.1,100);
   for(const t of BKEYS){if(t==='hall')continue;
-    const g=new T.Group();const parts=bParts({t,q:t==='wall'?0:1,r:t==='wall'?2:0,l:t==='tree'?1:2});
-    for(const [n,rot,ox,oz,s] of parts){const m=await model(n);if(t==='wall'){if(rot==='tan')m.rotation.y=0;else m.rotation.y=Math.PI/2+(rot==='out-'?-Math.PI/3:rot==='out+'?Math.PI/3:0)}if(ox!==undefined)m.position.set(ox,0,oz);if(s)m.scale.setScalar(s);g.add(m)}
+    const g=new T.Group();const parts=bParts({t,q:t==='wall'?0:1,r:t==='wall'?2:0,l:isDeco(t)?1:2});
+    for(const [n,rot,ox,oz,s] of parts){const m=await model(n);if(t==='wall'){if(rot==='tan')m.rotation.y=0;else m.rotation.y=Math.PI/2+(rot==='out-'?-Math.PI/3:rot==='out+'?Math.PI/3:0)}if(ox!==undefined)m.position.set(ox,0,oz);if(BLD[t].deco)m.scale.setScalar(fitScale(m,s||1.2));else if(s)m.scale.setScalar(s);g.add(m)}
     const tile=await model('hex_grass');g.add(tile);sc.add(g);
     const box=new T.Box3().setFromObject(g),c=box.getCenter(new T.Vector3()),sz=box.getSize(new T.Vector3()).length();
     cam.position.set(c.x+sz*.55,c.y+sz*.62,c.z+sz*.95);cam.lookAt(c);R.render(sc,cam);V3.thumbs[t]=R.domElement.toDataURL('image/png');sc.remove(g);
@@ -2675,17 +2771,18 @@ function vRender(){
   syncV3();vBubbles();vSheetRender();try{raidBtn()}catch(e){}
 }
 
+let vShopTab='b';
 function vSheetRender(){
   let h='';
   if(vSheet==='info'&&S.vil.b[vSel]){
     const b=S.vil.b[vSel],B=BLD[b.t],cap=bCap(b.t),c=bCost(b.t,b.l+1),canUp=!b.bt&&b.l<cap&&(b.t!=='hall'||b.l<8);
-    h=`<div class="vs-h"><div><h3>${B.n}</h3><span class="lv">niv ${b.l}${b.t!=='wall'&&b.t!=='tree'&&LVLN[b.l]?' · '+LVLN[b.l]:''}</span></div><button class="vx" data-vclose aria-label="Fermer">✕</button></div><p class="note">${B.d}</p>
+    h=`<div class="vs-h"><div><h3>${B.n}</h3><span class="lv">niv ${b.l}${b.t!=='wall'&&!isDeco(b.t)&&LVLN[b.l]?' · '+LVLN[b.l]:''}</span></div><button class="vx" data-vclose aria-label="Fermer">✕</button></div><p class="note">${B.d}</p>
     <div class="chips" style="margin:8px 0"><span class="ok">${B.eff(b.l)}</span>${canUp?`<span>Niveau ${b.l+1} : ${B.eff(b.l+1)}</span>`:''}</div>
-    ${canUp&&b.t!=='wall'&&b.t!=='tree'?`<p class="uptime">⏱ Amélioration vers le niveau ${b.l+1} : <b>${fmtT(bTime(b.t,b.l+1))}</b> · occupe 1 ouvrier (${maxB()-busyB()}/${maxB()} libres)</p>`:''}
+    ${canUp&&b.t!=='wall'&&!isDeco(b.t)?`<p class="uptime">⏱ Amélioration vers le niveau ${b.l+1} : <b>${fmtT(bTime(b.t,b.l+1))}</b> · occupe 1 ouvrier (${maxB()-busyB()}/${maxB()} libres)</p>`:''}
     ${b.t==='mine'?`<p class="note">En stock : ${fmt(b.st||0)} or (max ${fmt(mineRate(b.l)*7200)})</p>`:''}${b.t==='well'?`<p class="note">En stock : ${Math.floor(b.st||0)} essence${(b.st||0)>=2?'s':''} (max ${3*b.l})</p>`:''}
     ${b.bt?`<div class="cons"><b>En construction vers le niveau ${b.nl} · <span class="vtm2" data-i="${vSel}">${fmtT((b.bt-Date.now())/1000)}</span></b><div class="bar"><i style="width:${Math.round(100*(1-(b.bt-Date.now())/1000/bTime(b.t,b.nl)))}%"></i></div><button class="buy" data-vskip ${S.stars<skipCost(b)?'disabled':''}><small>Terminer maintenant</small><span>${STAR}${skipCost(b)}</span></button></div>`:''}
     <div class="vbtns">${(b.t==='mine'||b.t==='well')?`<button class="buy" data-vcol><span>Récolter</span></button>`:''}
-    ${canUp?`<button class="buy" data-vup data-c="${c}"><small>Améliorer${b.t!=='wall'?' · '+fmtT(bTime(b.t,b.l+1)):''}</small><span>${COIN}${fmt(c)}</span></button>`:b.t!=='tree'?`<button class="buy" disabled><small>${b.t==='hall'?'Niveau max':'Améliore le Château'}</small><span>niv ${cap} max</span></button>`:''}
+    ${canUp?`<button class="buy" data-vup data-c="${c}"><small>Améliorer${b.t!=='wall'?' · '+fmtT(bTime(b.t,b.l+1)):''}</small><span>${COIN}${fmt(c)}</span></button>`:!isDeco(b.t)?`<button class="buy" disabled><small>${b.t==='hall'?'Niveau max':'Améliore le Château'}</small><span>niv ${cap} max</span></button>`:''}
     ${b.t==='wall'?(()=>{const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall'));if(!ws.length)return '';const lo=Math.min(...ws.map(x=>x.l)),n=ws.filter(x=>x.l===lo).length,c=bCost('wall',lo+1);return `<button class="buy" data-vwallall data-c="${c}"><small>Tous niv ${lo} → ${lo+1} (${n})</small><span>${COIN}${fmt(c)} ch.</span></button>`})():''}
     ${b.t==='wall'?'<button class="vb2" data-vwalls>Outils remparts</button>':''}<button class="vb2" data-vrot>Tourner ↻</button><button class="vb2" data-vmove>Déplacer</button>${b.t!=='hall'?`<button class="vb2" data-vsell>Démolir</button>`:''}</div>`;
   }else if(vSheet==='wall'&&vMode&&vMode.k==='wall'){
@@ -2710,9 +2807,9 @@ function vSheetRender(){
     <button class="big" data-vraidgo style="margin-top:8px">Défendre maintenant</button>`;
   }else if(vSheet==='shop'){
     const ex=S.vil.ex||0,ec=exCost(ex);
-    h=`<div class="vs-h"><h3>Construire</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div><div class="vexp"><div><b>Agrandir le terrain</b><small>Rayon ${VR} → ${VR+1} · ${ex>=exCap()?(ex>=4?'Taille maximum':`Château niv ${2*(ex+1)} requis`):`+${6*(VR+1)} cases constructibles`}</small></div>${ex<exCap()?`<button class="buy" data-vexp data-c="${ec}"><span>${COIN}${fmt(ec)}</span></button>`:''}</div><div class="shop">`+BKEYS.filter(t=>t!=='hall').map(t=>{
+    h=`<div class="vs-h"><h3>Construire</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div><div class="vexp"><div><b>Agrandir le terrain</b><small>Rayon ${VR} → ${VR+1} · ${ex>=exCap()?(ex>=4?'Taille maximum':`Château niv ${2*(ex+1)} requis`):`+${6*(VR+1)} cases constructibles`}</small></div>${ex<exCap()?`<button class="buy" data-vexp data-c="${ec}"><span>${COIN}${fmt(ec)}</span></button>`:''}</div><div class="seg" style="margin:6px 0"><button class="${vShopTab!=='d'?'on':''}" data-vstab="b">Bâtiments</button><button class="${vShopTab==='d'?'on':''}" data-vstab="d">Décorations (${vDeco()})</button></div>${vShopTab==='d'?'<p class="note">Chaque décoration donne +0,5 % d\'or dans l\'aventure (40 au maximum). Construites tout de suite, sans ouvrier.</p>':''}<div class="shop">`+BKEYS.filter(t=>t!=='hall'&&(vShopTab==='d'?isDeco(t):!isDeco(t))).map(t=>{
       const B=BLD[t],mx=bMax(t),n=bCount(t),lock=mx<=0,full2=n>=mx,c=bCost(t,1);
-      return `<button class="sh ${lock||full2?'off':''}" data-vbuy="${t}" ${lock||full2||S.gold<c?'disabled':''}>${V3&&V3.thumbs[t]?`<img src="${V3.thumbs[t]}" alt="">`:icon(B.i,'#ffc93c')}<b>${B.n}</b><small>${lock?`Château niv ${bUnlock(t)}`:`${n} / ${mx}${t!=='tree'&&t!=='wall'?' · ⏱ '+fmtT(bTime(t,1)):t==='wall'?' · immédiat':''}`}</small><span>${COIN}${fmt(c)}</span></button>`}).join('')+`</div><p class="note">Améliore le Château de Lumi pour construire plus de bâtiments et monter leur niveau.</p>${lvlLegend()}`;
+      return `<button class="sh ${lock||full2?'off':''}" data-vbuy="${t}" ${lock||full2||S.gold<c?'disabled':''}>${V3&&V3.thumbs[t]?`<img src="${V3.thumbs[t]}" alt="">`:icon(B.i,'#ffc93c')}<b>${B.n}</b><small>${lock?`Château niv ${bUnlock(t)}`:`${n} / ${mx}${!isDeco(t)&&t!=='wall'?' · ⏱ '+fmtT(bTime(t,1)):' · immédiat'}`}</small><span>${COIN}${fmt(c)}</span></button>`}).join('')+`</div><p class="note">Améliore le Château de Lumi pour construire plus de bâtiments et monter leur niveau.</p>${lvlLegend()}`;
   }else if(vSheet==='arm'){
     const w=eqW(),owned=WEAP.filter(x=>wLvl(x.k)).length;
     h=`<div class="vs-h"><h3>Armurerie</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div><p class="note" style="margin-bottom:8px">${owned} / ${WEAP.length} armes. L'arme équipée renforce tes coups dans l'aventure et arme ta troupe en défense. Les caisses des défenses en donnent de nouvelles.</p>
@@ -2765,6 +2862,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.oleave!==undefined){onlCall('leave_clan',{},'Tu as quitté le clan');return}
   else if(b.dataset.oclan!==undefined){const n=($('clanname')&&$('clanname').value||'').trim();if(n.length<2){vToast('Nom trop court');return}onlCall('create_clan',{p_name:n},'Clan créé !');return}
   else if(b.dataset.oclanw!==undefined){if(S.clanW===weekId())return;S.clanW=weekId();S.epacks=(S.epacks||0)+1;toast('Paquet épique du clan gagné !','');sfx('relic');dirty=true;vRender();return}
+  else if(b.id==='vdgb'){if(S.maxZone<DGUNLOCK){vToast('Le donjon s\'ouvre à la zone '+DGUNLOCK);return}if(dgGet().runs>=DGRUNS){vToast('Plus d\'entrée aujourd\'hui, reviens demain');return}closeVillage();dgStart();return}
   else if(b.id==='vwarb'){onlRefresh();vSheet=vSheet==='war'?'':'war';vSel=-1;vMode=null;sfx('ui')}
   else if(b.dataset.wshare!==undefined){warShare();return}
   else if(b.dataset.wattack!==undefined){const o=warImport(warDecode($('wcode').value||window.__wcode||''));if(o)warStart(o);return}
@@ -2772,6 +2870,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.vraidgo!==undefined){if(!raidLive()){vSheet='';raidStart(true)}}
   else if(b.dataset.vup!==undefined){const x=S.vil.b[vSel],c=bCost(x.t,x.l+1);if(x.bt||S.gold<c||x.l>=bCap(x.t))return;if(x.t==='wall'){S.gold-=c;x.sp=(x.sp||0)+c;x.l++;sfx('build');vib(15)}else if(busyB()>=maxB()){vToast('Tes ouvriers sont tous occupés : attends la fin d\'un chantier');sfx('miss')}else{S.gold-=c;x.sp=(x.sp||0)+c;x.nl=x.l+1;x.bt=Date.now()+bTime(x.t,x.nl)*1000;S.stats.buys++;sfx('build');vib(20);vToast(`Construction lancée : ${fmtT(bTime(x.t,x.nl))}`)}}
   else if(b.dataset.vskip!==undefined){const x=S.vil.b[vSel];if(!x||!x.bt)return;const k=skipCost(x);if(S.stars<k)return;S.stars-=k;x.bt=Date.now();vTick();sfx('evolve')}
+  else if(b.dataset.vstab){vShopTab=b.dataset.vstab;sfx('ui');vSheetRender();return}
   else if(b.dataset.vrot!==undefined){const x=S.vil.b[vSel];x.rot=((x.rot||0)+1)%6;sfx('rotate');vib(8)}
   else if(b.dataset.vmove!==undefined){vMode={k:'move',idx:vSel};vSheet=''}
   else if(b.dataset.vsell!==undefined){const x=S.vil.b[vSel];if(x.t==='hall')return;const r=refundOf(x);S.gold+=r;S.vil.b.splice(vSel,1);vSel=-1;vSheet='';sfx('miss');vToast('+'+fmt(r)+' or rendus')}
@@ -3014,7 +3113,7 @@ function unitFire(u){
     if(d<range&&sco<bd){bd=sco;tg=e}}
   if(!tg)return false;
   const base=wDmg(eqW())*dPow();
-  const dm=u.k==='archer'?base*(4+3*u.l):u.k==='mage'?base*(6+4*u.l):base*(20+12*u.l);
+  const dm=u.k==='archer'?base*(4+3*u.l)*(1+.12*sumL('archery')):u.k==='mage'?base*(6+4*u.l):base*(20+12*u.l);
   D.proj.push({k:u.k,x:u.x,y:u.y-20,tg,tx:sx(tg.u,tg.y),ty:tg.y-tg.r,t:0,T:u.k==='cata'?.9:u.k==='mage'?.5:.3,d:dm});
   if(u.k==='archer'&&Math.random()<.4)sfx('shot');
   return true;
@@ -3407,7 +3506,7 @@ Object.keys(FORMS).forEach(f=>{const st=(()=>{let n=0,x=FORMS[f];while(x.from){n
 COMPS.forEach((c,i)=>CARDS.push({id:'a_'+i,cat:'a',i,r:[0,0,0,1,1,1,2,2,3,3][i],n:c.n}));
 WEAP.forEach(w=>CARDS.push({id:'w_'+w.k,cat:'w',k:w.k,r:w.r,n:(WMOD[w.k]&&WMOD[w.k][1])||w.n}));
 RELICS.forEach((r,i)=>CARDS.push({id:'r_'+r.k,cat:'r',k:r.k,r:i<3?0:i<6?1:i<8?2:3,n:r.n}));
-BKEYS.filter(t=>t!=='tree').forEach(t=>{const u=t==='hall'?7:bUnlock(t);CARDS.push({id:'v_'+t,cat:'v',k:t,r:u<=1?0:u<=3?1:u<=5?2:3,n:BLD[t].n})});
+BKEYS.filter(t=>!isDeco(t)).forEach(t=>{const u=t==='hall'?7:bUnlock(t);CARDS.push({id:'v_'+t,cat:'v',k:t,r:u<=1?0:u<=3?1:u<=5?2:3,n:BLD[t].n})});
 Object.keys(SKILLS).forEach(k=>{const f=Object.keys(FORMS).find(x=>FORMS[x].sk===k);let st=0,x=FORMS[f];while(x&&x.from){st++;x=FORMS[x.from]}CARDS.push({id:'s_'+k,cat:'s',k,r:Math.max(0,Math.min(3,st-1)),n:SKILLS[k].n})});
 [['x_lumi','Lumi l\'Éternel','h_champion','sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.15)'],['x_liche','Roi-Liche du Néant','m_'+BIOMES[6].boss[1],'hue-rotate(160deg) saturate(3) brightness(1.1)'],
  ['x_dragon','Dragon des origines','a_9','sepia(1) saturate(5) hue-rotate(-40deg)'],['x_phenix','Phénix stellaire','h_phenix','hue-rotate(200deg) saturate(2.5) brightness(1.2)'],
