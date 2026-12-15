@@ -444,6 +444,7 @@ function applyBiome(){
   r.setProperty('--sky',b.sky);r.setProperty('--far',b.far);r.setProperty('--near',b.near);r.setProperty('--ground',b.gr);r.setProperty('--sunc',b.sun);
   $('biome').textContent=b.n;
   const bi=Math.floor((S.zone-1)/10)%BIOMES.length;
+  if(CH&&CH.dg&&CH.dg.pt&&PTI){scene.style.backgroundImage=`url(${PTI[PTA.indexOf(CH.dg.th)]})`;scene.classList.add('b3d');$('biome').textContent=CH.dg.th.n;return}
   if(CH&&CH.dg&&DGI){const ti=DGTH.indexOf(CH.dg.th);scene.style.backgroundImage=`url(${DGI[Math.max(0,ti)*2+(CH.c.boss?1:0)]||DGI[0]})`;scene.classList.add('b3d');$('biome').textContent=CH.dg.th.n;return}
   if(BGI&&BGI[bi]){scene.style.backgroundImage=`url(${BGI[bi]})`;scene.classList.add('b3d')}else{scene.style.backgroundImage='';scene.classList.remove('b3d')}
 }
@@ -536,7 +537,7 @@ function kill(){
   if(CH)chKill();
   else if(M.boss||++S.kills>=KPZ){
     S.kills=M.boss?KPZ:S.kills;
-    if(S.zone===S.maxZone){S.maxZone++;S.stats.zmax=Math.max(S.stats.zmax||0,S.maxZone);if(S.maxZone===REBZ&&!S.reb.n)setTimeout(()=>toast('La Renaissance est disponible (onglet Évolution) !',SOUL),600);S.kills=0;if(S.auto){S.zone++;applyBiome()}}
+    if(S.zone===S.maxZone){S.maxZone++;S.stats.zmax=Math.max(S.stats.zmax||0,S.maxZone);if(S.maxZone===PTUNLOCK)setTimeout(ptIntro,900);if(S.maxZone===REBZ&&!S.reb.n)setTimeout(()=>toast('La Renaissance est disponible (onglet Évolution) !',SOUL),600);S.kills=0;if(S.auto){S.zone++;applyBiome()}}
     else if(S.auto&&S.zone<S.maxZone){S.zone++;S.kills=0;applyBiome()}
   }
   $('mon').className='die';
@@ -585,7 +586,7 @@ const DGUNLOCK=10,DGRUNS=3,DGROOMS=5;
 let DGI=null,dgP=null;
 function dgGet(){const d=dayKey();if(!S.dg)S.dg={lvl:1,best:0};if(S.dg.day!==d){S.dg.day=d;S.dg.runs=0}return S.dg}
 function dgZone(){return Math.max(5,S.maxZone-12+2*Math.min(dgGet().lvl,10))}
-function dgRoom(i){const L=dgGet().lvl,boss=i===DGROOMS;return{k:'dg',dg:1,n:boss?`${dgTheme().n} · boss`:`${dgTheme().n} · salle ${i} / ${DGROOMS}`,d:'',need:boss?1:5+i,T:boss?35:40,zo:0,boss,hpM:(1+.12*(L-1))*(boss?1.5:1)}}
+function dgRoom(i,th=dgTheme(),L=dgGet().lvl){const boss=i===DGROOMS;return{k:'dg',dg:1,n:boss?`${th.n} · boss`:`${th.n} · salle ${i} / ${DGROOMS}`,d:'',need:boss?1:5+i,T:boss?35:40,zo:0,boss,hpM:(1+.12*(L-1))*(boss?1.5:1)}}
 /* the dungeon rooms are rendered from KayKit Dungeon pieces: stone floor, walls, torches, banners and furniture */
 function bakeDungeon(){
   if(dgP)return dgP;
@@ -622,19 +623,19 @@ function bakeDungeon(){
 }
 async function dgStart(){
   const g=dgGet();if(CH||S.maxZone<DGUNLOCK||g.runs>=DGRUNS)return;
-  toast('Préparation du donjon…','');await Promise.all([bakeDungeon(),bakeCreatures()]);if(CH)return;
+  toast('Préparation du donjon…','');await bakeDungeon();if(CH)return;
   g.runs++;const c=dgRoom(1),z=dgZone();
-  CH={c,z,prev:S.zone,prevAuto:S.auto,kills:0,t:c.T,dg:{room:1,gold:0,stars:0,dust:0,th:dgTheme()}};S.auto=false;S.zone=z;S.kills=0;applyBiome();spawn();
+  CH={c,z,prev:S.zone,prevAuto:S.auto,kills:0,t:c.T,dg:{room:1,gold:0,stars:0,dust:0,th:dgTheme(),L:g.lvl}};S.auto=false;S.zone=z;S.kills=0;applyBiome();spawn();
   $('chbar').classList.add('on');sfx('boss');vib(30);toast('Donjon : salle 1','');full=true;dirty=true;
 }
 function dgRoomDone(){
   const d=CH.dg,z=CH.z;d.gold+=Math.round(goldOf(z)*goldMult()*15*d.room);d.dust+=20+5*d.room;d.stars+=d.room>=3?2:1;
   if(d.room>=DGROOMS){dgEnd(true);return}
-  d.room++;CH.c=dgRoom(d.room);CH.kills=0;CH.t=CH.c.T;applyBiome();spawn();sfx('chest');vib(20);
+  d.room++;CH.c=dgRoom(d.room,d.th,d.L);CH.kills=0;CH.t=CH.c.T;applyBiome();spawn();sfx('chest');vib(20);
   toast(d.room===DGROOMS?'La salle du boss !':`Salle ${d.room} / ${DGROOMS}`,'');full=true;
 }
 function dgEnd(win){
-  if(!CH||!CH.dg)return;const d=CH.dg,g=dgGet(),done=win?DGROOMS:d.room-1;
+  if(!CH||!CH.dg)return;if(CH.dg.pt){ptEnd(win);return}const d=CH.dg,g=dgGet(),done=win?DGROOMS:d.room-1;
   S.zone=CH.prev;S.auto=CH.prevAuto;S.kills=0;CH=null;$('chbar').classList.remove('on');applyBiome();spawn();
   S.gold+=d.gold;S.stats.earned+=d.gold;S.stars+=d.stars;S.dust=(S.dust||0)+d.dust;g.best=Math.max(g.best||0,done);
   let ext='';if(win){g.lvl++;S.packs=(S.packs||0)+1;giveGear('dans le donjon');if(Math.random()<.5)giveRelic();ext=`<span>${mpk()}1</span>`;seaAdd(15)}
@@ -643,6 +644,77 @@ function dgEnd(win){
     <div class="chips" style="justify-content:center;margin:8px 0">${d.gold?`<span>${COIN}+${fmt(d.gold)}</span>`:''}${d.stars?`<span>${STAR}+${d.stars}</span>`:''}${d.dust?`<span>+${d.dust} poussière</span>`:''}${ext}</div>
     <p class="note">${DGRUNS-g.runs} entrée${DGRUNS-g.runs>1?'s':''} restante${DGRUNS-g.runs>1?'s':''} aujourd'hui.</p><button class="big" data-close>Continuer</button>`);
 }
+
+/* ---------- the portal to the Wild Lands: a new region with its own creatures (Quaternius models) ---------- */
+const PTUNLOCK=30,PTRUNS=3;
+const PTA=[
+  {k:'marais',n:'Marais brumeux',mons:['rat','frog','snake'],boss:'frog',d:'Des rats, des serpents et des crapauds géants rôdent entre les saules.'},
+  {k:'foret',n:'Forêt des géants',mons:['spider','wasp','rat'],boss:'spider',d:'Sous les arbres immenses, les araignées tissent leurs toiles.'},
+  {k:'vallee',n:'Vallée du Tyran',mons:['raptor','wasp','snake'],boss:'trex',d:'Le territoire des raptors et de leur maître, le Tyran.'}];
+let PTI=null,ptP=null;
+function ptGet(){const d=dayKey();if(!S.pt)S.pt={area:0,lvl:1,best:0};if(S.pt.day!==d){S.pt.day=d;S.pt.runs=0}return S.pt}
+const ptArea=()=>PTA[ptGet().area%PTA.length];
+const ptZone=()=>Math.max(10,S.maxZone-8+3*Math.min(ptGet().lvl-1,10)+2*(ptGet().area%PTA.length));
+/* rendered from Quaternius nature models (CC0): marsh, giant trees, palm valley, and the portal itself */
+function bakePortal(){
+  if(ptP)return ptP;
+  ptP=(async()=>{
+    let out=await cget('pti');if(!out){
+    await three();const T=G3.T,W=720,H=760;
+    const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H);R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;
+    const SET=[{sky:0x9fb7a8,gr:0x4d6b3c,water:0x3d6f74,trees:['qn_willow_1','qn_willow_2','qn_commontree_dead_1'],small:['qn_plant_1','qn_plant_3','qn_rock_moss_1','qn_rock_moss_3','qn_treestump_moss','qn_woodlog_moss','qn_grass'],pads:1},
+      {sky:0x8fd3ff,gr:0x5e8f3b,trees:['qn_commontree_1','qn_commontree_3','qn_birchtree_1'],small:['qn_bush_1','qn_bushberries_1','qn_flowers','qn_rock_1','qn_plant_2','qn_grass']},
+      {sky:0xffd8a0,gr:0xc9a467,trees:['qn_palmtree_1','qn_palmtree_2','qn_commontree_dead_1'],small:['qn_rock_3','qn_rock_5','qn_plant_5','qn_grass_2']},
+      {sky:0x2a1f4a,gr:0x4f7a3a,trees:['qn_commontree_1','qn_birchtree_1'],small:['qn_bush_1','qn_flowers','qn_rock_moss_1'],portal:1}];
+    out=[];
+    for(const [i,P] of SET.entries()){
+      const sc=new T.Scene(),sky=new T.Color(P.sky);sc.background=sky;sc.fog=new T.Fog(sky,14,38);
+      sc.add(new T.HemisphereLight(0xeaf4ff,0x4a4030,P.portal?.45:.75));const sun=new T.DirectionalLight(0xfff0d8,P.portal?.4:1);sun.position.set(-6,14,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20});sc.add(sun);
+      const gnd=new T.Mesh(new T.PlaneGeometry(80,80),new T.MeshStandardMaterial({color:P.gr,roughness:1}));gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;sc.add(gnd);
+      if(P.water){const w=new T.Mesh(new T.CircleGeometry(4.5,40),new T.MeshStandardMaterial({color:P.water,roughness:.3}));w.rotation.x=-Math.PI/2;w.position.set(-4,.02,-7);sc.add(w)}
+      const rr=rng(7+i*31),add=async(n,x,z,s2)=>{const m=await model(n);m.position.set(x,0,z);m.rotation.y=rr()*6;m.scale.setScalar(s2);m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});sc.add(m);return m};
+      for(let k=0;k<22;k++){const z=-22+rr()*20,x=(rr()<.5?-1:1)*(3+rr()*12);await add(P.trees[k%P.trees.length],x,z,.55+rr()*.35)}
+      for(let k=0;k<40;k++){const z=-14+rr()*16,x=(rr()*2-1)*12;if(Math.abs(x)<2.6&&z>-5)continue;await add(P.small[k%P.small.length],x,z,.5+rr()*.5)}
+      if(P.pads)for(let k=0;k<7;k++)await add('qn_lilypad',-4+(rr()*2-1)*3.2,-7+(rr()*2-1)*3.2,.6);
+      if(P.portal){const a=await add('hw_arch',0,-5,1);a.rotation.y=0;a.updateMatrixWorld(true);let bx=new T.Box3().setFromObject(a),sz=bx.getSize(new T.Vector3());a.scale.setScalar(3.4/Math.max(sz.x,.01));a.updateMatrixWorld(true);bx=new T.Box3().setFromObject(a);sz=bx.getSize(new T.Vector3());a.position.y-=bx.min.y;const cy=sz.y*.42;
+        const disc=new T.Mesh(new T.CircleGeometry(sz.x*.3,40),new T.MeshBasicMaterial({color:0xb06bff,transparent:true,opacity:.8}));disc.position.set(0,cy,-5+(bx.max.z-bx.min.z)*.1);sc.add(disc);
+        const L=new T.PointLight(0xc08bff,3,12,1.4);L.position.set(0,cy,-3.5);sc.add(L)}
+      const cam=new T.PerspectiveCamera(38,W/H,.1,80);cam.position.set(0,3.4,9.5);cam.lookAt(0,1.4,-4);
+      R.render(sc,cam);out[i]=R.domElement.toDataURL('image/jpeg',.86);
+    }
+    R.dispose();cset('pti',out)}
+    PTI=out;return out;
+  })().catch(e=>{console.error(e);ptP=null});
+  return ptP;
+}
+async function ptStart(){
+  const g=ptGet();if(CH||S.maxZone<PTUNLOCK||g.runs>=PTRUNS)return;
+  toast('Lumi traverse le portail…','');await Promise.all([bakePortal(),bakeCreatures()]);if(CH)return;
+  g.runs++;const th=ptArea(),L=g.lvl+g.area%PTA.length,c=dgRoom(1,th,L),z=ptZone();
+  CH={c,z,prev:S.zone,prevAuto:S.auto,kills:0,t:c.T,dg:{room:1,gold:0,stars:0,dust:0,th,L,pt:1}};S.auto=false;S.zone=z;S.kills=0;applyBiome();spawn();
+  $('chbar').classList.add('on');sfx('door');vib(30);toast(th.n+' : salle 1','');full=true;dirty=true;
+}
+function ptEnd(win){
+  const d=CH.dg,g=ptGet(),done=win?DGROOMS:d.room-1,th=d.th;
+  S.zone=CH.prev;S.auto=CH.prevAuto;S.kills=0;CH=null;$('chbar').classList.remove('on');applyBiome();spawn();
+  const ess=done*2,el=biome(S.maxZone).el;S.gold+=d.gold;S.stats.earned+=d.gold;S.stars+=d.stars;S.dust=(S.dust||0)+d.dust;S.ess[el]+=ess;S.stats.essG+=ess;g.best=Math.max(g.best||0,done);
+  let ext='',next='';if(win){g.area++;if(g.area%PTA.length===0){g.lvl++;S.epacks=(S.epacks||0)+1;ext=`<span>${mpk(1)}1</span>`}else{S.packs=(S.packs||0)+1;ext=`<span>${mpk()}1</span>`}giveGear('dans les Terres sauvages');seaAdd(20);
+    next=g.area%PTA.length===0?`Les Terres sauvages deviennent plus dangereuses : niveau ${g.lvl}.`:`Nouvelle zone ouverte : ${ptArea().n}.`}
+  sfx(win?'evolve':'fail');save();full=true;dirty=true;
+  showModal(`${PTI?`<div class="plimg" style="background-image:url(${PTI[PTA.indexOf(th)]})"></div>`:''}<h2>${win?th.n+' : terminé !':'Retour au village…'}</h2><p>${done} salle${done>1?'s':''} sur ${DGROOMS}. ${next}</p>
+    <div class="chips" style="justify-content:center;margin:8px 0">${d.gold?`<span>${COIN}+${fmt(d.gold)}</span>`:''}${d.stars?`<span>${STAR}+${d.stars}</span>`:''}${ess?`<span>${elIcon(el)}+${ess}</span>`:''}${ext}</div>
+    <p class="note">${PTRUNS-g.runs} passage${PTRUNS-g.runs>1?'s':''} restant${PTRUNS-g.runs>1?'s':''} aujourd'hui.</p><button class="big" data-close>Continuer</button>`);
+}
+function ptHtml(){
+  if(S.maxZone<PTUNLOCK)return `<div class="ph"><div><h2>Portail</h2><p>Un éclat de l'Étoile ouvrira un passage à la zone ${PTUNLOCK}…</p></div></div>`;
+  const g=ptGet(),left=PTRUNS-g.runs,cur=g.area%PTA.length;
+  return `<div class="ph"><div><h2>Portail des Terres sauvages</h2><p>Une région au-delà du portail · niveau ${g.lvl} · ${left} passage${left>1?'s':''} aujourd'hui</p></div></div>
+  ${PTA.map((a,i)=>`<div class="mis ${i===cur&&left&&!CH?'done':''}" ${i>cur&&g.lvl===1?'style="opacity:.5"':''}><h3>${i<cur||g.lvl>1&&i!==cur?'✓ ':''}${a.n}</h3><p class="note" style="margin:0 0 6px">${a.d}</p>
+    ${i===cur?`<div class="ft"><div class="chips"><span>Zone ${ptZone()}</span><span>5 salles et un boss</span></div>${left?`<button class="claim" data-pt ${CH?'disabled':''}>Traverser</button>`:'<span>Reviens demain</span>'}</div>`:''}</div>`).join('')}`;
+}
+function ptIntro(){if(S.ptIntro||S.maxZone<PTUNLOCK)return;S.ptIntro=1;dirty=true;bakePortal().then(()=>{
+  showModal(`${PTI?`<div class="plimg" style="background-image:url(${PTI[3]})"></div>`:''}<h2>Un portail s'est ouvert !</h2><p class="plx">Un éclat de l'Étoile est tombé près du village et a ouvert un passage vers les <b>Terres sauvages</b>, un monde oublié où vivent des créatures que personne n'a jamais vues : crapauds géants, araignées, raptors… et le terrible Tyran.</p>
+    <p class="plx">Traverse le portail depuis le village (bouton « Portail ») ou l'onglet Missions. Chaque zone libérée ouvre la suivante.</p><button class="big" data-close>En route !</button>`);sfx('xmas')})}
 function dgHtml(){
   if(S.maxZone<DGUNLOCK)return `<div class="ph"><div><h2>Donjon</h2><p>Débloqué à la zone ${DGUNLOCK}.</p></div></div>`;
   const g=dgGet(),left=DGRUNS-g.runs;
@@ -892,7 +964,7 @@ function setH(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
 function renderPanel(){
   if(tabNow==='hero'){setH($('gearbox'),gearHtml());setH($('fambox'),famHtml());setH($('duelbox'),`<div class="ph"><div><h2>Guerre entre amis</h2><p>Attaque le village de ton ami, il attaque le tien : rendez-vous au village, bouton « Amis ».</p></div></div><button class="big" data-gowar>Aller au village</button>`);setH($('herolist'),heroRows());setH($('skilllist'),skillRows());setH($('relics'),relicHtml());statsHtml()}
   if(tabNow==='comp')setH($('complist'),compRows());
-  if(tabNow==='mis'){setH($('xmlist'),xmasHtml());setH($('dglist'),dgHtml());setH($('sealist'),seaHtml());setH($('achlist'),achHtml());setH($('chlist'),chHtml());setH($('dlylist'),dailyHtml());setH($('mislist'),misRows());$('misdone').textContent=S.mdone+' missions réussies'}
+  if(tabNow==='mis'){setH($('xmlist'),xmasHtml());setH($('ptlist'),ptHtml());setH($('dglist'),dgHtml());setH($('sealist'),seaHtml());setH($('achlist'),achHtml());setH($('chlist'),chHtml());setH($('dlylist'),dailyHtml());setH($('mislist'),misRows());$('misdone').textContent=S.mdone+' missions réussies'}
   if(tabNow==='evo'){evoHtml();setH($('reb'),rebHtml())}
   if(tabNow==='best'&&Date.now()-bestT>3000){bestT=Date.now();setH($('bestlist'),colHtml())}
   updateButtons();
@@ -925,6 +997,7 @@ $('panel').addEventListener('click',e=>{
     full=true;
   }
   if(b.dataset.dg!==undefined){dgStart();return}
+  if(b.dataset.pt!==undefined){ptStart();return}
   if(b.dataset.xm){xmOpen(+b.dataset.xm);return}
   if(b.dataset.fam){const f=FAMS.find(x=>x.k===b.dataset.fam);if(!f)return;if(!S.fams)S.fams=[];if(!S.fams.includes(f.k)){if(S.stars<f.c)return;S.stars-=f.c;S.fams.push(f.k);sfx('relic');toast(f.n+' rejoint Lumi !','')}S.fam=f.k;renderPets();full=true;dirty=true;return}
   if(b.dataset.ch){chStart(b.dataset.ch);return}
@@ -1006,7 +1079,7 @@ const TUT=[
   {t:'Ton village est débloqué ! Construis des bâtiments et défends-le contre les vagues de monstres.',el:'#tabs [data-t=vil]',ok:()=>S.tutV,un:'vil'},
   {t:'Tu as un paquet de cartes ! Dans l\'onglet Cartes, chaque carte donne un bonus permanent.',el:'#tabs [data-t=best]',ok:()=>tabNow==='best',un:'best'}
 ];
-const VER='1.9',NEWS=['Noël : calendrier de l\'Avent (onglet Missions), village et défense sous la neige, squelettes qui portent des cadeaux, carte « Lumi des neiges » et décorations de Noël','Familiers : renard, husky, shiba, loup, cerf ou alpaga suivent Lumi (onglet Héros)','Compagnons animés en 3D à côté de Lumi','Donjons à thèmes : Crypte, Nid des araignées et Repaire du Tyran','Boss de clan à battre ensemble chaque semaine','Villages ennemis en rouge pendant les guerres','Nouveaux sons et nouvelle étoile 3D'];
+const VER='1.9',NEWS=['Le portail des Terres sauvages (dès la zone 30) : Marais brumeux, Forêt des géants et Vallée du Tyran, avec crapauds, araignées, raptors et le Tyran','Noël : calendrier de l\'Avent (onglet Missions), village et défense sous la neige, squelettes qui portent des cadeaux, carte « Lumi des neiges » et décorations de Noël','Familiers : renard, husky, shiba, loup, cerf ou alpaga suivent Lumi (onglet Héros)','Compagnons animés en 3D à côté de Lumi','Boss de clan à battre ensemble chaque semaine','Villages ennemis en rouge pendant les guerres','Nouveaux sons et nouvelle étoile 3D'];
 function newsCheck(){if(S.tut<99){S.seenVer=VER;return}if(S.seenVer===VER)return;S.seenVer=VER;dirty=true;setTimeout(()=>{if($('modal').classList.contains('on'))return;showModal(`<h2>Quoi de neuf ?</h2><p style="text-align:left">${NEWS.map(n=>'• '+n).join('<br>')}</p><button class="big" data-close>C'est parti !</button>`)},1400)}
 function applyOpt(){document.body.classList.toggle('bigtxt',!!S.opt.big);document.body.classList.toggle('lite',!!S.opt.lite)}
 const tabOpen=t=>t==='hero'||S.tut>=99||TUT.findIndex(x=>x.un===t)<=S.tut;
@@ -1233,6 +1306,7 @@ function prologue(i=0){
 const REGL=[['Prairie','Les prés où tout a commencé. Les squelettes y sont encore maladroits.'],['Forêt sombre','Des arbres si serrés que le soleil n\'y entre plus.'],['Désert','Les dunes cachent des os blanchis par le soleil.'],['Glacier','Un froid qui fige même les morts.'],['Crypte','Les tombes du vieux royaume se sont ouvertes.'],['Volcan','Les éclats de l\'Étoile y ont enflammé la roche.'],['Cosmos','Là où l\'Étoile brillait autrefois, il ne reste que le vide.'],['Abysses','Les squelettes noyés remontent des profondeurs.'],['Citadelle d\'ombre','La forteresse du Roi-Liche du Néant.'],['Éden céleste','Le dernier refuge de la lumière, assiégé à son tour.']];
 function lore(){showModal(`<h2>L'histoire du royaume</h2>${PROLOG.map(p=>`<h4 style="margin:10px 0 2px">${p.t}</h4><p class="plx" style="text-align:left">${p.x}</p>`).join('')}
   <h4 style="margin:12px 0 4px">Les dix régions</h4>${REGL.map(([n,d],i)=>`<p class="note" style="text-align:left;margin:0 0 4px"><b>${i+1}. ${n}</b> · ${d}</p>`).join('')}
+  <h4 style="margin:12px 0 2px">Le portail des Terres sauvages</h4><p class="plx" style="text-align:left">En tombant, un éclat de l'Étoile a déchiré le ciel près du village. Le passage mène aux Terres sauvages, un monde oublié : le Marais brumeux, la Forêt des géants et la Vallée du Tyran.</p>
   <h4 style="margin:12px 0 2px">La Renaissance</h4><p class="plx" style="text-align:left">Quand le chemin devient trop dur, Lumi peut confier son éclat à l'Étoile et renaître au début de l'aventure. Il garde ses âmes, qui le rendent plus fort à chaque nouvelle vie.</p>
   <button class="vb2" data-plagain style="margin:8px 0">Revoir le prologue</button><button class="big" data-close>Fermer</button>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pl],[data-plskip],[data-plagain],[data-lore]');if(!b)return;
@@ -1242,7 +1316,7 @@ function settings(){
   showModal(`<h2>Réglages</h2>${t('sfx','Effets sonores')}${t('mus','Ambiance sonore')}${t('vib','Vibrations')}${t('lite','Mode économie (graphismes allégés, pour les vieux téléphones)')}${t('big','Grand texte')}${'Notification' in window?t('notif','Notifications (constructions, raids)'):''}
   <button class="vb2" data-lore style="margin:6px 0 2px">L'histoire du royaume</button><button class="vb2" data-sndreset style="margin:6px 0 2px">Le son ne marche pas ? Relancer le son</button>
   ${saveHtml()}
-  <h4>Crédits</h4><p class="note" style="margin-bottom:12px">Toutes les images du jeu sont des rendus de modèles 3D libres (sauf l'étoile, modélisée pour le jeu, et les petits pictogrammes de l'interface ; engrenage des réglages : game-icons.net, CC BY 3.0) : village, personnages, monstres, armes, icônes et décors : packs <a href="https://kaylousberg.com">KayKit</a> de Kay Lousberg (Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered, licence CC0) et kit 3D Platformer de <a href="https://kenney.nl">Kenney</a> (pièce, poussière, CC0). Les décors de l'aventure sont rendus à partir de ces modèles, affichés avec three.js. Animaux, monstres des donjons, décorations de Noël et étoile : <a href="https://quaternius.com">Quaternius</a> (CC0). Jingles et sons RPG : <a href="https://kenney.nl">Kenney</a> (CC0). Tous les sons (bruitages et ambiance) : Starter Kits de <a href="https://github.com/KenneyNL">Kenney</a> (licence MIT).</p>
+  <h4>Crédits</h4><p class="note" style="margin-bottom:12px">Toutes les images du jeu sont des rendus de modèles 3D libres (sauf l'étoile, modélisée pour le jeu, et les petits pictogrammes de l'interface ; engrenage des réglages : game-icons.net, CC BY 3.0) : village, personnages, monstres, armes, icônes et décors : packs <a href="https://kaylousberg.com">KayKit</a> de Kay Lousberg (Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered, licence CC0) et kit 3D Platformer de <a href="https://kenney.nl">Kenney</a> (pièce, poussière, CC0). Les décors de l'aventure sont rendus à partir de ces modèles, affichés avec three.js. Animaux, créatures et décors des Terres sauvages, décorations de Noël et étoile : <a href="https://quaternius.com">Quaternius</a> (CC0). Jingles et sons RPG : <a href="https://kenney.nl">Kenney</a> (CC0). Tous les sons (bruitages et ambiance) : Starter Kits de <a href="https://github.com/KenneyNL">Kenney</a> (licence MIT).</p>
   <p class="note" style="margin:-6px 0 10px"><a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a></p>
   <button class="big alt" data-reset style="font-size:17px;margin-bottom:10px">Recommencer la partie</button>
   <button class="big" data-close>Fermer</button>`);
@@ -1261,10 +1335,10 @@ const FAMS=[
 const famB=k=>{const f=FAMS.find(x=>x.k===S.fam);if(!f)return 0;if(f.bk==='all')return k==='gold'?.15:k==='dps'?.1:0;return f.bk===k?f.v:0};
 const DGMON={spider:{n:'Araignée géante',m:'q_spider',h:1},rat:{n:'Rat des égouts',m:'q_rat',h:1},snake:{n:'Serpent des cavernes',m:'q_snake',h:.9},wasp:{n:'Guêpe royale',m:'q_wasp',h:.9,fly:1},
   frog:{n:'Crapaud venimeux',m:'q_frog',h:1},raptor:{n:'Raptor',m:'q_raptor',h:1.05},trex:{n:'Tyran des profondeurs',m:'q_trex',h:1.25}};
-const DGTH=[{k:'crypte',n:'Crypte'},{k:'nid',n:'Nid des araignées',mons:['spider','rat','snake','wasp'],boss:'spider',bs:1.5,light:0x8dff9a},{k:'repaire',n:'Repaire du Tyran',mons:['frog','raptor','snake','rat'],boss:'trex',bs:1,light:0xff9a40}];
+const DGTH=[{k:'crypte',n:'Crypte'}];
 const dgTheme=()=>DGTH[(dgGet().lvl-1)%DGTH.length];
 let CRS=null,crP=null;
-for(const [k,d] of Object.entries(DGMON)){SPEC['dg_'+k]={n:d.n,bi:0,boss:false,sk:k,tint:'none',scl:1,col:'#8a6b4a'};SPEC['dg_'+k+'_b']={n:k==='spider'?'Reine des araignées':d.n,bi:0,boss:true,sk:k,tint:k==='spider'?'hue-rotate(320deg) saturate(2)':'none',scl:k==='trex'?1.25:1.4,col:'#ff4d6d'}}
+for(const [k,d] of Object.entries(DGMON)){SPEC['dg_'+k]={n:d.n,bi:0,boss:false,sk:k,tint:'none',scl:1,col:'#8a6b4a'};SPEC['dg_'+k+'_b']={n:{spider:'Reine des araignées',frog:'Crapaud roi',trex:'Tyran des Terres sauvages'}[k]||d.n,bi:0,boss:true,sk:k,tint:k==='spider'?'hue-rotate(320deg) saturate(2)':'none',scl:k==='trex'?1.25:1.4,col:'#ff4d6d'}}
 function bakeCreatures(){
   if(crP)return crP;
   crP=(async()=>{
@@ -1781,7 +1855,7 @@ function idb(){return idbP||(idbP=new Promise(res=>{try{const q=indexedDB.open('
   q.onerror=()=>res(null)}catch(e){res(null)}}))}
 async function cget0(k){const db=await idb();if(!db)return null;return new Promise(r=>{try{const q=db.transaction('bake').objectStore('bake').get(BAKEV+k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
 /* images prepared in advance and shipped with the game (outils/precalcul.js): on a first visit the phone downloads them instead of rendering them in 3D */
-const PRE=['icn4','hth2','xth','spr','bg','dgi2','vth','crs'];
+const PRE=['icn4','hth2','xth','spr','bg','dgi2','vth','crs','pti'];
 async function revive(v){if(v&&typeof v==='object'){if(v.__b)return await (await fetch(v.__b)).blob();if(Array.isArray(v))return Promise.all(v.map(revive));const o={};for(const k in v)o[k]=await revive(v[k]);return o}return v}
 async function preGet(k){if(!PRE.includes(k))return null;try{const r=await fetch('pre/'+BAKEV+k+'.json');if(!r.ok)return null;return await revive(await r.json())}catch(e){return null}}
 async function cget(k){let v=await cget0(k);if(v)return v;v=await preGet(k);if(v){cset(k,v);return v}firstBake=true;return null}
@@ -2999,6 +3073,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.oleave!==undefined){onlCall('leave_clan',{},'Tu as quitté le clan');return}
   else if(b.dataset.oclan!==undefined){const n=($('clanname')&&$('clanname').value||'').trim();if(n.length<2){vToast('Nom trop court');return}onlCall('create_clan',{p_name:n},'Clan créé !');return}
   else if(b.dataset.oclanw!==undefined){if(S.clanW===weekId())return;S.clanW=weekId();S.epacks=(S.epacks||0)+1;toast('Paquet épique du clan gagné !','');sfx('relic');dirty=true;vRender();return}
+  else if(b.id==='vptb'){if(S.maxZone<PTUNLOCK){vToast('Le portail s\'ouvre à la zone '+PTUNLOCK);return}if(ptGet().runs>=PTRUNS){vToast('Plus de passage aujourd\'hui, reviens demain');return}closeVillage();ptStart();return}
   else if(b.id==='vdgb'){if(S.maxZone<DGUNLOCK){vToast('Le donjon s\'ouvre à la zone '+DGUNLOCK);return}if(dgGet().runs>=DGRUNS){vToast('Plus d\'entrée aujourd\'hui, reviens demain');return}closeVillage();dgStart();return}
   else if(b.id==='vwarb'){onlRefresh();vSheet=vSheet==='war'?'':'war';vSel=-1;vMode=null;sfx('ui')}
   else if(b.dataset.wshare!==undefined){warShare();return}
@@ -3851,7 +3926,7 @@ function sndIcon(){const on=S.opt.sfx||S.opt.mus;$('snd').classList.toggle('off'
   $('snd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff" stroke="#24122e" stroke-width="2" stroke-linejoin="round"/>${on?'<path d="M16 8q3 4 0 8M18.5 5q5.5 7 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M16 9l5 6M21 9l-5 6" stroke="#ff8a7e" stroke-width="2.8" stroke-linecap="round"/>'}</svg>`}
 $('snd').onclick=()=>{const on=!(S.opt.sfx||S.opt.mus);S.opt.sfx=on;S.opt.mus=on;unlockAudio();if(on)sfx('claim');sndIcon();dirty=true};
 $('tart').innerHTML=heroImg(curForm());prefetchModels();bakeHero();bakeHeroThumbs();
-$('title').addEventListener('click',()=>{unlockAudio();sfx('evolve');$('title').classList.add('off');applyOpt();newsCheck();clockCheck();if(!S.prolog&&S.tut<99&&S.maxZone<=2)setTimeout(()=>prologue(0),350);setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
+$('title').addEventListener('click',()=>{unlockAudio();sfx('evolve');$('title').classList.add('off');applyOpt();newsCheck();clockCheck();if(!S.prolog&&S.tut<99&&S.maxZone<=2)setTimeout(()=>prologue(0),350);if(S.maxZone>=PTUNLOCK&&!S.ptIntro)setTimeout(()=>{if(!$('modal').classList.contains('on'))ptIntro()},3500);setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
 
 /* ---------- start ---------- */
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -649,3 +649,5 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
 .adv{aspect-ratio:1;border:2px solid var(--ink);border-radius:10px;font:18px "Luckiest Guy";color:#fff;background:linear-gradient(#2f7d4a,#1d5a33);box-shadow:0 3px 0 var(--ink)}
 .adv.can{background:linear-gradient(#ff5d73,#c22f45);animation:bob 1.6s ease-in-out infinite}.adv.op{background:#e9e2d0;color:#2f7d4a}.adv:disabled:not(.op){opacity:.55}
 .adv.big24{grid-column:span 2;aspect-ratio:auto}
+
+#vptb{position:absolute;right:8px;top:116px;z-index:3;background:#24122ecc;color:#fff;border:2px solid #7cf5ff;border-radius:99px;padding:3px 10px;font:800 13px 'Baloo 2',sans-serif}

@@ -10,7 +10,7 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 - Noël (1er décembre – 6 janvier) : calendrier de l'Avent de 24 cases, village enneigé, défense sous la neige avec des squelettes porteurs de cadeaux, carte mythique « Lumi des neiges » (seulement par le calendrier), 9 décorations de Noël.
 - Familiers (onglet Héros) : 6 animaux animés qui suivent Lumi et donnent un bonus.
 - Compagnons animés en 3D (repos et attaque) à côté de Lumi.
-- Donjons à thèmes : Crypte, Nid des araignées (reine des araignées) et Repaire du Tyran (T-rex), avec de nouveaux monstres animés.
+- Le portail des Terres sauvages (dès la zone 30) : une nouvelle région en trois zones (Marais brumeux, Forêt des géants, Vallée du Tyran) avec ses créatures animées (crapauds, rats, serpents, araignées, guêpes, raptors) et ses boss (Crapaud roi, Reine des araignées, Tyran). Les donjons restent des cryptes de squelettes.
 - Boss de clan hebdomadaire, PV gardés sur le serveur ; notifications de constructions et de raids quand le jeu reste ouvert en arrière-plan.
 - Guerres : village adverse en rouge ; le serveur vérifie les attaques (fréquence, cohérence des étoiles) et calcule le classement depuis la sauvegarde. Nécessite `supabase/v1.9.sql`.
 - Nouveaux assets libres : Quaternius (animaux, monstres, dinosaures, neige, Noël, étoile ; CC0) et Kenney (jingles, sons RPG ; CC0).
@@ -65,7 +65,7 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 
 ## Crédits
 - Modèles 3D : [KayKit](https://kaylousberg.itch.io/) par Kay Lousberg (CC0) : Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered.
-- Animaux, monstres des donjons, dinosaures, décor enneigé, Noël et étoile : [Quaternius](https://quaternius.com) (CC0).
+- Animaux, créatures et décors des Terres sauvages, dinosaures, décor enneigé, Noël et étoile : [Quaternius](https://quaternius.com) (CC0).
 - Jingles et sons RPG : [Kenney](https://kenney.nl) (CC0).
 - Pièce, poussière, tous les bruitages et l'ambiance sonore : Starter Kits de [Kenney](https://github.com/KenneyNL) (CC0 pour les modèles, MIT pour les kits).
 - Rendu 3D : [three.js](https://threejs.org) (MIT).

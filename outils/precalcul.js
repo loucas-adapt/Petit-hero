@@ -3,12 +3,12 @@
    À relancer après un changement de modèle ou d'icône :  node outils/precalcul.js  (Playwright requis) */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
-const KEYS=['icn4','hth2','xth','spr','bg','dgi2','vth','crs'];
+const KEYS=['icn4','hth2','xth','spr','bg','dgi2','vth','crs','pti'];
 (async()=>{
   const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:780},deviceScaleFactor:1});
   await ctx.route('http://game.local/**',r=>{const f=path.join(ROOT,decodeURIComponent(new URL(r.request().url()).pathname).split('?')[0]);
     if(f.includes(path.sep+'pre'+path.sep)||!fs.existsSync(f))return r.fulfill({status:404,body:''});
-    let body=fs.readFileSync(f);if(f.endsWith('jeu.js')){const t=body.toString(),i=t.lastIndexOf('}');body=t.slice(0,i)+';window.__p={dg:()=>bakeDungeon(),v:BAKEV};'+t.slice(i)}r.fulfill({status:200,body})});
+    let body=fs.readFileSync(f);if(f.endsWith('jeu.js')){const t=body.toString(),i=t.lastIndexOf('}');body=t.slice(0,i)+';window.__p={dg:()=>{bakeDungeon();bakePortal()},v:BAKEV};'+t.slice(i)}r.fulfill({status:200,body})});
   await ctx.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({status:200,body:fs.readFileSync(path.join(ROOT,'lib',path.basename(new URL(r.request().url()).pathname))),contentType:'application/javascript'}));
   await ctx.route('https://*.supabase.co/**',r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));
   const p=await ctx.newPage();
