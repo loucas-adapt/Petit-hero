@@ -1,4 +1,4 @@
-/* Petit Héros : tout le code du jeu (l'interface est dans index.html, le style dans style.css) */
+/* Lumi et l'Étoile (ex Petit Héros) : tout le code du jeu (l'interface est dans index.html, le style dans style.css) */
 {
 const $=id=>document.getElementById(id);
 /* Every picture in the game is a render of a free 3D model from the KayKit and Kenney libraries.
@@ -1098,7 +1098,7 @@ const TUT=[
   {t:'Ton village est débloqué ! Construis des bâtiments et défends-le contre les vagues de monstres.',el:'#tabs [data-t=vil]',ok:()=>S.tutV,un:'vil'},
   {t:'Tu as un paquet de cartes ! Dans l\'onglet Cartes, chaque carte donne un bonus permanent.',el:'#tabs [data-t=best]',ok:()=>tabNow==='best',un:'best'}
 ];
-const VER='1.0 bêta',NEWS=['Bienvenue dans la première version de Petit Héros ! Le jeu est encore en développement : de nouvelles choses arrivent régulièrement','Aventure : tape sur les monstres, fais évoluer Lumi, recrute des alliés, explore les donjons et le portail des Terres sauvages','Village : agrandis ton île parcelle par parcelle, construis, monte tes bâtiments jusqu\'au niveau 15, relie-les par des chemins et défends-les contre les raids','Armée : compose tes troupes (chevaliers, voleuses, barbares, mages, artificiers, dragons), améliore-les au laboratoire et attaque des joueurs de ta force','Cartes : collectionne-les, construis ton deck et ton deck de combat, complète les familles','Noël : calendrier de l\'Avent et pack d\'apparences exclusif pour ceux qui jouent pendant les fêtes'];
+const VER='1.0 bêta',NEWS=['Bienvenue dans la première version de Lumi et l\'Étoile ! Le jeu est encore en développement : de nouvelles choses arrivent régulièrement','Aventure : tape sur les monstres, fais évoluer Lumi, recrute des alliés, explore les donjons et le portail des Terres sauvages','Village : agrandis ton île parcelle par parcelle, construis, monte tes bâtiments jusqu\'au niveau 15, relie-les par des chemins et défends-les contre les raids','Armée : compose tes troupes (chevaliers, voleuses, barbares, mages, artificiers, dragons), améliore-les au laboratoire et attaque des joueurs de ta force','Cartes : collectionne-les, construis ton deck et ton deck de combat, complète les familles','Noël : calendrier de l\'Avent et pack d\'apparences exclusif pour ceux qui jouent pendant les fêtes'];
 /* the "what's new" window opens by itself only for big updates (a new first number: 2.x → 3.0); small updates are listed in the settings */
 const newsHtml=()=>`<h2>Quoi de neuf ?</h2><p style="text-align:left">${NEWS.map(n=>'• '+n).join('<br>')}</p><button class="big" data-close>C'est parti !</button>`;
 function newsCheck(){if(S.tut<99){S.seenVer=VER;return}if(S.seenVer===VER)return;const big=String(S.seenVer||'0').split('.')[0]!==VER.split('.')[0];S.seenVer=VER;dirty=true;if(!big)return;setTimeout(()=>{if($('modal').classList.contains('on'))return;showModal(newsHtml())},1400)}
@@ -1670,8 +1670,8 @@ $('duel').addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='pname'){S.pname=e.target.value.slice(0,16);dirty=true}if(e.target&&e.target.id==='dcode')window.__dcode=e.target.value;if(e.target&&e.target.id==='wcode')window.__wcode=e.target.value});
 async function duelShare(){
-  const t=duelLink(),msg=`Affronte mon héros dans Petit Héros ! ${/^https?:/.test(t)?t:'Code : '+t}`;
-  try{if(navigator.share&&/^https?:/.test(t)){await navigator.share({title:'Petit Héros : duel',text:msg});return}}catch(e){}
+  const t=duelLink(),msg=`Affronte mon héros dans Lumi et l'Étoile ! ${/^https?:/.test(t)?t:'Code : '+t}`;
+  try{if(navigator.share&&/^https?:/.test(t)){await navigator.share({title:'Lumi et l\'Étoile : duel',text:msg});return}}catch(e){}
   try{await navigator.clipboard.writeText(/^https?:/.test(t)?t:t);toast('Code de duel copié : envoie-le à ton ami','')}catch(e){showModal(`<h2>Ton code de duel</h2><textarea class="dcodebox" readonly>${t}</textarea><p class="note">Copie ce code et envoie-le à ton ami.</p><button class="big" data-close>OK</button>`)}
 }
 function giveGear(why){
@@ -3087,8 +3087,8 @@ function warHtml(){
   return `<div class="vs-h"><h3>Guerre entre amis</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div>${armyHtml()}${cdeckHtml()}${onlHtml()}`;
 }
 async function warShare(){
-  const t=warLink(),msg=`Attaque mon village dans Petit Héros ! ${/^https?:/.test(t)?t:'Code : '+t}`;
-  try{if(navigator.share&&/^https?:/.test(t)){await navigator.share({title:'Petit Héros : guerre de villages',text:msg});return}}catch(e){}
+  const t=warLink(),msg=`Attaque mon village dans Lumi et l'Étoile ! ${/^https?:/.test(t)?t:'Code : '+t}`;
+  try{if(navigator.share&&/^https?:/.test(t)){await navigator.share({title:'Lumi et l\'Étoile : guerre de villages',text:msg});return}}catch(e){}
   try{await navigator.clipboard.writeText(t);vToast('Code de ton village copié : envoie-le à ton ami')}catch(e){showModal(`<h2>Code de ton village</h2><textarea class="dcodebox" readonly>${t}</textarea><p class="note">Copie ce code et envoie-le à ton ami.</p><button class="big" data-close>OK</button>`)}
 }
 function raidReport(r){
@@ -4170,7 +4170,7 @@ function colHtml(){
   if(!S.cards)S.cards={};
   const own=CARDS.filter(c=>cCount(c.id)).length,pc=packCost();
   const pct=x=>Math.round(x*100);
-  let h=`<div class="packs"><div class="pk3d"><div class="pkb"><span>Petit<br>Héros</span><small>Paquet de 5 cartes</small></div></div>
+  let h=`<div class="packs"><div class="pk3d"><div class="pkb"><span>Lumi<br>et l\'Étoile</span><small>Paquet de 5 cartes</small></div></div>
     <div class="pkt"><b>${own} / ${CARDS.length} cartes</b><small>Rareté : ${RARC.map((r,i)=>`${r.n.toLowerCase()} +${RMULT[i]} %`).join(' · ')} par niveau.<br>${legCount()?`Légendaires : +${legCount()} % critique. `:''}${mythAuto()?`Mythiques : ${mythAuto()} coups auto/s. `:''}Bonus : or +${pct(cBonus('m'))} % · coups +${pct(cBonus('h'))} % · alliés +${pct(cBonus('a'))} % · défense +${pct(cBonus('w'))} % · boss +${pct(cBonus('r'))} % · tours +${pct(cBonus('v'))} % · recharge +${pct(cBonus('s'))} %${cBonus('x')?` · tout +${pct(cBonus('x'))} %`:''}</small>
     <div class="pkbtn">${S.epacks?`<button class="big epic" data-pk="epic">Paquet épique (${S.epacks})</button>`:''}${S.packs?`<button class="big" data-pk="free">Ouvrir (${S.packs} gratuit${S.packs>1?'s':''})</button>`:''}${S.packs>1?`<button class="big alt" data-pk="all">Tout ouvrir d'un coup</button>`:''}
     <button class="buy" data-pk="star" ${S.stars<20?'disabled':''}><small>Paquet</small><span>${STAR}20</span></button>

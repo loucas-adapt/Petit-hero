@@ -1,4 +1,6 @@
-# Petit Héros
+# Lumi et l'Étoile
+
+*(anciennement « Petit Héros »)*
 
 Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros, recrute des alliés, construis et défends ton village, et collectionne des cartes.
 

@@ -1,6 +1,6 @@
 {
-  "name": "Petit Héros",
-  "short_name": "Petit Héros",
+  "name": "Lumi et l'Étoile",
+  "short_name": "Lumi",
   "description": "Un petit jeu de héros à faire évoluer : combats, village à défendre et cartes à collectionner.",
   "start_url": "./",
   "scope": "./",
