@@ -12,7 +12,7 @@ async function game(save){
   await ctx.route('http://game.local/**',r=>{const f=path.join(ROOT,decodeURIComponent(new URL(r.request().url()).pathname));if(!fs.existsSync(f))return r.fulfill({status:404,body:''});
     let body=fs.readFileSync(f);
     /* expose a few internals to the tests */
-    if(f.endsWith('jeu.js')){const t=body.toString(),i=t.lastIndexOf('}');body=t.slice(0,i)+';window.__t={S:()=>S,M:()=>M,souls:()=>soulsFor(),need:()=>rebNeed(),kill:()=>{M.hp=0;hit(1,false)},parts:b=>bParts(b),openAll:()=>openAllPacks(),ach:k=>achClaim(k),tap:()=>tapDmg(),slots:()=>deckSlots(),ids:()=>CARDS.map(c=>c.id),tour:()=>{ensureDaily();return tourDone()},dkReset:()=>{dkC.t=0;cbC.t=0},edges:b=>wallEdges(b),etog:(b,k)=>wallEdgeToggle(b,k),ering:b=>wallEdgeRing(b),hf:(q,r,t)=>hexFreeFor(q,r,t),bat:(q,r)=>bAt(q,r)};'+t.slice(i)}
+    if(f.endsWith('jeu.js')){const t=body.toString(),i=t.lastIndexOf('}');body=t.slice(0,i)+';window.__t={S:()=>S,M:()=>M,souls:()=>soulsFor(),need:()=>rebNeed(),kill:()=>{M.hp=0;hit(1,false)},parts:b=>bParts(b),openAll:()=>openAllPacks(),ach:k=>achClaim(k),tap:()=>tapDmg(),slots:()=>deckSlots(),ids:()=>CARDS.map(c=>c.id),tour:()=>{ensureDaily();return tourDone()},dkReset:()=>{dkC.t=0;cbC.t=0},edges:b=>wallEdges(b),etog:(b,k)=>wallEdgeToggle(b,k),ering:b=>wallEdgeRing(b),hf:(q,r,t)=>hexFreeFor(q,r,t),bat:(q,r)=>bAt(q,r),vil:()=>{const n=roadNet();return {roads:n.size,ok:[...n.values()].every(m=>!!roadPick(m)),cap:armyCap(),workers:maxB(),mc:mineCap(3)/mineRate(3)/3600,tl:tLvl("pz")}}};'+t.slice(i)}
     r.fulfill({status:200,body})});
   await ctx.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({status:200,body:fs.readFileSync(path.join(ROOT,'lib',path.basename(new URL(r.request().url()).pathname))),contentType:'application/javascript'}));
   await ctx.route('https://*.supabase.co/**',r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));
@@ -61,7 +61,8 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
   {const {p,ctx}=await game(base({}));
     const r=await p.evaluate(()=>{const a=__t.tour();__t.S().stats.bosses++;const b=__t.tour();return [a,b]});
     check('Tour du jour : rien n\'est coché au départ, battre un boss coche l\'aventure',r[0].every(x=>!x)&&r[1][0]&&!r[1][1],r);await ctx.close()}
-  {const {p,ctx}=await game(base({cards:{m_x:0}}));
+  {const {p,ctx}=await game(base({cards:{m_x:0},seenVer:'3.0',hint:{tour:1,slots:1,sets:{},setsMsg:1}}));
+    await p.waitForTimeout(1500);await p.evaluate(()=>document.querySelectorAll('[data-close]').forEach(b=>b.click()));
     await p.evaluate(()=>{const S=__t.S();S.cards[__t.ids()[0]]=1;S.deck=[];delete S.hint;document.querySelectorAll('[data-close]').forEach(b=>b.click())});
     await p.waitForTimeout(4500);const r=await p.evaluate(()=>{const m=document.getElementById('modal');return m.classList.contains('on')?m.querySelector('h2').textContent:''});
     check('Guide : le deck est présenté quand le joueur a une carte',/deck/i.test(r),r);
@@ -87,5 +88,9 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
       await p.goto('http://game.local/index.html');await p.waitForFunction(()=>document.getElementById('tload').style.display==='none',null,{timeout:300000});
       await p.click('#play');await p.waitForTimeout(2600);r.push(await p.evaluate(()=>{const m=document.getElementById('modal');return m.classList.contains('on')&&/Quoi de neuf/.test(m.textContent)}));await p.close();await ctx.unroute('**')}
     check('Quoi de neuf : pas de fenêtre pour une petite mise à jour, une fenêtre pour une grosse',r[0]===false&&r[1]===true,r);await ctx.close()}
+  {const {p,ctx}=await game(base({vil:{hex:1,b:[{t:'hall',q:0,r:0,l:5},{t:'mine',q:3,r:0,l:3},{t:'camp',q:-3,r:1,l:2},{t:'hut',q:0,r:3,l:1},{t:'store',q:2,r:-3,l:2},{t:'lab',q:-2,r:-1,l:1}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0,wk:0}}}));
+    const r=await p.evaluate(()=>__t.vil());
+    check('Village : des chemins relient les bâtiments au château, avec une tuile de route pour chaque croisement',r.roads>=4&&r.ok,r);
+    check('Village : camp (+10 places), cabane (+1 ouvrier), entrepôt (+2 h de réserve des mines)',r.cap===8+10&&r.workers===3&&r.mc===4,r);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();
