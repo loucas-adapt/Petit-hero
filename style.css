@@ -697,3 +697,5 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
 .cdk button b{display:block;font-size:.78rem}.cdk button small{font-size:.66rem;opacity:.8}
 .cdk button.on{background:#7ccf5a;box-shadow:0 0 0 2px #fff}
 .cdk .r2 b{color:#7a3db8}.cdk .r3 b{color:#b07508}.cdk .r4 b{color:#d63db8}
+.wmatch{margin:6px 0;padding:8px;border-radius:12px;background:#ffffff70;display:flex;flex-direction:column;gap:6px}
+.wmatch>small{opacity:.8;font-size:.75rem}
