@@ -6,48 +6,57 @@ Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros,
 
 La partie est enregistrée dans le navigateur de chaque joueur.
 
-## Version 3.1.1
+**Version 1.0 bêta** : première version publique du jeu, encore en développement. Les nouveautés arrivent au fur et à mesure.
+
+## Contenu de la version 1.0 bêta
+- Aventure : clicker, évolution du héros, alliés, donjons, portail des Terres sauvages, cartes et decks.
+- Village : île agrandie parcelle par parcelle, bâtiments jusqu'au niveau 15, chemins, remparts réglables, défense et raids.
+- Armée et attaques en ligne : armée composée, laboratoire, éclaireur, sorts, deck de combat, adversaires de ta force.
+- Noël : calendrier de l'Avent et pack d'apparences exclusif.
+
+## Journal de développement (de la plus récente à la plus ancienne étape)
+### Étape 18
 - En ligne : la liste de tous les joueurs est remplacée par une recherche d'adversaire au hasard parmi les 5 joueurs dont la puissance est la plus proche (« Suivant » pour en voir un autre) ; le classement s'ouvre avec un bouton.
 
-## Version 3.1
+### Étape 17
 - Terrain par parcelles : le joueur choisit l'endroit (une case d'eau au bord de l'île) et achète une parcelle de 7 cases ; pas de limite (prix ×1,45 par parcelle, 30 cases du château au plus). Chaque parcelle tire une surprise : rien (35 %), forêt (25 %), coffre (15 %), filon d'or (10 %), essences (8 %), paquet de cartes (5 %), 10 étoiles (2 %). Les anneaux achetés avant restent.
 - Château et bâtiments jusqu'au niveau 15 (nouvelles teintes de niveau) ; au-delà du château 8, les nombres de bâtiments continuent de monter doucement.
 - Apparences de bâtiment : pack de Noël exclusif (givre et petit sapin, sapin et bonhomme de neige au château), donné seulement aux joueurs présents entre le 1er décembre et le 6 janvier ; choix dans la fiche du bâtiment ou pour tout le village.
 
-## Version 3.0 : gestion du village
+### Étape 16
 - Camp d'entraînement (+5 places d'armée par niveau, 1 à 4 selon le château), Laboratoire (recherches de troupes, une à la fois, sans ouvrier : +25 % de vie et de dégâts par niveau, niveau max = labo + 1), Cabane d'ouvrier (+1 ouvrier chacune), Entrepôt (+1 h de réserve d'or dans chaque mine par niveau).
 - Nouvelle troupe : l'Artificier (2 places, il faut un laboratoire) lance des bombes à dégâts de zone et casse les remparts ×5, +3 par niveau de recherche.
 - Chemins automatiques : chaque bâtiment est relié au château par le plus court chemin, dessiné avec les tuiles de route KayKit (enneigées en hiver).
 - Entraînement du héros (Force du coup, Œil critique) : achat ×1, ×10 ou Max, choix partagé avec les alliés.
 - Les nouveaux bâtiments sont ajoutés en fin de liste pour que les villages déjà partagés restent lisibles.
 
-## Version 2.7.1
-- La fenêtre « Quoi de neuf » ne s'ouvre d'elle-même qu'aux grosses mises à jour (changement du premier chiffre, par exemple 2.x → 3.0) ; la liste reste accessible dans les réglages.
+### Étape 15
+- La fenêtre « Quoi de neuf » ne s'ouvre d'elle-même qu'aux grosses mises à jour (changement du premier chiffre du numéro de version) ; la liste reste accessible dans les réglages.
 
-## Version 2.7
+### Étape 14
 - En attaque, un bouton par troupe (avec le nombre restant) pour choisir quoi envoyer ; le dragon part un par un, les autres par trois.
 - Deck de combat : 3 cartes choisies dans « Amis », chacune jouée une fois pendant l'attaque. Effet selon la famille : Alliés = renforts de chevaliers, Bâtiments = bombardement (remparts compris), Armes = pluie de flèches, Reliques = bouclier (dégâts ÷2), Monstres = furie (troupes ×2), Capacités = le sort de la carte, Héros = Lumi soigné et ×2, Mythiques = toutes les troupes ×2 et soignées. Plus la carte est rare et montée, plus l'effet est fort.
 
-## Version 2.6
+### Étape 13
 - Troupe volante pour les attaques : le Dragon (Animated Monsters de Quaternius, CC0 ; il faut un stand de tir, 3 places) vole par-dessus les remparts et vise les tours.
 - Pendant une attaque contre un joueur, le héros du village défenseur ne réapparaît plus une fois vaincu.
 
-## Version 2.5
+### Étape 12
 - Village plus grand : un agrandissement par niveau de château, jusqu'à 8 (rayon 12) ; 25 remparts par niveau de château ; jusqu'à 8 archers, 4 mages, 3 catapultes et 8 pièges, utilisés aussi en défense.
 - Attaques contre les joueurs : armée composée à la main (places de la caserne et des maisons ; chevalier, voleuse → mines et marché, barbare → remparts, mage → tours), phase d'éclaireur avec la portée des tours avant de lancer, sorts posés sur une zone (gel des tours, rage, soin, saut par-dessus les remparts, séisme contre les remparts, dégâts). Les cartes Alliés du deck renforcent les troupes.
 
-## Version 2.4
+### Étape 11
 - Une rangée de remparts forme une seule palissade continue, même dans les virages ; chaque rempart garde sa ligne dans un rempart épais ; un rempart posé à l'unité doit toucher un autre rempart ; améliorer ou retirer toute une enceinte depuis la fiche d'un rempart ; bouton pour séparer une rangée.
 - Un bâtiment peut être construit sur une case qui a un rempart (et un rempart sur la case d'un bâtiment) : la palissade suit les bords, le bâtiment est au milieu. En raid, les ennemis cassent d'abord le rempart de la case.
-- Remparts : retour aux palissades posées sur les bords des cases (réglage automatique d'origine). En touchant un rempart, on pose ou enlève chacune de ses 6 palissades, et « Pareil pour toute l'enceinte » copie le choix (côté extérieur, côté château) sur tous les remparts de la même enceinte. Les liaisons de la version 2.3 sont retirées.
+- Remparts : retour aux palissades posées sur les bords des cases (réglage automatique d'origine). En touchant un rempart, on pose ou enlève chacune de ses 6 palissades, et « Pareil pour toute l'enceinte » copie le choix (côté extérieur, côté château) sur tous les remparts de la même enceinte. Les liaisons de centre à centre de l'étape précédente sont retirées.
 
-## Version 2.3
+### Étape 10
 - Remparts : les remparts d'une même enceinte se relient entre eux, deux enceintes côte à côte restent séparées. En touchant un rempart, on choisit à la main vers quels remparts voisins il est relié ou coupé (bouton « Revenir en automatique »).
 
-## Version 2.2
+### Étape 9
 - Remparts redessinés : chaque rempart est posé sur sa case et relié par un muret droit aux remparts voisins ; une enceinte forme un contour net, un bloc de remparts n'affiche que son contour.
 
-## Version 2.1 (et 2.0)
+### Étape 8
 - Mon deck (onglet Cartes) : jusqu'à 5 cartes choisies, chacune multiplie un effet dans son mode (monstres : or en aventure, héros : coups, alliés : alliés et héros en raid, armes : défense, reliques : boss, bâtiments : tours et mines, capacités : recharge, mythiques : tout le deck). Emplacements débloqués à 8, 20, 40 et 70 cartes différentes.
 - Familles complètes : chaque famille donne son propre bonus permanent.
 - Tour du jour (Missions) : une action en aventure, en défense, au village et aux cartes donne un paquet épique et 10 étoiles.
@@ -56,7 +65,7 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 - Guide : de courtes explications apparaissent au bon moment (deck, nouvel emplacement, famille complète, Tour du jour), et une pastille signale un emplacement de deck libre.
 - Le héros tient ses armes, livres, potions et torches droits ; le carquois pend à la ceinture.
 
-## Version 1.9
+### Étape 7
 - Noël (1er décembre – 6 janvier) : calendrier de l'Avent de 24 cases, village enneigé, défense sous la neige avec des squelettes porteurs de cadeaux, carte mythique « Lumi des neiges » (seulement par le calendrier), 9 décorations de Noël.
 - Familiers (onglet Héros) : 6 animaux animés qui suivent Lumi et donnent un bonus.
 - Compagnons animés en 3D (repos et attaque) à côté de Lumi.
@@ -65,18 +74,18 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 - Guerres : village adverse en rouge ; le serveur vérifie les attaques (fréquence, cohérence des étoiles) et calcule le classement depuis la sauvegarde. Nécessite `supabase/v1.9.sql`.
 - Nouveaux assets libres : Quaternius (animaux, monstres, dinosaures, neige, Noël, étoile ; CC0) et Kenney (jingles, sons RPG ; CC0).
 
-## Version 1.8
+### Étape 6
 - Histoire du jeu : un prologue de 5 pages au premier lancement (le royaume de l'Étoile, le Roi-Liche, Lumi, le but du jeu) et toute l'histoire avec les dix régions dans Réglages > L'histoire du royaume.
 - Chargement rapide : les images 3D sont préparées à l'avance (dossier `pre/`) au lieu d'être fabriquées par le téléphone.
 
-## Version 1.7
+### Étape 5
 - Village : 5 nouveaux bâtiments (taverne, marché, église, moulin à eau, stand de tir) et 30 décorations tirées de la bibliothèque (chaque décoration : +0,5 % d'or, 40 maximum).
 - Donjons : 5 salles de squelettes dans un décor de donjon en 3D, un boss au bout, 3 entrées par jour.
 - Arbre d'évolution : stades Ascension et Légende, 12 nouvelles formes (dont 4 squelettes) et 12 capacités.
 - Équilibrage testé par simulation : début de partie plus rapide (zone 25 en ~15 min au lieu de ~2 h 30 pour un joueur actif), boss d'aventure à ×8 PV ; en défense, le boss frappe le rempart au lieu de le détruire d'un coup.
 - Anti-triche : les prix ne sont plus lus dans la page, la sauvegarde est scellée, l'heure du téléphone est vérifiée. Lancer `supabase/v1.7.sql` dans Supabase pour que le journal signale ces cas.
 
-## Version 1.5
+### Étape 4
 - Toutes les images sont des rendus de modèles 3D libres (KayKit, Kenney) et tous les sons sont des enregistrements Kenney : plus aucune icône 2D ni son fabriqué par le code (exceptions : l'étoile, modélisée en 3D pour le jeu car la bibliothèque n'en contient pas, et les petits pictogrammes de l'interface — onglets, réglages, son, plein écran — gardés pour rester lisibles). Voir `ASSETS.md` pour l'inventaire des modèles utilisés et non utilisés.
 - Défense : décor jour/crépuscule/nuit, météo qui change le jeu, troncs, bonus à ramasser, kamikazes, taupes, chef de horde, combos, 4 types de boss, bonus choisi avant la vague, records et mode infini (après la vague 30).
 - Succès (12 succès à 3 paliers) et saison mensuelle gratuite de 30 paliers (onglet Missions). Chaque boss battu pour la première fois donne sa carte.
@@ -85,18 +94,18 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 - Réglages : mode économie et grand texte ; écran « Quoi de neuf ? » ; tutoriel plus court ; terrain de défense préparé à l'avance.
 - Correctifs : renaissance infinie avec Raccourci, boss rejoués à l'infini, murs du village collés.
 
-## Version 1.2
+### Étape 3
 - Équipement visible sur le héros (onglet Héros) : arme, main gauche, armure (8 armures colorées avec cape et casque) et sort. On les gagne sur les boss, dans les défis et pendant les raids.
 - Nouveaux objets : 8 armes, 10 objets de main gauche, 6 sorts (Foudre, Blizzard, Appel aux armes, Bénédiction d'or, Lame spectrale, Potion de rage).
 - Sauvegarde : sauvegarde en ligne automatique avec le compte, code de récupération pour retrouver sa partie sur un autre téléphone, et sauvegarde par code sans compte (Réglages → Sauvegarde).
 - Mode en ligne (Supabase) : compte avec un simple pseudo, liste des joueurs, attaque directe de leurs villages sans code, notification quand on se fait attaquer.
 - Guerre de villages entre amis (village, bouton « Amis ») : partage le code de ton village, attaque celui de ton ami avec une armée qui dépend de ton village (chevaliers, barbares, voleuses, mages) ; son village se défend tout seul avec ses tours, ses remparts et son Lumi. Il t'attaque à son tour et le jeu compare les étoiles pour désigner le gagnant.
 
-## Version 1.1
+### Étape 2
 - Zones de défi (onglet Missions, dès la zone 15) : 3 défis par jour parmi 9 règles spéciales (Bras seuls, Course folle, Mur de boucliers, Increvables, Œil de lynx, Boss enragé, Insaisissables, Pays des géants, Canon de verre). Récompenses : étoiles, or, poussière d'étoile, et un paquet épique pour les 3 défis réussis.
 - Correctif du son sur iPhone après être revenu dans le jeu.
 
-## Version 1.0
+### Étape 1
 - Aventure : 100 zones et 10 régions (nouvelles : Abysses, Citadelle d'ombre, Éden céleste) ; à partir de la zone 25, les boss ont une capacité (blindé, agile, régénération).
 - Équilibrage : monstres plus résistants, gains hors connexion à 20 % (30 % après 5 renaissances) sur 6 h maximum.
 - Renaissance : le niveau du héros est conservé, aperçu du gain de puissance, conseil « bon moment pour renaître » et 6 paliers (auras, ouvriers en plus, départ plus loin, meilleurs gains hors connexion).

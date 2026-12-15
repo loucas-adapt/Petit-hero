@@ -61,7 +61,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
   {const {p,ctx}=await game(base({}));
     const r=await p.evaluate(()=>{const a=__t.tour();__t.S().stats.bosses++;const b=__t.tour();return [a,b]});
     check('Tour du jour : rien n\'est coché au départ, battre un boss coche l\'aventure',r[0].every(x=>!x)&&r[1][0]&&!r[1][1],r);await ctx.close()}
-  {const {p,ctx}=await game(base({cards:{m_x:0},seenVer:'3.0',hint:{tour:1,slots:1,sets:{},setsMsg:1}}));
+  {const {p,ctx}=await game(base({cards:{m_x:0},seenVer:'1.0 bêta',hint:{tour:1,slots:1,sets:{},setsMsg:1}}));
     await p.waitForTimeout(1500);await p.evaluate(()=>document.querySelectorAll('[data-close]').forEach(b=>b.click()));
     await p.evaluate(()=>{const S=__t.S();S.cards[__t.ids()[0]]=1;S.deck=[];delete S.hint;document.querySelectorAll('[data-close]').forEach(b=>b.click())});
     await p.waitForTimeout(4500);const r=await p.evaluate(()=>{const m=document.getElementById('modal');return m.classList.contains('on')?m.querySelector('h2').textContent:''});
@@ -81,7 +81,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     const r=await p.evaluate(()=>{const S=__t.S();const a=__t.hf(2,0,'mine'),w=__t.hf(2,0,'wall'),w2=__t.hf(2,-1,'wall');S.vil.b.push({t:'archer',q:2,r:0,l:1});return [a,w,w2,S.vil.b[__t.bat(2,0)].t]});
     check('Remparts : on peut construire un bâtiment sur une case avec un rempart (et l\'inverse), jamais deux remparts',r[0]&&!r[1]&&r[2]&&r[3]==='archer',r);await ctx.close()}
   {const ctx=await browser.newContext({viewport:{width:390,height:780}});const r=[];
-    for(const v of ['2.6','1.9']){const save=base({seenVer:v});const p=await ctx.newPage();
+    for(const v of ['1.0','0.9']){const save=base({seenVer:v});const p=await ctx.newPage();
       await ctx.route('http://game.local/**',rr=>{const f=path.join(ROOT,decodeURIComponent(new URL(rr.request().url()).pathname));if(!fs.existsSync(f))return rr.fulfill({status:404,body:''});rr.fulfill({status:200,body:fs.readFileSync(f)})});
       await ctx.route('https://cdn.jsdelivr.net/**',rr=>rr.fulfill({status:200,body:fs.readFileSync(path.join(ROOT,'lib',path.basename(new URL(rr.request().url()).pathname))),contentType:'application/javascript'}));
       await p.addInitScript(`localStorage.setItem('petitheros.v2',${JSON.stringify(JSON.stringify(save))})`);
