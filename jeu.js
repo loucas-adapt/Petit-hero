@@ -1480,6 +1480,8 @@ function offline(){
 let dirty=true,full=true,last=performance.now(),saveT=0,panelT=0,vT=0;
 function loop(now){
   const raw=Math.min(1,(now-last)/1000);last=now;
+  /* test mode, only on the copy used for testing (the page sets PH_TEST): gold, stars and dust never run out */
+  if(window.PH_TEST&&S){S.gold=Math.max(S.gold,1e300);S.stars=Math.max(S.stars,1e6);S.dust=Math.max(S.dust||0,1e6)}
   const dt=raw*(buff('boucle')?3:1);
   const t=Date.now();
   try{
