@@ -45,5 +45,14 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
   {const {p,ctx}=await game(base({}));await p.waitForTimeout(4000);
     const n=await p.evaluate(()=>[...document.querySelectorAll('svg')].filter(s=>!s.classList.contains('ph3')&&!s.classList.contains('i3s')&&!s.dataset.ic&&!s.closest('#tabs,#vbar,#gear,#snd,#hudb,#vwarb,#vraidb')).length);
     check('Aucun dessin 2D à l\'écran (hors pictogrammes de l\'interface)',n===0,n);await ctx.close()}
+  {const {p,ctx}=await game(base({gold:1000,tap:0}));
+    await p.click('#tabs [data-t=hero]');await p.waitForTimeout(300);
+    const r=await p.evaluate(()=>{const b=document.querySelector('[data-buy=tap]');b.dataset.c='0';b.disabled=false;const g0=__t.S().gold;b.click();return [g0,__t.S().gold,__t.S().tap]});
+    check('Triche : un prix modifié dans la page est ignoré',r[2]===1&&r[0]-r[1]===5,r);await ctx.close()}
+  {const ctx=await browser.newContext();const p=await ctx.newPage();await ctx.route('http://game.local/**',r=>{const f=path.join(ROOT,decodeURIComponent(new URL(r.request().url()).pathname));if(!fs.existsSync(f))return r.fulfill({status:404,body:''});let body=fs.readFileSync(f);if(f.endsWith('jeu.js')){const t=body.toString(),i=t.lastIndexOf('}');body=t.slice(0,i)+';window.__t={S:()=>S};'+t.slice(i)}r.fulfill({status:200,body})});
+    await ctx.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({status:200,body:fs.readFileSync(path.join(ROOT,'lib',path.basename(new URL(r.request().url()).pathname))),contentType:'application/javascript'}));
+    await p.addInitScript(`if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('petitheros.v2',${JSON.stringify(JSON.stringify(base({gold:5})))});localStorage.setItem('petitheros.v2.h','faux')}`);
+    await p.goto('http://game.local/index.html');await p.waitForTimeout(1500);
+    check('Triche : une sauvegarde modifiée à la main est repérée',await p.evaluate(()=>__t.S().edited>=1));await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();

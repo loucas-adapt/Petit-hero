@@ -249,7 +249,7 @@ function loadFrom(o){
   S.vil=o.vil&&Array.isArray(o.vil.b)?o.vil:null;
   const fd=fresh().def,od=o.def||{};S.def=Object.assign(fd,od);S.def.w=Object.assign({fronde:1},od.w||{});S.def.up=Object.assign({wall:0,tower:0,forge:0},od.up||{});
 }
-try{const raw=localStorage.getItem(KEY)||localStorage.getItem(OLD);if(raw)loadFrom(JSON.parse(raw))}catch(e){}
+try{const raw=localStorage.getItem(KEY)||localStorage.getItem(OLD);if(raw){loadFrom(JSON.parse(raw));const h=localStorage.getItem(KEY+'.h');if(h&&h!==seal(raw))S.edited=(S.edited||0)+1}}catch(e){}
 function ensureVil(){if(!S.vil||!Array.isArray(S.vil.b))S.vil=newVillage()}
 
 /* ---------- formulas ---------- */
@@ -307,7 +307,8 @@ const chestMult=()=>P().chest*(1+.1*rl('cle'));
 const isBoss=z=>z%5===0;
 const KPZ=10;
 /* balance (v24): monster HP grows a bit faster than gold, so the game gets harder and the Renaissance matters */
-const hpOf=z=>Math.ceil(10*1.66**(z-1)*(isBoss(z)?10:1));
+/* balance (1.7): a gentler climb over the first 25 zones so new players are not stuck, same pace afterwards; bosses ×8 */
+const hpOf=z=>Math.ceil(10*1.6**(Math.min(z,25)-1)*1.66**Math.max(0,z-25)*(isBoss(z)?8:1));
 const goldOf=z=>Math.ceil(10*1.52**(z-1)*(isBoss(z)?16:1)/8)+1;
 const COMPR=1.14;
 const xpNeed=l=>Math.floor(8*l**1.55);
@@ -911,11 +912,15 @@ $('panel').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   audio();
   if(b.dataset.buy){
-    const id=b.dataset.buy,c=+b.dataset.c;if(S.gold<c)return;
+    const id=b.dataset.buy;let c,n=1,i=-1;
+    if(id==='tap')c=costN(TAPC.b,TAPC.r,S.tap,1);
+    else if(id==='crit'){if(S.crit>=25)return;c=costN(CRITC.b,CRITC.r,S.crit,1)}
+    else{i=+id.slice(1);if(!COMPS[i]||(i>0&&!S.comp[i-1]&&!S.comp[i]))return;n=Math.max(1,Math.min(1000,Math.floor(+b.dataset.n)||1));c=costN(COMPS[i].c,COMPR,S.comp[i],n)}
+    if(!(c>0)||S.gold<c)return;
     S.gold-=c;sfx('buy');
     if(id==='tap'){S.tap++;S.stats.buys++}
     else if(id==='crit'){S.crit++;S.stats.buys++}
-    else{const i=+id.slice(1),n=+b.dataset.n;S.comp[i]+=n;S.stats.buys+=n;renderPets()}
+    else{S.comp[i]+=n;S.stats.buys+=n;renderPets()}
     full=true;
   }
   if(b.dataset.dg!==undefined){dgStart();return}
@@ -998,7 +1003,7 @@ const TUT=[
   {t:'Ton village est débloqué ! Construis des bâtiments et défends-le contre les vagues de monstres.',el:'#tabs [data-t=vil]',ok:()=>S.tutV,un:'vil'},
   {t:'Tu as un paquet de cartes ! Dans l\'onglet Cartes, chaque carte donne un bonus permanent.',el:'#tabs [data-t=best]',ok:()=>tabNow==='best',un:'best'}
 ];
-const VER='1.5',NEWS=['Toutes les images sont des modèles 3D, tous les sons sont enregistrés','Défense : météo, troncs, bonus, kamikazes, taupes, chef de horde, 4 types de boss, mode infini','Succès et saison mensuelle gratuite (onglet Missions)','Ouvrir tous les paquets d\'un coup','Classement, revanche et cadeaux entre amis (bouton Amis du village)','Réglages : mode économie et grand texte'];
+const VER='1.7',NEWS=['Village : taverne, marché, église, moulin à eau, stand de tir et 30 décorations (+0,5 % d\'or chacune)','Donjons : 5 salles et un boss, 3 entrées par jour (bouton Donjon du village ou onglet Missions)','Arbre d\'évolution : 2 étages de plus et 12 formes, dont des squelettes','Début de partie plus fluide, défense mieux dosée (le boss frappe le rempart au lieu de tout détruire)','Protection contre la triche renforcée']
 function newsCheck(){if(S.tut<99){S.seenVer=VER;return}if(S.seenVer===VER)return;S.seenVer=VER;dirty=true;setTimeout(()=>{if($('modal').classList.contains('on'))return;showModal(`<h2>Quoi de neuf ?</h2><p style="text-align:left">${NEWS.map(n=>'• '+n).join('<br>')}</p><button class="big" data-close>C'est parti !</button>`)},1400)}
 function applyOpt(){document.body.classList.toggle('bigtxt',!!S.opt.big);document.body.classList.toggle('lite',!!S.opt.lite)}
 const tabOpen=t=>t==='hero'||S.tut>=99||TUT.findIndex(x=>x.un===t)<=S.tut;
@@ -1255,7 +1260,8 @@ function hud(){
 
 /* ---------- save ---------- */
 let cloud=null,cloudBusy=false,lastCloud=0,cloudDirty=false;
-function save(){S.savedAt=Date.now();try{let o=CH?Object.assign({},S,{zone:CH.prev,auto:CH.prevAuto}):S;if(WAR)o=Object.assign({},o,{vil:WAR.saved});localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}cloudDirty=true}
+function save(){S.savedAt=Date.now();S.tmax=Math.max(S.tmax||0,Date.now());try{let o=CH?Object.assign({},S,{zone:CH.prev,auto:CH.prevAuto}):S;if(WAR)o=Object.assign({},o,{vil:WAR.saved});const str=JSON.stringify(o);localStorage.setItem(KEY,str);localStorage.setItem(KEY+'.h',seal(str))}catch(e){}cloudDirty=true}
+function seal(t){let h=0x811c9dc5;t='ph-lumi-'+t;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
 async function cloudSave(force){
   if(!cloud||cloudBusy||!cloudDirty)return;
   if(!force&&Date.now()-lastCloud<20000)return;
@@ -1264,7 +1270,15 @@ async function cloudSave(force){
   cloudBusy=false;
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();cloudSave(true);try{cloudBackup(true)}catch(e){}}else offline()});
+let CLOCKBAD=false;
+async function clockCheck(){
+  try{const r=await fetch('index.html?horloge='+Date.now(),{method:'HEAD',cache:'no-store'}),d=Date.parse(r.headers.get('date')||'');if(!d)return;
+    const off=Date.now()-d;CLOCKBAD=Math.abs(off)>15*60000;
+    if(CLOCKBAD){S.savedAt=Date.now();showModal(`<h2>L'heure de ton téléphone n'est pas bonne</h2><p>Elle a ${Math.round(Math.abs(off)/60000)} minutes ${off>0?'d\'avance':'de retard'}. Mets l'heure automatique dans les réglages du téléphone, puis réessaie.</p><button class="big" data-clock>Réessayer</button>`)}}catch(e){}
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-clock]')){$('modal').classList.remove('on');clockCheck()}});
 function offline(){
+  if(CLOCKBAD||Date.now()<(S.tmax||0)-120000){S.savedAt=Date.now();return}
   const secs=Math.min(6*3600,(Date.now()-S.savedAt)/1000);
   if(secs<30)return;
   const d=COMPS.reduce((s,_,i)=>s+compDps(i),0)*glob()*soulMult()*(1+.3*rbT('allies'))*P().dps*(1+.15*rl('plume'));
@@ -3046,7 +3060,7 @@ function dEvent(e){
   if(e.k==='spike')D.spikes.push({y:-30,side:Math.random()<.5?0:1});
   if(e.k==='cage')D.cages.push({u:rnd(-.65,.65),y:-30,hp:D.eh*5,max:D.eh*5,n:3+Math.floor(L/2)});
   if(e.k==='archer'&&D.en.filter(x=>x.type==='archer').length<2){const a=spawnEnemy(pick(b.mons),rnd(-.7,.7),-30,'archer');a.cd=1.5}
-  if(e.k==='boss'){const sp=b.boss[D.L%2],hp=D.eh*80;const kind=BOSSK[(D.L+(D.seg||0))%BOSSK.length];D.boss={sp,u:0,y:-90,type:'boss',hp,max:hp,pw:999,r:56,v:24+D.L*.5,col:SPEC[sp].col,sh:0,phase:0,kind:kind.k,tu:0};D.en.push(D.boss);sfx('boss');vib(40);dTxt('BOSS !',D.W/2,D.H*.33,'#ff4d6d',40);dTxt(kind.n,D.W/2,D.H*.33+34,'#ffc93c',22)}
+  if(e.k==='boss'){const sp=b.boss[D.L%2],hp=D.eh*60;const kind=BOSSK[(D.L+(D.seg||0))%BOSSK.length];D.boss={sp,u:0,y:-90,type:'boss',hp,max:hp,pw:999,r:56,v:24+D.L*.5,col:SPEC[sp].col,sh:0,phase:0,kind:kind.k,tu:0};D.en.push(D.boss);sfx('boss');vib(40);dTxt('BOSS !',D.W/2,D.H*.33,'#ff4d6d',40);dTxt(kind.n,D.W/2,D.H*.33+34,'#ffc93c',22)}
 }
 const dPow=()=>(1+cBonus('w'))*vForge()*(1+.3*stage())*(1+.02*(S.lvl-1))*D.bD;
 const DEFK=.55;
@@ -3219,7 +3233,9 @@ function dUpdate(dt){
     const py=e.y;e.y+=v*sc(e.y)*dt;
     D.traps.forEach((l,k)=>{const ty=D.wallY-34-k*26;if(py<ty&&e.y>=ty){dmgEnemy(e,e===D.boss?e.max*.03:e.max*(.25+.05*l));dPuff(ex,ty,'#dfe6ee',5)}});
     if(e.dead)continue;
-    if(e.y>=D.wallY){e.dead=1;if(e===D.boss)D.wall=0;else{D.wall-=e.pw*10;dPuff(ex,D.wallY,'#a8774f',10)}
+    /* the boss stops at the wall and pounds it (12 % every 1.5 s): there is still time to finish it off */
+    if(e===D.boss&&e.y>=D.wallY-8){e.y=D.wallY-8;e.pound=(e.pound||0)-dt;if(e.pound<=0){e.pound=1.5;D.wall-=D.wallMax*.12;dPuff(ex,D.wallY,'#a8774f',16,1.5);sfx('boom');vib(30);D.shake=.3;if(D.wall<=0){endDef(false);return}}continue}
+    if(e.y>=D.wallY){e.dead=1;D.wall-=e.pw*10*(1+D.L*.04);dPuff(ex,D.wallY,'#a8774f',10)
       sfx('miss');vib(25);D.shake=.25;if(D.wall<=0){endDef(false);return}}
   }
   D.en=D.en.filter(e=>!e.dead);
@@ -3708,7 +3724,7 @@ function sndIcon(){const on=S.opt.sfx||S.opt.mus;$('snd').classList.toggle('off'
   $('snd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff" stroke="#24122e" stroke-width="2" stroke-linejoin="round"/>${on?'<path d="M16 8q3 4 0 8M18.5 5q5.5 7 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M16 9l5 6M21 9l-5 6" stroke="#ff8a7e" stroke-width="2.8" stroke-linecap="round"/>'}</svg>`}
 $('snd').onclick=()=>{const on=!(S.opt.sfx||S.opt.mus);S.opt.sfx=on;S.opt.mus=on;unlockAudio();if(on)sfx('claim');sndIcon();dirty=true};
 $('tart').innerHTML=heroImg(curForm());prefetchModels();bakeHero();bakeHeroThumbs();
-$('title').addEventListener('click',()=>{unlockAudio();sfx('evolve');$('title').classList.add('off');applyOpt();newsCheck();setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
+$('title').addEventListener('click',()=>{unlockAudio();sfx('evolve');$('title').classList.add('off');applyOpt();newsCheck();clockCheck();setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
 
 /* ---------- start ---------- */
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

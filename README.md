@@ -6,6 +6,13 @@ Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros,
 
 La partie est enregistrée dans le navigateur de chaque joueur.
 
+## Version 1.7
+- Village : 5 nouveaux bâtiments (taverne, marché, église, moulin à eau, stand de tir) et 30 décorations tirées de la bibliothèque (chaque décoration : +0,5 % d'or, 40 maximum).
+- Donjons : 5 salles de squelettes dans un décor de donjon en 3D, un boss au bout, 3 entrées par jour.
+- Arbre d'évolution : stades Ascension et Légende, 12 nouvelles formes (dont 4 squelettes) et 12 capacités.
+- Équilibrage testé par simulation : début de partie plus rapide (zone 25 en ~15 min au lieu de ~2 h 30 pour un joueur actif), boss d'aventure à ×8 PV ; en défense, le boss frappe le rempart au lieu de le détruire d'un coup.
+- Anti-triche : les prix ne sont plus lus dans la page, la sauvegarde est scellée, l'heure du téléphone est vérifiée. Lancer `supabase/v1.7.sql` dans Supabase pour que le journal signale ces cas.
+
 ## Version 1.5
 - Toutes les images sont des rendus de modèles 3D libres (KayKit, Kenney) et tous les sons sont des enregistrements Kenney : plus aucune icône 2D ni son fabriqué par le code (exceptions : l'étoile, modélisée en 3D pour le jeu car la bibliothèque n'en contient pas, et les petits pictogrammes de l'interface — onglets, réglages, son, plein écran — gardés pour rester lisibles). Voir `ASSETS.md` pour l'inventaire des modèles utilisés et non utilisés.
 - Défense : décor jour/crépuscule/nuit, météo qui change le jeu, troncs, bonus à ramasser, kamikazes, taupes, chef de horde, combos, 4 types de boss, bonus choisi avant la vague, records et mode infini (après la vague 30).
