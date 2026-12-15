@@ -1342,7 +1342,7 @@ for(const [k,d] of Object.entries(DGMON)){SPEC['dg_'+k]={n:d.n,bi:0,boss:false,s
 function bakeCreatures(){
   if(crP)return crP;
   crP=(async()=>{
-    const ch=await cget('crs');if(ch){CRS=await decMap(ch);crApply();return CRS}
+    const ch=await cget('crs2');if(ch){CRS=await decMap(ch);crApply();return CRS}
     await three();const T=G3.T,out={};
     const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.outputEncoding=T.sRGBEncoding;R.setClearColor(0,0);
     const sc=new T.Scene();sc.add(new T.HemisphereLight(0xeaf4ff,0x55463a,.8));const l=new T.DirectionalLight(0xfff0d8,1.05);l.position.set(-3,6,5);sc.add(l);
@@ -1356,7 +1356,7 @@ function bakeCreatures(){
     for(const f of FAMS){const g=await loadGLB(f.m);fit(g,3.6*(f.s||1));out['fa_'+f.k]=sheet(T,R,sc,pcam,g,'Idle',6,110,96,.9);out['fw_'+f.k]=sheet(T,R,sc,pcam,g,'Attack',6,110,96,.9);const t=document.createElement('canvas');t.width=110;t.height=96;t.getContext('2d').drawImage(out['fa_'+f.k].cv,0,0,110,96,0,0,110,96);out['fa_'+f.k].thumb=t.toDataURL('image/png')}
     /* dungeon monsters, framed like the skeletons of the adventure */
     for(const [k,d] of Object.entries(DGMON)){const g=await loadGLB(d.m);fit(g,2.5*d.h);const s2=sheet(T,R,sc,cam,g,'Idle',8,220,240,-Math.PI/3);const t=document.createElement('canvas');t.width=220;t.height=240;t.getContext('2d').drawImage(s2.cv,0,0,220,240,0,0,220,240);s2.thumb=t.toDataURL('image/png');out['ad_'+k]=s2}
-    R.dispose();CRS=out;cset('crs',encMap(out));crApply();return out;
+    R.dispose();CRS=out;cset('crs2',encMap(out));crApply();return out;
   })().catch(e=>{console.error(e);crP=null;return null});
   return crP;
 }
@@ -1855,7 +1855,7 @@ function idb(){return idbP||(idbP=new Promise(res=>{try{const q=indexedDB.open('
   q.onerror=()=>res(null)}catch(e){res(null)}}))}
 async function cget0(k){const db=await idb();if(!db)return null;return new Promise(r=>{try{const q=db.transaction('bake').objectStore('bake').get(BAKEV+k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
 /* images prepared in advance and shipped with the game (outils/precalcul.js): on a first visit the phone downloads them instead of rendering them in 3D */
-const PRE=['icn4','hth2','xth','spr','bg','dgi2','vth','crs','pti'];
+const PRE=['icn4','hth3','xth2','spr','bg','dgi2','vth','crs2','pti'];
 async function revive(v){if(v&&typeof v==='object'){if(v.__b)return await (await fetch(v.__b)).blob();if(Array.isArray(v))return Promise.all(v.map(revive));const o={};for(const k in v)o[k]=await revive(v[k]);return o}return v}
 async function preGet(k){if(!PRE.includes(k))return null;try{const r=await fetch('pre/'+BAKEV+k+'.json');if(!r.ok)return null;return await revive(await r.json())}catch(e){return null}}
 async function cget(k){let v=await cget0(k);if(v)return v;v=await preGet(k);if(v){cset(k,v);return v}firstBake=true;return null}
@@ -1999,11 +1999,24 @@ function heroImg(id,cls=''){
   return heroSVG(id,COLORS[S.color].c,cls);
 }
 async function heroModel(id){const g=await charModel(HERO3D[id]);await applyGear(g,HERO3D[id]);return g}
+/* how each kind of object is held. Orientations are given in the hero's own frame (facing +Z, right side -X)
+   and converted into the hand's frame using the Idle pose, so every class (knight, mage, rogue...) holds things the same way */
+const GRIP={up:{t:[0,.033,0],e:[.35,0,.25]},upl:{t:[0,.033,0],e:[.35,0,-.25]},xb:{t:[-.105,-.01,0],e:[.1,0,0]},sh:{t:[0,.017,.156],keep:[0,0,0,1]},
+  bk:{t:[0,.05,0],e:[0,0,-.2]},bko:{t:[0,.08,.05],e:[-.2,-.5,0],s:.8},pot:{t:[0,.02,0],e:[.15,0,-.15],s:.6},torch:{t:[0,.02,0],e:[.25,0,.2],s:.85},back:{bone:'hips',p:[-.36,.12,-.18],e:[-.45,0,.2],s:.8}};
+const GRIPOF={wp_crossbow_1handed:'xb',wp_crossbow_2handed:'xb',w_Skeleton_Crossbow:'xb',wp_shield_badge:'sh',wp_shield_spikes_color:'sh',w_Skeleton_Shield_Small_A:'sh',wp_shield_round_color:'sh',
+  wp_spellbook_closed:'bk',wp_spellbook_open:'bko',dg_potion_green:'pot',dg_potion_brown:'pot',dg_torch:'torch',wp_quiver:'back'};
+function gripPose(g){const T=G3.T,c=(g.animations||[]).find(a=>a.name==='Idle');if(c){const mx=new T.AnimationMixer(g.scene);mx.clipAction(c).play();mx.setTime(.2)}g.scene.updateMatrixWorld(true)}
+function grip(g,hand,m,name,left){const T=G3.T,G=GRIP[GRIPOF[name]||(left?'upl':'up')];let par=hand;
+  if(G.bone)g.scene.traverse(o=>{if(o.name===G.bone)par=o});
+  const rootQ=g.scene.getWorldQuaternion(new T.Quaternion()).invert(),parQ=rootQ.clone().multiply(par.getWorldQuaternion(new T.Quaternion()));
+  if(G.keep)m.quaternion.set(...G.keep);else m.quaternion.copy(parQ.clone().invert().multiply(new T.Quaternion().setFromEuler(new T.Euler(...G.e))));
+  if(G.p){const w=par.getWorldPosition(new T.Vector3()).add(new T.Vector3(...G.p).applyQuaternion(g.scene.getWorldQuaternion(new T.Quaternion())));m.position.copy(par.worldToLocal(w))}else m.position.set(...G.t);
+  if(G.s)m.scale.setScalar(G.s);par.add(m);return m}
 async function applyGear(g,H){
   gearInit();const eq=S.eqg,W=eqW(),wm=WMOD[W.k]&&WMOD[W.k][0],off=eq.off&&OFFH.find(o=>o.k===eq.off),A=ARM[eq.arm||0]||ARM[0];
-  let hr=null,hl=null;g.scene.traverse(o=>{if(/handslot/i.test(o.name)){if(o.name.toLowerCase().endsWith('r'))hr=hr||o;if(o.name.toLowerCase().endsWith('l'))hl=hl||o}});
-  if(wm&&hr){g.scene.traverse(o=>{if(PROPS.includes(o.name)&&!/Offhand|Shield|Spellbook|Mug/.test(o.name))o.visible=false});const m=await model(wm);hr.add(m)}
-  if(off&&hl){g.scene.traverse(o=>{if(/Offhand|Shield|Spellbook/.test(o.name))o.visible=false});const m=await model(off.m);if(off.tint)m.traverse(x=>{if(x.isMesh){x.material=x.material.clone();x.material.color.setRGB(x.material.color.r*off.tint[0],x.material.color.g*off.tint[1],x.material.color.b*off.tint[2])}});hl.add(m)}
+  gripPose(g);let hr=null,hl=null;g.scene.traverse(o=>{if(/handslot/i.test(o.name)){if(o.name.toLowerCase().endsWith('r'))hr=hr||o;if(o.name.toLowerCase().endsWith('l'))hl=hl||o}});
+  if(wm&&hr){g.scene.traverse(o=>{if(PROPS.includes(o.name)&&!/Offhand|Shield|Spellbook|Mug/.test(o.name))o.visible=false});const m=await model(wm);grip(g,hr,m,wm,0)}
+  if(off&&hl){g.scene.traverse(o=>{if(/Offhand|Shield|Spellbook/.test(o.name))o.visible=false});const m=await model(off.m);if(off.tint)m.traverse(x=>{if(x.isMesh){x.material=x.material.clone();x.material.color.setRGB(x.material.color.r*off.tint[0],x.material.color.g*off.tint[1],x.material.color.b*off.tint[2])}});grip(g,hl,m,off.m,1)}
   g.scene.traverse(o=>{
     if(/_Cape$/.test(o.name)&&A.cape)o.visible=true;
     if(o.name==='Knight_Helmet'&&A.helm)o.visible=true;
@@ -2013,6 +2026,7 @@ async function applyGear(g,H){
 async function charModel(H){
   const g=await loadGLB('ch_'+H.c);
   g.scene.traverse(o=>{if(PROPS.includes(o.name))o.visible=(H.show||[]).includes(o.name);if((H.hide||[]).includes(o.name))o.visible=false});
+  if((H.show||[]).some(n=>/Spellbook/.test(n))){gripPose(g);{const nb=[];g.scene.traverse(o=>{if(/^Spellbook(_open)?$/.test(o.name)&&o.visible)nb.push(o)});for(const o of nb)grip(g,o.parent,o,o.name==='Spellbook'?'wp_spellbook_closed':'wp_spellbook_open',1)}}
   return g;
 }
 function heroRig(T){
@@ -2032,7 +2046,7 @@ function bakeHero(){
   const id=curForm(),key=heroKey();if(HB&&HB.key===key)return Promise.resolve(HB);
   if(hbP&&hbP.key===key)return hbP;
   const pr=(async()=>{
-    let idle,atk,back;const ch=await cget('hb_'+key);
+    let idle,atk,back;const ch=await cget('hb2_'+key);
     if(ch){[idle,atk,back]=await Promise.all([decS(ch.idle),decS(ch.atk),decS(ch.back)])}
     else{
       await three();const T=G3.T,{R,sc}=heroRig(T);
@@ -2041,7 +2055,7 @@ function bakeHero(){
       idle=sheet(T,R,sc,cam,g,'Idle',8,220,240,Math.PI/3);atk=sheet(T,R,sc,cam,g,H.atk,6,220,240,Math.PI/3);
       const bc=new T.PerspectiveCamera(30,1,.1,50);bc.position.set(0,3.2,6.6);bc.lookAt(0,1.05,0);
       back=sheet(T,R,sc,bc,g,'Walking_A',8,128,150,Math.PI);
-      R.dispose();cset('hb_'+key,(async()=>({idle:await encS(idle),atk:await encS(atk),back:await encS(back)}))());
+      R.dispose();cset('hb2_'+key,(async()=>({idle:await encS(idle),atk:await encS(atk),back:await encS(back)}))());
     }
     tstep('hero');if(heroKey()===key){HB={form:id,key,idle,atk,back};renderHero()}return HB;
   })().catch(e=>{console.error(e);hbP=null});
@@ -2050,7 +2064,7 @@ function bakeHero(){
 function bakeHeroThumbs(){
   if(htP)return htP;
   htP=(async()=>{
-    const ch=await cget('hth2');if(ch)Object.assign(HTH,ch);else{
+    const ch=await cget('hth3');if(ch)Object.assign(HTH,ch);else{
     await three();const T=G3.T,{R,sc}=heroRig(T);R.setSize(200,220);
     const cam=new T.PerspectiveCamera(28,200/220,.1,50);cam.position.set(0,1.75,6.4);cam.lookAt(0,1.1,0);
     for(const id of Object.keys(HERO3D)){
@@ -2058,7 +2072,7 @@ function bakeHeroThumbs(){
       const clip=g.animations.find(a=>a.name==='Idle');if(clip){const mx=new T.AnimationMixer(g.scene);mx.clipAction(clip).play();mx.setTime(.2)}
       R.render(sc,cam);HTH[id]=R.domElement.toDataURL('image/png');sc.remove(holder);
     }
-    R.dispose();cset('hth2',{...HTH})}
+    R.dispose();cset('hth3',{...HTH})}
     tstep('hth');$('tart').innerHTML=heroImg(curForm());full=true;bakeIcons().then(()=>bakeSprites()).then(()=>bakeBackdrops()).then(()=>bakeExtraThumbs()).then(()=>bakeCreatures());return HTH;
   })().catch(e=>{console.error(e);htP=null});
   return htP;
@@ -2173,7 +2187,7 @@ function compImg(i,locked){
 function bakeExtraThumbs(){
   if(xtP)return xtP;
   xtP=(async()=>{
-    const ch=await cget('xth');if(ch){Object.assign(CTH,ch.c);Object.assign(WTH,ch.w)}else{
+    const ch=await cget('xth2');if(ch){Object.assign(CTH,ch.c);Object.assign(WTH,ch.w)}else{
     await three();const T=G3.T,{R,sc}=heroRig(T);R.setSize(160,176);
     const cam=new T.PerspectiveCamera(28,160/176,.1,50);cam.position.set(0,1.75,6.4);cam.lookAt(0,1.1,0);
     for(let i=0;i<CMOD.length;i++){const g=await charModel(CMOD[i]),h=new T.Group();h.add(g.scene);h.rotation.y=.5;sc.add(h);
@@ -2183,7 +2197,7 @@ function bakeExtraThumbs(){
     for(const [k,[m]] of Object.entries(WMOD)){const o=await model(m),g=new T.Group();g.add(o);g.rotation.set(.35,.5,-.75);sc.add(g);
       const box=new T.Box3().setFromObject(g),c=box.getCenter(new T.Vector3()),sz=box.getSize(new T.Vector3()).length();
       pc.position.set(c.x,c.y+sz*.15,c.z+sz*1.25);pc.lookAt(c);R.render(sc,pc);WTH[k]=R.domElement.toDataURL('image/png');sc.remove(g)}
-    R.dispose();cset('xth',{c:{...CTH},w:{...WTH}})}
+    R.dispose();cset('xth2',{c:{...CTH},w:{...WTH}})}
     tstep('xth');renderPets();full=true;if($('vill').classList.contains('on'))vSheetRender();
   })().catch(e=>{console.error(e);xtP=null});
   return xtP;
