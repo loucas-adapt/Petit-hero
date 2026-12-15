@@ -12,7 +12,7 @@ async function game(save){
   await ctx.route('http://game.local/**',r=>{const f=path.join(ROOT,decodeURIComponent(new URL(r.request().url()).pathname));if(!fs.existsSync(f))return r.fulfill({status:404,body:''});
     let body=fs.readFileSync(f);
     /* expose a few internals to the tests */
-    if(f.endsWith('jeu.js')){const t=body.toString(),i=t.lastIndexOf('}');body=t.slice(0,i)+';window.__t={S:()=>S,M:()=>M,souls:()=>soulsFor(),need:()=>rebNeed(),kill:()=>{M.hp=0;hit(1,false)},parts:b=>bParts(b),openAll:()=>openAllPacks(),ach:k=>achClaim(k)};'+t.slice(i)}
+    if(f.endsWith('jeu.js')){const t=body.toString(),i=t.lastIndexOf('}');body=t.slice(0,i)+';window.__t={S:()=>S,M:()=>M,souls:()=>soulsFor(),need:()=>rebNeed(),kill:()=>{M.hp=0;hit(1,false)},parts:b=>bParts(b),openAll:()=>openAllPacks(),ach:k=>achClaim(k),tap:()=>tapDmg(),slots:()=>deckSlots(),ids:()=>CARDS.map(c=>c.id),tour:()=>{ensureDaily();return tourDone()},dkReset:()=>{dkC.t=0;cbC.t=0}};'+t.slice(i)}
     r.fulfill({status:200,body})});
   await ctx.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({status:200,body:fs.readFileSync(path.join(ROOT,'lib',path.basename(new URL(r.request().url()).pathname))),contentType:'application/javascript'}));
   await ctx.route('https://*.supabase.co/**',r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));
@@ -54,5 +54,12 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     await p.addInitScript(`if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('petitheros.v2',${JSON.stringify(JSON.stringify(base({gold:5})))});localStorage.setItem('petitheros.v2.h','faux')}`);
     await p.goto('http://game.local/index.html');await p.waitForTimeout(1500);
     check('Triche : une sauvegarde modifiée à la main est repérée',await p.evaluate(()=>__t.S().edited>=1));await ctx.close()}
+  {const {p,ctx}=await game(base({cards:{}}));
+    const r=await p.evaluate(()=>{const S=__t.S();const ids=__t.ids().filter(i=>i.startsWith('h_'));S.cards[ids[0]]=16;__t.dkReset();const t0=__t.tap();S.deck=[ids[0]];__t.dkReset();const t1=__t.tap();S.deck=[ids[0],ids[0]];return [t0,t1,__t.slots()]});
+    check('Deck : une carte héros au niveau max augmente les coups de 30 %',Math.abs(r[1]/r[0]-1.3)<.01,r);
+    check('Deck : un seul emplacement avec une seule carte',r[2]===1,r);await ctx.close()}
+  {const {p,ctx}=await game(base({}));
+    const r=await p.evaluate(()=>{const a=__t.tour();__t.S().stats.bosses++;const b=__t.tour();return [a,b]});
+    check('Tour du jour : rien n\'est coché au départ, battre un boss coche l\'aventure',r[0].every(x=>!x)&&r[1][0]&&!r[1][1],r);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();

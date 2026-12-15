@@ -651,3 +651,16 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
 .adv.big24{grid-column:span 2;aspect-ratio:auto}
 
 #vptb{position:absolute;right:8px;top:116px;z-index:3;background:#24122ecc;color:#fff;border:2px solid #7cf5ff;border-radius:99px;padding:3px 10px;font:800 13px 'Baloo 2',sans-serif}
+/* deck of 5 cards */
+.deck{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0}
+.dks{position:relative;text-align:center}
+.dks .card{transform:none;width:100%;font-size:.62em}
+.dks small{display:block;font-weight:800;font-size:.72rem;color:#2a7a2a;margin-top:2px}
+.dks.empty,.dks.lock{border:3px dashed #b9a6c9;border-radius:12px;aspect-ratio:3/4.2;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ffffff80}
+.dks.empty span{font-size:1.8rem;font-weight:900;color:#8a6aa6}
+.dks.lock{opacity:.6}.dks.lock small,.dks.empty small{color:#5a4a6a}
+.sets small{display:block;font-size:.7rem;opacity:.8}
+.dqb.tour{flex-wrap:wrap}
+.tourl{display:flex;flex-direction:column;gap:2px;width:100%;font-size:.8rem;font-weight:700}
+.tourl .ok{color:#2a7a2a}
+.dks .card .cf,.dks .card .cpb{display:none}
