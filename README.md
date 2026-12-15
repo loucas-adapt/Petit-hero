@@ -10,6 +10,7 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 - Camp d'entraînement (+5 places d'armée par niveau, 1 à 4 selon le château), Laboratoire (recherches de troupes, une à la fois, sans ouvrier : +25 % de vie et de dégâts par niveau, niveau max = labo + 1), Cabane d'ouvrier (+1 ouvrier chacune), Entrepôt (+1 h de réserve d'or dans chaque mine par niveau).
 - Nouvelle troupe : l'Artificier (2 places, il faut un laboratoire) lance des bombes à dégâts de zone et casse les remparts ×5, +3 par niveau de recherche.
 - Chemins automatiques : chaque bâtiment est relié au château par le plus court chemin, dessiné avec les tuiles de route KayKit (enneigées en hiver).
+- Entraînement du héros (Force du coup, Œil critique) : achat ×1, ×10 ou Max, choix partagé avec les alliés.
 - Les nouveaux bâtiments sont ajoutés en fin de liste pour que les villages déjà partagés restent lisibles.
 
 ## Version 2.7.1
