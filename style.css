@@ -637,3 +637,15 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
 .plimg.plm{box-shadow:inset 0 0 60px #000c}.plimg.plm img{height:160px}
 .plx{line-height:1.45;margin:0 0 10px}.pldots{display:flex;justify-content:center;gap:6px;margin-bottom:10px}.pldots i{width:8px;height:8px;border-radius:50%;background:#24122e33}.pldots i.on{background:var(--gold);box-shadow:0 0 0 2px var(--ink)}
 .plb{display:flex;gap:8px;align-items:center}.plb .big{flex:1}
+
+#pets canvas.pcv{width:100%;height:100%;display:block}#pets .pet.fam{width:70px;height:61px}
+
+#fambox{margin-bottom:16px}.famg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.famc{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border:2px solid var(--ink);border-radius:12px;background:var(--parchl);font:inherit}
+.famc img,.famc .ph3{width:72px;height:62px;object-fit:contain}.famc b{font-family:"Luckiest Guy";font-size:13px}.famc small{font-size:10px;line-height:1.1;text-align:center;min-height:22px}
+.famc span{font-weight:800;font-size:12px;display:flex;align-items:center;gap:2px}.famc span svg{width:14px;height:14px}.famc.on{background:#ffe08a;box-shadow:0 0 0 2px var(--gold)}.famc:disabled{opacity:.5}
+
+.advent{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:6px}
+.adv{aspect-ratio:1;border:2px solid var(--ink);border-radius:10px;font:18px "Luckiest Guy";color:#fff;background:linear-gradient(#2f7d4a,#1d5a33);box-shadow:0 3px 0 var(--ink)}
+.adv.can{background:linear-gradient(#ff5d73,#c22f45);animation:bob 1.6s ease-in-out infinite}.adv.op{background:#e9e2d0;color:#2f7d4a}.adv:disabled:not(.op){opacity:.55}
+.adv.big24{grid-column:span 2;aspect-ratio:auto}

@@ -56,4 +56,4 @@ Ce fichier est généré par `python3 outils/inventaire.py`.
 
 ## Sons
 
-Utilisés (21) : brk, build, buy, chest, coin, destroy, eatk, edie, ehurt, equip, fall, hurt, jmpa, jump, land, rotate, shot, tog, ui, wpn, ambiance.
+Utilisés (36) : brk, build, buy, chest, chop, coin, coins, destroy, door, draw, eatk, edie, ehurt, equip, fall, hurt, jboss, jclaim, jevo, jfail, jlvl, jmpa, jump, jwin, jxmas, jxmas2, land, latch, page, rotate, shot, slice, tog, ui, wpn, ambiance.

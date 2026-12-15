@@ -6,6 +6,15 @@ Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros,
 
 La partie est enregistrée dans le navigateur de chaque joueur.
 
+## Version 1.9
+- Noël (1er décembre – 6 janvier) : calendrier de l'Avent de 24 cases, village enneigé, défense sous la neige avec des squelettes porteurs de cadeaux, carte mythique « Lumi des neiges » (seulement par le calendrier), 9 décorations de Noël.
+- Familiers (onglet Héros) : 6 animaux animés qui suivent Lumi et donnent un bonus.
+- Compagnons animés en 3D (repos et attaque) à côté de Lumi.
+- Donjons à thèmes : Crypte, Nid des araignées (reine des araignées) et Repaire du Tyran (T-rex), avec de nouveaux monstres animés.
+- Boss de clan hebdomadaire, PV gardés sur le serveur ; notifications de constructions et de raids quand le jeu reste ouvert en arrière-plan.
+- Guerres : village adverse en rouge ; le serveur vérifie les attaques (fréquence, cohérence des étoiles) et calcule le classement depuis la sauvegarde. Nécessite `supabase/v1.9.sql`.
+- Nouveaux assets libres : Quaternius (animaux, monstres, dinosaures, neige, Noël, étoile ; CC0) et Kenney (jingles, sons RPG ; CC0).
+
 ## Version 1.8
 - Histoire du jeu : un prologue de 5 pages au premier lancement (le royaume de l'Étoile, le Roi-Liche, Lumi, le but du jeu) et toute l'histoire avec les dix régions dans Réglages > L'histoire du royaume.
 - Chargement rapide : les images 3D sont préparées à l'avance (dossier `pre/`) au lieu d'être fabriquées par le téléphone.
@@ -56,5 +65,7 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 
 ## Crédits
 - Modèles 3D : [KayKit](https://kaylousberg.itch.io/) par Kay Lousberg (CC0) : Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered.
+- Animaux, monstres des donjons, dinosaures, décor enneigé, Noël et étoile : [Quaternius](https://quaternius.com) (CC0).
+- Jingles et sons RPG : [Kenney](https://kenney.nl) (CC0).
 - Pièce, poussière, tous les bruitages et l'ambiance sonore : Starter Kits de [Kenney](https://github.com/KenneyNL) (CC0 pour les modèles, MIT pour les kits).
 - Rendu 3D : [three.js](https://threejs.org) (MIT).
