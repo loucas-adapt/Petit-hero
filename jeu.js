@@ -1096,7 +1096,7 @@ const TUT=[
   {t:'Ton village est débloqué ! Construis des bâtiments et défends-le contre les vagues de monstres.',el:'#tabs [data-t=vil]',ok:()=>S.tutV,un:'vil'},
   {t:'Tu as un paquet de cartes ! Dans l\'onglet Cartes, chaque carte donne un bonus permanent.',el:'#tabs [data-t=best]',ok:()=>tabNow==='best',un:'best'}
 ];
-const VER='2.1',NEWS=['De petites explications apparaissent au bon moment pour le deck, les familles de cartes et le Tour du jour','Le premier boss de chaque dizaine de zones donne toujours un paquet de cartes','Les cadeaux de Noël en défense sont limités à 3 par partie','Mon deck (onglet Cartes) : choisis jusqu\'à 5 cartes, chacune donne un gros bonus dans son mode (monstres en aventure, armes en défense, bâtiments au village…)','Familles complètes : chaque famille de cartes donne son propre bonus permanent','Tour du jour (Missions) : une action en aventure, en défense, au village et aux cartes donne un paquet épique et 10 étoiles','La défense donne de la poussière d\'étoile, les raids repoussés donnent des étoiles et des paquets','Étoiles plus rares : la défense en donne seulement pour un nouveau record (3 tous les 5 niveaux), les missions 1 ou 2, et finir une construction coûte 1 étoile par tranche de 2 minutes','Le héros tient ses armes, livres, potions et torches bien droits','Le portail des Terres sauvages (dès la zone 30) : Marais brumeux, Forêt des géants et Vallée du Tyran, avec crapauds, araignées, raptors et le Tyran','Noël : calendrier de l\'Avent (onglet Missions), village et défense sous la neige, squelettes qui portent des cadeaux, carte « Lumi des neiges » et décorations de Noël','Familiers : renard, husky, shiba, loup, cerf ou alpaga suivent Lumi (onglet Héros)','Compagnons animés en 3D à côté de Lumi','Boss de clan à battre ensemble chaque semaine','Villages ennemis en rouge pendant les guerres','Nouveaux sons et nouvelle étoile 3D'];
+const VER='2.2',NEWS=['Remparts redessinés : chaque rempart est posé sur sa case et relié par un muret droit à ses voisins, une enceinte fait un contour net','De petites explications apparaissent au bon moment pour le deck, les familles de cartes et le Tour du jour','Le premier boss de chaque dizaine de zones donne toujours un paquet de cartes','Les cadeaux de Noël en défense sont limités à 3 par partie','Mon deck (onglet Cartes) : choisis jusqu\'à 5 cartes, chacune donne un gros bonus dans son mode (monstres en aventure, armes en défense, bâtiments au village…)','Familles complètes : chaque famille de cartes donne son propre bonus permanent','Tour du jour (Missions) : une action en aventure, en défense, au village et aux cartes donne un paquet épique et 10 étoiles','La défense donne de la poussière d\'étoile, les raids repoussés donnent des étoiles et des paquets','Étoiles plus rares : la défense en donne seulement pour un nouveau record (3 tous les 5 niveaux), les missions 1 ou 2, et finir une construction coûte 1 étoile par tranche de 2 minutes','Le héros tient ses armes, livres, potions et torches bien droits','Le portail des Terres sauvages (dès la zone 30) : Marais brumeux, Forêt des géants et Vallée du Tyran, avec crapauds, araignées, raptors et le Tyran','Noël : calendrier de l\'Avent (onglet Missions), village et défense sous la neige, squelettes qui portent des cadeaux, carte « Lumi des neiges » et décorations de Noël','Familiers : renard, husky, shiba, loup, cerf ou alpaga suivent Lumi (onglet Héros)','Compagnons animés en 3D à côté de Lumi','Boss de clan à battre ensemble chaque semaine','Villages ennemis en rouge pendant les guerres','Nouveaux sons et nouvelle étoile 3D'];
 function newsCheck(){if(S.tut<99){S.seenVer=VER;return}if(S.seenVer===VER)return;S.seenVer=VER;dirty=true;setTimeout(()=>{if($('modal').classList.contains('on'))return;showModal(`<h2>Quoi de neuf ?</h2><p style="text-align:left">${NEWS.map(n=>'• '+n).join('<br>')}</p><button class="big" data-close>C'est parti !</button>`)},1400)}
 function applyOpt(){document.body.classList.toggle('bigtxt',!!S.opt.big);document.body.classList.toggle('lite',!!S.opt.lite)}
 const tabOpen=t=>t==='hero'||S.tut>=99||TUT.findIndex(x=>x.un===t)<=S.tut;
@@ -1802,7 +1802,12 @@ function bParts0(b){
   const l=b.l,v=Math.abs(b.q*7+b.r*13);
   switch(b.t){
     case 'hall':return [['building_castle_blue']].concat(l>=3?[['flag_blue',0,.75,.62,.8]]:[]).concat(l>=5?[['flag_blue',0,-.75,-.6,.8]]:[]).concat(l>=7?[['barrel',0,.7,-.5,1]]:[]);
-    case 'wall':{const n=l>=3?'fence_stone_straight':'fence_wood_straight',d=hdist(b.q,b.r);const isW=(q,r)=>S.vil.b.some(x=>x.t==='wall'&&x.q===q&&x.r===r);let e=NB6.map((o,k)=>hdist(b.q+o[0],b.r+o[1])>d?k:-1).filter(k=>k>=0);if(!e.length)e=[0];e=e.filter(k=>!isW(b.q+NB6[k][0],b.r+NB6[k][1]));if(!e.length)return [['rock_single_C',0,0,0,.6]];return e.map(k=>[n,'e'+k,undefined,undefined,l>=5?1.35:undefined])}
+    case 'wall':{/* a wall stands on its own tile: a straight piece from the tile centre to each neighbouring wall, so a ring of walls makes one clean enclosure; a lone wall is a short barrier across its tile */
+      const n=l>=3?'fence_stone_straight':'fence_wood_straight',sc=l>=5?1.35:undefined;const isW=(q,r)=>S.vil.b.some(x=>x.t==='wall'&&x.q===q&&x.r===r);
+      const W=k=>{const o=NB6[(k+6)%6];return isW(b.q+o[0],b.r+o[1])};const ks=NB6.map((o,k)=>W(k)?k:-1).filter(k=>k>=0);
+      /* inside a block of walls only the outline is drawn: a link with walls on both of its sides is hidden */
+      const show=ks.filter(k=>!(W(k-1)&&W(k+1)));
+      return show.length?show.map(k=>[n,'c'+k,undefined,undefined,sc]):ks.length?[['rock_single_C',0,0,0,.5]]:[[n,'x',undefined,undefined,sc]]}
     case 'archer':return [[l>=4?'building_tower_B_blue':'building_tower_A_blue']].concat(l>=2?[['bucket_arrows',0,.62,.35,1]]:[]);
     case 'mage':return [['building_church_blue']];
     case 'cata':return [['building_tower_catapult_blue']];
@@ -1877,7 +1882,7 @@ function idb(){return idbP||(idbP=new Promise(res=>{try{const q=indexedDB.open('
   q.onerror=()=>res(null)}catch(e){res(null)}}))}
 async function cget0(k){const db=await idb();if(!db)return null;return new Promise(r=>{try{const q=db.transaction('bake').objectStore('bake').get(BAKEV+k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
 /* images prepared in advance and shipped with the game (outils/precalcul.js): on a first visit the phone downloads them instead of rendering them in 3D */
-const PRE=['icn4','hth3','xth2','spr','bg','dgi2','vth','crs2','pti'];
+const PRE=['icn4','hth3','xth2','spr','bg','dgi2','vth2','crs2','pti'];
 async function revive(v){if(v&&typeof v==='object'){if(v.__b)return await (await fetch(v.__b)).blob();if(Array.isArray(v))return Promise.all(v.map(revive));const o={};for(const k in v)o[k]=await revive(v[k]);return o}return v}
 async function preGet(k){if(!PRE.includes(k))return null;try{const r=await fetch('pre/'+BAKEV+k+'.json');if(!r.ok)return null;return await revive(await r.json())}catch(e){return null}}
 async function cget(k){let v=await cget0(k);if(v)return v;v=await preGet(k);if(v){cset(k,v);return v}firstBake=true;return null}
@@ -2494,6 +2499,9 @@ function syncV3(){
     const a=Math.atan2(x,z),snap=v=>Math.round(v/(Math.PI/3))*Math.PI/3;
     const pop=!V3.first&&(V3.popKey===k||true);
     Promise.all(bParts(b).map(async([n,rot,ox,oz,s])=>{const m=await model(n);
+      if(b.t==='wall'&&typeof rot==='string'&&(rot[0]==='c'||rot==='x')){const T3=V3.T;let nx,nz;
+        if(rot==='x'){const [px,pz]=hx(b.q,b.r),L=Math.hypot(px,pz)||1;nx=-pz/L;nz=px/L}else{[nx,nz]=hx(...NB6[+rot.slice(1)]);const L=Math.hypot(nx,nz);nx/=L;nz/=L}
+        const w=new T3.Group();m.position.set(1,0,0);m.scale.set(1,s||1,rot==='x'?1.5:.88);w.add(m);w.rotation.y=Math.atan2(nx,nz);if(rot!=='x')w.position.set(nx*.5,0,nz*.5);g.add(w);return}
       if(typeof rot==='string'&&rot[0]==='e'){const o=NB6[+rot.slice(1)],[nx,nz]=hx(o[0],o[1]);m.rotation.y=Math.atan2(nx,nz)+Math.PI/2}
       else if(rot==='tan')m.rotation.y=snap(a);else if(typeof rot==='string'&&rot.startsWith('out'))m.rotation.y=snap(a+Math.PI/2)+(rot==='out-'?-Math.PI/3:rot==='out+'?Math.PI/3:0);
       else if(b.t!=='wall')m.rotation.y=snap(a+Math.PI)-Math.PI/6*0;
@@ -2993,18 +3001,18 @@ function vBubbles(){
 }
 $('vbubs').addEventListener('click',e=>{const b=e.target.closest('.vbub');if(!b)return;const x=S.vil.b[+b.dataset.i];if(x&&x.bt){vSel=+b.dataset.i;vSheet='info';vRender();return}if(x){vCollect(x);vBounce(x);vRender()}});
 async function makeThumbs(){
-  {const ch=await cget('vth');if(ch&&BKEYS.every(t=>t==='hall'||ch[t])){Object.assign(V3.thumbs,ch);vSheetRender();return}}
+  {const ch=await cget('vth2');if(ch&&BKEYS.every(t=>t==='hall'||ch[t])){Object.assign(V3.thumbs,ch);vSheetRender();return}}
   const T=V3.T,R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(140,140);R.outputEncoding=T.sRGBEncoding;
   const sc=new T.Scene();sc.add(new T.HemisphereLight(0xdfefff,0x4a5a3a,.75));const l=new T.DirectionalLight(0xfff0d8,1.0);l.position.set(-4,8,6);sc.add(l);
   const cam=new T.PerspectiveCamera(30,1,.1,100);
   for(const t of BKEYS){if(t==='hall')continue;
     const g=new T.Group();const parts=bParts({t,q:t==='wall'?0:1,r:t==='wall'?2:0,l:isDeco(t)?1:2});
-    for(const [n,rot,ox,oz,s] of parts){const m=await model(n);if(t==='wall'){if(rot==='tan')m.rotation.y=0;else m.rotation.y=Math.PI/2+(rot==='out-'?-Math.PI/3:rot==='out+'?Math.PI/3:0)}if(ox!==undefined)m.position.set(ox,0,oz);if(BLD[t].deco)m.scale.setScalar(fitScale(m,s||1.2));else if(t==='wall'&&s)m.scale.set(1,s,1);else if(s)m.scale.setScalar(s);g.add(m)}
+    for(const [n,rot,ox,oz,s] of parts){const m=await model(n);if(t==='wall'){const w=new T.Group();m.position.set(1,0,0);m.scale.set(1,s||1,1.5);w.add(m);w.rotation.y=Math.PI/4;g.add(w);continue}if(t==='wall'){if(rot==='tan')m.rotation.y=0;else m.rotation.y=Math.PI/2+(rot==='out-'?-Math.PI/3:rot==='out+'?Math.PI/3:0)}if(ox!==undefined)m.position.set(ox,0,oz);if(BLD[t].deco)m.scale.setScalar(fitScale(m,s||1.2));else if(t==='wall'&&s)m.scale.set(1,s,1);else if(s)m.scale.setScalar(s);g.add(m)}
     const tile=await model('hex_grass');g.add(tile);sc.add(g);
     const box=new T.Box3().setFromObject(g),c=box.getCenter(new T.Vector3()),sz=box.getSize(new T.Vector3()).length();
     cam.position.set(c.x+sz*.55,c.y+sz*.62,c.z+sz*.95);cam.lookAt(c);R.render(sc,cam);V3.thumbs[t]=R.domElement.toDataURL('image/png');sc.remove(g);
   }
-  R.dispose();cset('vth',{...V3.thumbs});vSheetRender();
+  R.dispose();cset('vth2',{...V3.thumbs});vSheetRender();
 }
 function vRender(){
   $('vgold').textContent=fmt(S.gold);$('vstars').textContent=fmt(S.stars);$('vtitle').textContent=`Château ${hallL()} · Ouvriers ${maxB()-busyB()}/${maxB()}`;

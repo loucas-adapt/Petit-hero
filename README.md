@@ -6,6 +6,9 @@ Un petit jeu pour téléphone : tape sur les monstres, fais évoluer ton héros,
 
 La partie est enregistrée dans le navigateur de chaque joueur.
 
+## Version 2.2
+- Remparts redessinés : chaque rempart est posé sur sa case et relié par un muret droit aux remparts voisins ; une enceinte forme un contour net, un bloc de remparts n'affiche que son contour.
+
 ## Version 2.1 (et 2.0)
 - Mon deck (onglet Cartes) : jusqu'à 5 cartes choisies, chacune multiplie un effet dans son mode (monstres : or en aventure, héros : coups, alliés : alliés et héros en raid, armes : défense, reliques : boss, bâtiments : tours et mines, capacités : recharge, mythiques : tout le deck). Emplacements débloqués à 8, 20, 40 et 70 cartes différentes.
 - Familles complètes : chaque famille donne son propre bonus permanent.
