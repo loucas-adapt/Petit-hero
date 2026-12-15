@@ -1736,7 +1736,7 @@ const decoN=()=>S.vil.b.filter(b=>isDeco(b.t)).length;
 for(const t of ['forge','barracks','archer','mage','cata']){const f=BLD[t].eff;BLD[t].eff=l=>f(l)+` · Aventure : dégâts +${4*l} %`}
 const BKEYS=Object.keys(BLD);
 const hallL=()=>{const h=S.vil.b.find(b=>b.t==='hall');return h?h.l:1};
-function bMax(t,h){h=h||hallL();if(BLD[t]&&BLD[t].deco)return BLD[t].xm&&!isXmas()?0:6;return{hall:1,wall:14*h,archer:[0,1,2,2,3,3,4,4,4][h],mage:h>=6?2:h>=3?1:0,cata:h>=7?2:h>=4?1:0,barracks:1,home:Math.min(8,1+h),forge:h>=2?1:0,mine:[0,1,1,2,2,2,3,3,3][h],windmill:h>=2?1:0,well:h>=6?2:h>=3?1:0,tavern:h>=3?1:0,market:h>=3?1:0,church:h>=4?1:0,watermill:h>=4?1:0,archery:h>=5?1:0,trap:h>=2?Math.min(4,h-1):0,tree:14}[t]}
+function bMax(t,h){h=h||hallL();if(BLD[t]&&BLD[t].deco)return BLD[t].xm&&!isXmas()?0:6;return{hall:1,wall:25*h,archer:[0,1,2,3,4,5,6,7,8][h],mage:[0,0,0,1,1,2,2,3,4][h],cata:[0,0,0,0,1,1,2,2,3][h],barracks:1,home:Math.min(8,1+h),forge:h>=2?1:0,mine:[0,1,1,2,2,2,3,3,3][h],windmill:h>=2?1:0,well:h>=6?2:h>=3?1:0,tavern:h>=3?1:0,market:h>=3?1:0,church:h>=4?1:0,watermill:h>=4?1:0,archery:h>=5?1:0,trap:h>=2?Math.min(8,h):0,tree:14}[t]}
 const bUnlock=t=>{for(let h=1;h<=8;h++)if(bMax(t,h)>0)return h;return 9};
 /* village prices follow the adventure economy, so upgrades always cost a few minutes of play */
 const vEco=()=>Math.max(1,goldOf(Math.max(1,S.maxZone))/20);
@@ -1764,8 +1764,9 @@ const HEXES=[];
 function vGrid(){VR=4+((S.vil&&S.vil.ex)||0);HEXES.length=0;for(let q=-VR;q<=VR;q++)for(let r=-VR;r<=VR;r++)if(hdist(q,r)<=VR)HEXES.push([q,r]);
   HEXES.sort((a,b)=>hdist(...a)-hdist(...b)||Math.atan2(...hx(...a))-Math.atan2(...hx(...b)))}
 vGrid();
-const exCap=()=>Math.floor(hallL()/2);
-const exCost=e=>Math.ceil(600*7**e*vEco());
+/* bigger villages for real builds: one more ring of land per castle level, up to 8 (radius 12) */
+const EXMAX=8,exCap=()=>Math.min(EXMAX,hallL());
+const exCost=e=>Math.ceil(600*7**Math.min(e,4)*3**Math.max(0,e-4)*vEco());
 function hexAt(x,z){const q=(SQ3/3*x-z/3)/HS,r=(2/3*z)/HS,s=-q-r;let rq=Math.round(q),rr=Math.round(r);const rs=Math.round(s),dq=Math.abs(rq-q),dr=Math.abs(rr-r),ds=Math.abs(rs-s);if(dq>dr&&dq>ds)rq=-rr-rs;else if(dr>ds)rr=-rq-rs;return[rq,rr]}
 /* a tile can hold one building and one wall: the wall's fences stand on the tile edges, the building in the middle. Tapping the tile picks the building first */
 const bAt=(q,r)=>{const i=S.vil.b.findIndex(b=>b.q===q&&b.r===r&&b.t!=='wall');return i>=0?i:S.vil.b.findIndex(b=>b.q===q&&b.r===r)};
@@ -2728,7 +2729,7 @@ function warImport(o){
 function warStart(o){
   if(!o||RS||!V3)return;
   const army=myArmy();WAR={o,saved:S.vil,foe:String(o.n).slice(0,16)};
-  S.vil={b:o.b.map(([ti,q,r,l])=>({t:BKEYS[ti]||'home',q,r,l})),hex:1,ex:Math.min(4,o.ex||0),raid:WAR.saved.raid};
+  S.vil={b:o.b.map(([ti,q,r,l])=>({t:BKEYS[ti]||'home',q,r,l})),hex:1,ex:Math.min(EXMAX,o.ex||0),raid:WAR.saved.raid};
   vSheet='';vSel=-1;vMode=null;vGrid();vBuildBg();syncV3();
   const bl=S.vil.b.map(b=>({b,t:b.t,q:b.q,r:b.r,l:b.l,hp:bHp(b),max:bHp(b),cd:Math.random(),dead:false}));
   const hb=bl.find(x=>x.t==='hall'),[hx0,hz0]=hb?hx(hb.q,hb.r):[0,0],H=o.h||1,hdps=6.5*1.45**(H-1)*(1+.02*((o.l||1)-1))*(1+.2*(o.st||0)),hhp=160*1.5**(H-1)*(1+.02*((o.l||1)-1));
@@ -3118,7 +3119,7 @@ function vSheetRender(){
     <button class="big" data-vraidgo style="margin-top:8px">Défendre maintenant</button>`;
   }else if(vSheet==='shop'){
     const ex=S.vil.ex||0,ec=exCost(ex);
-    h=`<div class="vs-h"><h3>Construire</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div><div class="vexp"><div><b>Agrandir le terrain</b><small>Rayon ${VR} → ${VR+1} · ${ex>=exCap()?(ex>=4?'Taille maximum':`Château niv ${2*(ex+1)} requis`):`+${6*(VR+1)} cases constructibles`}</small></div>${ex<exCap()?`<button class="buy" data-vexp data-c="${ec}"><span>${COIN}${fmt(ec)}</span></button>`:''}</div><div class="seg" style="margin:6px 0"><button class="${vShopTab!=='d'?'on':''}" data-vstab="b">Bâtiments</button><button class="${vShopTab==='d'?'on':''}" data-vstab="d">Décorations (${vDeco()})</button></div>${vShopTab==='d'?'<p class="note">Chaque décoration donne +0,5 % d\'or dans l\'aventure (40 au maximum). Construites tout de suite, sans ouvrier.</p>':''}<div class="shop">`+BKEYS.filter(t=>t!=='hall'&&(vShopTab==='d'?isDeco(t):!isDeco(t))).map(t=>{
+    h=`<div class="vs-h"><h3>Construire</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div><div class="vexp"><div><b>Agrandir le terrain</b><small>Rayon ${VR} → ${VR+1} · ${ex>=exCap()?(ex>=EXMAX?'Taille maximum':`Château niv ${ex+1} requis`):`+${6*(VR+1)} cases constructibles`}</small></div>${ex<exCap()?`<button class="buy" data-vexp data-c="${ec}"><span>${COIN}${fmt(ec)}</span></button>`:''}</div><div class="seg" style="margin:6px 0"><button class="${vShopTab!=='d'?'on':''}" data-vstab="b">Bâtiments</button><button class="${vShopTab==='d'?'on':''}" data-vstab="d">Décorations (${vDeco()})</button></div>${vShopTab==='d'?'<p class="note">Chaque décoration donne +0,5 % d\'or dans l\'aventure (40 au maximum). Construites tout de suite, sans ouvrier.</p>':''}<div class="shop">`+BKEYS.filter(t=>t!=='hall'&&(vShopTab==='d'?isDeco(t):!isDeco(t))).map(t=>{
       const B=BLD[t],mx=bMax(t),n=bCount(t),lock=mx<=0,full2=n>=mx,c=bCost(t,1);
       return `<button class="sh ${lock||full2?'off':''}" data-vbuy="${t}" ${lock||full2||S.gold<c?'disabled':''}>${V3&&V3.thumbs[t]?`<img src="${V3.thumbs[t]}" alt="">`:icon(B.i,'#ffc93c')}<b>${B.n}</b><small>${lock?`Château niv ${bUnlock(t)}`:`${n} / ${mx}${!isDeco(t)&&t!=='wall'?' · ⏱ '+fmtT(bTime(t,1)):' · immédiat'}`}</small><span>${COIN}${fmt(c)}</span></button>`}).join('')+`</div><p class="note">Améliore le Château de Lumi pour construire plus de bâtiments et monter leur niveau.</p>${lvlLegend()}`;
   }else if(vSheet==='arm'){
@@ -3275,9 +3276,9 @@ function genGate(){
 }
 function placeUnits(){
   if(!D||!D.W)return;
-  const slots=[[-1,.52],[1,.52],[-1,.7],[1,.7],[-1,.36],[1,.36],[-1,.84],[1,.84]];let si=0;
+  const slots=[[-1,.52],[1,.52],[-1,.7],[1,.7],[-1,.36],[1,.36],[-1,.84],[1,.84],[-1,.44],[1,.44],[-1,.61],[1,.61]];let si=0;
   for(const u of D.units){
-    if(u.k==='cata'){u.x=D.W*(u.ci?.82:.18);u.y=D.wallY+30;continue}
+    if(u.k==='cata'){u.x=D.W*[.18,.82,.5][u.ci||0];u.y=D.wallY+30;continue}
     const s=slots[si++%slots.length];u.y=D.H*s[1];u.x=sx(s[0]*1.3,u.y);
   }
 }
@@ -3314,9 +3315,9 @@ function startDefRun(opt={}){
   D.wx=isXmas()?'neige':L>=2&&Math.random()<.45?pick(WXB[bi]||['pluie']):null;D.xm=isXmas();
   Object.assign(D,{logs:[],pk:[],zones:[],combo:0,lastK:-9,bestC:0,dbl:0,gel:0,pendPerk:0,wind:0,metT2:3,wv:{pluie:.85,neige:.8}[D.wx]||1});if(D.v===2)D.eh*=1.15;
   D.wallMax=D.wall;
-  levels('archer').slice(0,4).forEach(l=>D.units.push({k:'archer',l,cd:Math.random()}));
-  levels('mage').slice(0,2).forEach(l=>D.units.push({k:'mage',l,cd:Math.random()}));
-  levels('cata').slice(0,2).forEach((l,ci)=>D.units.push({k:'cata',l,ci,cd:1+Math.random()}));
+  levels('archer').slice(0,8).forEach(l=>D.units.push({k:'archer',l,cd:Math.random()}));
+  levels('mage').slice(0,4).forEach(l=>D.units.push({k:'mage',l,cd:Math.random()}));
+  levels('cata').slice(0,3).forEach((l,ci)=>D.units.push({k:'cata',l,ci,cd:1+Math.random()}));
   if(L>=3&&Math.random()<.6)D.mod=pick(MODS);
   const T=28+Math.min(L,25)*1.1;D.T=T;
   D.we=isWE();defEvents(0);
