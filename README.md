@@ -20,6 +20,8 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 ### Étape 19
 - Aventure adaptée à ta force : un monstre encaisse toujours au moins 1,5 s de tes dégâts habituels (un boss 12 s), dans les zones, les défis, les donjons et les Terres sauvages. Un héros trop fort pour la zone ne balaie plus tout ; ces monstres « adaptés » rapportent plus d'or.
 - Renaissance : chaque âme donne maintenant +10 % de dégâts (+5 % d'or) ; les âmes montent plus vite avec la zone atteinte, et un bonus de patience ajoute +10 % d'âmes par heure de partie (jusqu'à +100 %).
+- Attaques : correction d'un plantage après plusieurs attaques (les troupes, dragons et ouvriers n'étaient jamais libérés de la mémoire graphique) ; les villages adverses mal enregistrés sont filtrés.
+- Village : pendant une recherche au laboratoire, un mage y lance des sorts, une gemme magique tourne au-dessus et une bulle montre le temps restant.
 - Son : « Garder ma musique » (activé par défaut) : le jeu ne coupe plus Spotify ou la musique du téléphone, ses effets se mélangent à elle.
 - Écran titre : bouton « Installer sur mon téléphone » ; château améliorable jusqu'au niveau 15 (correction).
 
