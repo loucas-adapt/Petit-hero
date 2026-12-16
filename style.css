@@ -722,6 +722,9 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
 #title .tlink{background:#24122ecc;color:#fff;border:2px solid #fff6;border-radius:999px;padding:6px 12px;font-weight:800;font-size:12px;font-family:inherit}
 #title .tfoot .ver{flex-basis:100%;text-align:center;margin:0}
 #title .tinst{position:relative;z-index:2;margin-top:6px;background:#2f9e5bee;border-color:#fff;font-size:13px;padding:8px 14px;box-shadow:0 3px 0 #24122e}
+#title .tgoo{position:relative;z-index:2;margin-top:6px;background:#fff;color:#3c4043;border-color:#24122e;font-size:13px;padding:7px 14px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 0 #24122e}
+#title .tgoo svg{width:18px;height:18px}
+#title .trow2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px;position:relative;z-index:2}#title .trow2 .tlink{margin-top:0}
 .isteps{text-align:left;margin:0 0 12px;padding-left:22px;font-weight:700;line-height:1.45}.isteps li{margin:4px 0}
 .ibox{background:#fff8;border:2px solid var(--parchd);border-radius:12px;padding:10px 12px;margin:0 0 10px;text-align:left}.ibox h4{margin:0 0 6px}
 .ibox kbd{display:inline-block;background:#24122e;color:#fff;border-radius:6px;padding:0 6px;font:800 12px inherit}
@@ -747,7 +750,7 @@ details.duelb summary{cursor:pointer;list-style:none}details.duelb summary::-web
   #title>small:not(#tload){display:none}
   #title .tfoot{left:auto;right:10px;bottom:8px;flex-direction:column;align-items:flex-end;gap:5px}
   #title .tfoot .ver{flex-basis:auto;text-align:right}
-  #title .tinst{margin-top:2px;padding:5px 12px;font-size:12px}
+  #title .tinst,#title .tgoo{margin-top:2px;padding:5px 12px;font-size:12px}
   #title .tglow{top:50%}
   #title{background-position:50% 40%!important}
   #zbar{z-index:6}

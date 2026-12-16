@@ -1138,13 +1138,16 @@ let instEvt=null;const isStandalone=()=>matchMedia('(display-mode: standalone)')
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e});
 window.addEventListener('appinstalled',()=>{instEvt=null;instBtn();toast('Lumi est sur ton écran d\'accueil !','')});
 function instBtn(){const b=$('tinst');if(b)b.style.display=isStandalone()?'none':''}
+/* Google sign-in offered on the title screen, before playing: a returning player gets the saved game back at once */
+function googleBtnT(){const b=$('tgoogle');if(b)b.style.display=S.google?'none':''}
+document.addEventListener('click',e=>{if(e.target.closest('#tgoogle')){sfx('ui');googleLogin()}});
 function installHtml(){const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
   const I=`<div class="ibox"><h4>Sur iPhone ou iPad</h4><ol class="isteps"><li>Ouvre le site dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut, en bas de l'écran).</li><li>Descends et choisis <b>« Sur l'écran d'accueil »</b>.</li><li>Touche <b>Ajouter</b> : l'icône de Lumi apparaît sur ton bureau.</li></ol><p class="note" style="margin:0">Sur iPhone, l'application garde sa propre sauvegarde : avant, connecte-toi avec Google dans les Réglages du jeu (roue dentée en haut) pour retrouver ta partie dedans.</p></div>`;
   const A=`<div class="ibox"><h4>Sur Android</h4><ol class="isteps"><li>Ouvre le site dans <b>Chrome</b>.</li><li>Touche le menu <kbd>⋮</kbd> en haut à droite.</li><li>Choisis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.</li><li>Confirme : l'icône de Lumi apparaît sur ton bureau.</li></ol></div>`;
   const fold=h=>h.replace('<div class="ibox"><h4>','<details class="ibox"><summary><b>').replace('</h4>','</b></summary>').replace(/<\/div>$/,'</details>');
   return `<h2>Installer le jeu</h2><p>Mets Lumi sur l'écran d'accueil de ton téléphone : le jeu s'ouvre en plein écran comme une vraie application, et marche même sans réseau.</p>${instEvt?`<button class="big" data-instnow style="margin-bottom:12px">Installer maintenant</button>`:''}${ios?I+fold(A):and?A+fold(I):fold(A)+fold(I)}<button class="big alt" data-close>Fermer</button>`}
 document.addEventListener('click',async e=>{if(e.target.closest('#tinst')){showModal(installHtml());sfx('ui')}else if(e.target.closest('[data-instnow]')&&instEvt){const ev=instEvt;instEvt=null;$('modal').classList.remove('on');try{ev.prompt();await ev.userChoice}catch(x){}}});
-instBtn();
+instBtn();googleBtnT();
 function orientBtn(){const b=$('torient');if(b)b.textContent=S.opt.land?'Écran : paysage':'Écran : portrait'}
 document.addEventListener('click',e=>{if(e.target.closest('#tlegal')){showModal(legalHtml());sfx('ui')}else if(e.target.closest('#torient')){setOrient(!S.opt.land);sfx('ui')}});
 function newsCheck(){if(S.tut<99){S.seenVer=VER;return}if(S.seenVer===VER)return;const big=String(S.seenVer||'0').split('.')[0]!==VER.split('.')[0];S.seenVer=VER;dirty=true;if(!big)return;setTimeout(()=>{if($('modal').classList.contains('on'))return;showModal(newsHtml())},1400)}
@@ -1297,7 +1300,7 @@ async function linkAccount(c){const {error}=await c.from('account_links').upsert
 async function googleCheck(){
   if(!canGoogle())return;let c;
   try{c=await sbClient();const {data}=await c.auth.getSession();const sess=data&&data.session;if(!sess)return;
-    S.google=sess.user.email||'Google';
+    S.google=sess.user.email||'Google';try{googleBtnT()}catch(e){}
     const {data:l,error}=await c.from('account_links').select('player_id,secret').maybeSingle();if(error)throw error;
     if(l){
       if(S.acct&&S.acct.id===l.player_id){cloudBackup(true);return}
@@ -1999,7 +2002,7 @@ function three(){
 const MAPK=['map','normalMap','emissiveMap','roughnessMap','metalnessMap','aoMap','alphaMap'];
 function keepRes(m){if(m.geometry)m.geometry.userData.keep=1;for(const mt of [].concat(m.material||[])){mt.userData.keep=1;for(const k of MAPK)if(mt[k])mt[k].userData.keep=1}}
 function freeObj(o){if(!o)return;if(o.parent)o.parent.remove(o);
-  o.traverse(m=>{if(m.isSkinnedMesh&&m.skeleton&&!(m.geometry&&m.geometry.userData.keep))m.skeleton.dispose();if(m.geometry&&!m.geometry.userData.keep)m.geometry.dispose();
+  o.traverse(m=>{if(m.isSkinnedMesh&&m.skeleton)m.skeleton.dispose();if(m.geometry&&!m.geometry.userData.keep)m.geometry.dispose();
     for(const mt of [].concat(m.material||[])){if(mt.userData.keep)continue;for(const k of MAPK)if(mt[k]&&!mt[k].userData.keep)mt[k].dispose();mt.dispose()}})}
 function model(name){
   if(!G3.cache[name])G3.cache[name]=loadGLB(name).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;keepRes(o)}});return g.scene});
@@ -2021,15 +2024,22 @@ async function loadGLB(name){
 /* KayKit characters: which props each one holds */
 const CHAR={
   Knight:{show:['1H_Sword','Round_Shield']},Barbarian:{show:['2H_Axe']},Mage:{show:['2H_Staff']},Rogue:{show:['2H_Crossbow']},
-  Skeleton_Minion:{w:[['Skeleton_Blade','r']]},Skeleton_Warrior:{w:[['Skeleton_Axe','r'],['Skeleton_Shield_Small_A','l']]},Skeleton_Rogue:{w:[['Skeleton_Blade','r']]},Skeleton_Mage:{w:[['Skeleton_Staff','r']]}
+  RogueNH:{show:[]},Skeleton_Minion:{w:[['Skeleton_Blade','r']]},Skeleton_Warrior:{w:[['Skeleton_Axe','r'],['Skeleton_Shield_Small_A','l']]},Skeleton_Rogue:{w:[['Skeleton_Blade','r']]},Skeleton_Mage:{w:[['Skeleton_Staff','r']]}
 };
 const PROPS=['1H_Sword_Offhand','Badge_Shield','Rectangle_Shield','Round_Shield','Spike_Shield','1H_Sword','2H_Sword','1H_Axe_Offhand','Barbarian_Round_Shield','1H_Axe','2H_Axe','Mug','Spellbook','Spellbook_open','1H_Wand','2H_Staff','Knife_Offhand','1H_Crossbow','2H_Crossbow','Knife','Throwable'];
+/* characters are loaded once per kind and then cloned with their own skeleton: 60 soldiers share one set of meshes and textures,
+   instead of 60 full copies that used to fill the phone's memory and crash the page */
+const CHC={};
+function skClone(src){const look=new Map(),clone=src.clone(),pt=(a,b)=>{look.set(a,b);for(let i=0;i<a.children.length;i++)pt(a.children[i],b.children[i])};pt(src,clone);
+  clone.traverse(n=>{if(!n.isSkinnedMesh)return;const s0=[...look].find(([a,b])=>b===n)[0];n.skeleton=s0.skeleton.clone();n.bindMatrix.copy(s0.bindMatrix);n.skeleton.bones=s0.skeleton.bones.map(b=>look.get(b));n.bind(n.skeleton,n.bindMatrix)});
+  return clone}
 async function loadChar(name){
-  const g=await loadGLB('ch_'+name),c=CHAR[name];
-  g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}if(PROPS.includes(o.name)&&!(c.show||[]).includes(o.name))o.visible=false});
-  for(const [w,side] of c.w||[]){let bone=null;g.scene.traverse(o=>{if(!bone&&/handslot/i.test(o.name)&&o.name.toLowerCase().endsWith(side))bone=o});
-    if(bone){const m=await model('w_'+w);bone.add(m)}}
-  return g;
+  if(!CHC[name])CHC[name]=(async()=>{const g=await loadGLB('ch_'+name),c=CHAR[name]||{};
+    g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;keepRes(o)}if(PROPS.includes(o.name)&&!(c.show||[]).includes(o.name))o.visible=false});
+    for(const [w,side] of c.w||[]){let bone=null;g.scene.traverse(o=>{if(!bone&&/handslot/i.test(o.name)&&o.name.toLowerCase().endsWith(side))bone=o});
+      if(bone){const m=await model('w_'+w);bone.add(m)}}
+    return g})().catch(e=>{delete CHC[name];throw e});
+  const t=await CHC[name];return {scene:skClone(t.scene),animations:t.animations};
 }
 /* pre-rendered sprite sheets for the 2D defense */
 /* baked images are kept in IndexedDB so the 3D preparation only happens once */
@@ -2600,11 +2610,16 @@ async function vBuildBg(){
 function hexLine(a,b){const n=hdist(a[0]-b[0],a[1]-b[1]),out=[];
   for(let i=0;i<=n;i++){const k=n?i/n:0,fq=a[0]+(b[0]-a[0])*k+1e-6,fr=a[1]+(b[1]-a[1])*k+1e-6,fs=-fq-fr;let rq=Math.round(fq),rr=Math.round(fr);const rs=Math.round(fs),dq=Math.abs(rq-fq),dr=Math.abs(rr-fr),ds=Math.abs(rs-fs);if(dq>dr&&dq>ds)rq=-rr-rs;else if(dr>ds)rr=-rq-rs;out.push([rq,rr])}
   return out}
-function placeWalls(list,quiet){const c=bCost('wall',1);let n=0;
-  for(const [q,r] of list){if(bCount('wall')>=bMax('wall')||S.gold<c)break;if(!hexFreeFor(q,r,'wall'))continue;S.gold-=c;S.vil.b.push({t:'wall',q,r,l:1,sp:c});n++}
+/* the last batch of walls can be taken back for its full price (a misplaced line or ring is easy to undo) */
+function placeWalls(list,quiet){const c=bCost('wall',1);let n=0;const put=[];
+  for(const [q,r] of list){if(bCount('wall')>=bMax('wall')||S.gold<c)break;if(!hexFreeFor(q,r,'wall'))continue;S.gold-=c;S.vil.b.push({t:'wall',q,r,l:1,sp:c});put.push([q,r]);n++}
+  if(n)S.vil.wu={h:put,c};
   if(n){S.stats.buys+=n;sfx('build');vib(15);if(!quiet)vToast(`${n} morceau${n>1?'x':''} de rempart posé${n>1?'s':''} (${fmt(n*c)} or)`)}
   else{sfx('miss');vToast(bCount('wall')>=bMax('wall')?'Nombre maximum de remparts atteint':S.gold<c?'Pas assez d\'or':'Aucune case libre sur ce tracé')}
   return n}
+function wallUndoList(){const u=S.vil.wu;if(!u||!Array.isArray(u.h))return [];return u.h.map(([q,r])=>S.vil.b.find(b=>b.t==='wall'&&b.q===q&&b.r===r&&b.l===1)).filter(Boolean)}
+function wallUndo(){const l=wallUndoList(),c=(S.vil.wu&&S.vil.wu.c)||0;if(!l.length)return;S.vil.b=S.vil.b.filter(b=>!l.includes(b));S.gold+=l.length*c;S.vil.wu=null;
+  sfx('miss');vToast(`${l.length} rempart${l.length>1?'s':''} retiré${l.length>1?'s':''} : +${fmt(l.length*c)} or`);dirty=true;vRender()}
 function wallRing(){
   placeWalls(landEdge())}
 function vTapHex(idx,q,r){
@@ -2647,8 +2662,8 @@ function lvlTex(map,lv){
   const key=map.uuid+'_'+lv;if(tintTex[key])return tintTex[key];
   const img=map.image,c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.drawImage(img,0,0);
   const d=x.getImageData(0,0,c.width,c.height),a=d.data,[th,sm,lo]=LVLCOL[lv];
-  for(let i=0;i<a.length;i+=4){const r=a[i]/255,g=a[i+1]/255,bl=a[i+2]/255,mx=Math.max(r,g,bl),mn=Math.min(r,g,bl),l=(mx+mn)/2,dd=mx-mn;if(dd<.08)continue;
-    const s=l>.5?dd/(2-mx-mn):dd/(mx+mn);let h=mx===r?((g-bl)/dd)%6:mx===g?(bl-r)/dd+2:(r-g)/dd+4;h*=60;if(h<0)h+=360;if(h<188||h>248||s<.25)continue;
+  for(let i=0;i<a.length;i+=4){const r=a[i]/255,g=a[i+1]/255,bl=a[i+2]/255,mx=Math.max(r,g,bl),mn=Math.min(r,g,bl),l=(mx+mn)/2,dd=mx-mn;if(dd<.08){if(lv==='x'){a[i]+=(228-a[i])*.3;a[i+1]+=(240-a[i+1])*.3;a[i+2]+=(255-a[i+2])*.3}continue}
+    const s=l>.5?dd/(2-mx-mn):dd/(mx+mn);let h=mx===r?((g-bl)/dd)%6:mx===g?(bl-r)/dd+2:(r-g)/dd+4;h*=60;if(h<0)h+=360;if(h<188||h>248||s<.25){if(lv==='x'){a[i]+=(228-a[i])*.42;a[i+1]+=(240-a[i+1])*.42;a[i+2]+=(255-a[i+2])*.42}continue}
     const H=th/360,S=Math.min(1,s*sm),L=Math.max(0,Math.min(1,l+lo)),q=L<.5?L*(1+S):L+S-L*S,pp=2*L-q,f=t=>{t=(t+1)%1;return t<1/6?pp+(q-pp)*6*t:t<.5?q:t<2/3?pp+(q-pp)*(2/3-t)*6:pp};
     a[i]=f(H+1/3)*255;a[i+1]=f(H)*255;a[i+2]=f(H-1/3)*255}
   x.putImageData(d,0,0);const T=V3.T,t=new T.CanvasTexture(c);t.flipY=map.flipY;t.encoding=map.encoding;t.wrapS=map.wrapS;t.wrapT=map.wrapT;t.magFilter=map.magFilter;t.minFilter=map.minFilter;
@@ -2770,12 +2785,15 @@ function raidMake(live){
   RS={L,king,en,bl,t:0,T:80,shots:[],live,over:false,field:null,stolen:0,res:null,
     hero:{x:hx0+.9,z:hz0+.9,hp:heroRaidHp(),max:heroRaidHp(),dps:heroRaidDps(),cd:0,dead:false,resp:0,tg:null,focus:null,hx0,hz0:hz0+.9,ry:0,kills:0}};
 }
+/* path cost of crossing a wall: a few tiles more than walking, never more, so troops break the wall in front of them
+   instead of walking all around the island to the weakest one (as in Clash of Clans) */
+const wallCost=w=>1+Math.min(3,1+w.hp/Math.max(1,w.max)*2);
 function raidField(){
   const N=new Map();for(const h of HEXES)N.set(hk(...h),Infinity);for(const [q,r] of BORDER)if(true)N.set(hk(q,r),Infinity);
   const bm=new Map();for(const x of RS.bl)if(!x.dead){const k=hk(x.q,x.r),o=bm.get(k);if(!o||x.t==='wall')bm.set(k,x)}RS.bm=bm;
   const open=[];for(const x of RS.bl)if(!x.dead&&x.t!=='wall'){N.set(hk(x.q,x.r),0);open.push([x.q,x.r])}
   while(open.length){let bi=0,bv=Infinity;for(let i=0;i<open.length;i++){const v=N.get(hk(...open[i]));if(v<bv){bv=v;bi=i}}const [q,r]=open.splice(bi,1)[0];
-    for(const [a,b] of NB6){const k=hk(q+a,r+b);if(!N.has(k))continue;const w=bm.get(k),c=bv+(w&&w.t==='wall'?1+w.hp/40:1);if(c<N.get(k)){N.set(k,c);open.push([q+a,r+b])}}}
+    for(const [a,b] of NB6){const k=hk(q+a,r+b);if(!N.has(k))continue;const w=bm.get(k),c=bv+(w&&w.t==='wall'?wallCost(w):1);if(c<N.get(k)){N.set(k,c);open.push([q+a,r+b])}}}
   RS.field=N;
   const F=new Map();for(const k of N.keys())F.set(k,Infinity);const op2=[];for(const x of RS.bl)if(!x.dead&&x.t!=='wall'){F.set(hk(x.q,x.r),0);op2.push([x.q,x.r])}
   while(op2.length){const [q,r]=op2.shift(),bv=F.get(hk(q,r));for(const [a,b] of NB6){const k=hk(q+a,r+b);if(F.has(k)&&bv+1<F.get(k)){F.set(k,bv+1);op2.push([q+a,r+b])}}}
@@ -2783,7 +2801,7 @@ function raidField(){
   /* fields towards preferred targets (defenses / resources), used by troops with a role while such targets stand */
   const pf=(test)=>{const M=new Map();for(const k of N.keys())M.set(k,Infinity);const o=[];for(const x of RS.bl)if(!x.dead&&x.t!=='wall'&&test(x.t)){M.set(hk(x.q,x.r),0);o.push([x.q,x.r])}
     if(!o.length)return null;while(o.length){let bi=0,bv=Infinity;for(let i=0;i<o.length;i++){const v=M.get(hk(...o[i]));if(v<bv){bv=v;bi=i}}const [q,r]=o.splice(bi,1)[0];
-      for(const [a,b] of NB6){const k=hk(q+a,r+b);if(!M.has(k))continue;const w=bm.get(k),c=bv+(w&&w.t==='wall'?1+w.hp/40:1);if(c<M.get(k)){M.set(k,c);o.push([q+a,r+b])}}}return M};
+      for(const [a,b] of NB6){const k=hk(q+a,r+b);if(!M.has(k))continue;const w=bm.get(k),c=bv+(w&&w.t==='wall'?wallCost(w):1);if(c<M.get(k)){M.set(k,c);o.push([q+a,r+b])}}}return M};
   RS.fieldD=RS.war?pf(t=>!!TOW[t]&&t!=='hall'):null;
   /* flyers going for the towers ignore the walls */
   RS.fieldDF=null;if(RS.war){const M=new Map();for(const k of N.keys())M.set(k,Infinity);const o=[];for(const x of RS.bl)if(!x.dead&&TOW[x.t]&&x.t!=='hall'&&x.t!=='wall'){M.set(hk(x.q,x.r),0);o.push([x.q,x.r])}
@@ -3329,6 +3347,7 @@ function vSheetRender(){
     h=`<div class="vs-h"><div><h3>Remparts</h3><span class="lv">${n} / ${mx}</span></div><button class="vx" data-vclose aria-label="Fermer">✕</button></div>
     <button class="big wbig" data-wring ${rn?'':'disabled'}>Entourer tout le terrain<small>${ringFree?`${rn} morceau${rn>1?'x':''} · ${fmt(rn*c)} or`:'Le tour est déjà complet'}</small></button>
     <div class="wtools">${[['one','Un par un','Touche une case'],['line','Ligne','Départ puis arrivée'],['erase','Retirer','Rend 50 %']].map(([k,a,d])=>`<button class="wt ${tl===k?'on':''}" data-wtool="${k}"><b>${a}</b><small>${d}</small></button>`).join('')}</div>
+    ${(()=>{const u=wallUndoList();return u.length?`<div class="wconf"><button class="vb2 wundo" data-wundo>↶ Annuler la dernière pose : ${u.length} rempart${u.length>1?'s':''} (+${fmt(u.length*S.vil.wu.c)} or)</button></div>`:''})()}
     ${tl==='line'&&vMode.prev?`<div class="wconf"><button class="buy" data-wok><small>Construire ${vMode.prev.length}</small><span>${COIN}${fmt(vMode.prev.length*c)}</span></button><button class="vb2" data-wredo>Recommencer</button></div>`:''}
     ${grp?`<div class="wconf"><button class="buy" data-vwallall data-c="${uc}"><small>Améliorer ${grp} rempart${grp>1?'s':''} niv ${lo} → ${lo+1}</small><span>${COIN}${fmt(uc)} chacun</span></button></div>`:''}
     <p class="note">${fmt(c)} or le morceau, construit tout de suite. Les remparts bloquent les squelettes pendant les raids (ils doivent les casser pour entrer) et donnent des PV au village en défense. Il en reste ${left} à poser (plus avec un Château plus haut).</p>`;
@@ -3384,6 +3403,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.vbuy){vMode={k:'place',t:b.dataset.vbuy};vSheet='';vSel=-1;sfx('ui')}
   else if(b.dataset.wtool){vMode={k:'wall',tool:b.dataset.wtool,a:null,prev:null};sfx('ui')}
   else if(b.dataset.wring!==undefined){wallRing()}
+  else if(b.dataset.wundo!==undefined){wallUndo()}
   else if(b.dataset.wok!==undefined){if(vMode&&vMode.prev){placeWalls(vMode.prev);vMode.a=null;vMode.prev=null}}
   else if(b.dataset.wredo!==undefined){if(vMode){vMode.a=null;vMode.prev=null}}
   else if(b.id==='vring'){wallRing();if(bCount('wall')>=bMax('wall'))vMode=null}
@@ -4298,7 +4318,7 @@ $('snd').onclick=()=>{const on=!(S.opt.sfx||S.opt.mus);S.opt.sfx=on;S.opt.mus=on
 cget0('icn4').then(v=>{if(!v)['hth3','icn4','spr','bg'].forEach(preFetch)});orientBtn();
 $('tart').innerHTML=heroImg(curForm());prefetchModels();bakeHeroThumbs();
 {const w=()=>{if($('tload').style.display==='none'||Date.now()-T0L>15000)bakeHero();else setTimeout(w,120)};const T0L=Date.now();setTimeout(w,120)}
-$('title').addEventListener('click',e=>{if(e.target.closest('.tfoot,#tinst'))return;unlockAudio();sfx('evolve');$('title').classList.add('off');applyOpt();newsCheck();clockCheck();if(!S.prolog&&S.tut<99&&S.maxZone<=2)setTimeout(()=>prologue(0),350);if(S.maxZone>=PTUNLOCK&&!S.ptIntro)setTimeout(()=>{if(!$('modal').classList.contains('on'))ptIntro()},3500);setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
+$('title').addEventListener('click',e=>{if(e.target.closest('.tfoot,#tinst,#tgoogle'))return;unlockAudio();sfx('evolve');$('title').classList.add('off');applyOpt();newsCheck();clockCheck();if(!S.prolog&&S.tut<99&&S.maxZone<=2)setTimeout(()=>prologue(0),350);if(S.maxZone>=PTUNLOCK&&!S.ptIntro)setTimeout(()=>{if(!$('modal').classList.contains('on'))ptIntro()},3500);setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
 
 /* ---------- start ---------- */
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
