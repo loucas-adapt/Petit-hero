@@ -218,7 +218,7 @@ const KEY='petitheros.v2',OLD='petitheros.v1';
 function fresh(){return{v:2,cards:{},packs:1,gold:0,stars:0,ess:{nature:0,feu:0,glace:0,ombre:0,astral:0},zone:1,maxZone:1,kills:0,tap:0,crit:0,comp:COMPS.map(()=>0),lvl:1,xp:0,
   path:['egg'],color:0,owned:[0,1],relics:{},best:{},missions:[],mdone:0,
   stats:{taps:0,kills:0,bosses:0,crits:0,buys:0,skills:0,earned:0,weak:0,chests:0,essG:0,rares:0,defwins:0},
-  def:{lvl:1,wins:0,cleared:0,w:{fronde:1},eq:'fronde',up:{wall:0,tower:0,forge:0}},auto:true,cds:{},buffs:{},midas:0,judge:0,opt:{sfx:true,mus:true,vib:true},lastReroll:0,seenPaths:['egg'],savedAt:Date.now(),tut:0,reb:{n:0,souls:0,tot:0,t:{},at:Date.now()},dly:{day:'',q:[],base:{},bonus:false},dch:{last:'',streak:0}}}
+  def:{lvl:1,wins:0,cleared:0,w:{fronde:1},eq:'fronde',up:{wall:0,tower:0,forge:0}},auto:true,cds:{},buffs:{},midas:0,judge:0,opt:{sfx:true,mus:true,vib:true,mix:true},lastReroll:0,seenPaths:['egg'],savedAt:Date.now(),tut:0,reb:{n:0,souls:0,tot:0,t:{},at:Date.now()},dly:{day:'',q:[],base:{},bonus:false},dch:{last:'',streak:0}}}
 let S=fresh();
 function migrate(o){
   if((o.v||1)>=2)return o;
@@ -357,10 +357,13 @@ const b64buf=u=>Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0)).buffer
 const decA=buf=>new Promise((res,rej)=>ac.decodeAudioData(buf,res,rej));
 function loadSmp(){if(smpP||!ac)return smpP;smpP=fetch('kk/sfx.json').then(r=>r.json()).then(async j=>{const o={};for(const k in j){try{o[k]=await decA(b64buf(j[k]))}catch(e){}}SMP=o}).catch(()=>{});return smpP}
 function playSmp(k,vol,rate=1){const b=SMP&&SMP[k];if(!b)return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g);g.connect(sfxG);s.start();return true}
+/* "keep my music" (on by default): the game mixes its sound effects with Spotify or any other app instead of stopping it,
+   and leaves its own ambience out so the two do not clash */
+const musOn=()=>!!S.opt.mus&&!S.opt.mix;
 function amb(on){
-  if(!on||!S.opt.mus||!audio()){if(ambSrc){try{ambSrc.stop()}catch(e){}ambSrc=null}return}
+  if(!on||!musOn()||!audio()){if(ambSrc){try{ambSrc.stop()}catch(e){}ambSrc=null}return}
   if(ambSrc)return;
-  if(!ambBuf){if(!ambP)ambP=fetch('kk/amb.json').then(r=>r.json()).then(j=>decA(b64buf(j.amb))).then(b=>{ambBuf=b;amb(!!S.opt.mus)}).catch(()=>{});return}
+  if(!ambBuf){if(!ambP)ambP=fetch('kk/amb.json').then(r=>r.json()).then(j=>decA(b64buf(j.amb))).then(b=>{ambBuf=b;amb(musOn())}).catch(()=>{});return}
   const s=ac.createBufferSource(),g=ac.createGain();s.buffer=ambBuf;s.loop=true;g.gain.value=.45;s.connect(g);g.connect(sfxG);s.start();ambSrc=s;
 }
 function sfx(n){
@@ -376,7 +379,7 @@ function rng(seed){return()=>{seed=(seed*1664525+1013904223)%4294967296;return s
 /* background: the recorded Kenney ambience loop (no generated music) */
 function musicTick(){
   if(!ac)return;
-  amb(!!S.opt.mus&&ac.state==='running'&&!document.hidden);
+  amb(musOn()&&ac.state==='running'&&!document.hidden);
 }
 setInterval(musicTick,60);
 
@@ -1254,7 +1257,7 @@ $('modal').addEventListener('click',e=>{
   const b=e.target.closest('button');
   if((b&&b.dataset.close!==undefined)||e.target.id==='modal'){$('modal').classList.remove('on');resetArm=false;return}
   if(!b)return;
-  if(b.dataset.opt){const k=b.dataset.opt;S.opt[k]=!S.opt[k];if(k==='notif'&&S.opt.notif&&'Notification' in window&&Notification.permission!=='granted')Notification.requestPermission().then(p=>{if(p!=='granted'){S.opt.notif=false;toast('Notifications refusées par le téléphone','')}settings()});unlockAudio();sndIcon();applyOpt();if(k==='sfx'&&S.opt.sfx)sfx('claim');settings();dirty=true}
+  if(b.dataset.opt){const k=b.dataset.opt;S.opt[k]=!S.opt[k];if(k==='mix')resetAudio();if(k==='notif'&&S.opt.notif&&'Notification' in window&&Notification.permission!=='granted')Notification.requestPermission().then(p=>{if(p!=='granted'){S.opt.notif=false;toast('Notifications refusées par le téléphone','')}settings()});unlockAudio();sndIcon();applyOpt();if(k==='sfx'&&S.opt.sfx)sfx('claim');settings();dirty=true}
   if(b.dataset.reset!==undefined){
     if(!resetArm){resetArm=true;b.textContent='Toucher encore pour tout effacer';return}
     const opt=S.opt;S=fresh();S.opt=opt;ensureVil();save();applyBiome();renderHero();renderPets();renderSkills();spawn();full=true;$('modal').classList.remove('on');resetArm=false;
@@ -1383,7 +1386,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pl],[data-
   if(b.dataset.plskip!==undefined){prologue(99)}else if(b.dataset.plagain!==undefined)prologue(0);else if(b.dataset.lore!==undefined)lore();else prologue(+b.dataset.pl);sfx('ui')});
 function settings(){
   const t=(k,n)=>`<div class="opt">${n}<button class="tog ${S.opt[k]?'on':''}" data-opt="${k}">${S.opt[k]?'Oui':'Non'}</button></div>`;
-  showModal(`<h2>Réglages</h2>${t('sfx','Effets sonores')}${t('mus','Ambiance sonore')}${t('vib','Vibrations')}${t('lite','Mode économie (graphismes allégés, pour les vieux téléphones)')}${t('big','Grand texte')}${'Notification' in window?t('notif','Notifications (constructions, raids)'):''}
+  showModal(`<h2>Réglages</h2>${t('sfx','Effets sonores')}${t('mix','Garder ma musique (Spotify…) : le jeu ne la coupe plus')}${S.opt.mix?'':t('mus','Ambiance sonore du jeu')}<p class="note" style="margin:-2px 0 8px;text-align:left">${S.opt.mix?'Les effets du jeu se mélangent à ta musique ; l\'ambiance du jeu est coupée. Sur iPhone, le bouton silencieux coupe aussi les effets.':'Le jeu joue son ambiance et met en pause la musique des autres applis.'}</p>${t('vib','Vibrations')}${t('lite','Mode économie (graphismes allégés, pour les vieux téléphones)')}${t('big','Grand texte')}${'Notification' in window?t('notif','Notifications (constructions, raids)'):''}
   <button class="vb2" data-lore style="margin:6px 0 2px">L'histoire du royaume</button><button class="vb2" data-newsopen style="margin:6px 0 2px">Quoi de neuf (version ${VER})</button><button class="vb2" data-sndreset style="margin:6px 0 2px">Le son ne marche pas ? Relancer le son</button>
   ${saveHtml()}
   <h4>Crédits</h4><p class="note" style="margin-bottom:12px">Toutes les images du jeu sont des rendus de modèles 3D libres (sauf l'étoile, modélisée pour le jeu, et les petits pictogrammes de l'interface ; engrenage des réglages : game-icons.net, CC BY 3.0) : village, personnages, monstres, armes, icônes et décors : packs <a href="https://kaylousberg.com">KayKit</a> de Kay Lousberg (Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered, licence CC0) et kit 3D Platformer de <a href="https://kenney.nl">Kenney</a> (pièce, poussière, CC0). Les décors de l'aventure sont rendus à partir de ces modèles, affichés avec three.js. Animaux, créatures et décors des Terres sauvages, dragon, décorations de Noël et étoile : <a href="https://quaternius.com">Quaternius</a> (CC0). Jingles et sons RPG : <a href="https://kenney.nl">Kenney</a> (CC0). Tous les sons (bruitages et ambiance) : Starter Kits de <a href="https://github.com/KenneyNL">Kenney</a> (licence MIT).</p>
@@ -4264,10 +4267,11 @@ function silentURL(){const n=4000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o
 let audT=0;
 function resetAudio(){try{if(ac)ac.close()}catch(e){}ac=null;SMP=null;smpP=null;ambBuf=null;ambP=null;ambSrc=null;try{if(silentEl){silentEl.pause();silentEl.src=''}}catch(e){}silentEl=null;songKey='';audT=Date.now();unlockAudio()}
 function unlockAudio(){
-  try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
+  const ty=S.opt.mix?'ambient':'playback';try{if(navigator.audioSession&&navigator.audioSession.type!==ty)navigator.audioSession.type=ty}catch(e){}
   const a=audio();
   if(a&&a.state!=='running'&&Date.now()-audT>4000){const st=Date.now();setTimeout(()=>{if(ac===a&&a.state!=='running'&&Date.now()-audT>4000&&st>audT)resetAudio()},400)}
-  try{if(!silentEl){silentEl=new Audio(silentURL());silentEl.loop=true;silentEl.setAttribute('playsinline','')}if(silentEl.paused){const pr=silentEl.play();if(pr)pr.catch(()=>{})}}catch(e){}
+  if(S.opt.mix){try{if(silentEl){silentEl.pause();silentEl.src='';silentEl=null}}catch(e){}}
+  else try{if(!silentEl){silentEl=new Audio(silentURL());silentEl.loop=true;silentEl.setAttribute('playsinline','')}if(silentEl.paused){const pr=silentEl.play();if(pr)pr.catch(()=>{})}}catch(e){}
   if(a){try{const bf=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=bf;src.connect(a.destination);src.start(0)}catch(e){}}
 }
 ['click','touchend','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
