@@ -218,7 +218,7 @@ const KEY='petitheros.v2',OLD='petitheros.v1';
 function fresh(){return{v:2,cards:{},packs:1,gold:0,stars:0,ess:{nature:0,feu:0,glace:0,ombre:0,astral:0},zone:1,maxZone:1,kills:0,tap:0,crit:0,comp:COMPS.map(()=>0),lvl:1,xp:0,
   path:['egg'],color:0,owned:[0,1],relics:{},best:{},missions:[],mdone:0,
   stats:{taps:0,kills:0,bosses:0,crits:0,buys:0,skills:0,earned:0,weak:0,chests:0,essG:0,rares:0,defwins:0},
-  def:{lvl:1,wins:0,cleared:0,w:{fronde:1},eq:'fronde',up:{wall:0,tower:0,forge:0}},auto:true,cds:{},buffs:{},midas:0,judge:0,opt:{sfx:true,mus:true,vib:true},lastReroll:0,seenPaths:['egg'],savedAt:Date.now(),tut:0,reb:{n:0,souls:0,tot:0,t:{}},dly:{day:'',q:[],base:{},bonus:false},dch:{last:'',streak:0}}}
+  def:{lvl:1,wins:0,cleared:0,w:{fronde:1},eq:'fronde',up:{wall:0,tower:0,forge:0}},auto:true,cds:{},buffs:{},midas:0,judge:0,opt:{sfx:true,mus:true,vib:true},lastReroll:0,seenPaths:['egg'],savedAt:Date.now(),tut:0,reb:{n:0,souls:0,tot:0,t:{},at:Date.now()},dly:{day:'',q:[],base:{},bonus:false},dch:{last:'',streak:0}}}
 let S=fresh();
 function migrate(o){
   if((o.v||1)>=2)return o;
@@ -237,6 +237,7 @@ function loadFrom(o){
   S=Object.assign(f,o);
   for(const k of ['stats','ess','opt'])S[k]=Object.assign(fresh()[k],o[k]||{});
   S.comp=COMPS.map((_,i)=>(o.comp&&o.comp[i])||0);
+  if(S.reb&&!S.reb.at)S.reb.at=Date.now();
   if(!Array.isArray(S.path)||!S.path.every(k=>FORMS[k]))S.path=['egg'];
   if(!Array.isArray(S.seenPaths))S.seenPaths=S.path.slice();
   if(!Array.isArray(S.owned))S.owned=[0,1];
@@ -265,17 +266,23 @@ const RT=[
 ];
 const REBZ=40;
 const rbT=k=>(S.reb&&S.reb.t&&S.reb.t[k])||0;
-const soulMult=()=>1+.05*((S.reb&&S.reb.tot)||0);
+/* souls: +10 % damage and +5 % gold each, for good */
+const soulMult=()=>1+.1*((S.reb&&S.reb.tot)||0);
+const soulGold=()=>1+.05*((S.reb&&S.reb.tot)||0);
 const rtCost=(t,l)=>Math.ceil(t.b*1.6**l);
 const REBM=[{n:1,t:'Aura « Âme » débloquée'},{n:2,t:'+1 ouvrier au village'},{n:3,t:'Recommence 5 zones plus loin'},{n:5,t:'Gains hors connexion 30 % au lieu de 20 %'},{n:8,t:'+1 ouvrier au village'},{n:10,t:'Aura « Éternelle » débloquée'}];
 const maxB=()=>2+((S.reb&&S.reb.n)>=2?1:0)+((S.reb&&S.reb.n)>=8?1:0)+(S.vil&&Array.isArray(S.vil.b)?S.vil.b.filter(b=>b.t==='hut'&&b.l>0).length:0);
 const offP=()=>(S.reb&&S.reb.n>=5)?.3:.2;
 const rebGood=()=>{const g=soulsFor();return g>0&&g>=Math.max(8,.5*((S.reb&&S.reb.tot)||0))};
-const soulF=z=>z>30?Math.floor((z-30)**1.5/3):0;
+const soulF=z=>z>30?Math.floor((z-30)**1.8/4):0;
+/* patience: each hour spent in the current run adds 10 % souls, up to +100 % after 10 h */
+const runH=()=>Math.max(0,(Date.now()-((S.reb&&S.reb.at)||Date.now()))/3600e3);
+const patience=()=>1+Math.min(1,.1*runH());
 const rebZ0=()=>S.reb.z0!==undefined?S.reb.z0:S.reb.n?1+5*rbT('depart')+(S.reb.n>=3?5:0):1;
 const rebNeed=()=>Math.max(REBZ,rebZ0()+10);
 /* souls only count the zones climbed since the last rebirth, so a shortcut start gives none by itself */
-const soulsFor=()=>S.maxZone>=rebNeed()?Math.max(0,soulF(S.maxZone)-soulF(rebZ0())):0;
+const soulsAt=z=>Math.floor(Math.max(0,soulF(z)-soulF(rebZ0()))*patience());
+const soulsFor=()=>S.maxZone>=rebNeed()?soulsAt(S.maxZone):0;
 const curForm=()=>S.path[S.path.length-1];
 const rl=k=>S.relics[k]||0;
 function P(){
@@ -283,7 +290,15 @@ function P(){
   for(const id of S.path){const f=FORMS[id].pas;for(const k in f){if(k==='critC'||k==='bossTime')p[k]+=f[k];else if(k==='combo')p.combo=Math.max(p.combo,f[k]);else p[k]*=f[k]}}
   return p;
 }
-const buff=n=>Date.now()<(S.buffs[n]||0);
+let NOBUF=false;const buff=n=>!NOBUF&&Date.now()<(S.buffs[n]||0);
+/* the adventure adapts to Lumi: a monster always takes at least a few seconds of your usual damage
+   (companions + about 3 taps a second, crits counted, short-lived powers left out), so a strong hero cannot sweep everything.
+   Weaker heroes never see it: then the zone's own HP is higher. */
+const ADAPT={mon:1.5,boss:12};
+function powerNow(){NOBUF=true;try{const c=critC(),m=1+c*(critD()-1);return ((CH&&CH.c.noAllies?0:dps())+3*tapDmg())*m}catch(e){return 0}finally{NOBUF=false}}
+/* timed challenges keep enough room: a third of the time per monster at most, less again when the rule itself slows you down */
+function adaptT(boss){if(!CH)return boss?ADAPT.boss:ADAPT.mon;const c=CH.c,hard=c.af==='armor'||c.af==='agile'||c.af==='regen'||c.weakOnly?.5:1;
+  return (boss?Math.min(ADAPT.boss,.4*c.T):Math.min(ADAPT.mon,.35*c.T/Math.max(1,c.need)))*hard}
 const disc=()=>Object.keys(S.best).length;
 const mast=()=>Object.keys(S.best).filter(k=>S.best[k]>=(SPEC[k]&&SPEC[k].boss?3:25)).length;
 const lvlMult=()=>1+0.06*(S.lvl-1);
@@ -298,7 +313,7 @@ const dps=()=>COMPS.reduce((s,_,i)=>s+compDps(i),0)*dpsMult()*(1+.08*vSum('taver
 const critC=()=>buff('lame')||buff('eclipse')||buff('potion')?1:Math.min(.9,.05+.01*S.crit+P().critC+.01*rl('oeil')+.01*legCount()+gearStat('crit'));
 const critD=()=>5*P().critD;
 const vHallB=()=>S.vil&&S.vil.b?1+.1*(hallL()-1):1;
-const goldMult=()=>(1+famB('gold'))*(1+.06*vSum('market'))*(1+.005*Math.min(40,vDeco()))*vHallB()*(buff('benediction')?3:1)*(1+gearStat('gold'))*soulMult()*(1+.3*rbT('or'))*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'))*(1+deckB('m'))*(1+.25*bioSets());
+const goldMult=()=>(1+famB('gold'))*(1+.06*vSum('market'))*(1+.005*Math.min(40,vDeco()))*vHallB()*(buff('benediction')?3:1)*(1+gearStat('gold'))*soulGold()*(1+.3*rbT('or'))*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'))*(1+deckB('m'))*(1+.25*bioSets());
 const comboCap=()=>Math.round(100*(P().combo-1)*(1+.1*rl('totem')));
 const cdMult=()=>P().cd*(1-.04*rl('cristal'))/(1+cBonus('s'))/(1+deckB('s'))/setB('s',1.25)*(1-Math.min(.4,gearStat('cd')));
 const bossTime=()=>30+P().bossTime+2*rl('sablier')+3*rbT('vite');
@@ -399,8 +414,9 @@ function spawn(){
   const tier=Math.floor((z-1)/(BIOMES.length*10));
   const rare=!boss&&z>=3&&Math.random()<.025;
   const af=CH&&CH.c.af?CH.c.af:boss?(z>=25?pick(AFX.filter(a=>a.k!=='giant')).k:null):!rare&&z>=6&&Math.random()<.28?pick(AFX).k:null;
-  const hp=hpOf(z)*(af==='giant'?3:1)*(rare?2:1)*(CH&&CH.c.hpM||1);
-  M={sp,hp,max:hp,boss,rare,af,t:boss?(CH?CH.c.T:bossTime()):0,dead:false};
+  const h0=hpOf(z)*(af==='giant'?3:1)*(rare?2:1)*(CH&&CH.c.hpM||1);
+  const ad=Math.max(1,adaptT(boss)*powerNow()*(af==='giant'?2:1)/h0),hp=Math.ceil(h0*ad);
+  M={sp,hp,max:hp,boss,rare,af,ad,t:boss?(CH?CH.c.T:bossTime()):0,dead:false};
   const col=SPEC[sp].col;
   const el=$('mon');
   spawnArt();
@@ -412,6 +428,7 @@ function spawn(){
   if(boss)tg.push(['BOSS','']);
   if(rare)tg.push(['Doré · or ×12','g']);
   if(af){const a=AFX.find(x=>x.k===af);tg.push([a.n+' · '+a.d,a.c])}
+  if(ad>=1.5)tg.push(['Adapté à ta force','']);
   if(!S.best[sp])tg.push(['Nouveau !','g']);
   $('tags').innerHTML='';
   tg.forEach(([t,c])=>{const s=document.createElement('span');s.textContent=t;if(c)s.className=c;$('tags').append(s)});
@@ -516,7 +533,7 @@ scene.addEventListener('pointerdown',tap);
 function kill(){
   M.dead=true;M.hp=0;drawHp();hideWeak();
   const z=S.zone;
-  let g=goldOf(z)*goldMult()*(M.af==='giant'?3:1)*(M.rare?12:1);
+  let g=goldOf(z)*goldMult()*(M.af==='giant'?3:1)*(M.rare?12:1)*Math.sqrt(M.ad||1);
   if(S.midas>0){g*=8;S.midas--}
   S.gold+=g;S.stats.earned+=g;S.stats.kills++;
   const [x,y]=monCenter();floatText('+'+fmt(g)+' or',x,y-30,'gold',g);
@@ -1030,7 +1047,7 @@ $('panel').addEventListener('click',e=>{
     S.color=i;renderHero();full=true;
   }
   if(b.dataset.evo)evolve(b.dataset.evo);
-  if(b.dataset.reb!==undefined&&soulsFor()>0){const g=soulsFor();showModal(`<div class="pic rebpic">${heroImg(curForm())}</div><h2>Renaître ?</h2><p>Tu gagnes <b>${g} âmes</b>${SOUL}. Chaque âme gagnée donne pour toujours +5 % d'or et de dégâts.</p><p class="note" style="text-align:left;margin:10px 0">Tu repars de la zone ${1+5*rbT('depart')+(S.reb.n+1>=3?5:0)} : or, entraînement et alliés sont remis à zéro.<br>Tu gardes ton niveau, tes évolutions, étoiles, essences, reliques, cartes, armes et ton village.</p><button class="big" data-rebok>Renaître</button><button class="big alt" data-close style="margin-top:10px">Plus tard</button>`)}
+  if(b.dataset.reb!==undefined&&soulsFor()>0){const g=soulsFor();showModal(`<div class="pic rebpic">${heroImg(curForm())}</div><h2>Renaître ?</h2><p>Tu gagnes <b>${g} âmes</b>${SOUL}. Chaque âme gagnée donne pour toujours +10 % de dégâts et +5 % d'or.</p>${patience()>1.01?`<p class="note">Bonus de patience : <b>+${Math.round(100*(patience()-1))} %</b> d'âmes (partie de ${Math.floor(runH())} h).</p>`:''}<p class="note" style="text-align:left;margin:10px 0">Tu repars de la zone ${1+5*rbT('depart')+(S.reb.n+1>=3?5:0)} : or, entraînement et alliés sont remis à zéro.<br>Tu gardes ton niveau, tes évolutions, étoiles, essences, reliques, cartes, armes et ton village.</p><button class="big" data-rebok>Renaître</button><button class="big alt" data-close style="margin-top:10px">Plus tard</button>`)}
   if(b.dataset.rt){const t=RT.find(x=>x.k===b.dataset.rt),l=rbT(t.k),c=rtCost(t,l);if(l<t.max&&S.reb.souls>=c){S.reb.souls-=c;S.reb.t[t.k]=l+1;sfx('relic');toast(`${t.n} niveau ${l+1}`,SOUL);full=true}}
   if(b.dataset.respec!==undefined&&stage()>=2&&S.stars>=10){S.stars-=10;S.path=['egg','lumi'];renderHero();renderSkills();sfx('fail');full=true}
   dirty=true;
@@ -1048,8 +1065,8 @@ function evolve(k){
 function rebHtml(){
   const R=S.reb,g=soulsFor();
   if(S.maxZone<25&&!R.tot)return '';
-  let h=`<h4>Renaissance</h4><div class="rebbox"><p><b>${R.souls}</b> ${SOUL} âmes à dépenser · ${R.tot} gagnées au total<br>Bonus permanent : <b>+${R.tot*5} %</b> d'or et de dégâts${R.n?` · ${R.n} renaissance${R.n>1?'s':''}`:''}</p>`;
-  h+=g?`<button class="big" data-reb>Renaître (+${g} âmes)</button><p class="rebprev">Puissance après renaissance : <b>×${((1+.05*(R.tot+g))/(1+.05*R.tot)).toFixed(2)}</b> ${rebGood()?'<span class="good">Bon moment pour renaître !</span>':'<span>Avance encore un peu pour gagner plus.</span>'}</p><p class="note">Plus tu vas loin avant de renaître, plus tu gagnes d'âmes.${S.maxZone<REBZ+20?` À la zone ${S.maxZone+10} tu en aurais ${Math.floor((S.maxZone-20)**1.5/3)}.`:''}</p>`
+  let h=`<h4>Renaissance</h4><div class="rebbox"><p><b>${R.souls}</b> ${SOUL} âmes à dépenser · ${R.tot} gagnées au total<br>Bonus permanent : <b>+${R.tot*10} %</b> de dégâts et <b>+${R.tot*5} %</b> d'or${R.n?` · ${R.n} renaissance${R.n>1?'s':''}`:''}</p>`;
+  h+=g?`<button class="big" data-reb>Renaître (+${g} âmes)</button><p class="rebprev">Dégâts après renaissance : <b>×${((1+.1*(R.tot+g))/(1+.1*R.tot)).toFixed(2)}</b> ${rebGood()?'<span class="good">Bon moment pour renaître !</span>':'<span>Avance encore un peu pour gagner plus.</span>'}</p><p class="note">Plus tu vas loin et plus ta partie dure, plus tu gagnes d'âmes : à la zone ${S.maxZone+10} tu en aurais ${soulsAt(S.maxZone+10)}. Bonus de patience : <b>+${Math.round(100*(patience()-1))} %</b> (+10 % par heure de partie, jusqu'à +100 %).</p>`
     :`<button class="big alt" disabled>Renaître (zone ${rebNeed()})</button><p class="note">Atteins la zone ${rebNeed()} pour renaître : tu repars de zéro mais beaucoup plus fort.</p>`;
   h+='</div>';
   h+=`<div class="rebm">${REBM.map(m=>`<div class="${R.n>=m.n?'ok':''}"><b>${m.n}</b><span>${m.t}</span></div>`).join('')}</div>`;
@@ -1059,7 +1076,7 @@ function rebHtml(){
 function doRebirth(){
   if(CH)chEnd(false);
   const g=soulsFor();if(!g)return;
-  S.reb.souls+=g;S.reb.tot+=g;S.reb.n++;
+  S.reb.souls+=g;S.reb.tot+=g;S.reb.n++;S.reb.at=Date.now();
   const z=1+5*rbT('depart')+(S.reb.n>=3?5:0);S.reb.z0=z;
   Object.assign(S,{gold:0,zone:z,maxZone:z,kills:0,tap:0,crit:0,cds:{},buffs:{},midas:0,judge:0,auto:true});
   S.comp=COMPS.map(()=>0);
@@ -1067,7 +1084,7 @@ function doRebirth(){
   applyBiome();spawn();renderPets();renderSkills();renderHero();save();full=true;dirty=true;
   sfx('evolve');vib(120);
   const f=$('flash');f.style.background='#d9b8ff';f.style.transition='none';f.style.opacity=1;requestAnimationFrame(()=>{f.style.transition='opacity 1.6s';f.style.opacity=0});
-  showModal(`<div class="pic rebpic">${heroImg(curForm())}</div><h2>Renaissance !</h2><p>+${g} âmes ${SOUL}<br>Ton héros est désormais <b>+${S.reb.tot*5} %</b> plus fort et rapporte autant d'or en plus.<br><br>Dépense tes âmes dans l'onglet Évolution.</p><button class="big" data-close>Repartir à l'aventure</button>`);
+  showModal(`<div class="pic rebpic">${heroImg(curForm())}</div><h2>Renaissance !</h2><p>+${g} âmes ${SOUL}<br>Ton héros fait désormais <b>+${S.reb.tot*10} %</b> de dégâts et gagne <b>+${S.reb.tot*5} %</b> d'or.<br><br>Dépense tes âmes dans l'onglet Évolution.</p><button class="big" data-close>Repartir à l'aventure</button>`);
 }
 $('mbox').addEventListener('click',e=>{if(e.target.closest('[data-rebok]'))doRebirth()});
 /* guide: short tips shown once, at the moment a new feature becomes useful */
@@ -1499,7 +1516,7 @@ function offline(){
   if(secs<30)return;
   const d=COMPS.reduce((s,_,i)=>s+compDps(i),0)*glob()*soulMult()*(1+.3*rbT('allies'))*P().dps*(1+.15*rl('plume'));
   if(d<=0){S.savedAt=Date.now();return}
-  const g=Math.floor(d*secs*goldOf(S.zone)*goldMult()/hpOf(S.zone)*offP());
+  const g=Math.floor(Math.min(d/hpOf(S.zone),1/(ADAPT.mon+.6))*secs*goldOf(S.zone)*goldMult()*offP());
   if(g<1)return;
   S.gold+=g;S.stats.earned+=g;save();
   const h=Math.floor(secs/3600),mn=Math.floor(secs%3600/60);

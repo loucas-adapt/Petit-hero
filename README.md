@@ -17,6 +17,11 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 - Noël : calendrier de l'Avent et pack d'apparences exclusif.
 
 ## Journal de développement (de la plus récente à la plus ancienne étape)
+### Étape 19
+- Aventure adaptée à ta force : un monstre encaisse toujours au moins 1,5 s de tes dégâts habituels (un boss 12 s), dans les zones, les défis, les donjons et les Terres sauvages. Un héros trop fort pour la zone ne balaie plus tout ; ces monstres « adaptés » rapportent plus d'or.
+- Renaissance : chaque âme donne maintenant +10 % de dégâts (+5 % d'or) ; les âmes montent plus vite avec la zone atteinte, et un bonus de patience ajoute +10 % d'âmes par heure de partie (jusqu'à +100 %).
+- Écran titre : bouton « Installer sur mon téléphone » ; château améliorable jusqu'au niveau 15 (correction).
+
 ### Étape 18
 - En ligne : la liste de tous les joueurs est remplacée par une recherche d'adversaire au hasard parmi les 5 joueurs dont la puissance est la plus proche (« Suivant » pour en voir un autre) ; le classement s'ouvre avec un bouton.
 
