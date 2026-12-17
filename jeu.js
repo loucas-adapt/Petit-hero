@@ -1557,7 +1557,7 @@ async function cloudSave(force){
   try{await cloud.set({json:JSON.stringify(S),savedAt:S.savedAt})}catch(e){cloudDirty=true}
   cloudBusy=false;
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){save();SYNC.hid=S.savedAt;cloudSave(true);try{cloudBackup(true)}catch(e){}}else{offline();if(S.acct&&SYNC.hid){SYNC.ok=false;cloudSync(SYNC.hid)}}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();SYNC.hid=S.savedAt;cloudSave(true);try{cloudBackup(true)}catch(e){}}else{if($('title').classList.contains('off'))offline();if(S.acct&&SYNC.hid){SYNC.ok=false;cloudSync(SYNC.hid)}}});
 let CLOCKBAD=false;
 async function clockCheck(){
   try{const r=await fetch('index.html?horloge='+Date.now(),{method:'HEAD',cache:'no-store'}),d=Date.parse(r.headers.get('date')||'');if(!d)return;
@@ -1565,9 +1565,9 @@ async function clockCheck(){
     if(CLOCKBAD){S.savedAt=Date.now();showModal(`<h2>L'heure de ton téléphone n'est pas bonne</h2><p>Elle a ${Math.round(Math.abs(off)/60000)} minutes ${off>0?'d\'avance':'de retard'}. Mets l'heure automatique dans les réglages du téléphone, puis réessaie.</p><button class="big" data-clock>Réessayer</button>`)}}catch(e){}
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-clock]')){$('modal').classList.remove('on');clockCheck()}});
-function offline(){
+function offline(from){
   if(CLOCKBAD||Date.now()<(S.tmax||0)-120000){S.savedAt=Date.now();return}
-  const secs=Math.min(6*3600,(Date.now()-S.savedAt)/1000);
+  const secs=Math.min(6*3600,(Date.now()-(from||S.savedAt))/1000);
   if(secs<30)return;
   const d=COMPS.reduce((s,_,i)=>s+compDps(i),0)*glob()*soulMult()*(1+.3*rbT('allies'))*P().dps*(1+.15*rl('plume'));
   if(d<=0){S.savedAt=Date.now();return}
@@ -4462,7 +4462,7 @@ $('snd').onclick=()=>{const on=!(S.opt.sfx||S.opt.mus);S.opt.sfx=on;S.opt.mus=on
 cget0('icn4').then(v=>{if(!v)['hth3','icn4','spr','bg'].forEach(preFetch)});orientBtn();
 $('tart').innerHTML=heroImg(curForm());prefetchModels();bakeHeroThumbs();
 {const w=()=>{if($('tload').style.display==='none'||Date.now()-T0L>15000)bakeHero();else setTimeout(w,120)};const T0L=Date.now();setTimeout(w,120)}
-$('title').addEventListener('click',e=>{if(e.target.closest('.tfoot,#tinst,#tgoogle'))return;unlockAudio();sfx('evolve');$('title').classList.add('off');applyOpt();newsCheck();clockCheck();if(!S.prolog&&S.tut<99&&S.maxZone<=2)setTimeout(()=>prologue(0),350);if(S.maxZone>=PTUNLOCK&&!S.ptIntro)setTimeout(()=>{if(!$('modal').classList.contains('on'))ptIntro()},3500);setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
+$('title').addEventListener('click',e=>{if(e.target.closest('.tfoot,#tinst,#tgoogle'))return;unlockAudio();sfx('evolve');$('title').classList.add('off');if(!offDone){offDone=true;const tryOff=()=>{if($('modal').classList.contains('on'))return setTimeout(tryOff,700);offline(OFFT)};setTimeout(tryOff,400)}applyOpt();newsCheck();clockCheck();if(!S.prolog&&S.tut<99&&S.maxZone<=2)setTimeout(()=>prologue(0),350);if(S.maxZone>=PTUNLOCK&&!S.ptIntro)setTimeout(()=>{if(!$('modal').classList.contains('on'))ptIntro()},3500);setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
 
 /* ---------- start ---------- */
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -4472,7 +4472,8 @@ applyBiome();renderHero();renderPets();renderSkills();spawn();
 if(S.stats.taps>0||S.tut<99)$('hint').style.display='none';
 tabsLock();setFull(S.opt.full);
 sndIcon();
-offline();
+/* the "welcome back" gains wait for the player to press Play (they used to pop up over the title screen); the time away is noted now */
+const OFFT=S.savedAt;let offDone=false;
 requestAnimationFrame(loop);
 
 (async()=>{

@@ -113,6 +113,16 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     await p.goto('http://game.local/index.html');await p.waitForTimeout(6000);
     const r=await p.evaluate(()=>JSON.parse(localStorage.getItem('petitheros.v2')));const iL=calls.indexOf('load_progress'),iS=calls.indexOf('save_progress');
     check('Synchro : la partie la plus avancée est gardée, même si l\'autre est plus récente',r.gold!==777777&&r.lvl===90&&r.acct&&r.acct.id==='x1',[r.gold,!!r.acct,calls.slice(0,6)]);await ctx.close()}
+  {/* the welcome-back gains wait for Play */
+    const ctx=await browser.newContext({viewport:{width:390,height:780}});
+    await ctx.route('http://game.local/**',r=>{const f=path.join(ROOT,decodeURIComponent(new URL(r.request().url()).pathname));if(!fs.existsSync(f))return r.fulfill({status:404,body:''});r.fulfill({status:200,body:fs.readFileSync(f)})});
+    await ctx.route('https://cdn.jsdelivr.net/**',rr=>rr.fulfill({status:200,body:fs.readFileSync(path.join(ROOT,'lib',path.basename(new URL(rr.request().url()).pathname))),contentType:'application/javascript'}));
+    const p=await ctx.newPage();await p.addInitScript(`localStorage.setItem('petitheros.v2',${JSON.stringify(JSON.stringify(base({comp:[50,20,0,0,0,0,0,0,0,0],savedAt:Date.now()-2*3600e3,tmax:Date.now()-2*3600e3})))})`);
+    await p.goto('http://game.local/index.html');await p.waitForFunction(()=>document.getElementById('tload').style.display==='none',null,{timeout:300000});await p.waitForTimeout(1500);
+    const before=await p.evaluate(()=>document.getElementById('modal').classList.contains('on')&&/Bon retour/.test(document.getElementById('modal').textContent));
+    await p.click('#play');await p.waitForTimeout(1500);
+    await p.evaluate(()=>document.querySelectorAll('[data-close]').forEach(b=>b.click()));await p.waitForTimeout(1600);const after=await p.evaluate(()=>/Bon retour/.test(document.getElementById('modal').textContent)&&document.getElementById('modal').classList.contains('on'));
+    check('Gains d\'absence : rien sur l\'écran titre, la fenêtre « Bon retour » arrive après « Jouer »',!before&&after,[before,after]);await ctx.close()}
   {const {p,ctx}=await game(base({cards:{}}));
     await p.evaluate(()=>{const S=__t.S();S.cards=S.cards||{}});
     const r=await p.evaluate(async()=>{document.querySelector('#tabs [data-t="best"]').click();await new Promise(x=>setTimeout(x,300));
