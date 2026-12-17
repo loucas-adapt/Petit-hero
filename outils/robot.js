@@ -24,12 +24,12 @@ const BOT=`;window.__bot=(st)=>{const B={st,log:[],stars:0,lastStars:null,packsO
    const free=()=>maxB()-busyB();
    for(let k=0;k<3&&free()>0;k++){let did=false;
      const hall=S.vil.b.find(b=>b.t==='hall');
-     const cands=[];if(hall&&!hall.bt&&hall.l<bCap('hall'))cands.push([hall,bCost('hall',hall.l+1)*.7]);
+     const cands=[];if(hall&&!hall.bt&&hall.l<bCap('hall')&&!hallWait().length)cands.push([hall,bCost('hall',hall.l+1)*.7]);
      for(const t of Object.keys(BLD)){if(isDeco(t)||t==='wall'||t==='hall')continue;if(bCount(t)<bMax(t))cands.push([t,bCost(t,1)])}
      for(const b of S.vil.b){if(b.bt||b.t==='wall'||b.t==='hall'||isDeco(b.t))continue;if(b.l<bCap(b.t))cands.push([b,bCost(b.t,b.l+1)*(1+PRI.indexOf(b.t)/20)])}
      cands.sort((a,b)=>a[1]-b[1]);
-     for(const [x,c0] of cands){if(typeof x==='string'){const c=bCost(x,1);if(S.gold<c)continue;const h=HEXES.find(([q,r])=>hexFree(q,r)&&hdist(q,r)<=VR-1);if(!h)continue;S.gold-=c;S.vil.b.push({t:x,q:h[0],r:h[1],l:0,nl:1,bt:Date.now()+bTime(x,1)*1000,sp:c,st:0,ts:Date.now()});S.stats.buys++;S.stats.builds=(S.stats.builds||0)+1;did=true;break}
-       else{const c=bCost(x.t,x.l+1);if(S.gold<c)continue;S.gold-=c;x.sp=(x.sp||0)+c;x.nl=x.l+1;x.bt=Date.now()+bTime(x.t,x.nl)*1000;S.stats.buys++;S.stats.builds=(S.stats.builds||0)+1;did=true;break}}
+     for(const [x,c0] of cands){if(typeof x==='string'){const c=bCost(x,1);if(S.stone<c)continue;const h=HEXES.find(([q,r])=>hexFree(q,r)&&hdist(q,r)<=VR-1);if(!h)continue;S.stone-=c;S.vil.b.push({t:x,q:h[0],r:h[1],l:0,nl:1,bt:Date.now()+bTime(x,1)*1000,sp:c,st:0,ts:Date.now()});S.stats.buys++;S.stats.builds=(S.stats.builds||0)+1;did=true;break}
+       else{const c=bCost(x.t,x.l+1);if(S.stone<c)continue;S.stone-=c;x.sp=(x.sp||0)+c;x.nl=x.l+1;x.bt=Date.now()+bTime(x.t,x.nl)*1000;S.stats.buys++;S.stats.builds=(S.stats.builds||0)+1;did=true;break}}
      if(!did)break}}
  function deck(){const own=CARDS.filter(c=>cCount(c.id));own.sort((a,b)=>(relevant.includes(b.cat)?1:.1)*deckPct(b)-(relevant.includes(a.cat)?1:.1)*deckPct(a));S.deck=own.slice(0,deckSlots()).map(c=>c.id);dkC.t=0}
  let sec=0;
@@ -40,7 +40,7 @@ const BOT=`;window.__bot=(st)=>{const B={st,log:[],stars:0,lastStars:null,packsO
   if(B.lastStars!==null&&S.stars>B.lastStars)B.stars+=S.stars-B.lastStars;B.lastStars=S.stars;
   const r=scene.getBoundingClientRect();
   for(let i=0;i<st.taps;i++){let x=r.left+r.width*.6,y=r.top+r.height*.5;if(weak&&Math.random()<.5){x=r.left+weak.x;y=r.top+weak.y}tap({target:scene,clientX:x,clientY:y})}
-  if(sec%2===0){const budget=st.vil?(st.vilFirst?S.gold*.8:S.gold*.4):0;buyHero(budget)}
+  if(sec%2===0){if(st.vil&&tabOpen('vil')&&xchLeft()>0&&S.gold>=xchPrice()*(st.vilFirst?1:3)){const n=Math.min(xchLeft(),xchLot());S.gold-=xchPrice();S.stone+=n;S.xch.n+=n}const budget=0;buyHero(budget)}
   if(sec%3===0){for(let i=S.missions.length-1;i>=0;i--)if(mdone(S.missions[i]))act('claim',i);ensureDaily();S.dly.q.forEach((q,i)=>{if(!q.c&&dqProg(q)>=q.n)act('dq',i)});act('dbonus');act('dtour');
     const nx=Object.keys(FORMS).filter(k=>FORMS[k].from===curForm()&&reqOk(k));if(nx.length)act('evo',nx[0]);
     for(const k of Object.keys(SKILLS)){const el=document.querySelector('[data-sk="'+k+'"]');if(el&&!el.disabled&&!el.classList.contains('cd'))el.click()}}
@@ -56,7 +56,7 @@ const BOT=`;window.__bot=(st)=>{const B={st,log:[],stars:0,lastStars:null,packsO
  }catch(e){B.err=(B.err||0)+1;B.lastErr=String(e&&e.stack||e).slice(0,300)}},1000);
  function snap(){const h=S.vil?S.vil.b.find(b=>b.t==='hall'):null;return {min:sec/60,zone:S.maxZone,lvl:S.lvl,form:curForm(),stars:B.stars,starsNow:S.stars,
    hall:h?h.l:0,vil:S.vil?S.vil.b.filter(b=>!isDeco(b.t)&&b.t!=='wall').reduce((a,b)=>a+b.l,0):0,cards:ownN(),deck:deckIds().length,packs:S.stats.packs||0,
-   def:S.def.cleared||0,defRuns:B.defR,defWins:S.stats.defwins||0,raids:(S.vil&&S.vil.raid?S.vil.raid.wins+'/'+(S.vil.raid.wins+S.vil.raid.losses):'-'),reb:B.reb,dust:S.dust||0,mis:S.missions.map(m=>m.k+':'+Math.floor(mprog(m))+'/'+m.target).join(' '),gold:S.gold,tap:tapDmg(),dps:dps()}}
+   def:S.def.cleared||0,defRuns:B.defR,defWins:S.stats.defwins||0,raids:(S.vil&&S.vil.raid?S.vil.raid.wins+'/'+(S.vil.raid.wins+S.vil.raid.losses):'-'),reb:B.reb,dust:S.dust||0,stone:Math.round(S.stone||0),mis:S.missions.map(m=>m.k+':'+Math.floor(mprog(m))+'/'+m.target).join(' '),gold:S.gold,tap:tapDmg(),dps:dps()}}
  function defStart(){try{startDef({});B.defR++}catch(e){B.defErr=String(e).slice(0,200)}}
  /* defense: go to the better side of the next gate, take the first perk offered */
  function defBot(){try{if($('perks').classList.contains('on')){const b=$('perkl').querySelector('[data-perk]');if(b)b.click();return}

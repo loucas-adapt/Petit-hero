@@ -23,7 +23,7 @@ const GI2M={
 'locked-chest':['dg_chest'],'round-shield':['wp_shield_round_color'],'wooden-crate':['crate_A_small']
 };
 function icon(n,fill){const k='gi_'+(GI2M[n]?n:'locked-chest'),src=ICN[k];if(!src)return PH;const lk=typeof fill==='string'&&fill.length===9&&/33$/.test(fill);return img3(src,lk?'brightness(0) opacity(.3)':(GI2M[n]||[])[1]||'')}
-let COIN=PH,STAR=PH,SOUL='<span class="soul">'+PH+'</span>';
+let COIN=PH,STONE=PH,STAR=PH,SOUL='<span class="soul">'+PH+'</span>';
 const mpk=(ep)=>`<span class="mpk3">${ICN.pack?img3(ICN.pack,ep?'hue-rotate(200deg) saturate(1.6)':''):PH}</span>`;
 function fillIcons(){document.querySelectorAll('[data-ic]').forEach(e=>{const k=e.dataset.ic;if(ICN[k]&&e.dataset.done!==k){const d=ICONDEF[k];e.innerHTML=`<image href="${ICN[k]}" width="1" height="1"/>`;if(d&&d[1])e.style.filter=d[1];e.dataset.done=k}})}
 /* ---------- helpers ---------- */
@@ -218,7 +218,7 @@ const KEY='petitheros.v2',OLD='petitheros.v1';
 function fresh(){return{v:2,cards:{},packs:1,gold:0,stars:0,ess:{nature:0,feu:0,glace:0,ombre:0,astral:0},zone:1,maxZone:1,kills:0,tap:0,crit:0,comp:COMPS.map(()=>0),lvl:1,xp:0,
   path:['egg'],color:0,owned:[0,1],relics:{},best:{},missions:[],mdone:0,
   stats:{taps:0,kills:0,bosses:0,crits:0,buys:0,skills:0,earned:0,weak:0,chests:0,essG:0,rares:0,defwins:0},
-  def:{lvl:1,wins:0,cleared:0,w:{fronde:1},eq:'fronde',up:{wall:0,tower:0,forge:0}},auto:true,cds:{},buffs:{},midas:0,judge:0,opt:{sfx:true,mus:true,vib:true,mix:true},lastReroll:0,seenPaths:['egg'],savedAt:Date.now(),tut:0,reb:{n:0,souls:0,tot:0,t:{},at:Date.now()},dly:{day:'',q:[],base:{},bonus:false},dch:{last:'',streak:0}}}
+  def:{lvl:1,wins:0,cleared:0,w:{fronde:1},eq:'fronde',up:{wall:0,tower:0,forge:0}},auto:true,cds:{},buffs:{},midas:0,judge:0,opt:{sfx:true,mus:true,vib:true,mix:true},lastReroll:0,seenPaths:['egg'],savedAt:Date.now(),tut:0,stone:300,stoneV:1,reb:{n:0,souls:0,tot:0,t:{},at:Date.now()},dly:{day:'',q:[],base:{},bonus:false},dch:{last:'',streak:0}}}
 let S=fresh();
 function migrate(o){
   if((o.v||1)>=2)return o;
@@ -238,6 +238,9 @@ function loadFrom(o){
   for(const k of ['stats','ess','opt'])S[k]=Object.assign(fresh()[k],o[k]||{});
   S.comp=COMPS.map((_,i)=>(o.comp&&o.comp[i])||0);
   if(S.reb&&!S.reb.at)S.reb.at=Date.now();
+  /* the stone arrives: a player who already built a village gets a start in stone matching it, and the old mine stocks (gold) are emptied */
+  if(!o.stoneV){S.stoneV=1;const h=S.vil&&Array.isArray(S.vil.b)?(S.vil.b.find(b=>b.t==='hall')||{l:1}).l:1;S.stone=Math.round(150+250*1.5**(h-1));if(S.vil&&Array.isArray(S.vil.b))for(const b of S.vil.b)if(b.t==='mine'){b.st=0;b.ts=Date.now()}}
+  if(typeof S.stone!=='number'||!isFinite(S.stone))S.stone=0;
   if(!Array.isArray(S.path)||!S.path.every(k=>FORMS[k]))S.path=['egg'];
   if(!Array.isArray(S.seenPaths))S.seenPaths=S.path.slice();
   if(!Array.isArray(S.owned))S.owned=[0,1];
@@ -991,7 +994,7 @@ function renderPanel(){
   if(tabNow==='best'&&Date.now()-bestT>3000){bestT=Date.now();setH($('bestlist'),colHtml())}
   updateButtons();
 }
-function updateButtons(){document.querySelectorAll('[data-buy],[data-vup]').forEach(b=>{b.disabled=S.gold<+b.dataset.c})}
+function updateButtons(){document.querySelectorAll('[data-buy]').forEach(b=>{b.disabled=S.gold<+b.dataset.c});document.querySelectorAll('[data-vup]').forEach(b=>{b.disabled=(S.stone||0)<+b.dataset.c})}
 $('tabs').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(S.opt.full&&b.dataset.t!=='vil')setFull(false);
@@ -1552,7 +1555,7 @@ let dirty=true,full=true,last=performance.now(),saveT=0,panelT=0,vT=0;
 function loop(now){
   const raw=Math.min(1,(now-last)/1000);last=now;
   /* test mode, only on the copy used for testing (the page sets PH_TEST): gold, stars and dust never run out */
-  if(window.PH_TEST&&S){S.gold=Math.max(S.gold,1e300);S.stars=Math.max(S.stars,1e6);S.dust=Math.max(S.dust||0,1e6)}
+  if(window.PH_TEST&&S){S.gold=Math.max(S.gold,1e300);S.stars=Math.max(S.stars,1e6);S.dust=Math.max(S.dust||0,1e6);S.stone=Math.max(S.stone||0,1e9)}
   const dt=raw*(buff('boucle')?3:1);
   const t=Date.now();
   try{
@@ -1775,7 +1778,7 @@ const BLD={
   barracks:{n:'Caserne',i:'broadsword',base:200,m:2.8,d:'Forme des soldats pour la troupe de Lumi.',eff:l=>`+${2*l} soldats au départ`},
   home:{n:'Maison',i:'village',base:80,m:2.5,d:'Des villageois rejoignent la troupe quand le village est attaqué.',eff:l=>`+${l} soldat${l>1?'s':''} au départ`},
   forge:{n:'Forge',i:'battle-axe',base:300,m:2.8,d:'Aiguise les armes de toute la troupe.',eff:l=>`Dégâts des armes +${15*l} %`},
-  mine:{n:'Mine d\'or',i:'coins-pile',base:100,m:2.6,d:'Produit de l\'or même quand tu ne joues pas. Touche la pièce au-dessus pour récolter.',eff:l=>`${fmt(mineRate(l)*3600)} or par heure`},
+  mine:{n:'Carrière',i:'coins-pile',base:100,m:2.6,d:'Produit de la pierre même quand tu ne joues pas : la pierre paie les bâtiments, les remparts et les recherches. Touche la bulle au-dessus pour récolter.',eff:l=>`${fmt(mineRate(l)*3600)} pierres par heure`},
   windmill:{n:'Moulin',i:'star-cycle',base:900,m:2.7,d:'Fait tourner l\'économie : toutes les mines produisent plus.',eff:l=>`Mines +${10*l} %`},
   well:{n:'Puits d\'essence',i:'gems',base:2500,m:2.8,d:'Produit des essences de la région la plus lointaine que tu as atteinte.',eff:l=>`1 essence toutes les ${Math.round(30/l)} min`},
   trap:{n:'Atelier de pièges',i:'shining-claw',base:400,m:2.7,d:'Pose une rangée de pointes sur la route. Chaque monstre qui passe dessus est blessé.',eff:l=>`Retire ${25+5*l} % des PV d'un monstre`},
@@ -1821,8 +1824,10 @@ const bUnlock=t=>{for(let h=1;h<=15;h++)if(bMax(t,h)>0)return h;return 16};
 const vEcoZ=z=>Math.max(1,goldOf(Math.max(1,Math.round(z)))/20);
 const lvlZ=l=>8*Math.max(1,l)+2;
 const vEco=()=>vEcoZ(lvlZ(hallL()));
-const bCost=(t,l)=>Math.ceil(BLD[t].base*(t==='hall'?2.2:Math.min(1.6,BLD[t].m))**(l-1)*vEcoZ(lvlZ(l)));
-const refundOf=x=>Math.floor(x.sp!==undefined?x.sp*.5:(()=>{let r=0;for(let l=1;l<=x.l;l++)r+=BLD[x.t].base*BLD[x.t].m**(l-1);return r*.5})());
+/* the village has its own currency, the stone (gold stays the adventure's money, which grows without end and resets at rebirth).
+   Stone prices are fixed and small: they only depend on the building and the level bought */
+const bCost=(t,l)=>Math.ceil(BLD[t].base*.1*(t==='hall'?1.6:1.45)**(l-1));
+const refundOf=x=>{let r=0;for(let l=1;l<=x.l;l++)r+=bCost(x.t,l);return Math.floor(r*.5)};
 const bCap=t=>t==='hall'?15:(BLD[t].maxL||hallL());
 /* the castle goes up a level only once every other building is at the highest level the castle allows (walls and decorations aside) */
 const hallWait=()=>S.vil.b.filter(b=>b.t!=='hall'&&b.t!=='wall'&&!isDeco(b.t)&&Math.max(b.l,b.bt?b.nl||0:0)<Math.min(bCap(b.t),hallL())&&!(b.bt&&(b.nl||0)>=Math.min(bCap(b.t),hallL())));
@@ -1835,7 +1840,7 @@ const busyB=()=>S.vil.b.filter(b=>b.bt).length;
 const fmtT=x=>{x=Math.max(0,Math.ceil(x));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s2=x%60;return h?`${h} h ${String(m).padStart(2,'0')}`:m?`${m} min ${String(s2).padStart(2,'0')}`:`${s2} s`};
 const skipCost=b=>Math.max(2,Math.ceil((b.bt-Date.now())/120000));
 const mineCap=l=>mineRate(l)*3600*(2+sumL('store'));
-const mineRate=l=>l*goldOf(Math.max(1,S.maxZone))*goldMult()*.02*(1+.1*sumL('windmill')+.08*sumL('watermill'))*(1+.5*deckB('v'))*setB('v',1.25);
+const mineRate=l=>l*1.3**(l-1)*450/3600*(1+.1*sumL('windmill')+.08*sumL('watermill'))*(1+.5*deckB('v'))*setB('v',1.25);
 const vWallMax=()=>Math.round((100+25*hallL()+20*sumL('wall'))*(1+.1*sumL('church')));
 const vSoldiers=()=>3+2*sumL('barracks')+sumL('home')+sumL('tavern');
 const vForge=()=>1+.15*sumL('forge');
@@ -1863,21 +1868,21 @@ vGrid();
 const EXMAX=8,exCap=()=>Math.min(EXMAX,hallL());
 /* land parcels: price grows with the land already owned; each parcel may hide something */
 const pcCount=()=>((S.vil&&S.vil.pc)||[]).length+6*((S.vil&&S.vil.ex)||0);
-const pcCost=()=>Math.ceil(450*1.45**pcCount()*vEcoZ(10+3*pcCount()));
+const pcCost=()=>Math.ceil(100*1.35**pcCount());
 const PCFIND=[[35,'Terrain dégagé',null],[25,'Une petite forêt pousse sur ta parcelle','trees'],[15,'Un coffre enterré !','chest'],[10,'Un filon d\'or !','vein'],[8,'Des cristaux d\'essence','ess'],[5,'Un paquet de cartes oublié','pack'],[2,'Une étoile filante tombée ici : 10 étoiles !','stars']];
 function buyParcel(q,r){if(!BORDER.some(b=>b[0]===q&&b[1]===r)){vToast('Touche l\'eau au bord de ton île');sfx('miss');return}if(hdist(q,r)>30){vToast('Trop loin du château');sfx('miss');return}
-  const c=pcCost();if(S.gold<c){vToast('Pas assez d\'or');sfx('miss');vMode=null;return}S.gold-=c;if(!Array.isArray(S.vil.pc))S.vil.pc=[];S.vil.pc.push([q,r]);vGrid();
+  const c=pcCost();if(S.stone<c){vToast('Pas assez de pierre');sfx('miss');vMode=null;return}S.stone-=c;if(!Array.isArray(S.vil.pc))S.vil.pc=[];S.vil.pc.push([q,r]);vGrid();
   let x=Math.random()*100,f=PCFIND[0];for(const p of PCFIND){if(x<p[0]){f=p;break}x-=p[0]}
   let extra='';const fresh=[[q,r],...NB6.map(([a,b])=>[q+a,r+b])].filter(h=>hexFree(...h));
   if(f[2]==='trees'){const n=2+Math.floor(Math.random()*2);for(const h of fresh.slice(0,n))S.vil.b.push({t:'tree',q:h[0],r:h[1],l:1})}
-  else if(f[2]==='chest'){const g=Math.round(c*(.6+Math.random()));S.gold+=g;S.stats.earned+=g;extra=` +${fmt(g)} or`}
-  else if(f[2]==='vein'){const g=Math.round(c*2.2);S.gold+=g;S.stats.earned+=g;extra=` +${fmt(g)} or`}
+  else if(f[2]==='chest'){const g=Math.round(c*(.6+Math.random()));S.stone+=g;extra=` +${fmt(g)} pierres`}
+  else if(f[2]==='vein'){const g=Math.round(c*2.2);S.stone+=g;extra=` +${fmt(g)} pierres`}
   else if(f[2]==='ess'){const el=biome(S.maxZone).el,n=5+hallL();S.ess[el]+=n;S.stats.essG+=n;extra=` +${n} essences`}
   else if(f[2]==='pack'){S.packs=(S.packs||0)+1}
   else if(f[2]==='stars'){S.stars+=10}
   sfx(f[2]?'chest':'evolve');vib(30);vToast(f[1]+extra);if(V3)vBuildBg();save();dirty=true;
-  if(S.gold<pcCost())vMode=null}
-const exCost=e=>Math.ceil(600*7**Math.min(e,4)*3**Math.max(0,e-4)*vEcoZ(10+6*e));
+  if(S.stone<pcCost())vMode=null}
+const exCost=e=>Math.ceil(150*4**Math.min(e,4)*2**Math.max(0,e-4));
 function hexAt(x,z){const q=(SQ3/3*x-z/3)/HS,r=(2/3*z)/HS,s=-q-r;let rq=Math.round(q),rr=Math.round(r);const rs=Math.round(s),dq=Math.abs(rq-q),dr=Math.abs(rr-r),ds=Math.abs(rs-s);if(dq>dr&&dq>ds)rq=-rr-rs;else if(dr>ds)rr=-rq-rs;return[rq,rr]}
 /* a tile can hold one building and one wall: the wall's fences stand on the tile edges, the building in the middle. Tapping the tile picks the building first */
 const bAt=(q,r)=>{const i=S.vil.b.findIndex(b=>b.q===q&&b.r===r&&b.t!=='wall');return i>=0?i:S.vil.b.findIndex(b=>b.q===q&&b.r===r)};
@@ -2429,7 +2434,7 @@ const ICONDEF={
   tab_hero:['wp_sword_1handed'],tab_comp:['wp_shield_round_color'],tab_mis:['hw_plaque'],tab_evo:['hw_shrine'],tab_vil:['building_home_A_blue'],tab_best:['dg_chest'],
   v_adv:['wp_sword_1handed'],v_shop:['building_scaffolding'],v_arm:['weaponrack'],v_war:['wp_axe_2handed'],ui_gear:['dg_keyring'],snd_on:['dg_candle_lit'],snd_off:['dg_candle'],ui_full:['dg_window'],ui_raid:['wp_shield_spikes_color'],
   pk3_gift:['q_box',null,[1.5,.35,.35]],pk3_double:['wp_arrow_bundle'],pk3_gel:['rock_single_C',null,[.55,.9,1.6]],pk3_bombe:['wp_smokebomb'],pk3_repar:['building_tower_A_blue'],
-  coin:['kn_coin'],ui_target:['target'],dust:['kn_dust'],ui_tap:['wp_sword_1handed'],ui_crit:['wp_crossbow_1handed'],ui_combo:['dg_potion_brown','sepia(1) hue-rotate(-30deg) saturate(4)'],ui_book:['wp_spellbook_closed'],
+  coin:['kn_coin'],stone:['resource_stone'],ui_target:['target'],dust:['kn_dust'],ui_tap:['wp_sword_1handed'],ui_crit:['wp_crossbow_1handed'],ui_combo:['dg_potion_brown','sepia(1) hue-rotate(-30deg) saturate(4)'],ui_book:['wp_spellbook_closed'],
   sk_frenesie:['dg_potion_brown','sepia(1) hue-rotate(-30deg) saturate(4)'],sk_tourbillon:['wp_sword_2handed'],sk_meteore:['rock_single_A','sepia(1) hue-rotate(-20deg) saturate(5) brightness(1.1)'],sk_pluie:['dg_coins'],
   sk_bouclier:['wp_shield_badge'],sk_rage:['wp_axe_2handed','sepia(.6) hue-rotate(-40deg) saturate(3)'],sk_brasier:['dg_torch'],sk_distorsion:['hw_lantern_standing','hue-rotate(200deg) saturate(1.8)'],
   sk_lame:['wp_dagger'],sk_midas:['dg_coin'],sk_jugement:['wp_sword_2handed_color','sepia(.7) saturate(3) brightness(1.15)'],sk_cri:['dg_banner_red'],sk_renaissance:['dg_torch','sepia(.5) saturate(3) brightness(1.15)'],
@@ -2453,10 +2458,12 @@ function inkOutline(src){const w=src.width,h=src.height,o=document.createElement
 function bakeIcons(){
   if(icP)return icP;
   icP=(async()=>{
-    const ch=await cget('icn4');if(ch)Object.assign(ICN,ch);else{
+    const ch=await cget('icn4');if(ch)Object.assign(ICN,ch);
+    /* bake only what the cache lacks (a new icon added after the cache was made, like the village stone) */
+    const todo=Object.entries(ICONDEF).filter(([k])=>!ICN[k]);if(todo.length){
     await three();const T=G3.T,{R,sc}=heroRig(T);R.setSize(112,112);const pc=new T.PerspectiveCamera(30,1,.1,60);
     const done={};
-    for(const [k,[m,,tn]] of Object.entries(ICONDEF)){
+    for(const [k,[m,,tn]] of todo){
       const dk=m+(tn?tn.join():'');if(done[dk]){ICN[k]=done[dk];continue}
       const o=await model(m),g=new T.Group();g.add(o);
       if(tn)o.traverse(x=>{if(x.isMesh){x.material=x.material.clone();x.material.color.setRGB(x.material.color.r*tn[0],x.material.color.g*tn[1],x.material.color.b*tn[2])}});
@@ -2466,7 +2473,7 @@ function bakeIcons(){
     }
     R.dispose();
     cset('icn4',{...ICN})}
-    COIN=img3(ICN.coin);STAR=img3(ICN.star,ICONDEF.star[1]);SOUL=`<span class="soul">${img3(ICN.soul,ICONDEF.soul[1])}</span>`;
+    COIN=img3(ICN.coin);STONE=img3(ICN.stone);STAR=img3(ICN.star,ICONDEF.star[1]);SOUL=`<span class="soul">${img3(ICN.soul,ICONDEF.soul[1])}</span>`;
     fillIcons();sndIcon();
     renderSkills();full=true;if($('vill').classList.contains('on'))vRender();
     tstep('icn');
@@ -2635,14 +2642,14 @@ function hexLine(a,b){const n=hdist(a[0]-b[0],a[1]-b[1]),out=[];
   return out}
 /* the last batch of walls can be taken back for its full price (a misplaced line or ring is easy to undo) */
 function placeWalls(list,quiet){const c=bCost('wall',1);let n=0;const put=[];
-  for(const [q,r] of list){if(bCount('wall')>=bMax('wall')||S.gold<c)break;if(!hexFreeFor(q,r,'wall'))continue;S.gold-=c;S.vil.b.push({t:'wall',q,r,l:1,sp:c});put.push([q,r]);n++}
+  for(const [q,r] of list){if(bCount('wall')>=bMax('wall')||S.stone<c)break;if(!hexFreeFor(q,r,'wall'))continue;S.stone-=c;S.vil.b.push({t:'wall',q,r,l:1,sp:c});put.push([q,r]);n++}
   if(n)S.vil.wu={h:put,c};
-  if(n){S.stats.buys+=n;sfx('build');vib(15);if(!quiet)vToast(`${n} morceau${n>1?'x':''} de rempart posé${n>1?'s':''} (${fmt(n*c)} or)`)}
-  else{sfx('miss');vToast(bCount('wall')>=bMax('wall')?'Nombre maximum de remparts atteint':S.gold<c?'Pas assez d\'or':'Aucune case libre sur ce tracé')}
+  if(n){S.stats.buys+=n;sfx('build');vib(15);if(!quiet)vToast(`${n} morceau${n>1?'x':''} de rempart posé${n>1?'s':''} (${fmt(n*c)} pierres)`)}
+  else{sfx('miss');vToast(bCount('wall')>=bMax('wall')?'Nombre maximum de remparts atteint':S.stone<c?'Pas assez de pierre':'Aucune case libre sur ce tracé')}
   return n}
 function wallUndoList(){const u=S.vil.wu;if(!u||!Array.isArray(u.h))return [];return u.h.map(([q,r])=>S.vil.b.find(b=>b.t==='wall'&&b.q===q&&b.r===r&&b.l===1)).filter(Boolean)}
-function wallUndo(){const l=wallUndoList(),c=(S.vil.wu&&S.vil.wu.c)||0;if(!l.length)return;S.vil.b=S.vil.b.filter(b=>!l.includes(b));S.gold+=l.length*c;S.vil.wu=null;
-  sfx('miss');vToast(`${l.length} rempart${l.length>1?'s':''} retiré${l.length>1?'s':''} : +${fmt(l.length*c)} or`);dirty=true;vRender()}
+function wallUndo(){const l=wallUndoList(),c=(S.vil.wu&&S.vil.wu.c)||0;if(!l.length)return;S.vil.b=S.vil.b.filter(b=>!l.includes(b));S.stone+=l.length*c;S.vil.wu=null;
+  sfx('miss');vToast(`${l.length} rempart${l.length>1?'s':''} retiré${l.length>1?'s':''} : +${fmt(l.length*c)} pierres`);dirty=true;vRender()}
 function wallRing(){
   placeWalls(landEdge())}
 function vTapHex(idx,q,r){
@@ -2652,11 +2659,11 @@ function vTapHex(idx,q,r){
     const tl=vMode.tool;
     if(tl==='one'){if(bCount('wall')&&!NB6.some(o=>wallAt(q+o[0],r+o[1]))){sfx('miss');vToast('Un rempart doit toucher un autre rempart. Pour commencer une nouvelle enceinte, utilise « Ligne ».');return}placeWalls([[q,r]],true)}
     else if(tl==='erase'){const i=S.vil.b.findIndex(b=>b.t==='wall'&&b.q===q&&b.r===r);if(i<0){sfx('miss');vToast('Touche un rempart pour le retirer');return}
-      const x=S.vil.b[i];const g=refundOf(x);S.gold+=g;S.vil.b.splice(i,1);sfx('miss');vib(8);vToast('Rempart retiré : +'+fmt(g)+' or')}
+      const x=S.vil.b[i];const g=refundOf(x);S.stone+=g;S.vil.b.splice(i,1);sfx('miss');vib(8);vToast('Rempart retiré : +'+fmt(g)+' pierres')}
     else{
       if(!vMode.a||vMode.prev){vMode.a=[q,r];vMode.prev=null;sfx('ui')}
-      else{const c=bCost('wall',1),left=bMax('wall')-bCount('wall');vMode.prev=hexLine(vMode.a,[q,r]).filter(h=>hexFreeFor(...h,'wall')).slice(0,Math.max(0,Math.min(left,Math.floor(S.gold/c))));
-        if(!vMode.prev.length){vToast(left<=0?'Nombre maximum de remparts atteint':S.gold<c?'Pas assez d\'or':'Aucune case libre sur ce tracé');vMode.prev=null;vMode.a=null;sfx('miss')}else sfx('ui')}
+      else{const c=bCost('wall',1),left=bMax('wall')-bCount('wall');vMode.prev=hexLine(vMode.a,[q,r]).filter(h=>hexFreeFor(...h,'wall')).slice(0,Math.max(0,Math.min(left,Math.floor(S.stone/c))));
+        if(!vMode.prev.length){vToast(left<=0?'Nombre maximum de remparts atteint':S.stone<c?'Pas assez de pierre':'Aucune case libre sur ce tracé');vMode.prev=null;vMode.a=null;sfx('miss')}else sfx('ui')}
     }
     dirty=true;vRender();return;
   }
@@ -2664,10 +2671,10 @@ function vTapHex(idx,q,r){
   if(vMode){
     if(vMode.k==='place'){const t=vMode.t,c=bCost(t,1);
       if(!hexFreeFor(q,r,t)){sfx('miss');return}
-      if(S.gold<c||bCount(t)>=bMax(t)){vMode=null;vRender();return}
+      if(S.stone<c||bCount(t)>=bMax(t)){vMode=null;vRender();return}
       if(!isDeco(t)&&t!=='wall'&&busyB()>=maxB()){vToast('Tes ouvriers sont tous occupés');sfx('miss');vMode=null;vRender();return}
-      S.gold-=c;const nb=isDeco(t)||t==='wall'?{t,q,r,l:1}:{t,q,r,l:0,nl:1,bt:Date.now()+bTime(t,1)*1000};nb.sp=c;if(t==='mine'||t==='well'){nb.st=0;nb.ts=Date.now()}S.vil.b.push(nb);S.stats.buys++;sfx('build');vib(10);V3&&(V3.popKey=bKey(nb));
-      if(!(t==='wall'||isDeco(t))||bCount(t)>=bMax(t)||S.gold<c)vMode=null;
+      S.stone-=c;const nb=isDeco(t)||t==='wall'?{t,q,r,l:1}:{t,q,r,l:0,nl:1,bt:Date.now()+bTime(t,1)*1000};nb.sp=c;if(t==='mine'||t==='well'){nb.st=0;nb.ts=Date.now()}S.vil.b.push(nb);S.stats.buys++;sfx('build');vib(10);V3&&(V3.popKey=bKey(nb));
+      if(!(t==='wall'||isDeco(t))||bCount(t)>=bMax(t)||S.stone<c)vMode=null;
     }else{const b=S.vil.b[vMode.idx];if(b&&hexFreeFor(q,r,b.t,b)){b.q=q;b.r=r;sfx('ui');V3&&(V3.popKey=bKey(b))}vMode=null}
     dirty=true;vRender();return;
   }
@@ -2888,16 +2895,16 @@ function raidEnd(){
   if(R.war){warEnd(R);return}
   const RR=raidState(),L=R.L,hall=R.bl.find(x=>x.t==='hall'),cnt=R.bl.filter(x=>x.t!=='wall'),dest=cnt.filter(x=>x.dead).length,f=cnt.length?dest/cnt.length:0;
   const stars=hall&&hall.dead?0:dest===0?3:f<.34?2:1,won=R.en.every(e=>e.dead);
-  const base=dBase();let gold=0,st=0,pack=false,lost=0;
+  const base=dBase();let gold=0,st=0,pack=false,lost=0,stn=0;
   for(const x of R.bl)if(x.dead&&x.t==='mine'){x.b.st=0}
   if(stars===3&&Math.random()<.5)setTimeout(()=>giveGear('du raid'),1600);
-  if(stars>=2){gold=Math.round(base*(15+5*L)*(stars===3?1.5:1));st=stars===3?2+Math.floor(L/5):1;pack=stars===3||Math.random()<.3;RR.lvl++;RR.wins++}
-  else if(stars===1){gold=Math.round(base*4*L)}
-  else{lost=Math.round(Math.min(S.gold*.1,base*120)+R.stolen);S.gold=Math.max(0,S.gold-Math.min(S.gold*.1,base*120));for(const b of S.vil.b)if(b.t==='mine')b.st=0;RR.lvl=Math.max(1,L-1);RR.losses++}
-  S.gold+=gold;S.stats.earned+=gold;S.stars+=st;if(pack)S.packs=(S.packs||0)+1;
+  if(stars>=2){stn=Math.round((30+15*L)*(stars===3?1.5:1));gold=Math.round(base*(15+5*L)*(stars===3?1.5:1));st=stars===3?2+Math.floor(L/5):1;pack=stars===3||Math.random()<.3;RR.lvl++;RR.wins++}
+  else if(stars===1){stn=8*L;gold=Math.round(base*4*L)}
+  else{lost=Math.round(Math.min((S.stone||0)*.1,40+20*L));S.stone=Math.max(0,(S.stone||0)-lost);for(const b of S.vil.b)if(b.t==='mine')b.st=0;RR.lvl=Math.max(1,L-1);RR.losses++}
+  S.gold+=gold;S.stats.earned+=gold;S.stone=(S.stone||0)+stn;S.stars+=st;if(pack)S.packs=(S.packs||0)+1;
   let epic=false;if(R.king&&stars>=2){S.epacks=(S.epacks||0)+1;RR.wk=weekKey();epic=true}
   RR.next=Date.now()+raidGap();delete RR.warn;
-  R.res={L,stars,won,gold,st,pack,epic,king:R.king,lost,dest,hk:R.hero?R.hero.kills:0,tot:cnt.length,kills:R.en.filter(e=>e.dead).length,n:R.en.length};
+  R.res={L,stars,won,gold,stn,st,pack,epic,king:R.king,lost,dest,hk:R.hero?R.hero.kills:0,tot:cnt.length,kills:R.en.filter(e=>e.dead).length,n:R.en.length};
   save();dirty=true;full=true;
   if(R.live){sfx(stars>=2?'evolve':'fail');vib(60);setTimeout(()=>{raidCleanVis();raidReport(R.res);RS=null;vRender()},1400)}
   else{RS=null;RR.report=R.res}
@@ -3016,13 +3023,14 @@ function warEnd(R){warRanges(false);
   const cnt=R.bl.filter(x=>x.t!=='wall'),dest=cnt.filter(x=>x.dead).length,pct=Math.round(dest/Math.max(1,cnt.length)*100),hall=R.bl.find(x=>x.t==='hall');
   const stars=(hall&&hall.dead?1:0)+(pct>=50?1:0)+(pct>=100?1:0),n=WAR.foe;
   if(!S.war)S.war={};if(!S.warRes)S.warRes={};const w=S.war[n]||{};w.me={s:stars,p:pct};S.war[n]=w;S.warRes[n]={s:stars,p:pct};
+  const stn=stars*Math.round(40+25*Math.max(1,WAR.o.h||1));S.stone=(S.stone||0)+stn;
   S.stars+=stars*2;S.dust=(S.dust||0)+20*stars;
   if(WAR.o.onlineId&&S.acct){sbRpc('record_attack',{p_id:S.acct.id,p_secret:S.acct.secret,p_defender:WAR.o.onlineId,p_stars:stars,p_pct:pct}).then(()=>onlRefresh(true)).catch(e=>vToast('Résultat non envoyé : '+e.message))}
   sfx(stars>=2?'evolve':stars?'claim':'fail');vib(80);
   setTimeout(()=>{raidCleanVis();S.vil=WAR.saved;WAR=null;RS=null;vGrid();vBuildBg();syncV3();save();vRender();
     const sv=[0,1,2].map(i=>`<span class="rs ${i<stars?'on':''}">★</span>`).join('');
     showModal(`<h2>${stars?'Attaque réussie !':'Attaque repoussée…'}</h2><div class="rstars">${sv}</div><p>Village de <b>${n}</b> : <b>${pct} %</b> détruit.</p>
-      <div class="chips" style="justify-content:center;margin:8px 0"><span>${STAR}+${stars*2}</span><span>+${20*stars} poussière</span></div>
+      <div class="chips" style="justify-content:center;margin:8px 0">${stn?`<span>${STONE}+${fmt(stn)}</span>`:''}<span>${STAR}+${stars*2}</span><span>+${20*stars} poussière</span></div>
       ${online?`<p class="note">Ton attaque est enregistrée : ${n} la verra en ouvrant le jeu et pourra riposter.</p>`:`${warMatch(n)}<p class="note">Envoie maintenant ton code à ${n} (bouton « Partager mon village ») : il pourra t'attaquer à son tour, et le jeu comparera vos résultats.</p>`}<button class="big" data-close>D'accord</button>`)},1400);
 }
 function warMatch(n){const w=S.war&&S.war[n];if(!w||!w.me||!w.them)return w&&w.me?`<p class="note">En attente de l'attaque de ${n} sur ton village.</p>`:'';
@@ -3153,13 +3161,13 @@ function onlHtml(){
 /* laboratory: troop levels, one research at a time, no worker needed. Each level: +25 % life and damage; the artificer breaks walls faster */
 const tLvl=k=>Math.max(1,(S.tlv&&S.tlv[k])||1);
 const labMax=()=>1+sumL('lab');
-const labCost=(k,l)=>Math.ceil(800*(TRP[k]?TRP[k].pl:1)*3.2**(l-1)*vEcoZ(lvlZ(l+1)));
+const labCost=(k,l)=>Math.ceil(80*(TRP[k]?TRP[k].pl:1)*1.6**(l-1));
 const labTime=l=>Math.min(8*3600,900*2**(l-1));
 function labTick(){if(S.labR&&Date.now()>=S.labR.end){if(!S.tlv)S.tlv={};S.tlv[S.labR.k]=S.labR.to;const k=S.labR.k;S.labR=null;try{if(V3){syncWorkers();vBubbles()}}catch(e){}try{vToast(`Recherche terminée : ${TRP[k].n} niveau ${tLvl(k)}`)}catch(e){}sfx('evolve');dirty=true}}
 function labHtml(){const R=S.labR;
   return `<div class="army"><b>Recherches (niveau max ${labMax()})</b><small>Une recherche à la fois. Chaque niveau : +25 % de vie et de dégâts. L'artificier casse aussi les remparts plus vite.</small>
   ${R?`<p class="note">En cours : <b>${TRP[R.k].n} → niveau ${R.to}</b> · <span class="vtmL">${fmtT((R.end-Date.now())/1000)}</span> <button class="vb2" data-labskip>Finir (${Math.max(2,Math.ceil((R.end-Date.now())/120000))} ★)</button></p>`:''}
-  ${Object.entries(TRP).map(([k,T])=>{const l=tLvl(k),lk=T.need&&!T.need(),mx=l>=labMax(),c=labCost(k,l+1);return `<div class="arow ${lk?'off':''}"><span><b>${T.n} · niv ${l}</b> <small>${lk?'Il faut : '+T.how:mx?'Niveau maximum du laboratoire':`Niveau ${l+1} : ${fmtT(labTime(l+1))}${k==='pz'?` · remparts ×${5+3*l}`:''}`}</small></span>${lk||mx||R?'':`<button class="buy" data-lab="${k}" ${S.gold<c?'disabled':''}><small>Rechercher</small><span>${COIN}${fmt(c)}</span></button>`}</div>`}).join('')}</div>`}
+  ${Object.entries(TRP).map(([k,T])=>{const l=tLvl(k),lk=T.need&&!T.need(),mx=l>=labMax(),c=labCost(k,l+1);return `<div class="arow ${lk?'off':''}"><span><b>${T.n} · niv ${l}</b> <small>${lk?'Il faut : '+T.how:mx?'Niveau maximum du laboratoire':`Niveau ${l+1} : ${fmtT(labTime(l+1))}${k==='pz'?` · remparts ×${5+3*l}`:''}`}</small></span>${lk||mx||R?'':`<button class="buy" data-lab="${k}" ${S.gold<c?'disabled':''}><small>Rechercher</small><span>${STONE}${fmt(c)}</span></button>`}</div>`}).join('')}</div>`}
 function armyHtml(){const a=armyGet(),cap=armyCap(),u=armyUsed(a);
   return `<div class="army"><b>Mon armée d'attaque : ${u} / ${cap} places</b><small>Plus de places avec les camps d'entraînement, la caserne et les maisons. Les cartes Alliés de ton deck rendent tes troupes plus fortes.</small>
   ${Object.entries(TRP).map(([k,T])=>{const lk=T.need&&!T.need();return `<div class="arow ${lk?'off':''}"><span><b>${T.n}</b> <small>${T.pl} place${T.pl>1?'s':''} · ${lk?'Il faut : '+T.how:T.d}</small></span>${lk?'':`<span class="astep"><button data-arm="${k}:-1">−</button><b>${a[k]||0}</b><button data-arm="${k}:1" ${u+T.pl>cap?'disabled':''}>+</button></span>`}</div>`}).join('')}</div>`}
@@ -3196,7 +3204,7 @@ function raidReport(r){
   const sv=[0,1,2].map(i=>`<span class="rs ${i<r.stars?'on':''}">★</span>`).join('');
   showModal(`<h2>${r.king&&r.stars>=2?'Le Roi est vaincu !':r.stars>=2?'Raid repoussé !':r.stars===1?'Village pillé…':'Le château est tombé !'}</h2><div class="rstars">${sv}</div>
   <p>Raid niveau ${r.L} : ${r.kills} / ${r.n} squelettes vaincus${r.hk?` (dont ${r.hk} par Lumi)`:''} · ${r.dest} bâtiment${r.dest>1?'s':''} détruit${r.dest>1?'s':''} sur ${r.tot}.</p>
-  <div class="chips" style="justify-content:center;margin:8px 0">${r.gold?`<span>${COIN}+${fmt(r.gold)}</span>`:''}${r.st?`<span>${STAR}+${r.st}</span>`:''}${r.pack?`<span>${mpk()}Paquet</span>`:''}${r.epic?`<span>${mpk(1)}Paquet épique</span>`:''}${r.lost?`<span class="no">${COIN}−${fmt(r.lost)}</span>`:''}</div>
+  <div class="chips" style="justify-content:center;margin:8px 0">${r.stn?`<span>${STONE}+${fmt(r.stn)}</span>`:''}${r.gold?`<span>${COIN}+${fmt(r.gold)}</span>`:''}${r.st?`<span>${STAR}+${r.st}</span>`:''}${r.pack?`<span>${mpk()}Paquet</span>`:''}${r.epic?`<span>${mpk(1)}Paquet épique</span>`:''}${r.lost?`<span class="no">${STONE}−${fmt(r.lost)}</span>`:''}</div>
   <p class="note">${r.stars>=2?'Le prochain raid sera plus fort. Améliore tes tours et tes remparts !':'Les squelettes ont pillé tes mines. Construis des remparts autour du village et améliore tes tours d\'archer, de mage et à catapulte.'}</p>
   <button class="big" data-close>D'accord</button>`);
 }
@@ -3313,10 +3321,14 @@ function v3Frame(){
   document.querySelectorAll('.vtm2').forEach(el=>{const b=S.vil.b[+el.dataset.i];if(b&&b.bt){const t2=fmtT((b.bt-Date.now())/1000);if(el.textContent!==t2)el.textContent=t2}});
 }
 /* a green arrow over each building that can be upgraded right now (enough gold, a free worker, castle rule met) */
-const canUpB=b=>!WAR&&!RS&&b.t!=='wall'&&!isDeco(b.t)&&!b.bt&&b.l<bCap(b.t)&&S.gold>=bCost(b.t,b.l+1)&&busyB()<maxB()&&(b.t!=='hall'||!hallWait().length);
+const canUpB=b=>!WAR&&!RS&&b.t!=='wall'&&!isDeco(b.t)&&!b.bt&&b.l<bCap(b.t)&&S.stone>=bCost(b.t,b.l+1)&&busyB()<maxB()&&(b.t!=='hall'||!hallWait().length);
 let vUpSig='';function vUpCheck(){if(!$('vill').classList.contains('on'))return;const sg=S.vil.b.map(b=>canUpB(b)?1:0).join('');if(sg!==vUpSig){vUpSig=sg;vBubbles()}}
+/* a limited bridge between the two currencies: some adventure gold can be turned into stone each day, never enough to buy the whole village */
+const xchCap=()=>Math.round(300*1.5**(hallL()-1)),xchLot=()=>Math.ceil(xchCap()/4),xchPrice=()=>Math.ceil(xchLot()*goldOf(Math.max(1,S.maxZone))*.5);
+const xchLeft=()=>{if(!S.xch||S.xch.day!==dayKey())S.xch={day:dayKey(),n:0};return Math.max(0,xchCap()-S.xch.n)};
+function xchHtml(){const l=xchLeft(),n=Math.min(l,xchLot()),p=xchPrice();return `<div class="vexp vxch"><div><b>Échanger de l'or contre de la pierre</b><small>${l?`Encore ${fmt(l)} pierres échangeables aujourd'hui.`:'Limite du jour atteinte, reviens demain.'} La pierre se gagne surtout avec les carrières, la défense et les attaques.</small></div><button class="buy" data-xch ${!n||S.gold<p?'disabled':''}><small>${COIN}${fmt(p)}</small><span>${STONE}+${fmt(n)}</span></button></div>`}
 function vBubbles(){
-  const h=S.vil.b.map((b,i)=>{if(b.bt)return `<button class="vbub vtm" data-i="${i}" data-sel="1" aria-label="En construction">${fmtT((b.bt-Date.now())/1000)}</button>`;if(labBusy(b))return `<button class="vbub vtm vlab" data-i="${i}" aria-label="Recherche en cours">${fmtT((S.labR.end-Date.now())/1000)}</button>`;if(b.t==='mine'&&(b.st||0)>=Math.max(1,mineRate(b.l)*30))return `<button class="vbub" data-i="${i}" aria-label="Récolter l'or">${COIN}</button>`;
+  const h=S.vil.b.map((b,i)=>{if(b.bt)return `<button class="vbub vtm" data-i="${i}" data-sel="1" aria-label="En construction">${fmtT((b.bt-Date.now())/1000)}</button>`;if(labBusy(b))return `<button class="vbub vtm vlab" data-i="${i}" aria-label="Recherche en cours">${fmtT((S.labR.end-Date.now())/1000)}</button>`;if(b.t==='mine'&&(b.st||0)>=Math.max(1,mineRate(b.l)*30))return `<button class="vbub" data-i="${i}" aria-label="Récolter la pierre">${STONE}</button>`;
     if(b.t==='well'&&(b.st||0)>=1)return `<button class="vbub" data-i="${i}" aria-label="Récolter les essences">${elIcon(biome(S.maxZone).el)}</button>`;
     if(canUpB(b))return `<button class="vbub vup" data-i="${i}" data-sel="1" aria-label="Amélioration possible"><span class="uparr"></span></button>`;return ''}).join('');
   setH($('vbubs'),h);
@@ -3337,12 +3349,12 @@ async function makeThumbs(){
   R.dispose();cset('vth7',{...V3.thumbs});vSheetRender();
 }
 function vRender(){
-  $('vgold').textContent=fmt(S.gold);$('vstars').textContent=fmt(S.stars);$('vtitle').textContent=`Château ${hallL()} · Ouvriers ${maxB()-busyB()}/${maxB()}`;
+  $('vstone').textContent=fmt(Math.floor(S.stone||0));$('vgold').textContent=fmt(S.gold);$('vstars').textContent=fmt(S.stars);$('vtitle').textContent=`Château ${hallL()} · Ouvriers ${maxB()-busyB()}/${maxB()}`;
   $('vhint').style.display=vMode?'flex':'none';
   $('vring').style.display='none';$('vcancel').style.display=vMode&&vMode.k==='wall'?'none':'';
   if(vMode&&vMode.k==='wall'){const tl=vMode.tool;$('vhintt').textContent=tl==='erase'?'Touche un rempart (en rouge) pour le retirer : la moitié du prix est rendue.':tl==='one'?'Touche une case libre pour y poser un rempart.':!vMode.a?'Ligne : touche la case de départ.':!vMode.prev?'Ligne : touche maintenant la case d\'arrivée.':`Le tracé est en jaune : appuie sur « Construire » en bas.`}
-  else if(vMode&&vMode.k==='expand'){$('vhintt').textContent=`Touche l'eau en jaune pour acheter une parcelle de 7 cases (${fmt(pcCost())} or)`}
-  else if(vMode){$('vhintt').textContent=vMode.k==='place'?`Touche une case libre pour placer : ${BLD[vMode.t].n} (${fmt(bCost(vMode.t,1))} or)`:'Touche une case libre pour déplacer le bâtiment'}
+  else if(vMode&&vMode.k==='expand'){$('vhintt').textContent=`Touche l'eau en jaune pour acheter une parcelle de 7 cases (${fmt(pcCost())} pierres)`}
+  else if(vMode){$('vhintt').textContent=vMode.k==='place'?`Touche une case libre pour placer : ${BLD[vMode.t].n} (${fmt(bCost(vMode.t,1))} pierres)`:'Touche une case libre pour déplacer le bâtiment'}
   $('vdefn').textContent='Vague '+S.def.lvl+(isWE()?' · ×2':'');$('vdef').classList.toggle('we',isWE());
   syncV3();vBubbles();vSheetRender();try{raidBtn()}catch(e){}
 }
@@ -3353,7 +3365,7 @@ function wallLinkHtml(b){const E=wallEdges(b);
   const bt=NB6.map(([q,r],k)=>{const [x,z]=hx(q,r),on=E.includes(k);return `<button class="wlk ${on?'on':''}" data-wed="${k}" style="left:${50+x*19}%;top:${50+z*19}%">${on?'Palissade':'Vide'}</button>`}).join('');
   return `<div class="wlinks"><b>Palissades de ce rempart</b><small>Touche un bord pour poser ou enlever sa palissade.</small><div class="wlhex"><span class="wlc">Ici</span>${bt}</div>
     <button class="vb2" data-wnl>${b.nl?'Rangée séparée · relier':'Rangée reliée · séparer'}</button><button class="vb2" data-wedring>Pareil pour toute l'enceinte</button>${(()=>{const R=wallRingOf(b),up=R.filter(x=>x.l<bCap('wall')),c=up.reduce((a,x)=>a+bCost('wall',x.l+1),0);
-      return `<div class="wring"><b>Toute l'enceinte : ${R.length} rempart${R.length>1?'s':''}</b>${up.length?`<button class="buy" data-wringup data-c="${c}"><small>Améliorer les ${up.length}</small><span>${COIN}${fmt(c)}</span></button>`:''}<button class="vb2" data-wringdel>Retirer l'enceinte (+${fmt(R.reduce((a,x)=>a+refundOf(x),0))} or)</button></div>`})()}${b.ed!==undefined?'<button class="vb2" data-wedauto>Revenir en automatique</button>':'<small>Réglage automatique</small>'}</div>`}
+      return `<div class="wring"><b>Toute l'enceinte : ${R.length} rempart${R.length>1?'s':''}</b>${up.length?`<button class="buy" data-wringup data-c="${c}"><small>Améliorer les ${up.length}</small><span>${STONE}${fmt(c)}</span></button>`:''}<button class="vb2" data-wringdel>Retirer l'enceinte (+${fmt(R.reduce((a,x)=>a+refundOf(x),0))} or)</button></div>`})()}${b.ed!==undefined?'<button class="vb2" data-wedauto>Revenir en automatique</button>':'<small>Réglage automatique</small>'}</div>`}
 function vSheetRender(){
   let h='';
   if(vSheet==='info'&&S.vil.b[vSel]){
@@ -3361,23 +3373,23 @@ function vSheetRender(){
     h=`<div class="vs-h"><div><h3>${B.n}</h3><span class="lv">niv ${b.l}${b.t!=='wall'&&!isDeco(b.t)&&LVLN[b.l]?' · '+LVLN[b.l]:''}</span></div><button class="vx" data-vclose aria-label="Fermer">✕</button></div><p class="note">${B.d}</p>
     <div class="chips" style="margin:8px 0"><span class="ok">${B.eff(b.l)}</span>${canUp?`<span>Niveau ${b.l+1} : ${B.eff(b.l+1)}</span>`:''}</div>
     ${canUp&&b.t!=='wall'&&!isDeco(b.t)?`<p class="uptime">⏱ Amélioration vers le niveau ${b.l+1} : <b>${fmtT(bTime(b.t,b.l+1))}</b> · occupe 1 ouvrier (${maxB()-busyB()}/${maxB()} libres)</p>`:''}
-    ${b.t==='mine'?`<p class="note">En stock : ${fmt(b.st||0)} or (max ${fmt(mineCap(b.l))})</p>`:''}${b.t==='well'?`<p class="note">En stock : ${Math.floor(b.st||0)} essence${(b.st||0)>=2?'s':''} (max ${3*b.l})</p>`:''}
+    ${b.t==='mine'?`<p class="note">En stock : ${fmt(b.st||0)} pierres (max ${fmt(mineCap(b.l))})</p>`:''}${b.t==='well'?`<p class="note">En stock : ${Math.floor(b.st||0)} essence${(b.st||0)>=2?'s':''} (max ${3*b.l})</p>`:''}
     ${b.bt?`<div class="cons"><b>En construction vers le niveau ${b.nl} · <span class="vtm2" data-i="${vSel}">${fmtT((b.bt-Date.now())/1000)}</span></b><div class="bar"><i style="width:${Math.round(100*(1-(b.bt-Date.now())/1000/bTime(b.t,b.nl)))}%"></i></div><button class="buy" data-vskip ${S.stars<skipCost(b)?'disabled':''}><small>Terminer maintenant</small><span>${STAR}${skipCost(b)}</span></button></div>`:''}
     <div class="vbtns">${(b.t==='mine'||b.t==='well')?`<button class="buy" data-vcol><span>Récolter</span></button>`:''}
     ${hw.length&&!b.bt&&b.l<cap?`<div class="hwait"><b>Améliore d'abord les autres bâtiments (${hw.length})</b><small>Ils doivent être au niveau maximum du château (${hallL()}) : ${[...new Set(hw.map(x=>BLD[x.t].n))].slice(0,6).join(', ')}${hw.length>6?'…':''}</small><button class="vb2" data-vnext>Voir le suivant</button></div>`:''}
-    ${canUp?`<button class="buy" data-vup data-c="${c}"><small>Améliorer${b.t!=='wall'?' · '+fmtT(bTime(b.t,b.l+1)):''}</small><span>${COIN}${fmt(c)}</span></button>`:!isDeco(b.t)&&!b.bt?`<button class="buy" disabled>${b.l>=cap?`<small>${b.t==='hall'?'Niveau max':'Améliore le Château'}</small><span>niv ${cap} max</span>`:hw.length?`<small>Château niveau ${b.l+1}</small><span>${COIN}${fmt(c)}</span>`:`<small>Améliorer</small><span>${COIN}${fmt(c)}</span>`}</button>`:''}
-    ${b.t==='wall'?(()=>{const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall'));if(!ws.length)return '';const lo=Math.min(...ws.map(x=>x.l)),n=ws.filter(x=>x.l===lo).length,c=bCost('wall',lo+1);return `<button class="buy" data-vwallall data-c="${c}"><small>Tous niv ${lo} → ${lo+1} (${n})</small><span>${COIN}${fmt(c)} ch.</span></button>`})():''}
+    ${canUp?`<button class="buy" data-vup data-c="${c}"><small>Améliorer${b.t!=='wall'?' · '+fmtT(bTime(b.t,b.l+1)):''}</small><span>${STONE}${fmt(c)}</span></button>`:!isDeco(b.t)&&!b.bt?`<button class="buy" disabled>${b.l>=cap?`<small>${b.t==='hall'?'Niveau max':'Améliore le Château'}</small><span>niv ${cap} max</span>`:hw.length?`<small>Château niveau ${b.l+1}</small><span>${STONE}${fmt(c)}</span>`:`<small>Améliorer</small><span>${STONE}${fmt(c)}</span>`}</button>`:''}
+    ${b.t==='wall'?(()=>{const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall'));if(!ws.length)return '';const lo=Math.min(...ws.map(x=>x.l)),n=ws.filter(x=>x.l===lo).length,c=bCost('wall',lo+1);return `<button class="buy" data-vwallall data-c="${c}"><small>Tous niv ${lo} → ${lo+1} (${n})</small><span>${STONE}${fmt(c)} ch.</span></button>`})():''}
     ${skinOk(b)&&S.skins&&S.skins.xmas?`<div class="skinbox"><b>Apparence</b><div class="skrow"><button class="${!b.sk?'on':''}" data-skin="">Normale</button><button class="${b.sk==='xmas'?'on':''}" data-skin="xmas">Noël ❄</button></div><button class="vb2" data-skinall="${b.sk||''}">Pareil pour tout le village</button><small>Pack exclusif : joueurs de Noël 2026</small></div>`:''}${b.t==='lab'&&b.l>0&&!b.bt?labHtml():''}${b.t==='wall'?wallLinkHtml(b):''}${b.t!=='wall'&&wallAt(b.q,b.r)?'<button class="vb2" data-vselwall>Rempart de cette case</button>':''}${b.t==='wall'?'<button class="vb2" data-vwalls>Outils remparts</button>':''}<button class="vb2" data-vrot>Tourner ↻</button><button class="vb2" data-vmove>Déplacer</button>${b.t!=='hall'?`<button class="vb2" data-vsell>Démolir</button>`:''}</div>`;
   }else if(vSheet==='wall'&&vMode&&vMode.k==='wall'){
     const n=bCount('wall'),mx=bMax('wall'),c=bCost('wall',1),left=mx-n,tl=vMode.tool;
-    const ringFree=landEdge().filter(h=>hexFreeFor(...h,'wall')).length,rn=Math.max(0,Math.min(ringFree,left,Math.floor(S.gold/c)));
+    const ringFree=landEdge().filter(h=>hexFreeFor(...h,'wall')).length,rn=Math.max(0,Math.min(ringFree,left,Math.floor(S.stone/c)));
     const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall')),lo=ws.length?Math.min(...ws.map(x=>x.l)):0,grp=ws.filter(x=>x.l===lo).length,uc=lo?bCost('wall',lo+1):0;
     h=`<div class="vs-h"><div><h3>Remparts</h3><span class="lv">${n} / ${mx}</span></div><button class="vx" data-vclose aria-label="Fermer">✕</button></div>
-    <button class="big wbig" data-wring ${rn?'':'disabled'}>Entourer tout le terrain<small>${ringFree?`${rn} morceau${rn>1?'x':''} · ${fmt(rn*c)} or`:'Le tour est déjà complet'}</small></button>
+    <button class="big wbig" data-wring ${rn?'':'disabled'}>Entourer tout le terrain<small>${ringFree?`${rn} morceau${rn>1?'x':''} · ${fmt(rn*c)} pierres`:'Le tour est déjà complet'}</small></button>
     <div class="wtools">${[['one','Un par un','Touche une case'],['line','Ligne','Départ puis arrivée'],['erase','Retirer','Rend 50 %']].map(([k,a,d])=>`<button class="wt ${tl===k?'on':''}" data-wtool="${k}"><b>${a}</b><small>${d}</small></button>`).join('')}</div>
     ${(()=>{const u=wallUndoList();return u.length?`<div class="wconf"><button class="vb2 wundo" data-wundo>↶ Annuler la dernière pose : ${u.length} rempart${u.length>1?'s':''} (+${fmt(u.length*S.vil.wu.c)} or)</button></div>`:''})()}
-    ${tl==='line'&&vMode.prev?`<div class="wconf"><button class="buy" data-wok><small>Construire ${vMode.prev.length}</small><span>${COIN}${fmt(vMode.prev.length*c)}</span></button><button class="vb2" data-wredo>Recommencer</button></div>`:''}
-    ${grp?`<div class="wconf"><button class="buy" data-vwallall data-c="${uc}"><small>Améliorer ${grp} rempart${grp>1?'s':''} niv ${lo} → ${lo+1}</small><span>${COIN}${fmt(uc)} chacun</span></button></div>`:''}
+    ${tl==='line'&&vMode.prev?`<div class="wconf"><button class="buy" data-wok><small>Construire ${vMode.prev.length}</small><span>${STONE}${fmt(vMode.prev.length*c)}</span></button><button class="vb2" data-wredo>Recommencer</button></div>`:''}
+    ${grp?`<div class="wconf"><button class="buy" data-vwallall data-c="${uc}"><small>Améliorer ${grp} rempart${grp>1?'s':''} niv ${lo} → ${lo+1}</small><span>${STONE}${fmt(uc)} chacun</span></button></div>`:''}
     <p class="note">${fmt(c)} or le morceau, construit tout de suite. Les remparts bloquent les squelettes pendant les raids (ils doivent les casser pour entrer) et donnent des PV au village en défense. Il en reste ${left} à poser (plus avec un Château plus haut).</p>`;
   }else if(vSheet==='war'){
     h=warHtml();
@@ -3386,14 +3398,14 @@ function vSheetRender(){
     h=`<div class="vs-h"><h3>Raids de squelettes</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div>
     ${kingNext()?'<p class="kingtag">Cette semaine : le prochain raid est le <b>Raid du Roi</b> (plus de squelettes et un boss). Gagne-le pour un paquet épique.</p>':'<p class="note">Raid du Roi de la semaine déjà vaincu. Le prochain arrive lundi.</p>'}
     <div class="raidinfo"><div class="rbig">Niv ${R.lvl}</div><p class="note" style="margin:0">Prochain raid dans <b>${fmtT(s)}</b>.<br>${R.wins||0} repoussé${(R.wins||0)>1?'s':''} · ${R.losses||0} perdu${(R.losses||0)>1?'s':''}</p></div>
-    <p class="note">Les squelettes arrivent de l'eau et attaquent tes bâtiments. Lumi sort du Château pour les combattre (${fmt(heroRaidDps())} dégâts/s, ${fmt(heroRaidHp())} PV, plus fort avec un Château plus haut) : touche un squelette pour qu'il le cible. Tes tours et tes remparts l'aident. Gagne pour de l'or et des étoiles ; perds et ils pillent tes mines.</p>
+    <p class="note">Les squelettes arrivent de l'eau et attaquent tes bâtiments. Lumi sort du Château pour les combattre (${fmt(heroRaidDps())} dégâts/s, ${fmt(heroRaidHp())} PV, plus fort avec un Château plus haut) : touche un squelette pour qu'il le cible. Tes tours et tes remparts l'aident. Gagne pour de la pierre, de l'or et des étoiles ; perds et ils pillent tes carrières et une partie de ta pierre.</p>
     <h4 style="margin:12px 0 6px">Squelettes</h4><div class="rtypes">${RTYPES.concat(['boss','liche']).map(k=>{const E=ETY[k],ok=!E.u||E.u<=R.lvl;return `<div class="${ok?'':'off'}"><b>${E.n}</b><small>${ok?E.d:'À partir du raid '+E.u}</small></div>`}).join('')}</div>
     <button class="big" data-vraidgo style="margin-top:8px">Défendre maintenant</button>`;
   }else if(vSheet==='shop'){
     const ex=S.vil.ex||0,ec=exCost(ex);
-    h=`<div class="vs-h"><h3>Construire</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div><div class="vexp"><div><b>Agrandir le terrain</b><small>Choisis où : une parcelle de 7 cases à la fois, sans limite. Chaque parcelle peut cacher une surprise ! (${HEXES.length} cases)</small></div><button class="buy" data-vexp data-c="${pcCost()}"><span>${COIN}${fmt(pcCost())}</span></button></div><div class="seg" style="margin:6px 0"><button class="${vShopTab!=='d'?'on':''}" data-vstab="b">Bâtiments</button><button class="${vShopTab==='d'?'on':''}" data-vstab="d">Décorations (${vDeco()})</button></div>${vShopTab==='d'?'<p class="note">Chaque décoration donne +0,5 % d\'or dans l\'aventure (40 au maximum). Construites tout de suite, sans ouvrier.</p>':''}<div class="shop">`+BKEYS.filter(t=>t!=='hall'&&(vShopTab==='d'?isDeco(t):!isDeco(t))).map(t=>{
+    h=`<div class="vs-h"><h3>Construire</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div><div class="vexp"><div><b>Agrandir le terrain</b><small>Choisis où : une parcelle de 7 cases à la fois, sans limite. Chaque parcelle peut cacher une surprise ! (${HEXES.length} cases)</small></div><button class="buy" data-vexp data-c="${pcCost()}"><span>${STONE}${fmt(pcCost())}</span></button></div>${xchHtml()}<div class="seg" style="margin:6px 0"><button class="${vShopTab!=='d'?'on':''}" data-vstab="b">Bâtiments</button><button class="${vShopTab==='d'?'on':''}" data-vstab="d">Décorations (${vDeco()})</button></div>${vShopTab==='d'?'<p class="note">Chaque décoration donne +0,5 % d\'or dans l\'aventure (40 au maximum). Construites tout de suite, sans ouvrier.</p>':''}<div class="shop">`+BKEYS.filter(t=>t!=='hall'&&(vShopTab==='d'?isDeco(t):!isDeco(t))).map(t=>{
       const B=BLD[t],mx=bMax(t),n=bCount(t),lock=mx<=0,full2=n>=mx,c=bCost(t,1);
-      return `<button class="sh ${lock||full2?'off':''}" data-vbuy="${t}" ${lock||full2||S.gold<c?'disabled':''}>${V3&&V3.thumbs[t]?`<img src="${V3.thumbs[t]}" alt="">`:icon(B.i,'#ffc93c')}<b>${B.n}</b><small>${lock?`Château niv ${bUnlock(t)}`:`${n} / ${mx}${!isDeco(t)&&t!=='wall'?' · ⏱ '+fmtT(bTime(t,1)):' · immédiat'}`}</small><span>${COIN}${fmt(c)}</span></button>`}).join('')+`</div><p class="note">Améliore le Château de Lumi pour construire plus de bâtiments et monter leur niveau.</p>${lvlLegend()}`;
+      return `<button class="sh ${lock||full2?'off':''}" data-vbuy="${t}" ${lock||full2||S.stone<c?'disabled':''}>${V3&&V3.thumbs[t]?`<img src="${V3.thumbs[t]}" alt="">`:icon(B.i,'#ffc93c')}<b>${B.n}</b><small>${lock?`Château niv ${bUnlock(t)}`:`${n} / ${mx}${!isDeco(t)&&t!=='wall'?' · ⏱ '+fmtT(bTime(t,1)):' · immédiat'}`}</small><span>${STONE}${fmt(c)}</span></button>`}).join('')+`</div><p class="note">Améliore le Château de Lumi pour construire plus de bâtiments et monter leur niveau.</p>${lvlLegend()}`;
   }else if(vSheet==='arm'){
     const w=eqW(),owned=WEAP.filter(x=>wLvl(x.k)).length;
     h=`<div class="vs-h"><h3>Armurerie</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div><p class="note" style="margin-bottom:8px">${owned} / ${WEAP.length} armes. L'arme équipée renforce tes coups dans l'aventure et arme ta troupe en défense. Les caisses des défenses en donnent de nouvelles.</p>
@@ -3401,18 +3413,19 @@ function vSheetRender(){
     <div class="arm">${WEAP.map(x=>{const l=wLvl(x.k),on=x.k===w.k;return `<button class="wp ${on?'on':''} ${l?'':'lock'}" data-weq="${x.k}" style="--rc:${RAR[x.r].c}">${weaponImg(x,!l)}<b>${l?x.n:'???'}</b><small>${RAR[x.r].n}${l?` · niv ${l}`:''}</small>${on?'<i>Équipée</i>':''}</button>`}).join('')}</div>`;
   }
   if(!(vSheet==='war'&&document.activeElement&&document.activeElement.tagName==='INPUT'&&$('vsheet').contains(document.activeElement)))setH($('vsheet'),h);$('vsheet').classList.toggle('on',!!h);
-  document.querySelectorAll('#vsheet [data-c]').forEach(x=>{x.disabled=S.gold<+x.dataset.c});
-  document.querySelectorAll('#vsheet [data-vbuy]').forEach(x=>{const t=x.dataset.vbuy;x.disabled=bMax(t)<=0||bCount(t)>=bMax(t)||S.gold<bCost(t,1)});
+  document.querySelectorAll('#vsheet [data-c]').forEach(x=>{x.disabled=S.stone<+x.dataset.c});
+  document.querySelectorAll('#vsheet [data-vbuy]').forEach(x=>{const t=x.dataset.vbuy;x.disabled=bMax(t)<=0||bCount(t)>=bMax(t)||S.stone<bCost(t,1)});
 }
 function openVillage(){
   if(!S.vil.hex)migrateVil();
   vGrid();if(V3&&V3.bgR!==LANDSIG)vBuildBg();raidState();
   S.tutV=1;amb(true);vTick();setTimeout(preDef,3000);vSel=-1;vMode=null;vSheet='';$('vill').classList.add('on');sfx('ui');
+  if(!S.stoneTip){S.stoneTip=1;setTimeout(()=>{if(!$('modal').classList.contains('on'))showModal(`<h2>La pierre</h2><p>Le village a sa propre monnaie : la <b>pierre</b> ${STONE}. Elle paie les bâtiments, les remparts, le laboratoire et les parcelles, et elle n'est pas perdue à la Renaissance.</p><p class="note" style="text-align:left">Pour en gagner : récolte tes <b>carrières</b>, défends le village, repousse les raids et attaque d'autres villages. Tu peux aussi échanger un peu d'or chaque jour (menu Construire).</p><button class="big" data-close>Compris</button>`)},900)}
   initV3().then(()=>{if(V3&&$('vill').classList.contains('on')){V3.renderer.setAnimationLoop(v3Frame);vRender()}});vRender();
 }
 function closeVillage(){if(raidLive()){vToast(RS&&RS.war?'Termine ton attaque d\'abord !':'Impossible de partir pendant un raid !');sfx('miss');return}amb(false);$('vill').classList.remove('on');if(V3)V3.renderer.setAnimationLoop(null)}
 function vCollect(b){
-  if(b.t==='mine'){const g=Math.floor(b.st||0);if(g<1)return;S.gold+=g;S.stats.earned+=g;b.st=0;sfx('coin');vToast('+'+fmt(g)+' or')}
+  if(b.t==='mine'){const g=Math.floor(b.st||0);if(g<1)return;S.stone=(S.stone||0)+g;b.st=0;sfx('coin');vToast('+'+fmt(g)+' pierres')}
   else{const n=Math.floor(b.st||0);if(n<1)return;const el=biome(S.maxZone).el;S.ess[el]+=n;S.stats.essG+=n;b.st-=n;sfx('chest');vToast(`+${n} essence ${EL[el].n}`)}
   dirty=true;
 }
@@ -3432,12 +3445,13 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.wtool){vMode={k:'wall',tool:b.dataset.wtool,a:null,prev:null};sfx('ui')}
   else if(b.dataset.wring!==undefined){wallRing()}
   else if(b.dataset.wundo!==undefined){wallUndo()}
+  else if(b.dataset.xch!==undefined){const n=Math.min(xchLeft(),xchLot()),p=xchPrice();if(!n||S.gold<p)return;S.gold-=p;S.stone=(S.stone||0)+n;S.xch.n+=n;sfx('coin');vToast(`+${fmt(n)} pierres`);dirty=true}
   else if(b.dataset.vnext!==undefined){const w=hallWait()[0];if(w){vSel=S.vil.b.indexOf(w);vSheet='info';sfx('ui')}}
   else if(b.dataset.wok!==undefined){if(vMode&&vMode.prev){placeWalls(vMode.prev);vMode.a=null;vMode.prev=null}}
   else if(b.dataset.wredo!==undefined){if(vMode){vMode.a=null;vMode.prev=null}}
   else if(b.id==='vring'){wallRing();if(bCount('wall')>=bMax('wall'))vMode=null}
-  else if(b.dataset.vexp!==undefined){if(S.gold<pcCost()){vToast('Pas assez d\'or');sfx('miss');return}vMode={k:'expand'};vSheet='';vSel=-1;sfx('ui')}
-  else if(b.dataset.vwallall!==undefined){const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall')),lo=Math.min(...ws.map(x=>x.l)),grp=ws.filter(x=>x.l===lo),c=bCost('wall',lo+1);let n=0;for(const x of grp){if(S.gold<c)break;S.gold-=c;x.sp=(x.sp||0)+c;x.l++;n++}if(n){sfx('build');vib(20);vToast(`${n} rempart${n>1?'s':''} passé${n>1?'s':''} au niveau ${lo+1}`)}}
+  else if(b.dataset.vexp!==undefined){if(S.stone<pcCost()){vToast('Pas assez de pierre');sfx('miss');return}vMode={k:'expand'};vSheet='';vSel=-1;sfx('ui')}
+  else if(b.dataset.vwallall!==undefined){const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall')),lo=Math.min(...ws.map(x=>x.l)),grp=ws.filter(x=>x.l===lo),c=bCost('wall',lo+1);let n=0;for(const x of grp){if(S.stone<c)break;S.stone-=c;x.sp=(x.sp||0)+c;x.l++;n++}if(n){sfx('build');vib(20);vToast(`${n} rempart${n>1?'s':''} passé${n>1?'s':''} au niveau ${lo+1}`)}}
   else if(b.dataset.glogin!==undefined){googleLogin();return}
   else if(b.dataset.oreg!==undefined){onlRegister($('pname')&&$('pname').value);return}
   else if(b.dataset.orefresh!==undefined){onlRefresh(true,true);return}
@@ -3455,7 +3469,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.oclanw!==undefined){if(S.clanW===weekId())return;S.clanW=weekId();S.epacks=(S.epacks||0)+1;toast('Paquet épique du clan gagné !','');sfx('relic');dirty=true;vRender();return}
   else if(b.id==='vptb'){if(S.maxZone<PTUNLOCK){vToast('Le portail s\'ouvre à la zone '+PTUNLOCK);return}if(ptGet().runs>=PTRUNS){vToast('Plus de passage aujourd\'hui, reviens demain');return}closeVillage();ptStart();return}
   else if(b.id==='vdgb'){if(S.maxZone<DGUNLOCK){vToast('Le donjon s\'ouvre à la zone '+DGUNLOCK);return}if(dgGet().runs>=DGRUNS){vToast('Plus d\'entrée aujourd\'hui, reviens demain');return}closeVillage();dgStart();return}
-  else if(b.dataset.lab){const k=b.dataset.lab,l=tLvl(k),c=labCost(k,l+1);if(S.labR||l>=labMax()||S.gold<c)return;S.gold-=c;S.labR={k,to:l+1,end:Date.now()+labTime(l+1)*1000};try{if(V3)syncWorkers()}catch(e){}sfx('build');vToast(`Recherche lancée : ${TRP[k].n} niveau ${l+1}`)}
+  else if(b.dataset.lab){const k=b.dataset.lab,l=tLvl(k),c=labCost(k,l+1);if(S.labR||l>=labMax()||S.stone<c)return;S.stone-=c;S.labR={k,to:l+1,end:Date.now()+labTime(l+1)*1000};try{if(V3)syncWorkers()}catch(e){}sfx('build');vToast(`Recherche lancée : ${TRP[k].n} niveau ${l+1}`)}
   else if(b.dataset.labskip!==undefined){const R=S.labR;if(!R)return;const c=Math.max(2,Math.ceil((R.end-Date.now())/120000));if(S.stars<c)return;S.stars-=c;R.end=Date.now();labTick()}
   else if(b.dataset.cdk){const id=b.dataset.cdk;let d=cdeckGet();if(d.includes(id))d=d.filter(x=>x!==id);else if(d.length<3)d.push(id);else{vToast('Deck de combat plein : retire d\'abord une carte');sfx('miss');return}S.cdeck=d;sfx('ui')}
   else if(b.dataset.arm){const [k,d]=b.dataset.arm.split(':'),a=armyGet();a[k]=Math.max(0,(a[k]||0)+(+d));if(armyUsed(a)<=armyCap()){S.army=a;sfx('ui')}else sfx('miss')}
@@ -3464,13 +3478,13 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.wattack!==undefined){const o=warImport(warDecode($('wcode').value||window.__wcode||''));if(o)warStart(o);return}
   else if(b.id==='vraidb'){vSheet=vSheet==='raid'?'':'raid';vSel=-1;vMode=null;sfx('ui')}
   else if(b.dataset.vraidgo!==undefined){if(!raidLive()){vSheet='';raidStart(true)}}
-  else if(b.dataset.vup!==undefined){const x=S.vil.b[vSel],c=bCost(x.t,x.l+1);if(x.bt||S.gold<c||x.l>=bCap(x.t)||(x.t==='hall'&&hallWait().length))return;if(x.t==='wall'){S.gold-=c;x.sp=(x.sp||0)+c;x.l++;sfx('build');vib(15)}else if(busyB()>=maxB()){vToast('Tes ouvriers sont tous occupés : attends la fin d\'un chantier');sfx('miss')}else{S.gold-=c;x.sp=(x.sp||0)+c;x.nl=x.l+1;x.bt=Date.now()+bTime(x.t,x.nl)*1000;S.stats.buys++;S.stats.builds=(S.stats.builds||0)+1;sfx('build');vib(20);vToast(`Construction lancée : ${fmtT(bTime(x.t,x.nl))}`)}}
+  else if(b.dataset.vup!==undefined){const x=S.vil.b[vSel],c=bCost(x.t,x.l+1);if(x.bt||S.stone<c||x.l>=bCap(x.t)||(x.t==='hall'&&hallWait().length))return;if(x.t==='wall'){S.stone-=c;x.sp=(x.sp||0)+c;x.l++;sfx('build');vib(15)}else if(busyB()>=maxB()){vToast('Tes ouvriers sont tous occupés : attends la fin d\'un chantier');sfx('miss')}else{S.stone-=c;x.sp=(x.sp||0)+c;x.nl=x.l+1;x.bt=Date.now()+bTime(x.t,x.nl)*1000;S.stats.buys++;S.stats.builds=(S.stats.builds||0)+1;sfx('build');vib(20);vToast(`Construction lancée : ${fmtT(bTime(x.t,x.nl))}`)}}
   else if(b.dataset.vskip!==undefined){const x=S.vil.b[vSel];if(!x||!x.bt)return;const k=skipCost(x);if(S.stars<k)return;S.stars-=k;x.bt=Date.now();vTick();sfx('evolve')}
   else if(b.dataset.vstab){vShopTab=b.dataset.vstab;sfx('ui');vSheetRender();return}
   else if(b.dataset.wed!==undefined){const x=S.vil.b[vSel];if(x&&x.t==='wall'){wallEdgeToggle(x,+b.dataset.wed);sfx('build');vib(8)}}
   else if(b.dataset.wedring!==undefined){const x=S.vil.b[vSel];if(x&&x.t==='wall'){const n=wallEdgeRing(x);vToast(n>1?`Réglage copié sur ${n} remparts de l'enceinte`:'Ce rempart est seul dans son enceinte');sfx('build')}}
-  else if(b.dataset.wringup!==undefined){const x=S.vil.b[vSel];if(x&&x.t==='wall'){let n=0;for(const y of wallRingOf(x).sort((a,c)=>a.l-c.l)){if(y.l>=bCap('wall'))continue;const c=bCost('wall',y.l+1);if(S.gold<c)break;S.gold-=c;y.sp=(y.sp||0)+c;y.l++;n++}if(n){sfx('build');vib(20);vToast(`${n} rempart${n>1?'s':''} amélioré${n>1?'s':''}`)}else{sfx('miss');vToast('Pas assez d\'or')}}}
-  else if(b.dataset.wringdel!==undefined){const x=S.vil.b[vSel];if(x&&x.t==='wall'){const R=new Set(wallRingOf(x));let g=0;for(const y of R)g+=refundOf(y);S.gold+=g;S.vil.b=S.vil.b.filter(y=>!R.has(y));vSel=-1;vSheet='';sfx('miss');vib(15);vToast(`${R.size} rempart${R.size>1?'s':''} retiré${R.size>1?'s':''} : +${fmt(g)} or`)}}
+  else if(b.dataset.wringup!==undefined){const x=S.vil.b[vSel];if(x&&x.t==='wall'){let n=0;for(const y of wallRingOf(x).sort((a,c)=>a.l-c.l)){if(y.l>=bCap('wall'))continue;const c=bCost('wall',y.l+1);if(S.stone<c)break;S.stone-=c;y.sp=(y.sp||0)+c;y.l++;n++}if(n){sfx('build');vib(20);vToast(`${n} rempart${n>1?'s':''} amélioré${n>1?'s':''}`)}else{sfx('miss');vToast('Pas assez de pierre')}}}
+  else if(b.dataset.wringdel!==undefined){const x=S.vil.b[vSel];if(x&&x.t==='wall'){const R=new Set(wallRingOf(x));let g=0;for(const y of R)g+=refundOf(y);S.stone+=g;S.vil.b=S.vil.b.filter(y=>!R.has(y));vSel=-1;vSheet='';sfx('miss');vib(15);vToast(`${R.size} rempart${R.size>1?'s':''} retiré${R.size>1?'s':''} : +${fmt(g)} pierres`)}}
   else if(b.dataset.wnl!==undefined){const x=S.vil.b[vSel];if(x&&x.t==='wall'){const on=!x.nl,seen=new Set([x]),q=[x];while(q.length){const y=q.pop();for(const o of NB6){const z=wallAt(y.q+o[0],y.r+o[1]);if(z&&!seen.has(z)){seen.add(z);q.push(z)}}}
     for(const y of seen){if(on)y.nl=1;else delete y.nl}vToast(on?`${seen.size} remparts : rangée séparée`:`${seen.size} remparts : rangée reliée`);sfx('build')}}
   else if(b.dataset.vselwall!==undefined){const x=S.vil.b[vSel];const w=x&&wallAt(x.q,x.r);if(w){vSel=S.vil.b.indexOf(w);sfx('ui')}}
@@ -3479,7 +3493,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.wedauto!==undefined){const x=S.vil.b[vSel];if(x){delete x.ed;sfx('ui')}}
   else if(b.dataset.vrot!==undefined){const x=S.vil.b[vSel];x.rot=((x.rot||0)+1)%6;sfx('rotate');vib(8)}
   else if(b.dataset.vmove!==undefined){vMode={k:'move',idx:vSel};vSheet=''}
-  else if(b.dataset.vsell!==undefined){const x=S.vil.b[vSel];if(x.t==='hall')return;const r=refundOf(x);S.gold+=r;S.vil.b.splice(vSel,1);vSel=-1;vSheet='';sfx('miss');vToast('+'+fmt(r)+' or rendus')}
+  else if(b.dataset.vsell!==undefined){const x=S.vil.b[vSel];if(x.t==='hall')return;const r=refundOf(x);S.stone+=r;S.vil.b.splice(vSel,1);vSel=-1;vSheet='';sfx('miss');vToast('+'+fmt(r)+' pierres rendues')}
   else if(b.dataset.vcol!==undefined){vCollect(S.vil.b[vSel])}
   else if(b.dataset.weq&&wLvl(b.dataset.weq)){S.def.eq=b.dataset.weq;sfx('relic');HB=null;renderHero()}
   dirty=true;vRender();
@@ -4099,6 +4113,8 @@ function endDef(win){
   if(D.inf)win=false;
   const g=Math.ceil(base*(12+L*2)*(D.inf?Math.max(.25,(D.seg-1)*.8):win?1:.25)*(D.we?2:1)*(1+Math.min(D.bestC||0,100)/200)*(D.v===2?1.25:1));
   S.gold+=g;S.stats.earned+=g;
+  /* stone for the village: the main source besides the quarries */
+  const stn=Math.round((D.inf?20*Math.max(1,D.seg-1):win?40+12*L:10+3*L)*(D.we?2:1));S.stone=(S.stone||0)+stn;
   let stars=0,ess=0;const el=D.b.el,dust=win?10+2*L:5+L;S.dust=(S.dust||0)+dust;
   if(win){stars=L>S.def.cleared?(L%5===0?3:1):0;ess=2+Math.floor(L/5);S.stars+=stars;S.ess[el]+=ess;S.stats.essG+=ess;S.def.cleared=Math.max(S.def.cleared,L);seaAdd(20);S.def.lvl++;if(Math.random()<.18)S.packs=(S.packs||0)+1;S.def.wins++;S.stats.defwins++;if(D.we){stars+=stars?1:0;ess*=2;S.stars+=stars?1:0;S.ess[el]+=ess/2;S.packs++}}
   sfx(win?'evolve':'fail');
@@ -4106,7 +4122,7 @@ function endDef(win){
   const loot=D.loot.map(l=>`<div class="lootr">${weaponImg(l.w)}<span style="color:${RAR[l.w.r].c}">${l.msg}</span></div>`).join('');
   showModal(`<div class="vpic" style="overflow:hidden;border-radius:14px;margin-bottom:10px;border:3px solid #24122e">${villageSVG()}</div><h2>${D.inf?`Mode infini : palier ${D.seg-1}`:win?'Village sauvé !':'Le village a cédé…'}</h2>${recTxt.length?`<p class="wetag">Nouveau record : ${recTxt.join(', ')} !</p>`:''}${D.we?'<p class="wetag">Horde du week-end : récompenses doublées</p>':''}
     <p>${win?`Vague ${L} repoussée avec ${D.n} soldats et ${D.kills} monstres vaincus.${D.bestC>=10?` Meilleur combo ×${D.bestC} : +${Math.round(Math.min(D.bestC,100)/2)} % d'or.`:''}`:'Améliore tes tours, tes palissades et ta caserne, ramasse de meilleures armes, puis réessaie.'}</p>
-    <div class="chips" style="justify-content:center;margin-bottom:10px"><span>${COIN}${fmt(g)}</span>${stars?`<span>${STAR}${stars}</span>`:''}${ess?`<span>${elIcon(el)}${ess}</span>`:''}<span><i class="dusti"></i>${dust}</span></div>
+    <div class="chips" style="justify-content:center;margin-bottom:10px"><span>${STONE}+${fmt(stn)}</span><span>${COIN}${fmt(g)}</span>${stars?`<span>${STAR}${stars}</span>`:''}${ess?`<span>${elIcon(el)}${ess}</span>`:''}<span><i class="dusti"></i>${dust}</span></div>
     ${loot?`<div class="loot">${loot}</div>`:'<p class="note">Aucune caisse ouverte cette fois.</p>'}
     ${S.def.cleared>=INFU?`<button class="big alt" data-dinf style="margin-bottom:8px">Mode infini (record : palier ${rec.inf})</button>`:''}<button class="big" data-close>Retour au village</button>`);
   $('def').classList.remove('on');full=true;dirty=true;save();if($('vill').classList.contains('on'))vRender();
