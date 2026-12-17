@@ -1159,6 +1159,13 @@ function installHtml(){const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(
 document.addEventListener('click',async e=>{if(e.target.closest('#tinst')){showModal(installHtml());sfx('ui')}else if(e.target.closest('[data-instnow]')&&instEvt){const ev=instEvt;instEvt=null;$('modal').classList.remove('on');try{ev.prompt();await ev.userChoice}catch(x){}}});
 instBtn();googleBtnT();
 setTimeout(()=>{if(S.acct)cloudSync(SYNC.ref)},1500);
+/* silent updates: a game left open on the phone keeps its old version; when it comes back to the screen (and every 10 min)
+   it checks the site, and if a newer version is out it saves and reloads by itself (never during a battle) */
+const MYV=((document.querySelector('script[src*="jeu.js"]')||{}).src||'').split('v=')[1]||'';
+let updT=0;async function updCheck(){if(!MYV||window.claude||!/^https?:/.test(location.protocol)||Date.now()-updT<15000)return;updT=Date.now();
+  try{const t=await (await fetch('index.html?u='+Date.now(),{cache:'no-store'})).text(),m=t.match(/jeu\.js\?v=([0-9a-z.]+)/i);
+    if(m&&m[1]!==MYV){if(RS||CH||D||$('open').classList.contains('on')){updT=0;setTimeout(updCheck,30000);return}save();try{await cloudBackup(true)}catch(e){}location.reload()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(updCheck,800)});setInterval(updCheck,600000);
 function orientBtn(){const b=$('torient');if(b)b.textContent=S.opt.land?'Écran : paysage':'Écran : portrait'}
 document.addEventListener('click',e=>{if(e.target.closest('#tlegal')){showModal(legalHtml());sfx('ui')}else if(e.target.closest('#torient')){setOrient(!S.opt.land);sfx('ui')}});
 function newsCheck(){if(S.tut<99){S.seenVer=VER;return}if(S.seenVer===VER)return;const big=String(S.seenVer||'0').split('.')[0]!==VER.split('.')[0];S.seenVer=VER;dirty=true;if(!big)return;setTimeout(()=>{if($('modal').classList.contains('on'))return;showModal(newsHtml())},1400)}
