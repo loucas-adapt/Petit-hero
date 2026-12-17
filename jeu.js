@@ -980,8 +980,7 @@ function statsHtml(){
     .map(([a,b])=>`<div>${a}<b>${fmt(b)}</b></div>`).join(''));
 }
 function bestHtml(){
-  $('bestsum').textContent=`${disc()} / ${ALLSPEC.length} espèces · or +${disc()*2} % · dégâts +${mast()} %`;
-  return `<p class="note">Chaque squelette découvert donne +2 % d'or. Bats 25 fois une espèce (3 fois un boss) pour la maîtriser : +1 % de dégâts.</p>`+BIOMES.map((b,bi)=>{
+  return `<p class="note"><b>${disc()} / ${ALLSPEC.length} espèces · or +${disc()*2} % · dégâts +${mast()} %</b><br>Chaque squelette découvert donne +2 % d'or. Bats 25 fois une espèce (3 fois un boss) pour la maîtriser : +1 % de dégâts.</p>`+BIOMES.map((b,bi)=>{
     const list=b.mons.concat(b.boss),n=list.filter(k=>S.best[k]).length;
     return `<div class="bh">${elIcon(b.el)}<h4>${b.n}</h4><span>${n}/10 · zones ${bi*10+1} à ${bi*10+10}</span></div><div class="best">${list.map(k=>{
       const c=S.best[k]||0,sp=SPEC[k],m=c>=(sp.boss?3:25);
@@ -4327,10 +4326,12 @@ function colHtml(){
   if(!S.cards)S.cards={};
   const own=CARDS.filter(c=>cCount(c.id)).length,pc=packCost();
   const pct=x=>Math.round(x*100);
-  $('bestsum').textContent=`${own} / ${CARDS.length} cartes · ${fmt(S.dust||0)} poussière d'étoile`;
+  /* money always in sight at the top of the cards window: gold and stars buy packs, dust crafts cards */
+  const cfTop=()=>setH($('bestsum'),`<span class="cfm">${COIN}<b>${fmt(S.gold)}</b></span><span class="cfm">${STAR}<b>${fmt(S.stars)}</b></span><span class="cfm"><i class="dusti"></i><b>${fmt(S.dust||0)}</b></span><span class="cfn">${own} / ${CARDS.length} cartes</span>`);
   try{const n=(S.packs||0)+(S.epacks||0);$('cfpk').textContent=n?n:'';$('cfpk').style.display=n?'':'none'}catch(e){}
-  if(colView==='deck')return deckHtml();
-  if(colView==='best')return bestHtml();
+  if(colView==='deck'){cfTop();return deckHtml()}
+  if(colView==='best'){const bh=bestHtml();cfTop();return bh}
+  cfTop();
   if(colView==='packs'){let h=`<div class="packs"><div class="pk3d"><div class="pkb"><span>Lumi<br>et l\'Étoile</span><small>Paquet de 5 cartes</small></div></div>
     <div class="pkt"><b>${own} / ${CARDS.length} cartes</b><small>Rareté : ${RARC.map((r,i)=>`${r.n.toLowerCase()} +${RMULT[i]} %`).join(' · ')} par niveau.<br>${legCount()?`Légendaires : +${legCount()} % critique. `:''}${mythAuto()?`Mythiques : ${mythAuto()} coups auto/s. `:''}Bonus : or +${pct(cBonus('m'))} % · coups +${pct(cBonus('h'))} % · alliés +${pct(cBonus('a'))} % · défense +${pct(cBonus('w'))} % · boss +${pct(cBonus('r'))} % · tours +${pct(cBonus('v'))} % · recharge +${pct(cBonus('s'))} %${cBonus('x')?` · tout +${pct(cBonus('x'))} %`:''}</small>
     <div class="pkbtn">${S.epacks?`<button class="big epic" data-pk="epic">Paquet épique (${S.epacks})</button>`:''}${S.packs?`<button class="big" data-pk="free">Ouvrir (${S.packs} gratuit${S.packs>1?'s':''})</button>`:''}${S.packs>1?`<button class="big alt" data-pk="all">Tout ouvrir d'un coup</button>`:''}
