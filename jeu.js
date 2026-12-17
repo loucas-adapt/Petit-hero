@@ -1009,6 +1009,8 @@ $('tabs').onclick=e=>{
   if(b.dataset.t==='vil'){openVillage();return}
   if(b.dataset.t==='best'&&tabNow!=='best')colPrev=tabNow;
   tabNow=b.dataset.t;bestT=0;sfx('ui');document.body.classList.toggle('cardsfull',tabNow==='best');cardsLayer(tabNow==='best');
+  /* the card list is built just after the opening animation, not during it */
+  if(tabNow==='best'){bestT=Date.now();setTimeout(()=>{if(tabNow==='best')colRefresh()},$('bestlist').childElementCount?240:60)}
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+tabNow));
   $('panel').scrollTop=0;renderPanel();
@@ -2516,7 +2518,7 @@ function drawSpr(c,k,f,x,yBottom,h,flip){
 async function spawnVillagers(){
   const T=G3.T;V3.vill=[];
   for(const n of ['Knight','Rogue']){
-    const g=await loadChar(n);g.scene.scale.setScalar(.3);
+    const g=await loadChar(n);g.scene.scale.setScalar(.3);g.scene.traverse(o=>{o.castShadow=false});
     const mx=new T.AnimationMixer(g.scene),acts={};for(const a of g.animations)acts[a.name]=mx.clipAction(a);
     const free=HEXES.filter(h=>hexFree(...h));const [q,r]=pick(free.length?free:HEXES);const [x,z]=hx(q,r);
     g.scene.position.set(x+rnd(-.3,.3),0,z+rnd(-.3,.3));V3.scene.add(g.scene);
@@ -2549,7 +2551,7 @@ async function syncWorkers(){
   wBusy=true;
   try{for(const k of keep){if(V3.work.some(w=>w.b===k.b&&w.role===k.role))continue;
     const g=await loadChar(WROLE[k.role][0]);if(!V3||!S.vil.b.includes(k.b)||(k.role==='build')!==!!k.b.bt){freeObj(g.scene);continue}
-    g.scene.scale.setScalar(.37);const mx=new V3.T.AnimationMixer(g.scene),acts={};for(const a of g.animations)acts[a.name]=mx.clipAction(a);
+    g.scene.scale.setScalar(.37);g.scene.traverse(o=>{o.castShadow=false});const mx=new V3.T.AnimationMixer(g.scene),acts={};for(const a of g.animations)acts[a.name]=mx.clipAction(a);
     const hall=S.vil.b.find(x=>x.t==='hall'),st=(hall&&wSpot(hall))||[0,1],[x,z]=hx(...st);g.scene.position.set(x,0,z);V3.scene.add(g.scene);
     const w={o:g.scene,mx,acts,cur:null,b:k.b,role:k.role,q:st[0],r:st[1],path:[],st:'walk',t:0,bq:k.b.q,br:k.b.r};vAct(w,'Idle');V3.work.push(w);wGo(w,'work')}}
   catch(e){console.error(e)}finally{wBusy=false}
@@ -2604,7 +2606,11 @@ function initV3(){
     await three();
     const T=window.THREE,wrap=$('v3d');
     const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
-    renderer.setPixelRatio(gdpr());renderer.outputEncoding=T.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+    /* phones: start a bit less sharp than the screen allows, and let the quality guard adjust (see v3Quality) */
+    const prMax=Math.min(gdpr(),matchMedia('(pointer:coarse)').matches?1.5:2);
+    renderer.setPixelRatio(prMax);renderer.outputEncoding=T.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+    /* shadows are drawn again only when the village changes, not on every frame */
+    renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
     wrap.appendChild(renderer.domElement);
     const scene=new T.Scene();scene.fog=new T.Fog(0xa9dcff,55,110);
     const cam=new T.PerspectiveCamera(34,1,.1,240);
@@ -2615,7 +2621,7 @@ function initV3(){
     const lamp=new T.PointLight(0xffb45a,0,16,1.6);lamp.position.set(0,3.2,0);scene.add(lamp);
     const sun=new T.DirectionalLight(0xfff0d8,1.0);sun.position.set(-10,22,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
     Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:1,far:70});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;scene.add(sun);
-    V3={T,renderer,scene,cam,ctr,sun,hemi,lamp,bg:new T.Group(),bl:new T.Group(),ui:new T.Group(),groups:new Map(),anim:[],clouds:[],first:true,ray:new T.Raycaster(),thumbs:{}};
+    V3={T,renderer,scene,cam,ctr,sun,hemi,lamp,prMax,pr:prMax,q:{ema:.016,t:0,skip:false,n:0},shDirty:true,bg:new T.Group(),bl:new T.Group(),ui:new T.Group(),groups:new Map(),anim:[],clouds:[],first:true,ray:new T.Raycaster(),thumbs:{}};
     scene.add(V3.bg,V3.bl,V3.ui);
     const hexGeo=new T.CylinderGeometry(HS*.93,HS*.93,.06,6);
     V3.selMesh=new T.Mesh(hexGeo,new T.MeshBasicMaterial({color:0xffc93c,transparent:true,opacity:.55,depthWrite:false}));V3.selMesh.visible=false;V3.ui.add(V3.selMesh);
@@ -2638,16 +2644,29 @@ function initV3(){
   return v3p;
 }
 async function vBuildBg(){
-  V3.bg.clear();V3.bgR=LANDSIG;
-    for(const [q,r] of HEXES){const [x,z]=hx(q,r);const g=await model('hex_grass');g.position.set(x,0,z);g.userData.hk=q+','+r;V3.bg.add(g)}V3.roadSig='';
+  V3.bg.traverse(o=>{if(o.isInstancedMesh)try{o.dispose()}catch(e){}});V3.bg.clear();V3.bgR=LANDSIG;V3.shDirty=true;
+  const grass=[],water=[];
+    for(const [q,r] of HEXES){const [x,z]=hx(q,r);grass.push({x,z,hk:q+','+r})}V3.roadSig='';
     /* water around the land, islands a bit farther: distance to the land measured tile by tile */
     const dl=new Map();let fr=HEXES.map(h=>h.join(','));for(const k of fr)dl.set(k,0);
     for(let step=1;step<=3;step++){const nf=[];for(const k of fr){const [q,r]=k.split(',').map(Number);for(const [a2,c2] of NB6){const kk=(q+a2)+','+(r+c2);if(!dl.has(kk)){dl.set(kk,step);nf.push(kk)}}}fr=nf}
     for(const [kk,dd] of dl){if(!dd)continue;const [q,r]=kk.split(',').map(Number),d=VR+dd;const [x,z]=hx(q,r),a=Math.atan2(x,z),deco=dd>=2&&Math.abs(Math.sin(a*3+q))>.86;
-      const g=await model(deco?'hex_grass':'hex_water');g.position.set(x,0,z);V3.bg.add(g);
+      (deco?grass:water).push({x,z});
       if(deco){const m=await model(['mountain_A_grass_trees','hills_A_trees','mountain_B_grass'][Math.abs(q*3+r)%3]);m.position.set(x,0,z);m.rotation.y=(q*r)%6*Math.PI/3;V3.bg.add(m)}
       else if(dd===1&&(q*5+r*3)%7===0){const m=await model('rock_single_C');m.position.set(x,-.15,z);V3.bg.add(m)}}
+  V3.tg=await tileInst('hex_grass',grass);V3.bg.add(V3.tg,await tileInst('hex_water',water));
+  v3Static(V3.bg);V3.shDirty=true;
 }
+/* the ground: hundreds of identical tiles drawn in one go per kind (instancing) instead of one by one */
+async function tileInst(name,list){const T=V3.T,tpl=await model(name);tpl.updateMatrixWorld(true);const out=new T.Group();out.userData.inst=[];
+  const P=new T.Matrix4(),M=new T.Matrix4(),pos=new T.Vector3(),q=new T.Quaternion(),one=new T.Vector3(1,1,1);
+  tpl.traverse(o=>{if(!o.isMesh)return;const im=new T.InstancedMesh(o.geometry,o.material,Math.max(1,list.length));im.castShadow=o.castShadow;im.receiveShadow=o.receiveShadow;im.frustumCulled=false;
+    im.userData.base=list.map((t,i)=>{pos.set(t.x,0,t.z);P.compose(pos,q,one);const m=new T.Matrix4().multiplyMatrices(P,o.matrixWorld);im.setMatrixAt(i,m);return m});
+    im.count=list.length;im.instanceMatrix.needsUpdate=true;out.add(im);out.userData.inst.push(im)});
+  out.userData.idx=new Map(list.map((t,i)=>[t.hk,i]).filter(x=>x[0]));return out}
+/* hide or show the grass tile under a road */
+function tileShow(hide){const g=V3.tg;if(!g)return;const Z=new V3.T.Matrix4().makeScale(0,0,0);
+  for(const im of g.userData.inst){for(const [hk,i] of g.userData.idx)im.setMatrixAt(i,hide.has(hk)?Z:im.userData.base[i]);im.instanceMatrix.needsUpdate=true}V3.shDirty=true}
  function v3Tap(e){
   const T=V3.T,r=V3.renderer.domElement.getBoundingClientRect(),p=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   V3.ray.setFromCamera(p,V3.cam);
@@ -2753,11 +2772,11 @@ function roadTexXmas(tex){if(rdTex)return rdTex;const im=tex&&tex.image;if(!im||
 async function roadSync(){if(!V3)return;const net=roadNet();const sig=LANDSIG.length+'|'+[...net].map(([k,m])=>k+':'+m).join(';');if(V3.roadSig===sig)return;V3.roadSig=sig;
   if(V3.roadG)V3.scene.remove(V3.roadG);const g=new V3.T.Group();V3.roadG=g;V3.scene.add(g);
   /* the road tile replaces the grass tile under it (its road is slightly sunk, the grass would show through) */
-  for(const c of V3.bg.children)if(c.userData.hk)c.visible=!net.has(c.userData.hk);
+  tileShow(net);
   for(const [k,m] of net){const pk=roadPick(m);if(!pk)continue;const [q,r]=k.split(',').map(Number),[x,z]=hx(q,r);const t=await model('hex_road_'+pk[0]);if(V3.roadG!==g)return;
-    t.position.set(x,0,z);t.rotation.y=pk[1]*Math.PI/3;if(isXmas())t.traverse(o=>{if(o.isMesh&&o.material&&o.material.map){const tx=roadTexXmas(o.material.map);if(tx){o.material=o.material.clone();o.material.map=tx}}});t.traverse(o=>{if(o.isMesh)o.receiveShadow=true});g.add(t)}}
+    t.position.set(x,0,z);t.rotation.y=pk[1]*Math.PI/3;if(isXmas())t.traverse(o=>{if(o.isMesh&&o.material&&o.material.map){const tx=roadTexXmas(o.material.map);if(tx){o.material=o.material.clone();o.material.map=tx}}});t.traverse(o=>{if(o.isMesh)o.receiveShadow=true});g.add(t);v3Static(t)}V3.shDirty=true}
 function syncV3(){
-  if(!V3)return;
+  if(!V3)return;V3.shDirty=true;
   const T=V3.T,want=new Set(S.vil.b.map(bKey));
   for(const [k,g] of V3.groups)if(!want.has(k)){V3.bl.remove(g);V3.groups.delete(k)}
   for(const b of S.vil.b){
@@ -2769,7 +2788,7 @@ function syncV3(){
       if(typeof rot==='string'&&rot[0]==='e'){const o=NB6[+rot.slice(1)],[nx,nz]=hx(o[0],o[1]);m.rotation.y=Math.atan2(nx,nz)+Math.PI/2}
       else if(rot==='tan')m.rotation.y=snap(a);else if(typeof rot==='string'&&rot.startsWith('out'))m.rotation.y=snap(a+Math.PI/2)+(rot==='out-'?-Math.PI/3:rot==='out+'?Math.PI/3:0);
       else if(b.t!=='wall')m.rotation.y=snap(a+Math.PI)-Math.PI/6*0;
-      if(ox!==undefined)m.position.set(ox,0,oz);if(/^q_(xmas_tree|snowman)$/.test(n))m.scale.setScalar(fitScale(m,s));else if(BLD[b.t]&&BLD[b.t].deco&&!b.bt)m.scale.setScalar(fitScale(m,s||1.2));else if(b.t==='wall'&&s)m.scale.set(1,s,1);else if(s)m.scale.setScalar(s);if(b.t!=='wall'&&!isDeco(b.t)&&!b.bt&&!/^q_(xmas_tree|snowman)$/.test(n))tintLvl(m,b.sk==='xmas'?'x':b.l);g.add(m)})).then(()=>{if(pop)vPop(g)});
+      if(ox!==undefined)m.position.set(ox,0,oz);if(/^q_(xmas_tree|snowman)$/.test(n))m.scale.setScalar(fitScale(m,s));else if(BLD[b.t]&&BLD[b.t].deco&&!b.bt)m.scale.setScalar(fitScale(m,s||1.2));else if(b.t==='wall'&&s)m.scale.set(1,s,1);else if(s)m.scale.setScalar(s);if(b.t!=='wall'&&!isDeco(b.t)&&!b.bt&&!/^q_(xmas_tree|snowman)$/.test(n))tintLvl(m,b.sk==='xmas'?'x':b.l);g.add(m);v3Static(m);V3.shDirty=true})).then(()=>{if(pop)vPop(g)});
   }
   V3.first=false;roadSync().catch(e=>console.error(e));
   V3.ui.children.filter(c=>c.userData.free).forEach(c=>V3.ui.remove(c));
@@ -3328,6 +3347,13 @@ function vLight(){
   $('vill').style.background=`var(--noise),rgb(${Math.round(79-50*n)},${Math.round(163-120*n)},${Math.round(94-30*n)})`;
   $('vill').classList.toggle('night',n>.6);
 }
+/* static scenery: its position never changes, so three.js need not recompute it each frame */
+function v3Static(o){o.traverse(x=>{x.updateMatrix();x.matrixAutoUpdate=false})}
+/* quality guard: if the phone struggles (slow frames), lower the sharpness step by step, then draw one frame out of two;
+   go back up when it is comfortable again */
+function v3Quality(rdt){const q=V3.q;q.ema=q.ema*.92+Math.min(.2,rdt)*.08;q.t+=rdt;if(q.t<2)return;q.t=0;
+  if(q.ema>.03){if(V3.pr>1){V3.pr=Math.max(1,V3.pr-.25);V3.renderer.setPixelRatio(V3.pr)}else if(!q.skip){q.skip=true;V3.sun.shadow.mapSize.set(512,512);if(V3.sun.shadow.map){V3.sun.shadow.map.dispose();V3.sun.shadow.map=null}V3.shDirty=true}}
+  else if(q.ema<.019){if(q.skip){q.skip=false}else if(V3.pr<V3.prMax){V3.pr=Math.min(V3.prMax,V3.pr+.25);V3.renderer.setPixelRatio(V3.pr)}}}
 function v3Frame(){
   if(!V3)return;
   if(!V3.lT||performance.now()-V3.lT>5000){V3.lT=performance.now();vLight()}
@@ -3338,7 +3364,12 @@ function v3Frame(){
   V3.anim=V3.anim.filter(a=>!a.done);
   for(const c of V3.clouds){const u=c.userData;u.a+=u.sp/60;c.position.set(Math.cos(u.a)*u.rad,u.h,Math.sin(u.a)*u.rad)}
   if(V3.selMesh.visible)V3.selMesh.material.opacity=.35+Math.sin(t*5)*.2;
+  v3Quality(rdt);V3.q.n++;if(V3.q.skip&&V3.q.n%2&&!RS)return;
+  if(V3.shDirty||V3.anim.length||(RS&&V3.q.n%3===0)){V3.renderer.shadowMap.needsUpdate=true;V3.shDirty=false}
   V3.renderer.render(V3.scene,cam);
+  /* bubbles follow the buildings only when the camera has moved (reading the layout every frame is costly) */
+  const ce=cam.matrixWorld.elements,cs=ce[12].toFixed(2)+ce[13].toFixed(2)+ce[14].toFixed(2)+ce[8].toFixed(3)+ce[10].toFixed(3)+cam.zoom+$('vbubs').childElementCount;
+  if(cs===V3.bsig&&V3.q.n%15)return;V3.bsig=cs;
   const r=V3.renderer.domElement.getBoundingClientRect(),v=new V3.T.Vector3();
   document.querySelectorAll('#vbubs .vbub').forEach(el=>{const b=S.vil.b[+el.dataset.i];if(!b)return;if(b.bt&&el.classList.contains('vtm')){const t2=fmtT((b.bt-Date.now())/1000);if(el.textContent!==t2)el.textContent=t2}else if(S.labR&&el.classList.contains('vlab')){const t2=fmtT(Math.max(0,(S.labR.end-Date.now())/1000));if(el.textContent!==t2)el.textContent=t2}const [x,z]=hx(b.q,b.r);v.set(x,2.3,z).project(cam);el.style.left=((v.x+1)/2*r.width-22)+'px';el.style.top=((1-v.y)/2*r.height-22)+'px'});
   document.querySelectorAll('.vtm2').forEach(el=>{const b=S.vil.b[+el.dataset.i];if(b&&b.bt){const t2=fmtT((b.bt-Date.now())/1000);if(el.textContent!==t2)el.textContent=t2}});

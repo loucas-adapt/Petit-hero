@@ -775,7 +775,7 @@ body:has(#title:not(.off)) #modal{z-index:45}
 .uparr::after{content:'';position:absolute;left:-2.5px;top:8px;width:5px;height:5px;background:#fff}
 
 /* ---------- cards: full screen over the faded game ---------- */
-body.cardsfull #t-best.on{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));bottom:calc(10px + env(safe-area-inset-bottom));width:min(96vw,780px);transform:translateX(-50%);z-index:25;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--noise),radial-gradient(ellipse at 50% 0,var(--parchl),var(--parch) 70%);border:4px solid var(--ink);border-radius:18px;padding:0 12px 16px;box-shadow:0 0 0 100vmax #140b1ecc,0 6px 0 var(--ink);animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
+body.cardsfull #t-best.on{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));bottom:calc(10px + env(safe-area-inset-bottom));width:min(96vw,780px);transform:translateX(-50%);z-index:25;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--noise),radial-gradient(ellipse at 50% 0,var(--parchl),var(--parch) 70%);border:4px solid var(--ink);border-radius:18px;padding:0 12px 16px;box-shadow:0 6px 0 var(--ink);animation:cfin .22s ease-out;will-change:transform,opacity}
 body.cardsfull #t-best.on::-webkit-scrollbar{width:6px}
 .cfhead{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -12px;padding:12px 12px 8px;background:var(--noise),var(--parch);border-bottom:3px solid var(--parchd)}
 .cfhead h2{margin:0;font-size:28px}.cfhead p{margin:2px 0 0;font-weight:700;font-size:13px;opacity:.85}
@@ -786,7 +786,7 @@ body.cardsfull #t-best.on::-webkit-scrollbar{width:6px}
 .cown{display:flex;align-items:center;gap:5px;font-weight:800;font-size:13px;background:#fff3d6;border:3px solid var(--ink);border-radius:12px;padding:6px 10px}.cown input{width:18px;height:18px;margin:0}
 .cseg{flex-wrap:wrap;gap:4px}.cseg button{flex:1 1 auto}
 .cfcount{margin:6px 0 8px}
-#cfback{display:none}body.cardsfull #cfback{display:block;position:fixed;inset:0;z-index:24}
+#cfback{display:none}body.cardsfull #cfback{display:block;position:fixed;inset:0;z-index:24;background:#140b1ecc;animation:cffade .22s ease-out}
 body.cardsfull:has(#vill.on) #t-best.on,body.cardsfull:has(#vill.on) #cfback{display:none}
 /* the cards window lives in its own layer above the whole page while open (on iPhone, Safari drew it under the fight scene
    when it stayed inside the scrolling panel) */
@@ -796,3 +796,7 @@ body.cardsfull #scene>*:not(.bg){visibility:hidden}
 #bestsum{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cfm{display:inline-flex;align-items:center;gap:4px;background:#24122e;color:#fff;border-radius:999px;padding:2px 10px 2px 4px;font-size:14px}.cfm img,.cfm svg{width:22px;height:22px}.cfm .dusti{width:18px;height:18px;margin:0 2px}.cfn{font-size:13px;opacity:.85}
 /* icons inside a line of text stay the size of the text (the advent note showed a huge coin) */
 .note img,.note svg,#xmlist p img,#xmlist p svg{width:1.3em!important;height:1.3em!important;vertical-align:-.3em;display:inline-block}
+/* smooth opening: only opacity and movement are animated (cheap on phones); cards off screen are not drawn */
+@keyframes cfin{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes cffade{from{opacity:0}to{opacity:1}}
+#t-best .cgrid>*{content-visibility:auto;contain-intrinsic-size:auto 170px}
