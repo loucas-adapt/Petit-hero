@@ -19,6 +19,7 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 ## Journal de développement (de la plus récente à la plus ancienne étape)
 ### Étape 20
 - Deux monnaies : l'or reste la monnaie de l'aventure ; le village a sa propre monnaie, la **pierre** (bâtiments, remparts, laboratoire, parcelles). Prix fixes et lisibles, non remis à zéro par la Renaissance.
+- Cartes : l'onglet s'ouvre en plein écran (le jeu reste visible en fondu derrière), en quatre parties : Collection, Paquets, Deck, Bestiaire ; recherche, tri (rareté, niveau, nom, non possédées) et filtre « Possédées ».
 - Défense : les portes, piques, troncs, cages et caisses n'apparaissent plus sur la même ligne ; les pièges du village forment une bande devant le mur (plus sous la troupe) ; le boss est enfin visible (il n'était pas dessiné), il entre vite à l'écran, ne peut pas être touché avant, et ses PV suivent la puissance de la troupe.
 - Connexion Google et synchronisation : la partie la plus avancée est gardée (niveau, zone, âmes, château, cartes, défense), plus seulement la plus récente.
 - Pierre gagnée avec les carrières (anciennes mines d'or), la défense, les raids repoussés et les attaques ; échange or → pierre limité chaque jour. Les anciennes sauvegardes reçoivent un stock de départ selon leur château.

@@ -995,16 +995,18 @@ function renderPanel(){
   if(tabNow==='comp')setH($('complist'),compRows());
   if(tabNow==='mis'){setH($('xmlist'),xmasHtml());setH($('ptlist'),ptHtml());setH($('dglist'),dgHtml());setH($('sealist'),seaHtml());setH($('achlist'),achHtml());setH($('chlist'),chHtml());setH($('dlylist'),dailyHtml());setH($('mislist'),misRows());$('misdone').textContent=S.mdone+' missions réussies'}
   if(tabNow==='evo'){evoHtml();setH($('reb'),rebHtml())}
-  if(tabNow==='best'&&Date.now()-bestT>3000){bestT=Date.now();setH($('bestlist'),colHtml())}
+  if(tabNow==='best'&&Date.now()-bestT>3000)colRefresh();
   updateButtons();
 }
 function updateButtons(){document.querySelectorAll('[data-buy]').forEach(b=>{b.disabled=S.gold<+b.dataset.c});document.querySelectorAll('[data-vup]').forEach(b=>{b.disabled=(S.stone||0)<+b.dataset.c})}
+let colPrev='hero';
 $('tabs').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(S.opt.full&&b.dataset.t!=='vil')setFull(false);
   if(!tabOpen(b.dataset.t)){toast('Continue l\'aventure pour débloquer cet onglet','');sfx('miss');return}
   if(b.dataset.t==='vil'){openVillage();return}
-  tabNow=b.dataset.t;bestT=0;sfx('ui');
+  if(b.dataset.t==='best'&&tabNow!=='best')colPrev=tabNow;
+  tabNow=b.dataset.t;bestT=0;sfx('ui');document.body.classList.toggle('cardsfull',tabNow==='best');
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+tabNow));
   $('panel').scrollTop=0;renderPanel();
@@ -4308,33 +4310,51 @@ const COBJ=[
 ];
 const ownN=()=>CARDS.filter(c=>cCount(c.id)).length;
 function cobjHtml(){if(!S.colObj)S.colObj={};return `<h4>Objectifs de collection</h4><div class="cobj">${COBJ.map(o=>{const got=S.colObj[o.k],ok=o.ok();return `<div class="${got?'got':ok?'ready':''}"><b>${o.n}</b><small>${o.rw}</small>${got?'<span>✓</span>':ok?`<button class="claim" data-cobj="${o.k}">Prendre</button>`:''}</div>`}).join('')}</div>`}
-let colCat='m';
+let colCat='all',colView='col',colQ='',colSort='r',colOwn=false;
+/* text search ignores accents and capitals */
+const fold=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function colHtml(){
   if(!S.cards)S.cards={};
   const own=CARDS.filter(c=>cCount(c.id)).length,pc=packCost();
   const pct=x=>Math.round(x*100);
-  let h=`<div class="packs"><div class="pk3d"><div class="pkb"><span>Lumi<br>et l\'Étoile</span><small>Paquet de 5 cartes</small></div></div>
+  $('bestsum').textContent=`${own} / ${CARDS.length} cartes · ${fmt(S.dust||0)} poussière d'étoile`;
+  try{const n=(S.packs||0)+(S.epacks||0);$('cfpk').textContent=n?n:'';$('cfpk').style.display=n?'':'none'}catch(e){}
+  if(colView==='deck')return deckHtml();
+  if(colView==='best')return bestHtml();
+  if(colView==='packs'){let h=`<div class="packs"><div class="pk3d"><div class="pkb"><span>Lumi<br>et l\'Étoile</span><small>Paquet de 5 cartes</small></div></div>
     <div class="pkt"><b>${own} / ${CARDS.length} cartes</b><small>Rareté : ${RARC.map((r,i)=>`${r.n.toLowerCase()} +${RMULT[i]} %`).join(' · ')} par niveau.<br>${legCount()?`Légendaires : +${legCount()} % critique. `:''}${mythAuto()?`Mythiques : ${mythAuto()} coups auto/s. `:''}Bonus : or +${pct(cBonus('m'))} % · coups +${pct(cBonus('h'))} % · alliés +${pct(cBonus('a'))} % · défense +${pct(cBonus('w'))} % · boss +${pct(cBonus('r'))} % · tours +${pct(cBonus('v'))} % · recharge +${pct(cBonus('s'))} %${cBonus('x')?` · tout +${pct(cBonus('x'))} %`:''}</small>
     <div class="pkbtn">${S.epacks?`<button class="big epic" data-pk="epic">Paquet épique (${S.epacks})</button>`:''}${S.packs?`<button class="big" data-pk="free">Ouvrir (${S.packs} gratuit${S.packs>1?'s':''})</button>`:''}${S.packs>1?`<button class="big alt" data-pk="all">Tout ouvrir d'un coup</button>`:''}
     <button class="buy" data-pk="star" ${S.stars<20?'disabled':''}><small>Paquet</small><span>${STAR}20</span></button>
     <button class="buy" data-pk="gold" data-c="${pc}"><small>Paquet</small><span>${COIN}${fmt(pc)}</span></button></div>
-    <small class="note">Chances par carte : rare 18 %, épique 4 %, légendaire 0,6 %. Mythique : 0,1 % par paquet (environ 1 sur 1000). Légendaire garantie dans ${PITY-(S.pity||0)} paquet${PITY-(S.pity||0)>1?'s':''}. Les boss, les missions et les défenses donnent parfois des paquets gratuits. Les doublons font monter les cartes de niveau et donnent de la poussière d'étoile.</small></div></div>
-  ${deckHtml()}<div class="dustb"><i class="dusti"></i><b>${fmt(S.dust||0)}</b> poussière d'étoile<small>Touche une carte « ? » pour la fabriquer</small></div>
-  <div class="seg cseg">${[['m','Monstres'],['h','Héros'],['a','Alliés'],['w','Armes'],['r','Reliques'],['v','Village'],['s','Capacités'],['x','Mythiques'],['b','Bestiaire']].map(([k,n])=>`<button data-cc="${k}" class="${colCat===k?'on':''}">${n}</button>`).join('')}</div>`;
-  h+=cobjHtml();
-  if(colCat==='b')return h+bestHtml();
-  const list=CARDS.filter(c=>c.cat===colCat);
-  const sets=SETS().filter(st=>st.cat===colCat);
-  h+=`<div class="sets">${sets.map(st=>{const n=st.ids.filter(id=>cCount(id)).length,ok=n===st.ids.length;return `<div class="${ok?'ok':''}"><b>${st.n}</b><span>${ok?'Série complète ✓':n+' / '+st.ids.length}</span><small>${SETBN[st.cat]}</small></div>`}).join('')}</div><p class="note">Une famille complète donne son bonus pour toujours : ${SETBN[colCat]}.</p>`;
-  h+=`<p class="note" style="margin:8px 0">${list.filter(c=>cCount(c.id)).length} / ${list.length} cartes · chaque niveau de carte donne +1 % ${CATB[colCat]} (plus pour les cartes rares).</p><div class="cgrid">`+list.map(c=>cardHTML(c)).join('')+'</div>';
+    <small class="note">Chances par carte : rare 18 %, épique 4 %, légendaire 0,6 %. Mythique : 0,1 % par paquet (environ 1 sur 1000). Légendaire garantie dans ${PITY-(S.pity||0)} paquet${PITY-(S.pity||0)>1?'s':''}. Les boss, les missions et les défenses donnent parfois des paquets gratuits. Les doublons font monter les cartes de niveau et donnent de la poussière d'étoile.</small></div></div>`;
+  h+=`<div class="dustb"><i class="dusti"></i><b>${fmt(S.dust||0)}</b> poussière d'étoile<small>Dans la collection, touche une carte « ? » pour la fabriquer</small></div>`;return h+cobjHtml()}
+  /* collection: category chips, search, sort, owned only */
+  let h=`<div class="seg cseg">${[['all','Toutes'],['m','Monstres'],['h','Héros'],['a','Alliés'],['w','Armes'],['r','Reliques'],['v','Village'],['s','Capacités'],['x','Mythiques']].map(([k,n])=>`<button data-cc="${k}" class="${colCat===k?'on':''}">${n}</button>`).join('')}</div>`;
+  const q=fold(colQ.trim());
+  let list=CARDS.filter(c=>(colCat==='all'||c.cat===colCat)&&(!colOwn||cCount(c.id))&&(!q||(cCount(c.id)&&fold(c.n).includes(q))||fold(CATN[c.cat]).includes(q)||fold(RARC[c.r].n).includes(q)));
+  const by={r:(a,b)=>b.r-a.r||cLvl(b.id)-cLvl(a.id)||a.n.localeCompare(b.n,'fr'),l:(a,b)=>cLvl(b.id)-cLvl(a.id)||cCount(b.id)-cCount(a.id)||b.r-a.r,n:(a,b)=>a.n.localeCompare(b.n,'fr'),o:(a,b)=>(cCount(a.id)?1:0)-(cCount(b.id)?1:0)||b.r-a.r}[colSort]||((a,b)=>0);
+  list=list.slice().sort(by);
+  if(colCat!=='all'&&!q){const sets=SETS().filter(st=>st.cat===colCat);
+    if(sets.length)h+=`<div class="sets">${sets.map(st=>{const n=st.ids.filter(id=>cCount(id)).length,ok=n===st.ids.length;return `<div class="${ok?'ok':''}"><b>${st.n}</b><span>${ok?'Série complète ✓':n+' / '+st.ids.length}</span><small>${SETBN[st.cat]}</small></div>`}).join('')}</div>`}
+  const base=CARDS.filter(c=>colCat==='all'||c.cat===colCat);
+  h+=`<p class="note cfcount">${list.length} carte${list.length>1?'s':''} affichée${list.length>1?'s':''} · ${base.filter(c=>cCount(c.id)).length} / ${base.length} possédées${colCat!=='all'?` · chaque niveau donne +1 % ${CATB[colCat]} (plus pour les cartes rares)`:''}</p>`;
+  h+=list.length?`<div class="cgrid">`+list.map(c=>cardHTML(c)).join('')+'</div>':`<p class="note" style="text-align:center;margin:24px 0">Aucune carte ne correspond.</p>`;
   return h;
 }
+/* the cards screen: views, search, sort, owned only, close */
+function colRefresh(){$('cftool').style.display=colView==='col'?'':'none';document.querySelectorAll('.cfview [data-cv]').forEach(b=>b.classList.toggle('on',b.dataset.cv===colView));setH($('bestlist'),colHtml());bestT=Date.now()}
+document.querySelector('.cfview').addEventListener('click',e=>{const b=e.target.closest('[data-cv]');if(!b)return;colView=b.dataset.cv;sfx('ui');$('t-best').scrollTop=0;colRefresh()});
+$('csearch').addEventListener('input',e=>{colQ=e.target.value;colRefresh()});
+$('csort').addEventListener('change',e=>{colSort=e.target.value;sfx('ui');colRefresh()});
+$('cown').addEventListener('change',e=>{colOwn=e.target.checked;sfx('ui');colRefresh()});
+$('cfback').addEventListener('click',()=>$('cfclose').click());
+$('cfclose').addEventListener('click',()=>{const b=document.querySelector(`#tabs [data-t="${colPrev&&colPrev!=='best'?colPrev:'hero'}"]`);if(b)b.click()});
 $('panel').addEventListener('click',e=>{
   {const cb=e.target.closest('[data-cobj]');if(cb){const o=COBJ.find(x=>x.k===cb.dataset.cobj);if(!S.colObj)S.colObj={};if(o&&!S.colObj[o.k]&&o.ok()){S.colObj[o.k]=1;o.f();sfx('relic');vib(40);toast('Objectif atteint : '+o.rw,'');bestT=0;full=true;dirty=true}return}}
   const b=e.target.closest('[data-pk],[data-cc],[data-card],[data-craft]');if(!b)return;
   if(b.dataset.craft){const c=CBYID[b.dataset.craft],cost=CRAFT[c.r],ok=(S.dust||0)>=cost;
     showModal(`<div class="cbig"><div class="card back big" style="box-shadow:0 0 0 3px ${RARC[c.r].c},0 3px 0 var(--ink)"><div class="cb"><span>?</span></div></div></div><h2>Carte inconnue</h2><p>${CATN[c.cat]} ${RARC[c.r].n.toLowerCase()}.<br>Tu peux la fabriquer avec de la poussière d'étoile.</p><button class="big" data-docraft="${c.id}" ${ok?'':'disabled'}>Fabriquer (${cost} poussière)</button><p class="note">Tu as ${fmt(S.dust||0)} poussière.</p><button class="big alt" data-close style="margin-top:8px">Fermer</button>`);return}
-  if(b.dataset.cc){colCat=b.dataset.cc;bestT=0;sfx('ui');full=true;return}
+  if(b.dataset.cc){colCat=b.dataset.cc;sfx('ui');colRefresh();return}
   if(b.dataset.card){const c=CBYID[b.dataset.card],l=cLvl(c.id),n=cCount(c.id),nx=cNext(l);
     showModal(`<div class="cbig">${cardHTML(c,{big:1})}</div><h2>${c.n}</h2><p>${CATN[c.cat]} ${RARC[c.r].n.toLowerCase()} · niveau ${l}/5<br>${n} exemplaire${n>1?'s':''}${nx?` · niveau suivant à ${nx}`:' · niveau maximum'}<br>Bonus : +${l*cPer(c)} % ${CATB[c.cat]} (+${cPer(c)} % par niveau)${shiny(c.id)?' · brillante ×2':''}${cardPower(c,l)}<br><b class="cpow">Dans le deck : +${deckPct(c)} % ${DECKD[c.cat]}</b></p>${n?(deckIds().includes(c.id)?`<button class="big alt" data-deckrm="${c.id}" style="margin-bottom:8px">Retirer du deck</button>`:deckIds().length<deckSlots()?`<button class="big" data-deckadd="${c.id}" style="margin-bottom:8px">Mettre dans le deck</button>`:'<p class="note">Deck plein : retire d\'abord une carte.</p>'):''}${l<5?`<button class="big" data-docraft="${c.id}" ${(S.dust||0)>=CRAFT[c.r]?'':'disabled'}>Ajouter un exemplaire (${CRAFT[c.r]} poussière)</button>`:''}<button class="big alt" data-close style="margin-top:8px">Fermer</button>`);return}
   const k=b.dataset.pk;
