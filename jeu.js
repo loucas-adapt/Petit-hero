@@ -1000,20 +1000,23 @@ function renderPanel(){
 }
 function updateButtons(){document.querySelectorAll('[data-buy]').forEach(b=>{b.disabled=S.gold<+b.dataset.c});document.querySelectorAll('[data-vup]').forEach(b=>{b.disabled=(S.stone||0)<+b.dataset.c})}
 let colPrev='hero';
+/* clicks in the panel, and in the cards window when it has moved to its own layer */
+function onPanel(f){$('panel').addEventListener('click',f);$('cflayer').addEventListener('click',f)}
+function cardsLayer(on){const L=$('cflayer'),P=$('panel');if(on){if($('t-best').parentNode!==L)L.append($('cfback'),$('t-best'))}else if($('t-best').parentNode===L)P.append($('cfback'),$('t-best'))}
 $('tabs').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(S.opt.full&&b.dataset.t!=='vil')setFull(false);
   if(!tabOpen(b.dataset.t)){toast('Continue l\'aventure pour débloquer cet onglet','');sfx('miss');return}
   if(b.dataset.t==='vil'){openVillage();return}
   if(b.dataset.t==='best'&&tabNow!=='best')colPrev=tabNow;
-  tabNow=b.dataset.t;bestT=0;sfx('ui');document.body.classList.toggle('cardsfull',tabNow==='best');
+  tabNow=b.dataset.t;bestT=0;sfx('ui');document.body.classList.toggle('cardsfull',tabNow==='best');cardsLayer(tabNow==='best');
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+tabNow));
   $('panel').scrollTop=0;renderPanel();
 };
 /* ×1 / ×10 / Max: one choice shared by the hero's training and the allies */
 for(const id of ['mult','mult2'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;mult=+b.dataset.m;document.querySelectorAll('#mult button,#mult2 button').forEach(x=>x.classList.toggle('on',+x.dataset.m===mult));renderPanel()};
-$('panel').addEventListener('click',e=>{
+onPanel(e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   audio();
   if(b.dataset.buy){
@@ -4356,7 +4359,7 @@ $('csort').addEventListener('change',e=>{colSort=e.target.value;sfx('ui');colRef
 $('cown').addEventListener('change',e=>{colOwn=e.target.checked;sfx('ui');colRefresh()});
 $('cfback').addEventListener('click',()=>$('cfclose').click());
 $('cfclose').addEventListener('click',()=>{const b=document.querySelector(`#tabs [data-t="${colPrev&&colPrev!=='best'?colPrev:'hero'}"]`);if(b)b.click()});
-$('panel').addEventListener('click',e=>{
+onPanel(e=>{
   {const cb=e.target.closest('[data-cobj]');if(cb){const o=COBJ.find(x=>x.k===cb.dataset.cobj);if(!S.colObj)S.colObj={};if(o&&!S.colObj[o.k]&&o.ok()){S.colObj[o.k]=1;o.f();sfx('relic');vib(40);toast('Objectif atteint : '+o.rw,'');bestT=0;full=true;dirty=true}return}}
   const b=e.target.closest('[data-pk],[data-cc],[data-card],[data-craft]');if(!b)return;
   if(b.dataset.craft){const c=CBYID[b.dataset.craft],cost=CRAFT[c.r],ok=(S.dust||0)>=cost;

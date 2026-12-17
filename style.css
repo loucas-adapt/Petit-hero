@@ -788,3 +788,6 @@ body.cardsfull #t-best.on::-webkit-scrollbar{width:6px}
 .cfcount{margin:6px 0 8px}
 #cfback{display:none}body.cardsfull #cfback{display:block;position:fixed;inset:0;z-index:24}
 body.cardsfull:has(#vill.on) #t-best.on,body.cardsfull:has(#vill.on) #cfback{display:none}
+/* the cards window lives in its own layer above the whole page while open (on iPhone, Safari drew it under the fight scene
+   when it stayed inside the scrolling panel) */
+#cflayer{position:fixed;inset:0;z-index:29;pointer-events:none}#cflayer>*{pointer-events:auto}
