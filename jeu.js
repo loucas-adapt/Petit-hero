@@ -254,6 +254,10 @@ function loadFrom(o){
   const fd=fresh().def,od=o.def||{};S.def=Object.assign(fd,od);S.def.w=Object.assign({fronde:1},od.w||{});S.def.up=Object.assign({wall:0,tower:0,forge:0},od.up||{});
 }
 const SYNC={ref:0,hid:0,ok:false,fail:0,busy:false};
+/* how far a save has gone: the game keeps the most advanced save (not the most recent one) when two devices or accounts meet.
+   Level, best zone, souls, castle, cards and defense all count; they only grow, so the higher save is the one that played more. */
+function progScore(o){if(!o)return -1;const st=o.stats||{},h=o.vil&&Array.isArray(o.vil.b)?o.vil.b.filter(b=>b.t!=='wall').reduce((a,b)=>a+(b.l||0),0):0,hall=o.vil&&Array.isArray(o.vil.b)?((o.vil.b.find(b=>b.t==='hall')||{}).l||1):1;
+  return (o.lvl||1)*100+(st.zmax||o.maxZone||1)*20+((o.reb&&o.reb.tot)||0)*5+hall*300+h*10+Object.keys(o.cards||{}).length*3+((o.def&&o.def.cleared)||0)*15}
 try{const raw=localStorage.getItem(KEY)||localStorage.getItem(OLD);if(raw){loadFrom(JSON.parse(raw));SYNC.ref=S.savedAt||0;const h=localStorage.getItem(KEY+'.h');if(h&&h!==seal(raw))S.edited=(S.edited||0)+1}}catch(e){}
 function ensureVil(){if(!S.vil||!Array.isArray(S.vil.b))S.vil=newVillage()}
 
@@ -1278,10 +1282,11 @@ let CS={t:0,busy:false,err:null,at:null};
 async function cloudSync(ref,quiet){
   if(!S.acct||!S.acct.secret||!S.acct.name||SYNC.busy)return;if(RS||CH||D){setTimeout(()=>cloudSync(ref,quiet),15000);return}SYNC.busy=true;
   try{const r=await sbRpc('load_progress',{p_name:S.acct.name,p_secret:S.acct.secret});const row=Array.isArray(r)?r[0]:r,cs=row&&row.save;
-    if(cs&&cs.v&&(cs.savedAt||0)>ref+5000&&!(RS||CH||D)){const acct=S.acct,g=S.google;loadFrom(cs);S.acct=acct;if(g)S.google=g;
+    const cH=progScore(cs),lH=progScore(S);
+    if(cs&&cs.v&&(cH>lH||(cH===lH&&(cs.savedAt||0)>ref+5000))&&!(RS||CH||D)){const acct=S.acct,g=S.google;loadFrom(cs);S.acct=acct;if(g)S.google=g;
       ensureVil();gearInit();save();applyBiome();renderHero();renderPets();renderSkills();spawn();full=true;dirty=true;
       if(V3){try{vGrid();vBuildBg();syncV3();vRender()}catch(e){}}
-      toast('Partie synchronisée : la progression de ton autre appareil est chargée','');sfx('evolve')}
+      toast('Partie synchronisée : ta partie la plus avancée (sur ton autre appareil) est chargée','');sfx('evolve')}
     SYNC.ok=true;SYNC.fail=0}
   catch(e){if(++SYNC.fail>=3)SYNC.ok=true}finally{SYNC.busy=false}
 }
@@ -1323,10 +1328,13 @@ async function googleCheck(){
       if(S.acct&&S.acct.id===l.player_id){cloudSync(SYNC.ref);return}
       const pl=await sbq('/rest/v1/public_players?id=eq.'+l.player_id+'&select=name');const name=pl&&pl[0]&&pl[0].name;if(!name)return;
       const r=await sbRpc('load_progress',{p_name:name,p_secret:l.secret});const row=Array.isArray(r)?r[0]:r;
-      if(row&&row.save&&row.save.v){loadFrom(row.save)}
-      S.acct={id:l.player_id,secret:l.secret,name,seen:new Date().toISOString()};S.pname=name;S.google=sess.user.email||'Google';
+      /* keep the most advanced game: the one saved with this Google account, or the one on this device if it went further */
+      const keepLocal=!(row&&row.save&&row.save.v)||progScore(S)>progScore(row.save);
+      if(!keepLocal)loadFrom(row.save);
+      S.acct={id:l.player_id,secret:l.secret,name,seen:new Date().toISOString()};S.pname=name;S.google=sess.user.email||'Google';SYNC.ok=true;
       ensureVil();gearInit();save();applyBiome();renderHero();renderPets();renderSkills();spawn();full=true;
-      toast(`Connecté avec Google : partie de ${name} chargée`,'');sfx('evolve');return}
+      if(keepLocal)cloudBackup('new');
+      toast(keepLocal?`Connecté avec Google (${name}) : ta partie de cet appareil est plus avancée, c'est elle qui est gardée`:`Connecté avec Google : partie de ${name} chargée (la plus avancée)`,'');sfx('evolve');return}
     if(S.acct){await linkAccount(c);save();toast('Ton compte Google est relié à '+S.acct.name+' : ta partie le suit partout','');cloudBackup('new');return}
     showModal(`<h2>Bienvenue !</h2><p>Connecté avec <b>${String(S.google).replace(/</g,'')}</b>.<br>Choisis ton pseudo de joueur :</p><div class="duelb"><label>Pseudo <input id="gname" maxlength="16" placeholder="2 à 16 lettres"></label><button class="big" data-greg>Créer mon compte</button></div>`);
   }catch(e){console.warn('google',e&&e.message)}
