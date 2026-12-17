@@ -2492,7 +2492,7 @@ function bakeIcons(){
 }
 function drawSpr(c,k,f,x,yBottom,h,flip){
   const s=SPR&&SPR[k];if(!s)return false;
-  const w=h*s.fw/s.fh,fi=((f%s.n)+s.n)%s.n;
+  const w=h*s.fw/s.fh,fi=Number.isFinite(f)?((Math.floor(f)%s.n)+s.n)%s.n:0;
   if(flip){c.save();c.translate(x,0);c.scale(-1,1);c.drawImage(s.cv,fi*s.fw,0,s.fw,s.fh,-w/2,yBottom-h,w,h);c.restore()}
   else c.drawImage(s.cv,fi*s.fw,0,s.fw,s.fh,x-w/2,yBottom-h,w,h);
   return true;
@@ -3678,7 +3678,7 @@ function dEvent(e){
   if(e.k==='spike')D.spikes.push({y:-30,side:Math.random()<.5?0:1});
   if(e.k==='cage')D.cages.push({u:rnd(-.65,.65),y:-30,hp:D.eh*5,max:D.eh*5,n:3+Math.floor(L/2)});
   if(e.k==='archer'&&D.en.filter(x=>x.type==='archer').length<2){const a=spawnEnemy(pick(b.mons),rnd(-.7,.7),-30,'archer');a.cd=1.5}
-  if(e.k==='boss'){const sp=b.boss[D.L%2],hp=Math.max(D.eh*60,dpsTotal()*11*(1+.15*D.units.length));D.en=D.en.filter(x=>x.type!=='boss');const kind=BOSSK[(D.L+(D.seg||0))%BOSSK.length];D.boss={sp,u:0,y:-60,type:'boss',hp,max:hp,pw:999,r:56,v:24+D.L*.5,col:SPEC[sp].col,sh:0,phase:0,kind:kind.k,tu:0};D.en.push(D.boss);sfx('boss');vib(40);dTxt('BOSS !',D.W/2,D.H*.33,'#ff4d6d',40);dTxt(kind.n,D.W/2,D.H*.33+34,'#ffc93c',22)}
+  if(e.k==='boss'){const sp=b.boss[D.L%2],hp=Math.max(D.eh*60,dpsTotal()*11*(1+.15*D.units.length));D.en=D.en.filter(x=>x.type!=='boss');const kind=BOSSK[(D.L+(D.seg||0))%BOSSK.length];D.boss={sp,u:0,y:-60,type:'boss',ph:0,hp,max:hp,pw:999,r:56,v:24+D.L*.5,col:SPEC[sp].col,sh:0,phase:0,kind:kind.k,tu:0};D.en.push(D.boss);sfx('boss');vib(40);dTxt('BOSS !',D.W/2,D.H*.33,'#ff4d6d',40);dTxt(kind.n,D.W/2,D.H*.33+34,'#ffc93c',22)}
 }
 const dPow=()=>(1+cBonus('w'))*(1+deckB('w'))*setB('w',1.5)*vForge()*(1+.3*stage())*(1+.02*(S.lvl-1))*D.bD;
 const DEFK=.55;
