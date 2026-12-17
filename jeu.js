@@ -193,7 +193,11 @@ const COMPS=[
   {n:'Phénix',d:'Renaît à chaque attaque',c:3e7,dps:32000,col:'#ff9f1c'},
   {n:'Kraken apprivoisé',d:'Huit bras, huit fois plus de coups',c:6e8,dps:2.4e5,col:'#9b7bff'},
   {n:'Golem astral',d:'Taillé dans une étoile filante',c:1.2e10,dps:1.8e6,col:'#5bb8ff'},
-  {n:'Dragon ancien',d:'Le plus vieux des dragons',c:3e11,dps:1.5e7,col:'#4fd18b'}
+  {n:'Dragon ancien',d:'Le plus vieux des dragons',c:3e11,dps:1.5e7,col:'#4fd18b'},
+  /* new allies for the long game: each costs about 25 times the previous one and hits about 8 times harder */
+  {n:'a10',d:'',c:7.5e12,dps:1.2e8,col:'#5b8bff'},{n:'a11',d:'',c:1.9e14,dps:9.6e8,col:'#ff5bb8'},{n:'a12',d:'',c:4.7e15,dps:7.7e9,col:'#7cf5ff'},
+  {n:'a13',d:'',c:1.2e17,dps:6.1e10,col:'#5fd068'},{n:'a14',d:'',c:2.9e18,dps:4.9e11,col:'#e8d9b0'},{n:'a15',d:'',c:7.3e19,dps:3.9e12,col:'#9b7bff'},
+  {n:'a16',d:'',c:1.8e21,dps:3.1e13,col:'#bfe8ff'},{n:'a17',d:'',c:4.6e22,dps:2.5e14,col:'#ffd23f'}
 ];
 
 /* ---------- missions table ---------- */
@@ -1459,7 +1463,7 @@ for(const [k,d] of Object.entries(DGMON)){SPEC['dg_'+k]={n:d.n,bi:0,boss:false,s
 function bakeCreatures(){
   if(crP)return crP;
   crP=(async()=>{
-    const ch=await cget('crs2');if(ch){CRS=await decMap(ch);crApply();return CRS}
+    const ch=await cget('crs3');if(ch){CRS=await decMap(ch);crApply();return CRS}
     await three();const T=G3.T,out={};
     const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.outputEncoding=T.sRGBEncoding;R.setClearColor(0,0);
     const sc=new T.Scene();sc.add(new T.HemisphereLight(0xeaf4ff,0x55463a,.8));const l=new T.DirectionalLight(0xfff0d8,1.05);l.position.set(-3,6,5);sc.add(l);
@@ -1473,7 +1477,7 @@ function bakeCreatures(){
     for(const f of FAMS){const g=await loadGLB(f.m);fit(g,3.6*(f.s||1));out['fa_'+f.k]=sheet(T,R,sc,pcam,g,'Idle',6,110,96,.9);out['fw_'+f.k]=sheet(T,R,sc,pcam,g,'Attack',6,110,96,.9);const t=document.createElement('canvas');t.width=110;t.height=96;t.getContext('2d').drawImage(out['fa_'+f.k].cv,0,0,110,96,0,0,110,96);out['fa_'+f.k].thumb=t.toDataURL('image/png')}
     /* dungeon monsters, framed like the skeletons of the adventure */
     for(const [k,d] of Object.entries(DGMON)){const g=await loadGLB(d.m);fit(g,2.5*d.h);const s2=sheet(T,R,sc,cam,g,'Idle',8,220,240,-Math.PI/3);const t=document.createElement('canvas');t.width=220;t.height=240;t.getContext('2d').drawImage(s2.cv,0,0,220,240,0,0,220,240);s2.thumb=t.toDataURL('image/png');out['ad_'+k]=s2}
-    R.dispose();CRS=out;cset('crs2',encMap(out));crApply();return out;
+    R.dispose();CRS=out;cset('crs3',encMap(out));crApply();return out;
   })().catch(e=>{console.error(e);crP=null;return null});
   return crP;
 }
@@ -1508,7 +1512,7 @@ function xmasHtml(){if(!isXmas())return '';const x=xmGet(),today=xmDay();
 function famHtml(){if(!S.fams)S.fams=[];
   return `<div class="ph"><div><h2>Familiers</h2><p>Un animal suit Lumi partout et lui donne un bonus. Un seul à la fois.</p></div></div><div class="famg">${FAMS.map(f=>{const own=S.fams.includes(f.k),on=S.fam===f.k,th=CRS&&CRS['fa_'+f.k]&&CRS['fa_'+f.k].thumb;
     return `<button class="famc ${on?'on':''}" data-fam="${f.k}" ${!own&&S.stars<f.c?'disabled':''}>${th?`<img src="${th}" alt="">`:PH}<b>${f.n}</b><small>${f.b}</small><span>${on?'Avec Lumi':own?'Choisir':`${STAR}${f.c}`}</span></button>`}).join('')}</div>`}
-function renderPets(){const ids=COMPS.map((_,i)=>i).filter(i=>S.comp[i]);$('pets').innerHTML=ids.map((i,k)=>{const [l,bt,sc2]=PETPOS[k%PETPOS.length];return `<span class="pet" style="left:${l}%;bottom:${bt}%;transform:scale(${sc2});z-index:${Math.round(sc2*10)}">${CRS&&CRS['cp'+i]?`<canvas class="pcv" data-s="cp${i}" data-a="cq${i}" width="96" height="110" style="filter:${CMOD[i].f||'none'}"></canvas>`:compImg(i)}</span>`}).join('')+(S.fam&&CRS&&CRS['fa_'+S.fam]?`<span class="pet fam" style="left:40%;bottom:8%;transform:scale(1.15);z-index:12"><canvas class="pcv" data-s="fa_${S.fam}" data-a="fw_${S.fam}" width="110" height="96"></canvas></span>`:'')}
+function renderPets(){const ids=COMPS.map((_,i)=>i).filter(i=>S.comp[i]).slice(-PETPOS.length);$('pets').innerHTML=ids.map((i,k)=>{const [l,bt,sc2]=PETPOS[k%PETPOS.length];return `<span class="pet" style="left:${l}%;bottom:${bt}%;transform:scale(${sc2});z-index:${Math.round(sc2*10)}">${CRS&&CRS['cp'+i]?`<canvas class="pcv" data-s="cp${i}" data-a="cq${i}" width="96" height="110" style="filter:${CMOD[i].f||'none'}"></canvas>`:compImg(i)}</span>`}).join('')+(S.fam&&CRS&&CRS['fa_'+S.fam]?`<span class="pet fam" style="left:40%;bottom:8%;transform:scale(1.15);z-index:12"><canvas class="pcv" data-s="fa_${S.fam}" data-a="fw_${S.fam}" width="110" height="96"></canvas></span>`:'')}
 
 /* ---------- HUD ---------- */
 function hud(){
@@ -2102,7 +2106,7 @@ function idb(){return idbP||(idbP=new Promise(res=>{try{const q=indexedDB.open('
   q.onerror=()=>res(null)}catch(e){res(null)}}))}
 async function cget0(k){const db=await idb();if(!db)return null;return new Promise(r=>{try{const q=db.transaction('bake').objectStore('bake').get(BAKEV+k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
 /* images prepared in advance and shipped with the game (outils/precalcul.js): on a first visit the phone downloads them instead of rendering them in 3D */
-const PRE=['icn4','hth3','xth2','spr','bg','dgi2','vth7','crs2','pti'];
+const PRE=['icn4','hth3','xth3','spr','bg','dgi2','vth7','crs3','pti'];
 async function revive(v){if(v&&typeof v==='object'){if(v.__b)return await (await fetch(v.__b)).blob();if(Array.isArray(v))return Promise.all(v.map(revive));const o={};for(const k in v)o[k]=await revive(v[k]);return o}return v}
 /* precomputed images: one download per key, started early and in parallel on a first launch */
 const PREP={};
@@ -2423,7 +2427,15 @@ const CMOD=[
   {c:'Mage',show:['2H_Staff'],n:'Mage de feu',d:'Tout finit en cendres',f:'sepia(.45) hue-rotate(-25deg) saturate(2.4)'},
   {c:'Barbarian',show:['1H_Axe','1H_Axe_Offhand'],n:'Berserker',d:'Deux haches, zéro peur',f:'saturate(1.5) contrast(1.1)'},
   {c:'Knight',show:['2H_Sword'],n:'Paladin céleste',d:'Béni par la lumière',f:'sepia(.55) saturate(2.2) brightness(1.12)'},
-  {c:'Mage',show:['2H_Staff','Spellbook_open'],n:'Archimage',d:'Le plus grand des mages',f:'hue-rotate(70deg) saturate(1.7)'}];
+  {c:'Mage',show:['2H_Staff','Spellbook_open'],n:'Archimage',d:'Le plus grand des mages',f:'hue-rotate(70deg) saturate(1.7)'},
+  {c:'Knight',show:['1H_Sword','Spike_Shield'],n:'Garde royal',d:'Ne recule jamais d\'un pas',f:'hue-rotate(200deg) saturate(1.3)'},
+  {c:'Rogue',show:['Knife','Throwable'],n:'Lanceuse de dagues',d:'Trois dagues avant que tu cligneras des yeux',f:'hue-rotate(300deg) saturate(1.5)'},
+  {c:'Barbarian',show:['1H_Axe','Barbarian_Round_Shield'],n:'Bouclier du Nord',d:'Venu des glaces avec sa hache',f:'hue-rotate(175deg) saturate(1.2) brightness(1.1)'},
+  {c:'Mage',show:['1H_Wand','Spellbook_open'],n:'Druidesse',d:'Les arbres lui obéissent',f:'hue-rotate(95deg) saturate(1.8)'},
+  {c:'SH_Warrior',n:'Squelette repenti',d:'Un ancien guerrier d\'os qui a choisi le camp de Lumi',f:'sepia(.35) saturate(1.4) brightness(1.08)'},
+  {c:'SH_Rogue',n:'Ombre libérée',d:'Libérée du Roi d\'os par l\'Étoile',f:'hue-rotate(250deg) saturate(1.6)'},
+  {c:'Knight',show:['2H_Sword'],hide:['Knight_Cape'],n:'Champion des glaces',d:'Son épée ne fond jamais',f:'hue-rotate(170deg) saturate(1.5) brightness(1.15)'},
+  {c:'SH_Mage',n:'Liche de l\'Étoile',d:'Ses sorts brillent comme l\'Étoile',f:'sepia(.6) hue-rotate(250deg) saturate(2.4) brightness(1.15)'}];
 COMPS.forEach((c,i)=>{if(CMOD[i]){c.n=CMOD[i].n;c.d=CMOD[i].d}});
 const WTH={},CTH={};let xtP=null;
 function weaponImg(w,locked){
@@ -2437,7 +2449,7 @@ function compImg(i,locked){
 function bakeExtraThumbs(){
   if(xtP)return xtP;
   xtP=(async()=>{
-    const ch=await cget('xth2');if(ch){Object.assign(CTH,ch.c);Object.assign(WTH,ch.w)}else{
+    const ch=await cget('xth3');if(ch){Object.assign(CTH,ch.c);Object.assign(WTH,ch.w)}else{
     await three();const T=G3.T,{R,sc}=heroRig(T);R.setSize(160,176);
     const cam=new T.PerspectiveCamera(28,160/176,.1,50);cam.position.set(0,1.75,6.4);cam.lookAt(0,1.1,0);
     for(let i=0;i<CMOD.length;i++){const g=await charModel(CMOD[i]),h=new T.Group();h.add(g.scene);h.rotation.y=.5;sc.add(h);
@@ -2447,7 +2459,7 @@ function bakeExtraThumbs(){
     for(const [k,[m]] of Object.entries(WMOD)){const o=await model(m),g=new T.Group();g.add(o);g.rotation.set(.35,.5,-.75);sc.add(g);
       const box=new T.Box3().setFromObject(g),c=box.getCenter(new T.Vector3()),sz=box.getSize(new T.Vector3()).length();
       pc.position.set(c.x,c.y+sz*.15,c.z+sz*1.25);pc.lookAt(c);R.render(sc,pc);WTH[k]=R.domElement.toDataURL('image/png');sc.remove(g)}
-    R.dispose();cset('xth2',{c:{...CTH},w:{...WTH}})}
+    R.dispose();cset('xth3',{c:{...CTH},w:{...WTH}})}
     tstep('xth');renderPets();full=true;if($('vill').classList.contains('on'))vSheetRender();
   })().catch(e=>{console.error(e);xtP=null});
   return xtP;
@@ -2608,7 +2620,7 @@ function initV3(){
     const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
     /* phones: start a bit less sharp than the screen allows, and let the quality guard adjust (see v3Quality) */
     const prMax=Math.min(gdpr(),matchMedia('(pointer:coarse)').matches?1.5:2);
-    renderer.setPixelRatio(prMax);renderer.outputEncoding=T.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+    renderer.setPixelRatio(prMax);renderer.outputEncoding=T.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=matchMedia('(pointer:coarse)').matches?T.PCFShadowMap:T.PCFSoftShadowMap;
     /* shadows are drawn again only when the village changes, not on every frame */
     renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
     wrap.appendChild(renderer.domElement);
@@ -2621,7 +2633,7 @@ function initV3(){
     const lamp=new T.PointLight(0xffb45a,0,16,1.6);lamp.position.set(0,3.2,0);scene.add(lamp);
     const sun=new T.DirectionalLight(0xfff0d8,1.0);sun.position.set(-10,22,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
     Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:1,far:70});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;scene.add(sun);
-    V3={T,renderer,scene,cam,ctr,sun,hemi,lamp,prMax,pr:prMax,q:{ema:.016,t:0,skip:false,n:0},shDirty:true,bg:new T.Group(),bl:new T.Group(),ui:new T.Group(),groups:new Map(),anim:[],clouds:[],first:true,ray:new T.Raycaster(),thumbs:{}};
+    V3={T,renderer,scene,cam,ctr,sun,hemi,lamp,prMax,pr:prMax,mob:matchMedia('(pointer:coarse)').matches,q:{ema:.016,t:0,skip:false,n:0},shDirty:true,bg:new T.Group(),bl:new T.Group(),ui:new T.Group(),groups:new Map(),anim:[],clouds:[],first:true,ray:new T.Raycaster(),thumbs:{}};
     scene.add(V3.bg,V3.bl,V3.ui);
     const hexGeo=new T.CylinderGeometry(HS*.93,HS*.93,.06,6);
     V3.selMesh=new T.Mesh(hexGeo,new T.MeshBasicMaterial({color:0xffc93c,transparent:true,opacity:.55,depthWrite:false}));V3.selMesh.visible=false;V3.ui.add(V3.selMesh);
@@ -3364,7 +3376,10 @@ function v3Frame(){
   V3.anim=V3.anim.filter(a=>!a.done);
   for(const c of V3.clouds){const u=c.userData;u.a+=u.sp/60;c.position.set(Math.cos(u.a)*u.rad,u.h,Math.sin(u.a)*u.rad)}
   if(V3.selMesh.visible)V3.selMesh.material.opacity=.35+Math.sin(t*5)*.2;
-  v3Quality(rdt);V3.q.n++;if(V3.q.skip&&V3.q.n%2&&!RS)return;
+  v3Quality(rdt);V3.q.n++;
+  /* phones: 30 images a second are enough while the camera is still (a big village otherwise heats the phone); full speed while you move it */
+  const ce0=cam.matrixWorld.elements,cm=ce0[12].toFixed(2)+ce0[13].toFixed(2)+ce0[14].toFixed(2)+ce0[8].toFixed(3),moving=cm!==V3.cm0;V3.cm0=cm;if(moving)V3.mvT=t;
+  if((V3.q.skip||(V3.mob&&t-(V3.mvT||0)>.6))&&V3.q.n%2&&!RS)return;
   if(V3.shDirty||V3.anim.length||(RS&&V3.q.n%3===0)){V3.renderer.shadowMap.needsUpdate=true;V3.shDirty=false}
   V3.renderer.render(V3.scene,cam);
   /* bubbles follow the buildings only when the camera has moved (reading the layout every frame is costly) */
@@ -4194,7 +4209,7 @@ const RARC=[{n:'Commune',c:'#8a96a3',bg:'#e9ecef'},{n:'Rare',c:'#2f86ff',bg:'#db
 const CARDS=[];
 BIOMES.forEach((b,bi)=>b.mons.concat(b.boss).forEach((sp,i)=>CARDS.push({id:'m_'+sp,cat:'m',sp,r:i>=8?(bi>=4?3:2):i>=4?1:0,n:SPEC[sp].n,bi})));
 Object.keys(FORMS).forEach(f=>{const st=(()=>{let n=0,x=FORMS[f];while(x.from){n++;x=FORMS[x.from]}return n})();CARDS.push({id:'h_'+f,cat:'h',f,r:st<=1?0:Math.min(3,st-1),n:FORMS[f].n})});
-COMPS.forEach((c,i)=>CARDS.push({id:'a_'+i,cat:'a',i,r:[0,0,0,1,1,1,2,2,3,3][i],n:c.n}));
+COMPS.forEach((c,i)=>CARDS.push({id:'a_'+i,cat:'a',i,r:[0,0,0,1,1,1,2,2,3,3,1,1,2,2,2,3,3,3][i]||0,n:c.n}));
 WEAP.forEach(w=>CARDS.push({id:'w_'+w.k,cat:'w',k:w.k,r:w.r,n:(WMOD[w.k]&&WMOD[w.k][1])||w.n}));
 RELICS.forEach((r,i)=>CARDS.push({id:'r_'+r.k,cat:'r',k:r.k,r:i<3?0:i<6?1:i<8?2:3,n:r.n}));
 BKEYS.filter(t=>!isDeco(t)).forEach(t=>{const u=t==='hall'?7:bUnlock(t);CARDS.push({id:'v_'+t,cat:'v',k:t,r:u<=1?0:u<=3?1:u<=5?2:3,n:BLD[t].n})});

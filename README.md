@@ -19,6 +19,7 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 ## Journal de développement (de la plus récente à la plus ancienne étape)
 ### Étape 20
 - Deux monnaies : l'or reste la monnaie de l'aventure ; le village a sa propre monnaie, la **pierre** (bâtiments, remparts, laboratoire, parcelles). Prix fixes et lisibles, non remis à zéro par la Renaissance.
+- 8 nouveaux alliés (18 au total) : Garde royal, Lanceuse de dagues, Bouclier du Nord, Druidesse, Squelette repenti, Ombre libérée, Champion des glaces, Liche de l'Étoile, avec leurs cartes ; en combat, les 10 plus forts sont affichés. Village sur téléphone : 30 images/s quand la caméra ne bouge pas, ombres plus simples.
 - Performances : ouverture des cartes fluide (fondu léger, liste construite après l'animation, cartes hors écran non dessinées) ; village : cases du sol dessinées en une fois, ombres recalculées seulement quand le village change, décor figé, netteté qui s'adapte au téléphone.
 - Mises à jour silencieuses : un jeu resté ouvert vérifie s'il existe une nouvelle version quand on revient dessus (et toutes les 10 min) ; si oui, il sauvegarde et se recharge tout seul (jamais pendant un combat).
 - Cartes : l'onglet s'ouvre en plein écran (le jeu reste visible en fondu derrière), en quatre parties : Collection, Paquets, Deck, Bestiaire ; recherche, tri (rareté, niveau, nom, non possédées) et filtre « Possédées ».

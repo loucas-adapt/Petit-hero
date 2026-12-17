@@ -3,7 +3,10 @@
    À relancer après un changement de modèle ou d'icône :  node outils/precalcul.js  (Playwright requis) */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
-const KEYS=['icn4','hth3','xth2','spr','bg','dgi2','vth7','crs2','pti'];
+const ALL=['icn4','hth3','xth3','spr','bg','dgi2','vth7','crs3','pti'];
+/* node outils/precalcul.js            -> tout refaire
+   node outils/precalcul.js crs3,xth3  -> refaire seulement ces images (les autres fichiers de pre/ sont gardés) */
+const KEYS=process.argv[2]?process.argv[2].split(','):ALL;
 (async()=>{
   const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:780},deviceScaleFactor:1});
   await ctx.route('http://game.local/**',r=>{const f=path.join(ROOT,decodeURIComponent(new URL(r.request().url()).pathname).split('?')[0]);
@@ -26,7 +29,7 @@ const KEYS=['icn4','hth3','xth2','spr','bg','dgi2','vth7','crs2','pti'];
       const r={};for(const k in o)r[k]=o[k]?JSON.stringify(await enc(o[k])):null;return r}),KEYS);
   let got={};for(let i=0;i<120;i++){await p.waitForTimeout(3000);got=await read();if(KEYS.every(k=>got[k]))break}
   fs.mkdirSync(path.join(ROOT,'pre'),{recursive:true});
-  for(const f of fs.readdirSync(path.join(ROOT,'pre')))fs.unlinkSync(path.join(ROOT,'pre',f));
+  for(const f of fs.readdirSync(path.join(ROOT,'pre')))if(!process.argv[2]||KEYS.some(k=>f.endsWith(k+'.json')))fs.unlinkSync(path.join(ROOT,'pre',f));
   for(const k of KEYS){if(!got[k]){console.log('manquant :',k);continue}fs.writeFileSync(path.join(ROOT,'pre',ver+k+'.json'),got[k]);console.log(k,(got[k].length/1024|0)+' Ko')}
   await b.close();
 })();
