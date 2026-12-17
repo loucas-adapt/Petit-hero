@@ -20,6 +20,9 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 ### Étape 19
 - Aventure adaptée à ta force : un monstre encaisse toujours au moins 1,5 s de tes dégâts habituels (un boss 12 s), dans les zones, les défis, les donjons et les Terres sauvages. Un héros trop fort pour la zone ne balaie plus tout ; ces monstres « adaptés » rapportent plus d'or.
 - Renaissance : chaque âme donne maintenant +10 % de dégâts (+5 % d'or) ; les âmes montent plus vite avec la zone atteinte, et un bonus de patience ajoute +10 % d'âmes par heure de partie (jusqu'à +100 %).
+- Village : prix fixes (ils ne dépendent plus de la zone atteinte, seulement du niveau acheté) ; flèche verte sur les bâtiments améliorables ; le château ne monte qu'une fois les autres bâtiments au maximum.
+- Comptes : synchronisation entre appareils (la sauvegarde en ligne la plus récente est chargée au lancement et au retour dans le jeu).
+- Défense : les textes ne sortent plus de l'écran et ne se superposent plus. Codes cadeaux : nouveau type « carte mythique ».
 - Attaques : artificiers visibles ; plus de plantage avec une grosse armée (les soldats d'un même type partagent un seul modèle) ; les troupes cassent le rempart devant elles au lieu de faire le tour de l'île.
 - Remparts : « Annuler la dernière pose » (tout l'or rendu). Noël : le givre couvre maintenant tous les bâtiments.
 - Écran titre : « Connexion Google » dès le début.

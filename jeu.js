@@ -250,7 +250,8 @@ function loadFrom(o){
   S.vil=o.vil&&Array.isArray(o.vil.b)?o.vil:null;
   const fd=fresh().def,od=o.def||{};S.def=Object.assign(fd,od);S.def.w=Object.assign({fronde:1},od.w||{});S.def.up=Object.assign({wall:0,tower:0,forge:0},od.up||{});
 }
-try{const raw=localStorage.getItem(KEY)||localStorage.getItem(OLD);if(raw){loadFrom(JSON.parse(raw));const h=localStorage.getItem(KEY+'.h');if(h&&h!==seal(raw))S.edited=(S.edited||0)+1}}catch(e){}
+const SYNC={ref:0,hid:0,ok:false,fail:0,busy:false};
+try{const raw=localStorage.getItem(KEY)||localStorage.getItem(OLD);if(raw){loadFrom(JSON.parse(raw));SYNC.ref=S.savedAt||0;const h=localStorage.getItem(KEY+'.h');if(h&&h!==seal(raw))S.edited=(S.edited||0)+1}}catch(e){}
 function ensureVil(){if(!S.vil||!Array.isArray(S.vil.b))S.vil=newVillage()}
 
 /* ---------- formulas ---------- */
@@ -1148,6 +1149,7 @@ function installHtml(){const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(
   return `<h2>Installer le jeu</h2><p>Mets Lumi sur l'écran d'accueil de ton téléphone : le jeu s'ouvre en plein écran comme une vraie application, et marche même sans réseau.</p>${instEvt?`<button class="big" data-instnow style="margin-bottom:12px">Installer maintenant</button>`:''}${ios?I+fold(A):and?A+fold(I):fold(A)+fold(I)}<button class="big alt" data-close>Fermer</button>`}
 document.addEventListener('click',async e=>{if(e.target.closest('#tinst')){showModal(installHtml());sfx('ui')}else if(e.target.closest('[data-instnow]')&&instEvt){const ev=instEvt;instEvt=null;$('modal').classList.remove('on');try{ev.prompt();await ev.userChoice}catch(x){}}});
 instBtn();googleBtnT();
+setTimeout(()=>{if(S.acct)cloudSync(SYNC.ref)},1500);
 function orientBtn(){const b=$('torient');if(b)b.textContent=S.opt.land?'Écran : paysage':'Écran : portrait'}
 document.addEventListener('click',e=>{if(e.target.closest('#tlegal')){showModal(legalHtml());sfx('ui')}else if(e.target.closest('#torient')){setOrient(!S.opt.land);sfx('ui')}});
 function newsCheck(){if(S.tut<99){S.seenVer=VER;return}if(S.seenVer===VER)return;const big=String(S.seenVer||'0').split('.')[0]!==VER.split('.')[0];S.seenVer=VER;dirty=true;if(!big)return;setTimeout(()=>{if($('modal').classList.contains('on'))return;showModal(newsHtml())},1400)}
@@ -1268,9 +1270,21 @@ $('modal').addEventListener('click',e=>{
 });
 /* ---------- progress backup: online (account) and recovery code ---------- */
 let CS={t:0,busy:false,err:null,at:null};
+/* sync between devices (phone, computer): before sending anything, the game checks the online save; if another device saved
+   more recently than this one last did, its progress is loaded. Checked at start and each time the game comes back to the screen. */
+async function cloudSync(ref,quiet){
+  if(!S.acct||!S.acct.secret||!S.acct.name||SYNC.busy)return;if(RS||CH||D){setTimeout(()=>cloudSync(ref,quiet),15000);return}SYNC.busy=true;
+  try{const r=await sbRpc('load_progress',{p_name:S.acct.name,p_secret:S.acct.secret});const row=Array.isArray(r)?r[0]:r,cs=row&&row.save;
+    if(cs&&cs.v&&(cs.savedAt||0)>ref+5000&&!(RS||CH||D)){const acct=S.acct,g=S.google;loadFrom(cs);S.acct=acct;if(g)S.google=g;
+      ensureVil();gearInit();save();applyBiome();renderHero();renderPets();renderSkills();spawn();full=true;dirty=true;
+      if(V3){try{vGrid();vBuildBg();syncV3();vRender()}catch(e){}}
+      toast('Partie synchronisée : la progression de ton autre appareil est chargée','');sfx('evolve')}
+    SYNC.ok=true;SYNC.fail=0}
+  catch(e){if(++SYNC.fail>=3)SYNC.ok=true}finally{SYNC.busy=false}
+}
 const saveBlob=()=>{const o=Object.assign({},S);delete o.acct;if(WAR)o.vil=WAR.saved;if(CH)Object.assign(o,{zone:CH.prev,auto:CH.prevAuto});return o};
 async function cloudBackup(force){
-  if(!S.acct||CS.busy)return;if(!force&&Date.now()-CS.t<120000)return;CS.t=Date.now();CS.busy=true;
+  if(!S.acct||CS.busy)return;if(force==='new')SYNC.ok=true;if(!SYNC.ok){cloudSync(SYNC.ref);return}if(!force&&Date.now()-CS.t<120000)return;CS.t=Date.now();CS.busy=true;
   try{await sbRpc('save_progress',{p_id:S.acct.id,p_secret:S.acct.secret,p_save:saveBlob()});CS.at=new Date();CS.err=null;S.acct.lastBackup=Date.now()}
   catch(e){CS.err=e.message}finally{CS.busy=false}
 }
@@ -1303,14 +1317,14 @@ async function googleCheck(){
     S.google=sess.user.email||'Google';try{googleBtnT()}catch(e){}
     const {data:l,error}=await c.from('account_links').select('player_id,secret').maybeSingle();if(error)throw error;
     if(l){
-      if(S.acct&&S.acct.id===l.player_id){cloudBackup(true);return}
+      if(S.acct&&S.acct.id===l.player_id){cloudSync(SYNC.ref);return}
       const pl=await sbq('/rest/v1/public_players?id=eq.'+l.player_id+'&select=name');const name=pl&&pl[0]&&pl[0].name;if(!name)return;
       const r=await sbRpc('load_progress',{p_name:name,p_secret:l.secret});const row=Array.isArray(r)?r[0]:r;
       if(row&&row.save&&row.save.v){loadFrom(row.save)}
       S.acct={id:l.player_id,secret:l.secret,name,seen:new Date().toISOString()};S.pname=name;S.google=sess.user.email||'Google';
       ensureVil();gearInit();save();applyBiome();renderHero();renderPets();renderSkills();spawn();full=true;
       toast(`Connecté avec Google : partie de ${name} chargée`,'');sfx('evolve');return}
-    if(S.acct){await linkAccount(c);save();toast('Ton compte Google est relié à '+S.acct.name+' : ta partie le suit partout','');cloudBackup(true);return}
+    if(S.acct){await linkAccount(c);save();toast('Ton compte Google est relié à '+S.acct.name+' : ta partie le suit partout','');cloudBackup('new');return}
     showModal(`<h2>Bienvenue !</h2><p>Connecté avec <b>${String(S.google).replace(/</g,'')}</b>.<br>Choisis ton pseudo de joueur :</p><div class="duelb"><label>Pseudo <input id="gname" maxlength="16" placeholder="2 à 16 lettres"></label><button class="big" data-greg>Créer mon compte</button></div>`);
   }catch(e){console.warn('google',e&&e.message)}
 }
@@ -1318,13 +1332,13 @@ async function googleRegister(name){
   name=(name||'').trim().slice(0,16);if(name.length<2){toast('Pseudo trop court','');return}
   const sec=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('');
   try{const id=await sbRpc('register_player',{p_name:name,p_secret:sec});S.acct={id,secret:sec,name,seen:new Date().toISOString()};S.pname=name;save();
-    const c=await sbClient();await linkAccount(c);await onlUpload(true);await cloudBackup(true);$('modal').classList.remove('on');toast('Compte créé et relié à Google !','');sfx('evolve')}
+    const c=await sbClient();await linkAccount(c);await onlUpload(true);await cloudBackup('new');$('modal').classList.remove('on');toast('Compte créé et relié à Google !','');sfx('evolve')}
   catch(e){toast(/duplicate|unique/i.test(e.message)?'Ce pseudo est déjà pris':'Erreur : '+e.message,'');sfx('miss')}
 }
 function googleBtn(){return S.google?`<div class="drow"><span>Google : <b>${String(S.google).replace(/</g,'')}</b></span><button class="vb2" data-glogout>Se déconnecter</button></div>`:`<button class="gbtn" data-glogin>Se connecter avec Google</button>`}
 $('mbox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.glogin!==undefined)googleLogin();if(b.dataset.glogout!==undefined)googleLogout();if(b.dataset.greg!==undefined)googleRegister($('gname').value)});
 /* ---------- gift codes: stored as SHA-256 hashes, each usable once per game ---------- */
-const GIFTS={'62ce002baee2f7a473bed255dfffa51d6c35157ba6acbef9f1b8ab47b739c6d5':{gold:1e11,n:'100 MD'},'24e38fb53024fca67b0d0f354f53738d6018500d21de6b07d7567701f82d99d4':{packs:10,n:'10 paquets de cartes'}};
+const GIFTS={'62ce002baee2f7a473bed255dfffa51d6c35157ba6acbef9f1b8ab47b739c6d5':{gold:1e11,n:'100 MD'},'24e38fb53024fca67b0d0f354f53738d6018500d21de6b07d7567701f82d99d4':{packs:10,n:'10 paquets de cartes'},'458d2f840c99d1b3b63bd07e03c0892fb3ebf506c104b318e5b9f46a16371317':{myth:1,n:'une carte mythique'}};
 function sha256hex(str){
   const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
   const b=Array.from(new TextEncoder().encode(str)),l=b.length*8;b.push(0x80);while(b.length%64!==56)b.push(0);for(let i=7;i>=0;i--)b.push(Math.floor(l/2**(i*8))&255);
@@ -1341,8 +1355,11 @@ async function redeemGift(code){
   let h;try{const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code));h=Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,'0')).join('')}catch(e){h=sha256hex(code)}
   const g=GIFTS[h];if(!g){toast('Code cadeau invalide','');sfx('miss');return}
   if(!S.gifts)S.gifts={};if(S.gifts[h]){toast('Code cadeau déjà utilisé','');sfx('miss');return}
-  S.gifts[h]=Date.now();if(g.gold){S.gold+=g.gold;S.stats.earned+=g.gold}if(g.packs)S.packs=(S.packs||0)+g.packs;save();try{cloudBackup(true)}catch(e){}
-  sfx('evolve');vib([60,40,120]);$('modal').classList.remove('on');toast('Code cadeau : +'+g.n+(g.gold?' d\'or':'')+' !','');full=true;dirty=true;
+  S.gifts[h]=Date.now();if(g.gold){S.gold+=g.gold;S.stats.earned+=g.gold}if(g.packs)S.packs=(S.packs||0)+g.packs;
+  /* a mythic card, one the player does not have yet when possible */
+  let mc=null;if(g.myth){const all=CARDS.filter(c=>c.r===4&&!c.ev),nw=all.filter(c=>!cCount(c.id));mc=pick(nw.length?nw:all);S.cards[mc.id]=cCount(mc.id)+1;setC.t=0;cbC.t=0}
+  save();try{cloudBackup(true)}catch(e){}
+  sfx('evolve');vib([60,40,120]);$('modal').classList.remove('on');if(mc){showModal(`<h2>Carte mythique !</h2><div style="max-width:180px;margin:0 auto 12px">${cardHTML(mc,{show:1,lvl:cLvl(mc.id)})}</div><p><b>${mc.n}</b> rejoint ta collection.</p><button class="big" data-close>Super !</button>`);try{confetti(['#ff3df0','#ffd23f','#7cf5ff'],60)}catch(e){}}else toast('Code cadeau : +'+g.n+(g.gold?' d\'or':'')+' !','');full=true;dirty=true;
 }
 function saveHtml(){
   const a=S.acct;
@@ -1357,7 +1374,7 @@ function saveHtml(){
 $('mbox').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.gift!==undefined){redeemGift($('gcode').value);return}
   if(b.dataset.sndreset!==undefined){S.opt.sfx=true;S.opt.mus=true;sndIcon();resetAudio();setTimeout(()=>sfx('claim'),200);toast('Son relancé. Toujours rien ? Coupe le mode silencieux de l\'iPhone et monte le volume.','');return}
-  if(b.dataset.cbk!==undefined){b.disabled=true;await cloudBackup(true);toast(CS.err?'Sauvegarde impossible : '+CS.err:'Partie sauvegardée en ligne','');settings()}
+  if(b.dataset.cbk!==undefined){b.disabled=true;if(!SYNC.ok)await cloudSync(SYNC.ref);await cloudBackup(true);toast(CS.err?'Sauvegarde impossible : '+CS.err:'Partie sauvegardée en ligne','');settings()}
   if(b.dataset.ccopy!==undefined&&S.acct){try{await navigator.clipboard.writeText(fmtCode(S.acct.secret));toast('Code de récupération copié','')}catch(er){toast('Sélectionne le code pour le copier','')}}
   if(b.dataset.crest!==undefined){if(confirm('Remplacer la partie de ce téléphone par la partie récupérée ?'))cloudRestore($('rname').value,$('rcode').value)}
   if(b.dataset.cexp!==undefined){const c=exportCode();try{await navigator.clipboard.writeText(c);toast('Sauvegarde copiée : colle-la dans tes notes','')}catch(er){showModal(`<h2>Ta sauvegarde</h2><textarea class="dcodebox" readonly>${c}</textarea><button class="big" data-close>OK</button>`)}}
@@ -1508,7 +1525,7 @@ async function cloudSave(force){
   try{await cloud.set({json:JSON.stringify(S),savedAt:S.savedAt})}catch(e){cloudDirty=true}
   cloudBusy=false;
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){save();cloudSave(true);try{cloudBackup(true)}catch(e){}}else offline()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();SYNC.hid=S.savedAt;cloudSave(true);try{cloudBackup(true)}catch(e){}}else{offline();if(S.acct&&SYNC.hid){SYNC.ok=false;cloudSync(SYNC.hid)}}});
 let CLOCKBAD=false;
 async function clockCheck(){
   try{const r=await fetch('index.html?horloge='+Date.now(),{method:'HEAD',cache:'no-store'}),d=Date.parse(r.headers.get('date')||'');if(!d)return;
@@ -1549,7 +1566,7 @@ function loop(now){
       if(M&&M.boss&&!M.dead){if(!buff('freeze'))M.t-=raw;$('btf').style.width=Math.max(0,M.t/bossTime()*100)+'%';if(M.t<=0)bossFail()}
       if(M&&!M.dead&&!weak&&t>nextWeak)showWeak();
     }
-    if(t-vT>2000){vT=t;vTick();try{skinGrant()}catch(e){}try{hintTick()}catch(e){console.error(e)}try{raidCheck()}catch(e){console.error(e)}
+    if(t-vT>2000){vT=t;vTick();try{vUpCheck()}catch(e){}try{skinGrant()}catch(e){}try{hintTick()}catch(e){console.error(e)}try{raidCheck()}catch(e){console.error(e)}
       if(S.acct&&$('title').classList.contains('off')){onlUpload();cloudBackup();if(Date.now()-ONL.t>60000)onlRefresh(true).then(()=>{if(!$('modal').classList.contains('on')&&!RS)onlNews()})}if($('vill').classList.contains('on')){vRender();raidBtn()}}
     if(weak&&t>weak.until){hideWeak();nextWeak=t+(CH&&CH.c.weakOnly?rnd(300,700):rnd(2500,5500))}
     if(CH&&!CH.c.boss){CH.t-=raw;if(CH.t<=0)chEnd(false)}
@@ -1799,10 +1816,16 @@ const hv=(a,h)=>h<a.length?a[h]:a[a.length-1]+Math.floor((h-a.length+1)/2);
 function bMax(t,h){h=h||hallL();if(BLD[t]&&BLD[t].deco)return BLD[t].xm&&!isXmas()?0:6;return{hall:1,wall:25*h,archer:hv([0,1,2,3,4,5,6,7,8],h),mage:hv([0,0,0,1,1,2,2,3,4],h),cata:hv([0,0,0,0,1,1,2,2,3],h),barracks:1,home:Math.min(8,1+h),forge:h>=2?1:0,mine:hv([0,1,1,2,2,2,3,3,3],h),windmill:h>=2?1:0,well:h>=6?2:h>=3?1:0,tavern:h>=3?1:0,market:h>=3?1:0,church:h>=4?1:0,watermill:h>=4?1:0,archery:h>=5?1:0,camp:hv([0,1,1,2,2,3,3,4,4],h),lab:h>=3?1:0,hut:Math.min(5,hv([0,0,1,1,2,2,2,3,3],h)),store:hv([0,1,1,1,2,2,2,3,3],h),trap:h>=2?Math.min(12,h):0,tree:14}[t]}
 const bUnlock=t=>{for(let h=1;h<=15;h++)if(bMax(t,h)>0)return h;return 16};
 /* village prices follow the adventure economy, so upgrades always cost a few minutes of play */
-const vEco=()=>Math.max(1,goldOf(Math.max(1,S.maxZone))/20);
-const bCost=(t,l)=>Math.ceil(BLD[t].base*BLD[t].m**(l-1)*vEco());
+/* village prices are fixed: they depend only on the building and the level you buy, never on how far you went in the adventure
+   or on the rest of the village. Each level is priced for the stage of the game where it is usually reached (zone 8·level + 2). */
+const vEcoZ=z=>Math.max(1,goldOf(Math.max(1,Math.round(z)))/20);
+const lvlZ=l=>8*Math.max(1,l)+2;
+const vEco=()=>vEcoZ(lvlZ(hallL()));
+const bCost=(t,l)=>Math.ceil(BLD[t].base*(t==='hall'?2.2:Math.min(1.6,BLD[t].m))**(l-1)*vEcoZ(lvlZ(l)));
 const refundOf=x=>Math.floor(x.sp!==undefined?x.sp*.5:(()=>{let r=0;for(let l=1;l<=x.l;l++)r+=BLD[x.t].base*BLD[x.t].m**(l-1);return r*.5})());
 const bCap=t=>t==='hall'?15:(BLD[t].maxL||hallL());
+/* the castle goes up a level only once every other building is at the highest level the castle allows (walls and decorations aside) */
+const hallWait=()=>S.vil.b.filter(b=>b.t!=='hall'&&b.t!=='wall'&&!isDeco(b.t)&&Math.max(b.l,b.bt?b.nl||0:0)<Math.min(bCap(b.t),hallL())&&!(b.bt&&(b.nl||0)>=Math.min(bCap(b.t),hallL())));
 const bCount=t=>S.vil.b.filter(b=>b.t===t).length;
 const sumL=t=>S.vil.b.filter(b=>b.t===t).reduce((a,b)=>a+b.l,0);
 const levels=t=>S.vil.b.filter(b=>b.t===t&&b.l>0).map(b=>b.l).sort((a,c)=>c-a);
@@ -1840,7 +1863,7 @@ vGrid();
 const EXMAX=8,exCap=()=>Math.min(EXMAX,hallL());
 /* land parcels: price grows with the land already owned; each parcel may hide something */
 const pcCount=()=>((S.vil&&S.vil.pc)||[]).length+6*((S.vil&&S.vil.ex)||0);
-const pcCost=()=>Math.ceil(450*1.45**pcCount()*vEco());
+const pcCost=()=>Math.ceil(450*1.45**pcCount()*vEcoZ(10+3*pcCount()));
 const PCFIND=[[35,'Terrain dégagé',null],[25,'Une petite forêt pousse sur ta parcelle','trees'],[15,'Un coffre enterré !','chest'],[10,'Un filon d\'or !','vein'],[8,'Des cristaux d\'essence','ess'],[5,'Un paquet de cartes oublié','pack'],[2,'Une étoile filante tombée ici : 10 étoiles !','stars']];
 function buyParcel(q,r){if(!BORDER.some(b=>b[0]===q&&b[1]===r)){vToast('Touche l\'eau au bord de ton île');sfx('miss');return}if(hdist(q,r)>30){vToast('Trop loin du château');sfx('miss');return}
   const c=pcCost();if(S.gold<c){vToast('Pas assez d\'or');sfx('miss');vMode=null;return}S.gold-=c;if(!Array.isArray(S.vil.pc))S.vil.pc=[];S.vil.pc.push([q,r]);vGrid();
@@ -1854,7 +1877,7 @@ function buyParcel(q,r){if(!BORDER.some(b=>b[0]===q&&b[1]===r)){vToast('Touche l
   else if(f[2]==='stars'){S.stars+=10}
   sfx(f[2]?'chest':'evolve');vib(30);vToast(f[1]+extra);if(V3)vBuildBg();save();dirty=true;
   if(S.gold<pcCost())vMode=null}
-const exCost=e=>Math.ceil(600*7**Math.min(e,4)*3**Math.max(0,e-4)*vEco());
+const exCost=e=>Math.ceil(600*7**Math.min(e,4)*3**Math.max(0,e-4)*vEcoZ(10+6*e));
 function hexAt(x,z){const q=(SQ3/3*x-z/3)/HS,r=(2/3*z)/HS,s=-q-r;let rq=Math.round(q),rr=Math.round(r);const rs=Math.round(s),dq=Math.abs(rq-q),dr=Math.abs(rr-r),ds=Math.abs(rs-s);if(dq>dr&&dq>ds)rq=-rr-rs;else if(dr>ds)rr=-rq-rs;return[rq,rr]}
 /* a tile can hold one building and one wall: the wall's fences stand on the tile edges, the building in the middle. Tapping the tile picks the building first */
 const bAt=(q,r)=>{const i=S.vil.b.findIndex(b=>b.q===q&&b.r===r&&b.t!=='wall');return i>=0?i:S.vil.b.findIndex(b=>b.q===q&&b.r===r)};
@@ -3130,7 +3153,7 @@ function onlHtml(){
 /* laboratory: troop levels, one research at a time, no worker needed. Each level: +25 % life and damage; the artificer breaks walls faster */
 const tLvl=k=>Math.max(1,(S.tlv&&S.tlv[k])||1);
 const labMax=()=>1+sumL('lab');
-const labCost=(k,l)=>Math.ceil(800*(TRP[k]?TRP[k].pl:1)*3.2**(l-1)*vEco());
+const labCost=(k,l)=>Math.ceil(800*(TRP[k]?TRP[k].pl:1)*3.2**(l-1)*vEcoZ(lvlZ(l+1)));
 const labTime=l=>Math.min(8*3600,900*2**(l-1));
 function labTick(){if(S.labR&&Date.now()>=S.labR.end){if(!S.tlv)S.tlv={};S.tlv[S.labR.k]=S.labR.to;const k=S.labR.k;S.labR=null;try{if(V3){syncWorkers();vBubbles()}}catch(e){}try{vToast(`Recherche terminée : ${TRP[k].n} niveau ${tLvl(k)}`)}catch(e){}sfx('evolve');dirty=true}}
 function labHtml(){const R=S.labR;
@@ -3289,12 +3312,16 @@ function v3Frame(){
   document.querySelectorAll('#vbubs .vbub').forEach(el=>{const b=S.vil.b[+el.dataset.i];if(!b)return;if(b.bt&&el.classList.contains('vtm')){const t2=fmtT((b.bt-Date.now())/1000);if(el.textContent!==t2)el.textContent=t2}else if(S.labR&&el.classList.contains('vlab')){const t2=fmtT(Math.max(0,(S.labR.end-Date.now())/1000));if(el.textContent!==t2)el.textContent=t2}const [x,z]=hx(b.q,b.r);v.set(x,2.3,z).project(cam);el.style.left=((v.x+1)/2*r.width-22)+'px';el.style.top=((1-v.y)/2*r.height-22)+'px'});
   document.querySelectorAll('.vtm2').forEach(el=>{const b=S.vil.b[+el.dataset.i];if(b&&b.bt){const t2=fmtT((b.bt-Date.now())/1000);if(el.textContent!==t2)el.textContent=t2}});
 }
+/* a green arrow over each building that can be upgraded right now (enough gold, a free worker, castle rule met) */
+const canUpB=b=>!WAR&&!RS&&b.t!=='wall'&&!isDeco(b.t)&&!b.bt&&b.l<bCap(b.t)&&S.gold>=bCost(b.t,b.l+1)&&busyB()<maxB()&&(b.t!=='hall'||!hallWait().length);
+let vUpSig='';function vUpCheck(){if(!$('vill').classList.contains('on'))return;const sg=S.vil.b.map(b=>canUpB(b)?1:0).join('');if(sg!==vUpSig){vUpSig=sg;vBubbles()}}
 function vBubbles(){
   const h=S.vil.b.map((b,i)=>{if(b.bt)return `<button class="vbub vtm" data-i="${i}" data-sel="1" aria-label="En construction">${fmtT((b.bt-Date.now())/1000)}</button>`;if(labBusy(b))return `<button class="vbub vtm vlab" data-i="${i}" aria-label="Recherche en cours">${fmtT((S.labR.end-Date.now())/1000)}</button>`;if(b.t==='mine'&&(b.st||0)>=Math.max(1,mineRate(b.l)*30))return `<button class="vbub" data-i="${i}" aria-label="Récolter l'or">${COIN}</button>`;
-    if(b.t==='well'&&(b.st||0)>=1)return `<button class="vbub" data-i="${i}" aria-label="Récolter les essences">${elIcon(biome(S.maxZone).el)}</button>`;return ''}).join('');
+    if(b.t==='well'&&(b.st||0)>=1)return `<button class="vbub" data-i="${i}" aria-label="Récolter les essences">${elIcon(biome(S.maxZone).el)}</button>`;
+    if(canUpB(b))return `<button class="vbub vup" data-i="${i}" data-sel="1" aria-label="Amélioration possible"><span class="uparr"></span></button>`;return ''}).join('');
   setH($('vbubs'),h);
 }
-$('vbubs').addEventListener('click',e=>{const b=e.target.closest('.vbub');if(!b)return;const x=S.vil.b[+b.dataset.i];if(x&&(x.bt||b.classList.contains('vlab'))){vSel=+b.dataset.i;vSheet='info';vRender();return}if(x){vCollect(x);vBounce(x);vRender()}});
+$('vbubs').addEventListener('click',e=>{const b=e.target.closest('.vbub');if(!b)return;const x=S.vil.b[+b.dataset.i];if(x&&(x.bt||b.classList.contains('vlab')||b.classList.contains('vup'))){vSel=+b.dataset.i;vSheet='info';vRender();return}if(x){vCollect(x);vBounce(x);vRender()}});
 async function makeThumbs(){
   {const ch=await cget('vth7');if(ch&&BKEYS.every(t=>t==='hall'||ch[t])){Object.assign(V3.thumbs,ch);vSheetRender();return}}
   const T=V3.T,R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(140,140);R.outputEncoding=T.sRGBEncoding;
@@ -3330,14 +3357,15 @@ function wallLinkHtml(b){const E=wallEdges(b);
 function vSheetRender(){
   let h='';
   if(vSheet==='info'&&S.vil.b[vSel]){
-    const b=S.vil.b[vSel],B=BLD[b.t],cap=bCap(b.t),c=bCost(b.t,b.l+1),canUp=!b.bt&&b.l<cap;
+    const b=S.vil.b[vSel],B=BLD[b.t],cap=bCap(b.t),c=bCost(b.t,b.l+1),hw=b.t==='hall'?hallWait():[],canUp=!b.bt&&b.l<cap&&!hw.length;
     h=`<div class="vs-h"><div><h3>${B.n}</h3><span class="lv">niv ${b.l}${b.t!=='wall'&&!isDeco(b.t)&&LVLN[b.l]?' · '+LVLN[b.l]:''}</span></div><button class="vx" data-vclose aria-label="Fermer">✕</button></div><p class="note">${B.d}</p>
     <div class="chips" style="margin:8px 0"><span class="ok">${B.eff(b.l)}</span>${canUp?`<span>Niveau ${b.l+1} : ${B.eff(b.l+1)}</span>`:''}</div>
     ${canUp&&b.t!=='wall'&&!isDeco(b.t)?`<p class="uptime">⏱ Amélioration vers le niveau ${b.l+1} : <b>${fmtT(bTime(b.t,b.l+1))}</b> · occupe 1 ouvrier (${maxB()-busyB()}/${maxB()} libres)</p>`:''}
     ${b.t==='mine'?`<p class="note">En stock : ${fmt(b.st||0)} or (max ${fmt(mineCap(b.l))})</p>`:''}${b.t==='well'?`<p class="note">En stock : ${Math.floor(b.st||0)} essence${(b.st||0)>=2?'s':''} (max ${3*b.l})</p>`:''}
     ${b.bt?`<div class="cons"><b>En construction vers le niveau ${b.nl} · <span class="vtm2" data-i="${vSel}">${fmtT((b.bt-Date.now())/1000)}</span></b><div class="bar"><i style="width:${Math.round(100*(1-(b.bt-Date.now())/1000/bTime(b.t,b.nl)))}%"></i></div><button class="buy" data-vskip ${S.stars<skipCost(b)?'disabled':''}><small>Terminer maintenant</small><span>${STAR}${skipCost(b)}</span></button></div>`:''}
     <div class="vbtns">${(b.t==='mine'||b.t==='well')?`<button class="buy" data-vcol><span>Récolter</span></button>`:''}
-    ${canUp?`<button class="buy" data-vup data-c="${c}"><small>Améliorer${b.t!=='wall'?' · '+fmtT(bTime(b.t,b.l+1)):''}</small><span>${COIN}${fmt(c)}</span></button>`:!isDeco(b.t)?`<button class="buy" disabled><small>${b.t==='hall'?'Niveau max':'Améliore le Château'}</small><span>niv ${cap} max</span></button>`:''}
+    ${hw.length&&!b.bt&&b.l<cap?`<div class="hwait"><b>Améliore d'abord les autres bâtiments (${hw.length})</b><small>Ils doivent être au niveau maximum du château (${hallL()}) : ${[...new Set(hw.map(x=>BLD[x.t].n))].slice(0,6).join(', ')}${hw.length>6?'…':''}</small><button class="vb2" data-vnext>Voir le suivant</button></div>`:''}
+    ${canUp?`<button class="buy" data-vup data-c="${c}"><small>Améliorer${b.t!=='wall'?' · '+fmtT(bTime(b.t,b.l+1)):''}</small><span>${COIN}${fmt(c)}</span></button>`:!isDeco(b.t)&&!b.bt?`<button class="buy" disabled>${b.l>=cap?`<small>${b.t==='hall'?'Niveau max':'Améliore le Château'}</small><span>niv ${cap} max</span>`:hw.length?`<small>Château niveau ${b.l+1}</small><span>${COIN}${fmt(c)}</span>`:`<small>Améliorer</small><span>${COIN}${fmt(c)}</span>`}</button>`:''}
     ${b.t==='wall'?(()=>{const ws=S.vil.b.filter(x=>x.t==='wall'&&x.l<bCap('wall'));if(!ws.length)return '';const lo=Math.min(...ws.map(x=>x.l)),n=ws.filter(x=>x.l===lo).length,c=bCost('wall',lo+1);return `<button class="buy" data-vwallall data-c="${c}"><small>Tous niv ${lo} → ${lo+1} (${n})</small><span>${COIN}${fmt(c)} ch.</span></button>`})():''}
     ${skinOk(b)&&S.skins&&S.skins.xmas?`<div class="skinbox"><b>Apparence</b><div class="skrow"><button class="${!b.sk?'on':''}" data-skin="">Normale</button><button class="${b.sk==='xmas'?'on':''}" data-skin="xmas">Noël ❄</button></div><button class="vb2" data-skinall="${b.sk||''}">Pareil pour tout le village</button><small>Pack exclusif : joueurs de Noël 2026</small></div>`:''}${b.t==='lab'&&b.l>0&&!b.bt?labHtml():''}${b.t==='wall'?wallLinkHtml(b):''}${b.t!=='wall'&&wallAt(b.q,b.r)?'<button class="vb2" data-vselwall>Rempart de cette case</button>':''}${b.t==='wall'?'<button class="vb2" data-vwalls>Outils remparts</button>':''}<button class="vb2" data-vrot>Tourner ↻</button><button class="vb2" data-vmove>Déplacer</button>${b.t!=='hall'?`<button class="vb2" data-vsell>Démolir</button>`:''}</div>`;
   }else if(vSheet==='wall'&&vMode&&vMode.k==='wall'){
@@ -3404,6 +3432,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.wtool){vMode={k:'wall',tool:b.dataset.wtool,a:null,prev:null};sfx('ui')}
   else if(b.dataset.wring!==undefined){wallRing()}
   else if(b.dataset.wundo!==undefined){wallUndo()}
+  else if(b.dataset.vnext!==undefined){const w=hallWait()[0];if(w){vSel=S.vil.b.indexOf(w);vSheet='info';sfx('ui')}}
   else if(b.dataset.wok!==undefined){if(vMode&&vMode.prev){placeWalls(vMode.prev);vMode.a=null;vMode.prev=null}}
   else if(b.dataset.wredo!==undefined){if(vMode){vMode.a=null;vMode.prev=null}}
   else if(b.id==='vring'){wallRing();if(bCount('wall')>=bMax('wall'))vMode=null}
@@ -3435,7 +3464,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.wattack!==undefined){const o=warImport(warDecode($('wcode').value||window.__wcode||''));if(o)warStart(o);return}
   else if(b.id==='vraidb'){vSheet=vSheet==='raid'?'':'raid';vSel=-1;vMode=null;sfx('ui')}
   else if(b.dataset.vraidgo!==undefined){if(!raidLive()){vSheet='';raidStart(true)}}
-  else if(b.dataset.vup!==undefined){const x=S.vil.b[vSel],c=bCost(x.t,x.l+1);if(x.bt||S.gold<c||x.l>=bCap(x.t))return;if(x.t==='wall'){S.gold-=c;x.sp=(x.sp||0)+c;x.l++;sfx('build');vib(15)}else if(busyB()>=maxB()){vToast('Tes ouvriers sont tous occupés : attends la fin d\'un chantier');sfx('miss')}else{S.gold-=c;x.sp=(x.sp||0)+c;x.nl=x.l+1;x.bt=Date.now()+bTime(x.t,x.nl)*1000;S.stats.buys++;S.stats.builds=(S.stats.builds||0)+1;sfx('build');vib(20);vToast(`Construction lancée : ${fmtT(bTime(x.t,x.nl))}`)}}
+  else if(b.dataset.vup!==undefined){const x=S.vil.b[vSel],c=bCost(x.t,x.l+1);if(x.bt||S.gold<c||x.l>=bCap(x.t)||(x.t==='hall'&&hallWait().length))return;if(x.t==='wall'){S.gold-=c;x.sp=(x.sp||0)+c;x.l++;sfx('build');vib(15)}else if(busyB()>=maxB()){vToast('Tes ouvriers sont tous occupés : attends la fin d\'un chantier');sfx('miss')}else{S.gold-=c;x.sp=(x.sp||0)+c;x.nl=x.l+1;x.bt=Date.now()+bTime(x.t,x.nl)*1000;S.stats.buys++;S.stats.builds=(S.stats.builds||0)+1;sfx('build');vib(20);vToast(`Construction lancée : ${fmtT(bTime(x.t,x.nl))}`)}}
   else if(b.dataset.vskip!==undefined){const x=S.vil.b[vSel];if(!x||!x.bt)return;const k=skipCost(x);if(S.stars<k)return;S.stars-=k;x.bt=Date.now();vTick();sfx('evolve')}
   else if(b.dataset.vstab){vShopTab=b.dataset.vstab;sfx('ui');vSheetRender();return}
   else if(b.dataset.wed!==undefined){const x=S.vil.b[vSel];if(x&&x.t==='wall'){wallEdgeToggle(x,+b.dataset.wed);sfx('build');vib(8)}}
@@ -3595,7 +3624,8 @@ document.addEventListener('keydown',e=>{if(!D||D.over||D.paused)return;if(e.key=
 $('dquit').onclick=()=>{if(D&&!D.over)endDef(false)};
 $('dsk').addEventListener('pointerdown',e=>e.stopPropagation());
 $('dsk').onclick=()=>heroSkill();
-function dTxt(t,x,y,c,s=20){D.txt.push({t,x,y,c,s,l:1})}
+/* messages that pop at the same place stack instead of being drawn on top of each other */
+function dTxt(t,x,y,c,s=20){for(let k=0;k<6;k++){const o=D.txt.find(o=>Math.abs(o.x-x)<140&&Math.abs(o.y-y)<(o.s+s)*.55);if(!o)break;y=o.y+(o.s+s)*.6}D.txt.push({t,x,y,c,s,l:1})}
 function dPuff(x,y,c,n=6,sp=1){for(let i=0;i<n;i++)D.fx.push({x,y,vx:rnd(-90,90)*sp,vy:rnd(-140,-20)*sp,c,l:.55,r:rnd(2,4.5)*sp})}
 function lose(n){const a=Math.min(D.shield,n);D.shield-=a;n-=a;if(a)dTxt('Bouclier !',sx(D.u,D.ay),D.ay-80,'#7cc8ff',16);D.n=Math.max(0,D.n-n);return n}
 function spawnEnemy(sp,u,y,type,hpm=1){
@@ -3819,7 +3849,9 @@ function dUpdate(dt){
   if(D.pendPerk>0&&!D.paused&&!D.over){D.pendPerk--;choosePerk()}
 }
 function rr(x,y,w,h,r){dx.beginPath();if(dx.roundRect)dx.roundRect(x,y,w,h,r);else dx.rect(x,y,w,h)}
-function otext(t,x,y,size,fill,lw=5){const c=dx;c.font=`${size}px ${FONT}`;c.lineJoin='round';c.lineWidth=lw;c.strokeStyle='#24122e';c.strokeText(t,x,y);c.fillStyle=fill;c.fillText(t,x,y)}
+function otext(t,x,y,size,fill,lw=5){const c=dx;c.font=`${size}px ${FONT}`;
+  /* never let a label run off the side of the screen (the combo counter used to be cut) */
+  if(c.textAlign==='center'&&D&&D.W){const w=c.measureText(t).width/2+lw+4;x=Math.max(w,Math.min(D.W-w,x))}c.lineJoin='round';c.lineWidth=lw;c.strokeStyle='#24122e';c.strokeText(t,x,y);c.fillStyle=fill;c.fillText(t,x,y)}
 /* atmosphere of the defense: time of day, weather, ambient life */
 const WXB={0:['pluie','brume'],1:['pluie','brume'],2:['sable'],3:['neige'],4:['brume'],5:['cendres'],6:['etoiles'],7:['pluie'],8:['brume','cendres'],9:['petales','neige']};
 const WXN={pluie:'Pluie',brume:'Brouillard',sable:'Tempête de sable',neige:'Tempête de neige',cendres:'Pluie de cendres',etoiles:'Étoiles filantes',petales:'Pluie de pétales'};

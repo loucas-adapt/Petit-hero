@@ -93,6 +93,16 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     const r=await p.evaluate(()=>__t.vil());
     check('Village : des chemins relient les bâtiments au château, avec une tuile de route pour chaque croisement',r.roads>=4&&r.ok,r);
     check('Village : camp (+10 places), cabane (+1 ouvrier), entrepôt (+2 h de réserve des mines)',r.cap===8+10&&r.workers===3&&r.mc===4,r);await ctx.close()}
+  {/* sync between devices: a newer online save (played on another device) is loaded, and nothing is sent before checking */
+    const calls=[];const cloud=base({gold:777777,savedAt:Date.now()+120000});
+    const ctx=await browser.newContext({viewport:{width:390,height:780}});
+    await ctx.route('http://game.local/**',r=>{const f=path.join(ROOT,decodeURIComponent(new URL(r.request().url()).pathname));if(!fs.existsSync(f))return r.fulfill({status:404,body:''});r.fulfill({status:200,body:fs.readFileSync(f)})});
+    await ctx.route('https://cdn.jsdelivr.net/**',rr=>rr.fulfill({status:200,body:fs.readFileSync(path.join(ROOT,'lib',path.basename(new URL(rr.request().url()).pathname))),contentType:'application/javascript'}));
+    await ctx.route('https://*.supabase.co/**',r=>{const u=r.request().url();calls.push(u.split('/').pop().split('?')[0]);r.fulfill({status:200,contentType:'application/json',body:/load_progress/.test(u)?JSON.stringify([{save:cloud}]):'[]'})});
+    const p=await ctx.newPage();await p.addInitScript(`localStorage.setItem('petitheros.v2',${JSON.stringify(JSON.stringify(base({gold:5,acct:{id:'x1',secret:'s',name:'Test'}})))})`);
+    await p.goto('http://game.local/index.html');await p.waitForTimeout(6000);
+    const r=await p.evaluate(()=>JSON.parse(localStorage.getItem('petitheros.v2')));const iL=calls.indexOf('load_progress'),iS=calls.indexOf('save_progress');
+    check('Synchro PC / téléphone : la sauvegarde en ligne plus récente est chargée, le compte est gardé, rien n\'est envoyé avant de vérifier',r.gold===777777&&r.acct&&r.acct.id==='x1'&&iL>=0&&(iS<0||iS>iL),[r.gold,!!r.acct,calls.slice(0,6)]);await ctx.close()}
   {const {p,ctx}=await game(base({vil:{hex:1,b:[{t:'hall',q:0,r:0,l:5}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0}}}));
     const r=await p.evaluate(()=>__t.wundo());
     check('Remparts : « Annuler la dernière pose » retire la ligne posée et rend tout l\'or ; un rempart ne vaut jamais plus de 4 cases de détour pour les troupes',r[0]>=2&&r[1]===r[0]&&r[2]===0&&r[3]===0&&r[4]<=4,r);await ctx.close()}
