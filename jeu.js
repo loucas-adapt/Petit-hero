@@ -3527,7 +3527,7 @@ function icImg(k){if(!ICN[k])return null;let i=IMG3[k];if(!i){i=new Image();i.sr
 function dGeo(){
   const r=dcv.getBoundingClientRect(),dpr=gdpr();
   dcv.width=Math.round(r.width*dpr);dcv.height=Math.round(r.height*dpr);dx.setTransform(dpr,0,0,dpr,0,0);
-  if(D){D.W=r.width;D.H=r.height;D.ayMax=D.H-118;D.ayMin=D.H*.4;D.ay=Math.max(D.ayMin,Math.min(D.ayMax,D.ay||D.ayMax));D.wallY=D.H-56;placeUnits()}
+  if(D){D.W=r.width;D.H=r.height;D.ayMax=D.H-124;D.ayMin=D.H*.4;D.ay=Math.max(D.ayMin,Math.min(D.ayMax,D.ay||D.ayMax));D.wallY=D.H-56;placeUnits()}
 }
 const hw=y=>D.W*(.2+.24*Math.max(0,y)/D.H);
 const sx=(u,y)=>D.W/2+u*hw(y);
@@ -3660,8 +3660,11 @@ function pickType(){
   const w=[['norm',50],['fast',(L>=2?22:0)+(m.fast||0)],['shield',(L>=3?14:0)+(m.shield||0)],['split',L>=4?12:0],['big',(L>=3?8:0)+(m.big||0)],['flyer',(L>=3?10:0)+(m.flyer||0)],['healer',(L>=6?6:0)+(m.healer||0)],['bomb',(L>=2?8:0)+(m.bomb||0)],['mole',(L>=4?7:0)+(m.mole||0)]];
   let t=Math.random()*w.reduce((a,x)=>a+x[1],0);for(const [k,v] of w){if((t-=v)<0)return k}return 'norm';
 }
+const OBST=['gate','spike','log','cage','crate','barrel'];
 function dEvent(e){
   const L=D.L,b=D.b;
+  if(OBST.includes(e.k)&&(e.tries||0)<4){const top=[].concat(D.gates,D.spikes,D.logs,D.cages,D.crates,D.barrels).some(o=>o.y<45);
+    if(top){e.tries=(e.tries||0)+1;e.t=D.t+.85;D.ev.push(e);D.ev.sort((a,c)=>a.t-c.t);return}}
   if(e.k==='grp'){
     const k=Math.min(18,5+Math.floor(L*.9)+Math.floor(Math.random()*3)),cu=rnd(-.6,.6),sps=[pick(b.mons),pick(b.mons)];
     for(let i=0;i<k;i++)spawnEnemy(pick(sps),cu+rnd(-.3,.3),-20-rnd(0,80),pickType());
@@ -3675,7 +3678,7 @@ function dEvent(e){
   if(e.k==='spike')D.spikes.push({y:-30,side:Math.random()<.5?0:1});
   if(e.k==='cage')D.cages.push({u:rnd(-.65,.65),y:-30,hp:D.eh*5,max:D.eh*5,n:3+Math.floor(L/2)});
   if(e.k==='archer'&&D.en.filter(x=>x.type==='archer').length<2){const a=spawnEnemy(pick(b.mons),rnd(-.7,.7),-30,'archer');a.cd=1.5}
-  if(e.k==='boss'){const sp=b.boss[D.L%2],hp=D.eh*60;const kind=BOSSK[(D.L+(D.seg||0))%BOSSK.length];D.boss={sp,u:0,y:-90,type:'boss',hp,max:hp,pw:999,r:56,v:24+D.L*.5,col:SPEC[sp].col,sh:0,phase:0,kind:kind.k,tu:0};D.en.push(D.boss);sfx('boss');vib(40);dTxt('BOSS !',D.W/2,D.H*.33,'#ff4d6d',40);dTxt(kind.n,D.W/2,D.H*.33+34,'#ffc93c',22)}
+  if(e.k==='boss'){const sp=b.boss[D.L%2],hp=Math.max(D.eh*60,dpsTotal()*11*(1+.15*D.units.length));D.en=D.en.filter(x=>x.type!=='boss');const kind=BOSSK[(D.L+(D.seg||0))%BOSSK.length];D.boss={sp,u:0,y:-60,type:'boss',hp,max:hp,pw:999,r:56,v:24+D.L*.5,col:SPEC[sp].col,sh:0,phase:0,kind:kind.k,tu:0};D.en.push(D.boss);sfx('boss');vib(40);dTxt('BOSS !',D.W/2,D.H*.33,'#ff4d6d',40);dTxt(kind.n,D.W/2,D.H*.33+34,'#ffc93c',22)}
 }
 const dPow=()=>(1+cBonus('w'))*(1+deckB('w'))*setB('w',1.5)*vForge()*(1+.3*stage())*(1+.02*(S.lvl-1))*D.bD;
 const DEFK=.55;
@@ -3715,7 +3718,10 @@ function dKill(e){
   if(e!==D.boss){if(D.t-D.lastK<1.6)D.combo++;else D.combo=1;D.lastK=D.t;if(D.combo>D.bestC)D.bestC=D.combo;if(D.combo%25===0){dTxt('Combo ×'+D.combo+' !',D.W/2,D.H*.42,'#ffc93c',26);sfx('claim')}}
   if(e===D.boss){D.boss=null;sfx('bosskill');vib(60);if(D.inf){D.seg++;D.L++;D.eh*=1.32;defEvents(D.t+2);D.ev.sort((a,c)=>a.t-c.t);D.wall=Math.min(D.wallMax,D.wall+D.wallMax*.2);D.pendPerk++;dTxt('Palier '+D.seg+' !',D.W/2,D.H*.35,'#ffc93c',34)}else endDef(true)}else if(Math.random()<.35)sfx('coin');
 }
+/* the village's own spike rows sit in a narrow strip right in front of the wall, never where the troop stands */
+const trapY=k=>D.wallY-10-k*12;
 function dmgEnemy(e,d){
+  if(e===D.boss&&e.y<25)return; /* the boss can't be hit before it has entered the screen */
   if(e.dead)return;
   if(e.sh>0){e.sh-=d;if(e.sh<=0){dPuff(sx(e.u,e.y),e.y-e.r,'#7cc8ff',8);sfx('miss')}return}
   e.hp-=e.aura?d*.7:d;e.fl=.08;if(e.hp<=0)dKill(e);
@@ -3842,13 +3848,14 @@ function dUpdate(dt){
     const near=e.y>D.ay-170&&e.y<D.ay+20;
     if(near&&D.n>0&&e.type!=='boss'&&e.type!=='flyer'){const d=D.u-e.u;e.u+=Math.sign(d)*Math.min(Math.abs(d),.45*dt)}
     let v=e.v*slow*D.wv*(e.aura?1.3:1)*(D.t<D.gel?(e===D.boss?.3:0):1);
+    if(e===D.boss&&e.y<50)v=Math.max(v,130/Math.max(.2,sc(Math.max(0,e.y)))); /* the boss walks onto the screen quickly, then slows to its normal pace */
     const ex=sx(e.u,e.y);
     if(e.type!=='flyer'&&e.y>=D.ay-6&&e.y<D.ay+30&&Math.abs(ex-ax)<aR+e.r*sc(e.y)&&D.n>0){
       if(e===D.boss){v=5;e.eat=(e.eat||0)+dt*12;while(e.eat>=1&&D.n>0){e.eat--;lose(1)}}
       else{lose(e.pw);dKill(e);dTxt('−'+e.pw,ax,D.ay-40,'#ff4d6d',18);continue}
     }
     const py=e.y;e.y+=v*sc(e.y)*dt;
-    D.traps.forEach((l,k)=>{const ty=D.wallY-34-k*26;if(py<ty&&e.y>=ty){dmgEnemy(e,e===D.boss?e.max*.03:e.max*(.25+.05*l));dPuff(ex,ty,'#dfe6ee',5)}});
+    D.traps.forEach((l,k)=>{const ty=trapY(k);if(py<ty&&e.y>=ty){dmgEnemy(e,e===D.boss?e.max*.03:e.max*(.25+.05*l));dPuff(ex,ty,'#dfe6ee',5)}});
     if(e.dead)continue;
     /* the boss stops at the wall and pounds it (12 % every 1.5 s): there is still time to finish it off */
     if(e===D.boss&&e.y>=D.wallY-8){e.y=D.wallY-8;e.pound=(e.pound||0)-dt;if(e.pound<=0){e.pound=1.5;D.wall-=D.wallMax*.12;dPuff(ex,D.wallY,'#a8774f',16,1.5);sfx('boom');vib(30);D.shake=.3;if(D.wall<=0){endDef(false);return}}continue}
@@ -3981,7 +3988,7 @@ function dDraw(){
   atmoBack(c);
   c.textAlign='center';c.textBaseline='middle';
   c.strokeStyle='#ffffff30';c.lineWidth=2;c.setLineDash([6,8]);c.beginPath();c.moveTo(sx(-1,D.ayMin),D.ayMin);c.lineTo(sx(1,D.ayMin),D.ayMin);c.stroke();c.setLineDash([]);
-  D.traps.forEach((l,k)=>{const ty=D.wallY-34-k*26,x0=sx(-1,ty),x1=sx(1,ty);if(SPR&&SPR.p_spikes){const n=6,w=(x1-x0)/n;for(let i=0;i<n;i++)drawSpr(c,'p_spikes',0,x0+w*(i+.5),ty+w*.2,w*1.05);return}c.fillStyle='#4a2a14';c.fillRect(x0,ty-3,x1-x0,6);c.fillStyle='#dfe6ee';for(let x=x0+4;x<x1;x+=12){c.beginPath();c.moveTo(x,ty-2);c.lineTo(x+4,ty-10);c.lineTo(x+8,ty-2);c.fill()}});
+  D.traps.forEach((l,k)=>{const ty=trapY(k),x0=sx(-1,ty),x1=sx(1,ty);if(SPR&&SPR.p_spikes){const n=12,w=(x1-x0)/n;for(let i=0;i<n;i++)drawSpr(c,'p_spikes',0,x0+w*(i+.5),ty+w*.2,w*.95);return}c.fillStyle='#4a2a14';c.fillRect(x0,ty-3,x1-x0,6);c.fillStyle='#dfe6ee';for(let x=x0+4;x<x1;x+=12){c.beginPath();c.moveTo(x,ty-2);c.lineTo(x+4,ty-10);c.lineTo(x+8,ty-2);c.fill()}});
   for(const p of D.spikes){const s=sc(p.y),x0=sx(p.side?0:-1,p.y),x1=sx(p.side?1:0,p.y),h=16*s;
     if(SPR&&SPR.p_spikes){const n=3,w=(x1-x0)/n;for(let i=0;i<n;i++)drawSpr(c,'p_spikes',0,x0+w*(i+.5),p.y+w*.25,w*1.1);continue}
     c.fillStyle='#24122e';rr(x0+2,p.y-h-3,x1-x0-4,h+6,5);c.fill();
