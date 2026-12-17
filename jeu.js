@@ -1494,6 +1494,10 @@ function xmRewTxt(r){return r.card?`Carte « Lumi des neiges » + ${r.ep} paquet
 function xmOpen(d){const x=xmGet();if(!isXmas()||d>xmDay()||x.open[d])return;x.open[d]=1;const r=xmRew(d);
   if(r.card){S.cards.x_noel=(S.cards.x_noel||0)+1;toast('Carte de Noël : Lumi des neiges !','')}
   if(r.ep)S.epacks=(S.epacks||0)+r.ep;if(r.pk)S.packs=(S.packs||0)+r.pk;if(r.st)S.stars+=r.st;if(r.gold){const g=goldOf(S.maxZone)*goldMult()*r.gold*6;S.gold+=g;S.stats.earned+=g}
+  /* a short message says what the box held (no big picture) */
+  let g0=0;if(r.gold)g0=goldOf(S.maxZone)*goldMult()*r.gold*6;
+  const msg=r.card?`Lumi des neiges + ${r.ep} paquets épiques`:r.ep?`${r.ep} paquet épique`:r.pk?`${r.pk} paquets de cartes`:r.st?`${r.st} étoiles`:`${fmt(g0)} d'or`;
+  toast(`Calendrier, jour ${d} : ${msg} !`,'');
   sfx('xmas');vib([30,30,60]);seaAdd(5);full=true;dirty=true;save()}
 function xmasHtml(){if(!isXmas())return '';const x=xmGet(),today=xmDay();
   return `<div class="ph"><div><h2>Calendrier de l'Avent</h2><p>Une case par jour jusqu'au 24 décembre. Les cases oubliées s'ouvrent encore jusqu'au 6 janvier.</p></div></div>
