@@ -151,7 +151,9 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 - Cartes : 186 cartes dont 6 mythiques (environ 1 paquet sur 1000), bonus fort pour les cartes rares, pouvoirs légendaires et mythiques, ouverture animée, paquets épiques, objectifs de collection et auras spéciales.
 
 ## Fichiers
-- `index.html` : la page ; `style.css` : le style ; `jeu.js` : tout le code du jeu.
+- `index.html` : la page ; `style.css` : le style ; `jeu.js` : tout le code du jeu, **assemblé** à partir de `src/`.
+- `src/` : le code découpé par thème (`01-base`, `02-aventure`, `03-compte`, `04-interface`, `05-village`, `06-raids`, `07-tours`, `08-en-ligne`, `09-defense`, `10-cartes`, `11-demarrage`). On modifie ces fichiers, puis on lance `node outils/assembler.js` qui recolle `jeu.js` (et refuse s'il y a une erreur de syntaxe). Ne pas modifier `jeu.js` directement.
+- `supabase/v2.0.sql` : vérifications plus strictes des attaques en ligne (taille de l'armée selon le château de la sauvegarde, durée minimale, 40 attaques par jour). À coller une fois dans Supabase ; sans lui, le jeu garde l'ancienne vérification.
 - `supabase/v1.5.sql` : mise à jour du serveur pour le classement, les cadeaux, les clans et le journal anti-triche.
 - `tests/` : tests automatiques (voir `tests/LISEZ-MOI.md`).
 - `outils/robot.js` : robot de test qui joue au vrai jeu en accéléré (2 heures de jeu en 1 à 5 minutes) avec 5 styles : clicker pur, clicker + deck, village, défense, un peu de tout. Il note toutes les 10 minutes la zone, le niveau, les étoiles, le village, les cartes et la défense, et d'où viennent les étoiles. Lancer : `NODE_PATH=$(npm root -g) node outils/robot.js 120` (résultats dans `outils/robot-resultats.json`).

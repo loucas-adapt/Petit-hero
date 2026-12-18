@@ -1,0 +1,58 @@
+/* ---------- audio unlock, sound button, title ---------- */
+let silentEl=null;
+function silentURL(){const n=4000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+  for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+let audT=0;
+function resetAudio(){try{if(ac)ac.close()}catch(e){}ac=null;SMP=null;smpP=null;ambBuf=null;ambP=null;ambSrc=null;try{if(silentEl){silentEl.pause();silentEl.src=''}}catch(e){}silentEl=null;songKey='';audT=Date.now();unlockAudio()}
+function unlockAudio(){
+  const ty=S.opt.mix?'ambient':'playback';try{if(navigator.audioSession&&navigator.audioSession.type!==ty)navigator.audioSession.type=ty}catch(e){}
+  const a=audio();
+  if(a&&a.state!=='running'&&Date.now()-audT>4000){const st=Date.now();setTimeout(()=>{if(ac===a&&a.state!=='running'&&Date.now()-audT>4000&&st>audT)resetAudio()},400)}
+  if(S.opt.mix){try{if(silentEl){silentEl.pause();silentEl.src='';silentEl=null}}catch(e){}}
+  else try{if(!silentEl){silentEl=new Audio(silentURL());silentEl.loop=true;silentEl.setAttribute('playsinline','')}if(silentEl.paused){const pr=silentEl.play();if(pr)pr.catch(()=>{})}}catch(e){}
+  if(a){try{const bf=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=bf;src.connect(a.destination);src.start(0)}catch(e){}}
+}
+['click','touchend','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){try{silentEl&&silentEl.pause()}catch(e){}}else if(ac&&ac.state!=='running'){ac.resume().catch(()=>{})}});
+window.addEventListener('pageshow',()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{})});
+function sndIcon(){const on=S.opt.sfx||S.opt.mus;$('snd').classList.toggle('off',!on);
+  $('snd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff" stroke="#24122e" stroke-width="2" stroke-linejoin="round"/>${on?'<path d="M16 8q3 4 0 8M18.5 5q5.5 7 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M16 9l5 6M21 9l-5 6" stroke="#ff8a7e" stroke-width="2.8" stroke-linecap="round"/>'}</svg>`}
+$('snd').onclick=()=>{const on=!(S.opt.sfx||S.opt.mus);S.opt.sfx=on;S.opt.mus=on;unlockAudio();if(on)sfx('claim');sndIcon();dirty=true};
+/* the 3D hero (three.js and the character model, ~1.3 MB) is prepared once the loading screen is gone, so it does not slow the first images down */
+cget0('icn4').then(v=>{if(!v)['hth3','icn4','spr','bg'].forEach(preFetch)});orientBtn();
+$('tart').innerHTML=heroImg(curForm());prefetchModels();bakeHeroThumbs();
+{const w=()=>{if($('tload').style.display==='none'||Date.now()-T0L>15000)bakeHero();else setTimeout(w,120)};const T0L=Date.now();setTimeout(w,120)}
+$('title').addEventListener('click',e=>{if(e.target.closest('.tfoot,#tinst,#tgoogle'))return;unlockAudio();sfx('evolve');$('title').classList.add('off');try{if(sessionStorage.getItem('ph_reopen')==='vil'){sessionStorage.removeItem('ph_reopen');setTimeout(()=>{if(!$('vill').classList.contains('on'))openVillage()},400)}}catch(e){}if(!offDone){offDone=true;const tryOff=()=>{if($('modal').classList.contains('on'))return setTimeout(tryOff,700);offline(OFFT)};setTimeout(tryOff,400)}applyOpt();newsCheck();clockCheck();if(!S.prolog&&S.tut<99&&S.maxZone<=2)setTimeout(()=>prologue(0),350);if(S.maxZone>=PTUNLOCK&&!S.ptIntro)setTimeout(()=>{if(!$('modal').classList.contains('on'))ptIntro()},3500);setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
+
+/* ---------- start ---------- */
+if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ensureVil();gearInit();
+ensureMissions();
+applyBiome();renderHero();renderPets();renderSkills();spawn();
+if(S.stats.taps>0||S.tut<99)$('hint').style.display='none';
+tabsLock();setFull(S.opt.full);
+sndIcon();
+/* the "welcome back" gains wait for the player to press Play (they used to pop up over the title screen); the time away is noted now */
+const OFFT=S.savedAt;let offDone=false;
+requestAnimationFrame(loop);
+
+(async()=>{
+  try{
+    if(!window.claude||!claude.use)return;
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    const ref=db.doc('data/users/'+id+'/save');
+    const snap=await ref.get();
+    if(snap.exists){
+      const d=snap.data();
+      if(d&&d.json&&(d.savedAt||0)>S.savedAt+2000){
+        loadFrom(JSON.parse(d.json));ensureVil();
+        try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+        applyBiome();renderHero();renderPets();renderSkills();spawn();full=true;
+      }
+    }
+    cloud=ref;cloudDirty=true;cloudSave(true);
+  }catch(e){}
+})();

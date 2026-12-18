@@ -3409,7 +3409,10 @@ function warEnd(R){if(WAR&&WAR.o.story!==undefined){storyEnd(R);return}warRanges
   if(!S.war)S.war={};if(!S.warRes)S.warRes={};const w=S.war[n]||{};w.me={s:stars,p:pct};S.war[n]=w;S.warRes[n]={s:stars,p:pct};
   const stn=stars*Math.round(40+25*Math.max(1,WAR.o.h||1));S.stone=(S.stone||0)+stn;
   S.stars+=stars*2;S.dust=(S.dust||0)+20*stars;
-  if(WAR.o.onlineId&&S.acct){sbRpc('record_attack',{p_id:S.acct.id,p_secret:S.acct.secret,p_defender:WAR.o.onlineId,p_stars:stars,p_pct:pct}).then(()=>onlRefresh(true)).catch(e=>vToast('Résultat non envoyé : '+e.message))}
+  if(WAR.o.onlineId&&S.acct){const base={p_id:S.acct.id,p_secret:S.acct.secret,p_defender:WAR.o.onlineId,p_stars:stars,p_pct:pct};
+    /* the stricter check (army size against the saved castle, fight length, daily limit) once the server has v2.0; the older one otherwise */
+    sbRpc('record_attack2',Object.assign({p_army:armyUsed(armyGet()),p_secs:Math.round(R.t||0)},base)).catch(e=>{if(/record_attack2|function|schema|not find|404/i.test(String(e.message)))return sbRpc('record_attack',base);throw e})
+      .then(()=>onlRefresh(true)).catch(e=>vToast('Résultat non envoyé : '+e.message))}
   sfx(stars>=2?'evolve':stars?'claim':'fail');vib(80);
   setTimeout(()=>{raidCleanVis();S.vil=WAR.saved;WAR=null;RS=null;vGrid();vBuildBg();syncV3();save();vRender();
     const sv=[0,1,2].map(i=>`<span class="rs ${i<stars?'on':''}">★</span>`).join('');

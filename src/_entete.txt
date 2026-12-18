@@ -1,0 +1,1 @@
+/* Lumi et l'Étoile (ex Petit Héros) : tout le code du jeu (l'interface est dans index.html, le style dans style.css) */
