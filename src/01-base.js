@@ -216,7 +216,7 @@ const MT=[
 ];
 
 /* ---------- state ---------- */
-const KEY='petitheros.v2',OLD='petitheros.v1';
+const KEY='petitheros.v2',OLD='petitheros.v1';let restoring=false;
 function fresh(){return{v:2,cards:{},packs:1,gold:0,stars:0,ess:{nature:0,feu:0,glace:0,ombre:0,astral:0},zone:1,maxZone:1,kills:0,tap:0,crit:0,comp:COMPS.map(()=>0),lvl:1,xp:0,
   path:['egg'],color:0,owned:[0,1],relics:{},best:{},missions:[],mdone:0,
   stats:{taps:0,kills:0,bosses:0,crits:0,buys:0,skills:0,earned:0,weak:0,chests:0,essG:0,rares:0,defwins:0},
@@ -260,7 +260,9 @@ const SYNC={ref:0,hid:0,ok:false,fail:0,busy:false};
    Level, best zone, souls, castle, cards and defense all count; they only grow, so the higher save is the one that played more. */
 function progScore(o){if(!o)return -1;const st=o.stats||{},h=o.vil&&Array.isArray(o.vil.b)?o.vil.b.filter(b=>b.t!=='wall').reduce((a,b)=>a+(b.l||0),0):0,hall=o.vil&&Array.isArray(o.vil.b)?((o.vil.b.find(b=>b.t==='hall')||{}).l||1):1;
   return (o.lvl||1)*100+(st.zmax||o.maxZone||1)*20+((o.reb&&o.reb.tot)||0)*5+hall*300+h*10+Object.keys(o.cards||{}).length*3+((o.def&&o.def.cleared)||0)*15}
-try{const raw=localStorage.getItem(KEY)||localStorage.getItem(OLD);if(raw){loadFrom(JSON.parse(raw));SYNC.ref=S.savedAt||0;const h=localStorage.getItem(KEY+'.h');if(h&&h!==seal(raw))S.edited=(S.edited||0)+1}}catch(e){}
+try{const raw=localStorage.getItem(KEY)||localStorage.getItem(OLD);if(raw){loadFrom(JSON.parse(raw));SYNC.ref=S.savedAt||0;const h=localStorage.getItem(KEY+'.h');if(h&&h!==seal(raw))S.edited=(S.edited||0)+1;
+  /* backup copy: the save as it was at the first launch of each day, to go back to if something goes wrong */
+  try{const d=new Date().toDateString(),bk=JSON.parse(localStorage.getItem(KEY+'.bak')||'null');if(!bk||bk.d!==d)localStorage.setItem(KEY+'.bak',JSON.stringify({d,t:S.savedAt||Date.now(),raw}))}catch(e){}}}catch(e){}
 function ensureVil(){if(!S.vil||!Array.isArray(S.vil.b))S.vil=newVillage()}
 
 /* ---------- formulas ---------- */

@@ -93,7 +93,8 @@ let CS={t:0,busy:false,err:null,at:null};
 /* sync between devices (phone, computer): before sending anything, the game checks the online save; if another device saved
    more recently than this one last did, its progress is loaded. Checked at start and each time the game comes back to the screen. */
 async function cloudSync(ref,quiet){
-  if(!S.acct||!S.acct.secret||!S.acct.name||SYNC.busy)return;if(RS||CH||D){setTimeout(()=>cloudSync(ref,quiet),15000);return}SYNC.busy=true;
+  if(!S.acct||!S.acct.secret||!S.acct.name||SYNC.busy)return;if(RS||CH||D){setTimeout(()=>cloudSync(ref,quiet),15000);return}
+  try{if(localStorage.getItem('petitheros.restore')){localStorage.removeItem('petitheros.restore');SYNC.ok=true;cloudBackup('new');return}}catch(e){}SYNC.busy=true;
   try{const r=await sbRpc('load_progress',{p_name:S.acct.name,p_secret:S.acct.secret});const row=Array.isArray(r)?r[0]:r,cs=row&&row.save;
     const cH=progScore(cs),lH=progScore(S);
     if(cs&&cs.v&&(cH>lH||(cH===lH&&(cs.savedAt||0)>ref+5000))&&!(RS||CH||D)){const acct=S.acct,g=S.google;loadFrom(cs);S.acct=acct;if(g)S.google=g;
@@ -105,7 +106,7 @@ async function cloudSync(ref,quiet){
 }
 const saveBlob=()=>{const o=Object.assign({},S);delete o.acct;if(WAR)o.vil=WAR.saved;if(CH)Object.assign(o,{zone:CH.prev,auto:CH.prevAuto});return o};
 async function cloudBackup(force){
-  if(!S.acct||CS.busy)return;if(force==='new')SYNC.ok=true;if(!SYNC.ok){cloudSync(SYNC.ref);return}if(!force&&Date.now()-CS.t<120000)return;CS.t=Date.now();CS.busy=true;
+  if(restoring||!S.acct||CS.busy)return;if(force==='new')SYNC.ok=true;if(!SYNC.ok){cloudSync(SYNC.ref);return}if(!force&&Date.now()-CS.t<120000)return;CS.t=Date.now();CS.busy=true;
   try{await sbRpc('save_progress',{p_id:S.acct.id,p_secret:S.acct.secret,p_save:saveBlob()});CS.at=new Date();CS.err=null;S.acct.lastBackup=Date.now()}
   catch(e){CS.err=e.message}finally{CS.busy=false}
 }
@@ -228,16 +229,23 @@ function lore(){showModal(`<h2>L'histoire du royaume</h2>${PROLOG.map(p=>`<h4 st
   <button class="vb2" data-plagain style="margin:8px 0">Revoir le prologue</button><button class="big" data-close>Fermer</button>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pl],[data-plskip],[data-plagain],[data-lore]');if(!b)return;
   if(b.dataset.plskip!==undefined){prologue(99)}else if(b.dataset.plagain!==undefined)prologue(0);else if(b.dataset.lore!==undefined)lore();else prologue(+b.dataset.pl);sfx('ui')});
+function bakInfo(){try{return JSON.parse(localStorage.getItem(KEY+'.bak')||'null')}catch(e){return null}}
 function settings(){
-  const t=(k,n)=>`<div class="opt">${n}<button class="tog ${S.opt[k]?'on':''}" data-opt="${k}">${S.opt[k]?'Oui':'Non'}</button></div>`;
-  showModal(`<h2>Réglages</h2>${t('sfx','Effets sonores')}${t('mix','Garder ma musique (Spotify…) : le jeu ne la coupe plus')}${S.opt.mix?'':t('mus','Ambiance sonore du jeu')}<p class="note" style="margin:-2px 0 8px;text-align:left">${S.opt.mix?'Les effets du jeu se mélangent à ta musique ; l\'ambiance du jeu est coupée. Sur iPhone, le bouton silencieux coupe aussi les effets.':'Le jeu joue son ambiance et met en pause la musique des autres applis.'}</p>${t('vib','Vibrations')}${t('lite','Mode économie (graphismes allégés, pour les vieux téléphones)')}${t('big','Grand texte')}${'Notification' in window?t('notif','Notifications (constructions, raids)'):''}
-  <button class="vb2" data-lore style="margin:6px 0 2px">L'histoire du royaume</button><button class="vb2" data-newsopen style="margin:6px 0 2px">Quoi de neuf (version ${VER})</button><button class="vb2" data-sndreset style="margin:6px 0 2px">Le son ne marche pas ? Relancer le son</button>
-  ${saveHtml()}
-  <h4>Crédits</h4><p class="note" style="margin-bottom:12px">Toutes les images du jeu sont des rendus de modèles 3D libres (sauf l'étoile, modélisée pour le jeu, et les petits pictogrammes de l'interface ; engrenage des réglages : game-icons.net, CC BY 3.0) : village, personnages, monstres, armes, icônes et décors : packs <a href="https://kaylousberg.com">KayKit</a> de Kay Lousberg (Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered, licence CC0) et kit 3D Platformer de <a href="https://kenney.nl">Kenney</a> (pièce, poussière, CC0). Les décors de l'aventure sont rendus à partir de ces modèles, affichés avec three.js. Animaux, créatures et décors des Terres sauvages, dragon, décorations de Noël et étoile : <a href="https://quaternius.com">Quaternius</a> (CC0). Jingles et sons RPG : <a href="https://kenney.nl">Kenney</a> (CC0). Tous les sons (bruitages et ambiance) : Starter Kits de <a href="https://github.com/KenneyNL">Kenney</a> (licence MIT).</p>
-  <p class="note" style="margin:-6px 0 10px"><a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a></p>
-  <button class="big alt" data-reset style="font-size:17px;margin-bottom:10px">Recommencer la partie</button>
-  <button class="big" data-close>Fermer</button>`);
+  const t=(k,n)=>`<div class="opt">${n}<button class="tog ${S.opt[k]?'on':''}" data-opt="${k}">${S.opt[k]?'Oui':'Non'}</button></div>`,bk=bakInfo();
+  showModal(`<h2>Réglages</h2>
+  <details class="sset" open><summary>Son et vibrations</summary>${t('sfx','Effets sonores')}${t('mix','Garder ma musique (Spotify…) : le jeu ne la coupe plus')}${S.opt.mix?'':t('mus','Ambiance sonore du jeu')}<p class="note" style="margin:-2px 0 8px;text-align:left">${S.opt.mix?'Les effets du jeu se mélangent à ta musique ; l\'ambiance du jeu est coupée. Sur iPhone, le bouton silencieux coupe aussi les effets.':'Le jeu joue son ambiance et met en pause la musique des autres applis.'}</p>${t('vib','Vibrations')}<button class="vb2" data-sndreset style="margin:6px 0 2px">Le son ne marche pas ? Relancer le son</button></details>
+  <details class="sset"><summary>Affichage</summary>${t('lite','Mode économie (graphismes allégés, pour les vieux téléphones)')}${t('big','Grand texte')}${'Notification' in window?t('notif','Notifications (constructions, raids)'):''}</details>
+  <details class="sset"><summary>Compte et sauvegarde</summary>${saveHtml()}
+    <div class="bakbox"><b>Copie de secours</b><small>${bk&&bk.raw?`Ta partie telle qu'elle était au premier lancement du jour (${new Date(bk.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}). Si un problème abîme ta partie, tu peux y revenir.`:'Une copie de ta partie est faite chaque jour au premier lancement.'}</small>${bk&&bk.raw?'<button class="vb2" data-bakask>Revenir à cette copie</button>':''}</div>
+    <button class="big alt" data-reset style="font-size:17px;margin:10px 0 4px">Recommencer la partie</button></details>
+  <details class="sset"><summary>Aide et histoire</summary><button class="vb2" data-lore style="margin:6px 0 2px">L'histoire du royaume</button><button class="vb2" data-newsopen style="margin:6px 0 2px">Quoi de neuf (version ${VER})</button></details>
+  <details class="sset"><summary>Crédits</summary><p class="note" style="margin-bottom:8px">Toutes les images du jeu sont des rendus de modèles 3D libres (sauf l'étoile, modélisée pour le jeu, et les petits pictogrammes de l'interface ; engrenage des réglages : game-icons.net, CC BY 3.0) : village, personnages, monstres, armes, icônes et décors : packs <a href="https://kaylousberg.com">KayKit</a> de Kay Lousberg (Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered, licence CC0) et kit 3D Platformer de <a href="https://kenney.nl">Kenney</a> (pièce, poussière, CC0). Les décors de l'aventure sont rendus à partir de ces modèles, affichés avec three.js. Animaux, créatures et décors des Terres sauvages, dragon, décorations de Noël et étoile : <a href="https://quaternius.com">Quaternius</a> (CC0). Jingles et sons RPG : <a href="https://kenney.nl">Kenney</a> (CC0). Tous les sons (bruitages et ambiance) : Starter Kits de <a href="https://github.com/KenneyNL">Kenney</a> (licence MIT).</p><p class="note" style="margin:0 0 6px"><a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a></p></details>
+  <button class="big" data-close style="margin-top:10px">Fermer</button>`);
 }
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bakask],[data-bakgo]');if(!b)return;const bk=bakInfo();if(!bk||!bk.raw)return;
+  if(b.dataset.bakask!==undefined){showModal(`<h2>Revenir à la copie ?</h2><p>Ta partie reviendra à son état du ${new Date(bk.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}. Tout ce qui a été fait depuis sera perdu${S.acct?', et ta sauvegarde en ligne sera remplacée par cette copie':''}.</p><button class="big" data-bakgo>Oui, revenir à la copie</button><button class="big alt" data-close style="margin-top:8px">Annuler</button>`);return}
+  restoring=true;try{localStorage.setItem(KEY,bk.raw);localStorage.setItem(KEY+'.h',seal(bk.raw));localStorage.setItem('petitheros.restore','1')}catch(x){toast('Impossible de restaurer la copie','');return}
+  location.reload()});
 $('gear').onclick=()=>{audio();sfx('ui');settings()};
 
 function renderHero(){const id=curForm();if(HB&&HB.key===heroKey()){$('heroart').innerHTML=`<canvas class="hcv" width="220" height="240" style="filter:${heroFilter(id)};transform:scale(${(.95+.05*stage()).toFixed(2)})"></canvas>`;HB.cv=$('heroart').firstChild;HB.last=''}else{$('heroart').innerHTML=heroImg(id);if($('tload').style.display==='none')bakeHero()}}
