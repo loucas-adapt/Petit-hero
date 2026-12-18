@@ -4666,7 +4666,7 @@ function cardHTML(c,opt={}){
   if(!l&&!opt.show)return `<div class="card back" data-craft="${c.id}"><div class="cb"><span>?</span></div></div>`;
   const sh=opt.shiny!==undefined?opt.shiny:shiny(c.id);
   return `<div class="card r${c.r} ${opt.big?'big':''} ${sh?'shiny':''}" style="--rc:${R2.c}" data-card="${c.id}">
-    <div class="cn">${c.n}</div><div class="ca" style="background:radial-gradient(circle at 50% 40%,#ffffffaa,${bg})">${cardArt(c)}</div>
+    <div class="cn">${c.n}</div><div class="ca" style="background:radial-gradient(circle at 50% 40%,#ffffffaa,${bg})">${cardArt(c).replace(/<img /g,'<img loading="lazy" decoding="async" ')}</div>
     <div class="cf"><span>${CATN[c.cat]}</span><span>${R2.n}</span></div>
     <div class="cl">${'★'.repeat(Math.max(1,l))}${'☆'.repeat(5-Math.max(1,l))}</div>${opt.lvl===undefined&&!opt.big&&l&&l<5?`<div class="cpb"><i style="width:${Math.round(100*(cCount(c.id)-[0,1,2,4,8][l])/(cNext(l)-[0,1,2,4,8][l]))}%"></i></div>`:''}${c.r>=2?'<i class="foil"></i>':''}</div>`;
 }
@@ -4823,7 +4823,9 @@ $('csearch').addEventListener('input',e=>{colQ=e.target.value;colRefresh()});
 $('csort').addEventListener('change',e=>{colSort=e.target.value;sfx('ui');colRefresh()});
 $('cown').addEventListener('change',e=>{colOwn=e.target.checked;sfx('ui');colRefresh()});
 $('cfback').addEventListener('click',()=>$('cfclose').click());
-$('cfclose').addEventListener('click',()=>{const b=document.querySelector(`#tabs [data-t="${colPrev&&colPrev!=='best'?colPrev:'hero'}"]`);if(b)b.click()});
+$('cfclose').addEventListener('click',()=>{const b=document.querySelector(`#tabs [data-t="${colPrev&&colPrev!=='best'?colPrev:'hero'}"]`);if(b)b.click();
+  /* the closed window lets go of its 242 cards and their pictures; they are drawn again when it reopens */
+  setTimeout(()=>{const bl=$('bestlist');if(bl&&!document.body.classList.contains('cardsfull')){bl.innerHTML='';bl._h=''}},400)});
 onPanel(e=>{
   {const cb=e.target.closest('[data-cobj]');if(cb){const o=COBJ.find(x=>x.k===cb.dataset.cobj);if(!S.colObj)S.colObj={};if(o&&!S.colObj[o.k]&&o.ok()){S.colObj[o.k]=1;o.f();sfx('relic');vib(40);toast('Objectif atteint : '+o.rw,'');bestT=0;full=true;dirty=true}return}}
   const b=e.target.closest('[data-pk],[data-cc],[data-card],[data-craft]');if(!b)return;
