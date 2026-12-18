@@ -1172,7 +1172,10 @@ setTimeout(()=>{if(S.acct)cloudSync(SYNC.ref)},1500);
 const MYV=((document.querySelector('script[src*="jeu.js"]')||{}).src||'').split('v=')[1]||'';
 let updT=0;async function updCheck(){if(!MYV||window.claude||!/^https?:/.test(location.protocol)||Date.now()-updT<15000)return;updT=Date.now();
   try{const t=await (await fetch('index.html?u='+Date.now(),{cache:'no-store'})).text(),m=t.match(/jeu\.js\?v=([0-9a-z.]+)/i);
-    if(m&&m[1]!==MYV){if(RS||CH||D||$('open').classList.contains('on')){updT=0;setTimeout(updCheck,30000);return}save();try{await cloudBackup(true)}catch(e){}location.reload()}}catch(e){}}
+    if(m&&m[1]!==MYV){if(RS||CH||D||$('open').classList.contains('on')){updT=0;setTimeout(updCheck,30000);return}/* never loop: at most 2 reloads for the same new version in 10 minutes (the site's cache can lag behind), and the page is asked for fresh */
+      let u={};try{u=JSON.parse(sessionStorage.getItem('ph_upd')||'{}')}catch(e){}if(u.v===m[1]&&Date.now()-u.t<600000&&u.n>=2)return;
+      try{sessionStorage.setItem('ph_upd',JSON.stringify({v:m[1],t:u.v===m[1]?u.t:Date.now(),n:u.v===m[1]?(u.n||0)+1:1}))}catch(e){}
+      save();try{await cloudBackup(true)}catch(e){}location.replace(location.pathname+'?u='+Date.now())}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(updCheck,800)});setInterval(updCheck,600000);
 function orientBtn(){const b=$('torient');if(b)b.textContent=S.opt.land?'Écran : paysage':'Écran : portrait'}
 document.addEventListener('click',e=>{if(e.target.closest('#tlegal')){showModal(legalHtml());sfx('ui')}else if(e.target.closest('#torient')){setOrient(!S.opt.land);sfx('ui')}});
@@ -4679,7 +4682,7 @@ function packTear(){
     $('ohint').textContent='Glisse la carte du dessus pour la retourner'},950)}
 /* the card on top of the pile is the first one not yet turned */
 const stackTop=()=>{const els=[...$('ostack').querySelectorAll('.oc.st:not(.on):not(.fly)')];return els.sort((a,b)=>+a.dataset.k-+b.dataset.k)[0]||null};
-async function stackReveal(el,dx,dy){if(!el||OPEN.busy)return;const k=+el.dataset.k;el.classList.add('fly');el.style.transform='';el.style.setProperty('--fx',Math.max(-60,Math.min(60,dx))+'px');
+async function stackReveal(el,dx,dy){if(!el||!OPEN||OPEN.busy||el.classList.contains('fly'))return;const k=+el.dataset.k;el.classList.add('fly');el.style.transform='';el.style.setProperty('--fx',Math.max(-60,Math.min(60,dx))+'px');
   await flipCard(k);await new Promise(r=>setTimeout(r,OPEN&&OPEN.all?250:900));if(!OPEN)return;
   el.classList.remove('st','fly','hint2','hint3','hint4','charge');el.classList.add('mini');el.style.cssText='';$('ocards').appendChild(el);
   OPEN.done++;if(OPEN.done>=OPEN.res.length){$('onext').style.display='block';$('oall').style.display='none';$('ohint').textContent=OPEN.dust?`Doublons : +${OPEN.dust} poussière d'étoile`:''}}
@@ -4721,7 +4724,7 @@ function flipCard(k){
   if(x.c.r>=3){OPEN.busy=true;el.classList.add('charge');sfx('skill');vib(40);return new Promise(r=>setTimeout(r,x.c.r===4?1100:800)).then(()=>{el.classList.remove('charge');OPEN.busy=false;return reveal()})}
   return reveal();
 }
-async function flipAll(){if(!OPEN||OPEN.all||OPEN.i<0)return;OPEN.all=true;let el;while(OPEN&&(el=stackTop())){await stackReveal(el,0,-1)}if(OPEN)OPEN.all=false}
+async function flipAll(){if(!OPEN||OPEN.all||OPEN.i<0)return;OPEN.all=true;let el,g=0;while(OPEN&&(el=stackTop())&&g++<40){if(OPEN.busy){await new Promise(r=>setTimeout(r,200));continue}await stackReveal(el,0,-1)}if(OPEN)OPEN.all=false}
 $('open').addEventListener('click',e=>{
   if(e.target.closest('#onext')){$('open').classList.remove('on');OPEN=null;full=true;bestT=0;return}
   if(e.target.closest('#oshow'))return;
