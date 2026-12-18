@@ -843,3 +843,4 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 /* a new bubble stays hidden until it has been placed over its building (no flash in the corner) */
 #vbubs .vbub{visibility:hidden}
 #warui .tdb{min-width:62px;flex:0 0 auto}#warui .tdinfo{max-width:170px;flex:1.4;opacity:1;background:#24122ee6}#warui .tdinfo b{font-size:12px}#warui .tdinfo small{font-size:9.5px;line-height:1.15}
+#warui .wcancel{max-width:110px;background:linear-gradient(#7a5a8a,#4a3a5a)}#warui .wcancel b{font-size:15px}

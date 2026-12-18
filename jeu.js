@@ -3055,12 +3055,12 @@ function tdUI(){const R=RS;if(!R||!R.td)return;$('warui').classList.add('on');co
   else if(x)h=`<button class="tdinfo" disabled><b>${TDT[x.t].n} · niv ${x.l}</b><small>${TDT[x.t].d}</small></button><button data-td="u" class="${x.l>=5||R.gold<TDT[x.t].c*x.l?'off':''}"><b>${x.l>=5?'Max':TDT[x.t].c*x.l}</b><small>${x.l>=5?'Niveau 5':'Améliorer → '+(x.l+1)}</small></button><button data-td="s"><b>+${Math.floor(x.spent*.6)}</b><small>Vendre</small></button>`;
   if(R.next)h+=`<button data-td="go" class="on tdgo"><b>${R.wave>=R.from?'Vague suivante':'Lancer la vague'}</b><small>vague ${R.wave+1}</small></button>`;
   h+=`<button data-td="auto" class="${R.auto?'on':''}"><b>Auto</b><small>${R.auto?'activé':'désactivé'}</small></button>`;
-  h+=`<button data-td="quit" class="tdq"><small>Abandonner</small></button>`;setH($('warui'),h)}
+  h+=`<button data-td="adv" class="tdq"><b>Aventure</b><small>quitter</small></button>`;setH($('warui'),h)}
 $('warui').addEventListener('click',e=>{const b=e.target.closest('[data-td]');if(!b||!RS||!RS.td)return;const v=b.dataset.td;
   if(v==='auto'){RS.auto=!RS.auto;tdGet().auto=RS.auto;RS.autoT=0;sfx('ui')}
-  else if(v==='go'&&RS.next)tdWave(RS);else if(v.startsWith('b:'))tdBuild(v.slice(2));else if(v==='u')tdUp();else if(v==='s')tdSell();else if(v==='quit')tdEnd();tdUI()});
-function tdEnd(){const R=RS;if(!R||R.over)return;R.over=true;const td=tdGet(),held=Math.max(0,R.wave-(R.next?0:1)),E=R.earned;sfx('fail');vib(80);save();
-  setTimeout(()=>{raidCleanVis();if(V3.tdg){freeObj(V3.tdg);V3.tdg=null}V3.selMesh.visible=false;S.vil=WAR.saved;WAR=null;RS=null;vGrid();vBuildBg();syncV3();save();vRender();
+  else if(v==='go'&&RS.next)tdWave(RS);else if(v.startsWith('b:'))tdBuild(v.slice(2));else if(v==='u')tdUp();else if(v==='s')tdSell();else if(v==='quit')tdEnd();else if(v==='adv')tdEnd(true);tdUI()});
+function tdEnd(toAdv){const R=RS;if(!R||R.over)return;R.over=true;const td=tdGet(),held=Math.max(0,R.wave-(R.next?0:1)),E=R.earned;sfx('fail');vib(80);save();
+  setTimeout(()=>{raidCleanVis();if(V3.tdg){freeObj(V3.tdg);V3.tdg=null}V3.selMesh.visible=false;S.vil=WAR.saved;WAR=null;RS=null;vGrid();vBuildBg();syncV3();save();vRender();if(toAdv)closeVillage();
     showModal(`<h2>${held>=R.from?'Belle défense !':'Le château est tombé…'}</h2><p>Tu as tenu jusqu'à la <b>vague ${held}</b>. Record : vague ${td.best}.</p>
       <div class="chips" style="justify-content:center;margin:8px 0">${E.stn?`<span>${STONE}+${fmt(E.stn)}</span>`:''}${E.st?`<span>${STAR}+${E.st}</span>`:''}${E.pk?`<span>${E.pk} paquet${E.pk>1?'s':''}</span>`:''}</div>
       <p class="note">${tdCk()?`Tu pourras reprendre à la vague ${tdCk()+1}. `:''}Place tes tours dans les virages, et améliore ton château du village : il renforce toutes les tours.</p><button class="big" data-close>D'accord</button>`)},1200)}
@@ -3137,7 +3137,7 @@ function warRanges(on){if(!V3)return;if(V3.rng){freeObj(V3.rng);V3.rng=null}if(!
 function warUI(){
   const R=RS;if(!R||!R.war){$('warui').classList.remove('on');return}
   if(R.scout){const n=t=>R.bl.filter(b=>b.t===t&&!b.dead).length;$('warui').classList.add('on');
-    setH($('warui'),`<div class="wscout"><b>Éclaireur</b><small>${n('archer')} archers · ${n('mage')} mages · ${n('cata')} catapultes · ${n('trap')} pièges · ${n('wall')} remparts</small></div><button data-wm="go" class="on"><b>À l'attaque !</b></button>`);return}
+    setH($('warui'),`<div class="wscout"><b>Éclaireur</b><small>${n('archer')} archers · ${n('mage')} mages · ${n('cata')} catapultes · ${n('trap')} pièges · ${n('wall')} remparts</small></div><button data-wm="go" class="on"><b>À l'attaque !</b></button><button data-wm="cancel" class="wcancel"><b>Quitter</b><small>sans attaquer</small></button>`);return}
   const left=R.en.filter(e=>e.t0===Infinity&&!e.hero).length,me=R.en.find(e=>e.hero),sk=mySkills().slice(0,4);
   $('warui').classList.add('on');
   const tys=['pk','pr','pb','pm','pz','pf'].filter(t=>R.en.some(e=>e.ty===t&&!e.hero));
@@ -3146,8 +3146,11 @@ function warUI(){
   <button data-wm="hero" class="${R.mode==='hero'?'on':''} ${me&&me.dead?'off':''}">${heroImg(curForm())}<small>${!me||me.t0===Infinity?'Lumi':me.dead?'K.O.':'Diriger'}</small></button>
   ${sk.map(k=>`<button data-wm="sp:${k}" class="${R.mode==='sp:'+k?'on':''} ${R.used[k]?'off':''}">${i3('sk_'+k,icon(SKILLS[k].i,'#ffd23f','#000'))}<small>${SKILLS[k].s}</small></button>`).join('')}`);
 }
+/* leave before the attack starts: nothing is lost, nothing is recorded */
+function warCancel(){const R=RS;if(!R||!R.war||!R.scout||R.over)return;R.over=true;warRanges(false);raidCleanVis();S.vil=WAR.saved;WAR=null;RS=null;vGrid();vBuildBg();syncV3();save();vRender();sfx('ui');vToast('Attaque annulée')}
 function warMode(m){
   const R=RS;if(!R||!R.war||R.over)return;
+  if(m==='cancel'){warCancel();return}
   if(m.startsWith('cd:')){const i=+m.slice(3),c=CBYID[R.cards[i]];if(!c||R.cused[i])return;if(CDZ[c.cat]){R.mode=m;vToast(CDK[c.cat][0]+' : '+CDK[c.cat][1]);sfx('ui');warUI()}else cdPlay(i,0,0);return}
   if(m.startsWith('t:')){R.mode=m;sfx('ui');warUI();vToast('Touche le bord de l\'île pour envoyer : '+TRP[m.slice(2)].n);return}
   if(m==='go'){R.scout=false;warRanges(false);{const t0=['pk','pr','pb','pm','pz','pf'].find(t=>R.en.some(e=>e.ty===t));if(t0)R.mode='t:'+t0}sfx('boss');vToast('Touche l\'eau au bord de l\'île pour envoyer tes troupes, fais entrer Lumi et pose tes sorts !');warUI();return}
@@ -3498,9 +3501,10 @@ function raidFrame(dt){
   if(!R.wait&&!R.over){let left=Math.min(dt,.3);while(left>0&&!R.over){const st=Math.min(left,.05);raidStep(st);left-=st}}
   const cam=V3.cam,rc=V3.renderer.domElement.getBoundingClientRect(),v=new V3.T.Vector3();
   const place=(el,x,y,z)=>{v.set(x,y,z).project(cam);el.style.left=((v.x+1)/2*rc.width)+'px';el.style.top=((1-v.y)/2*rc.height)+'px'};
-  for(const e of R.en){const vi=e.vis;if(!vi||e.dead)continue;
-    if(vi.fly){if(vi.mx)vi.mx.update(dt);vi.o.position.set(e.x,1.3+Math.sin(R.t*4+e.t0)*.2,e.z);vi.o.rotation.y=e.ry||0;if(e.bar){place(e.bar,e.x,2.2,e.z);e.bar.firstChild.style.width=Math.max(0,e.hp/e.max*100)+'%'}continue}
-    vi.mx.update(dt);
+  R.fp=(R.fp||0)+1;const many=R.en.length>14;let ei=0;
+  for(const e of R.en){const vi=e.vis;if(!vi||e.dead)continue;if(many&&(ei++ +R.fp)%2){vi.o.position.set(e.x,vi.fly?vi.o.position.y:0,e.z);vi.o.rotation.y=e.ry||0;continue}const dt2=many?dt*2:dt;
+    if(vi.fly){if(vi.mx)vi.mx.update(dt2);vi.o.position.set(e.x,1.3+Math.sin(R.t*4+e.t0)*.2,e.z);vi.o.rotation.y=e.ry||0;if(e.bar){place(e.bar,e.x,2.2,e.z);e.bar.firstChild.style.width=Math.max(0,e.hp/e.max*100)+'%'}continue}
+    vi.mx.update(dt2);
     const want=e.atk||e.fightH||e.shooting?(e.hero?HERO3D[curForm()].atk:(ETY[e.ty].atkA||'Idle_Combat')):(e.hero&&!e.dest&&!e.moving?'Idle':vi.w);const a=vi.acts[want];if(a&&vi.cur!==a){a.reset().fadeIn(.2).play();if(vi.cur)vi.cur.fadeOut(.2);vi.cur=a}
     const lunge=e.atk||e.fightH?Math.max(0,Math.sin(R.t*6))*.25:0;vi.o.position.set(e.x+Math.sin(e.ry||0)*lunge,0,e.z+Math.cos(e.ry||0)*lunge);vi.o.rotation.y=e.ry||0;
     if(e.flash>0){e.flash-=dt;vi.o.position.y=.08}
