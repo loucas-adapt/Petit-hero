@@ -2128,11 +2128,26 @@ function skClone(src){const look=new Map(),clone=src.clone(),pt=(a,b)=>{look.set
   /* the pieces of one character share one skeleton copy (one bone texture per character instead of one per piece: much less memory on phones) */
   const sks=new Map(),back=new Map([...look].map(([a,b])=>[b,a]));clone.traverse(n=>{if(!n.isSkinnedMesh)return;const s0=back.get(n);let sk=sks.get(s0.skeleton);if(!sk){sk=s0.skeleton.clone();sk.bones=s0.skeleton.bones.map(b=>look.get(b));sks.set(s0.skeleton,sk)}n.bindMatrix.copy(s0.bindMatrix);n.bind(sk,n.bindMatrix)});
   return clone}
+/* the animated pieces of a character (body, head, arms, legs) that share a material, a parent and a skeleton are merged into one mesh:
+   half as many draws per character, same look and same animations */
+function mergeSkinned(root){const groups=new Map();
+  root.traverse(o=>{if(!o.isSkinnedMesh||!o.visible||o.morphTargetInfluences||!o.geometry.index)return;const k=[o.parent.uuid,o.material.uuid,o.skeleton.uuid,o.matrix.elements.map(v=>v.toFixed(5)).join(','),o.bindMatrix.elements.map(v=>v.toFixed(5)).join(',')].join('|');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o)});
+  const T=window.THREE;let n=0;
+  for(const list of groups.values()){if(list.length<2)continue;const names=['position','normal','uv','skinIndex','skinWeight'];if(!list.every(m=>names.every(a=>m.geometry.attributes[a])))continue;
+    let nv=0,ni=0;for(const m of list){nv+=m.geometry.attributes.position.count;ni+=m.geometry.index.count}
+    const g=new T.BufferGeometry(),idx=new Uint32Array(ni);let vo=0,io=0;
+    for(const a of names){const sz=list[0].geometry.attributes[a].itemSize,arr=new Float32Array(nv*sz);let o2=0;for(const m of list){const at=m.geometry.attributes[a];for(let i=0;i<at.count;i++){for(let c=0;c<sz;c++)arr[o2++]=c===0?at.getX(i):c===1?at.getY(i):c===2?at.getZ(i):at.getW(i)}}g.setAttribute(a,new T.BufferAttribute(arr,sz))}
+    for(const m of list){const ix=m.geometry.index;for(let i=0;i<ix.count;i++)idx[io++]=ix.getX(i)+vo;vo+=m.geometry.attributes.position.count}
+    g.setIndex(new T.BufferAttribute(idx,1));g.computeBoundingSphere();g.computeBoundingBox();
+    const m0=list[0],mm=new T.SkinnedMesh(g,m0.material);mm.name=m0.name+'_merged';mm.position.copy(m0.position);mm.quaternion.copy(m0.quaternion);mm.scale.copy(m0.scale);mm.castShadow=m0.castShadow;mm.receiveShadow=m0.receiveShadow;mm.frustumCulled=false;
+    m0.parent.add(mm);mm.bind(m0.skeleton,m0.bindMatrix);for(const m of list){m.parent.remove(m);m.geometry.dispose()}keepRes(mm);n++}
+  return n}
 async function loadChar(name){
   if(!CHC[name])CHC[name]=(async()=>{const g=await loadGLB('ch_'+name),c=CHAR[name]||{};
     g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;keepRes(o)}if(PROPS.includes(o.name)&&!(c.show||[]).includes(o.name))o.visible=false});
     for(const [w,side] of c.w||[]){let bone=null;g.scene.traverse(o=>{if(!bone&&/handslot/i.test(o.name)&&o.name.toLowerCase().endsWith(side))bone=o});
       if(bone){const m=await model('w_'+w);bone.add(m)}}
+    try{mergeSkinned(g.scene)}catch(e){console.error(e)}
     return g})().catch(e=>{delete CHC[name];throw e});
   const t=await CHC[name];return {scene:skClone(t.scene),animations:t.animations};
 }
