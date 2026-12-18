@@ -4735,7 +4735,8 @@ function openPack(minR){
   const {res,dust,best}=rollPackRes(minR);save();
   OPEN={res,i:-1,dust,busy:false,done:0};
   const pk=$('opack');pk.className='';pk.dataset.best=best;pk.style.removeProperty('--tp');
-  pk.innerHTML=`<div class="pkb"><span>Lumi<br>et l'Étoile</span><small>5 cartes</small></div><div class="pkt"><i class="tl"></i></div><div class="tfg"></div>`;
+  /* a real foil booster: crimped edges top and bottom, the cards hidden inside rise out when the top is torn off */
+  pk.innerHTML=`<div class="pkfan"><i></i><i></i><i></i></div><div class="pkb bst"><div class="pkart">${STAR}</div><span>Lumi<br>et l'Étoile</span><small>Booster · 5 cartes</small></div><div class="pkt"><i class="tl"></i></div><div class="crb"></div><div class="tfg"></div>`;
   $('open').classList.add('on');$('ocards').innerHTML='';$('ostack').innerHTML='';$('onext').style.display='none';$('oall').style.display='none';
   $('ohint').textContent='Glisse ton doigt sur l\'écran pour déchirer le paquet';
   sfx('chest');
@@ -4744,10 +4745,10 @@ function packTear(){
   if(!OPEN||OPEN.i>=0)return;OPEN.i=0;$('ohint').textContent='Le paquet s\'ouvre…';const pk=$('opack'),b=+pk.dataset.best||0;pk.classList.add('ripped');pk.style.setProperty('--tp',1);sfx('boom');vib(b>=3?[40,30,90]:30);
   const f=$('oflash');f.style.background=b>=4?'#ffd6fb':b>=3?'#fff3c4':'#ffffff';f.style.opacity=.9;setTimeout(()=>{f.style.opacity=0},120);
   if(b>=2)confetti(b>=4?['#ff3df0','#7a5bff','#3dd8ff','#fff']:b>=3?['#ffd23f','#ff9f1c','#fff']:['#c9a8ff','#9b5bff','#fff'],b>=3?40:18);
-  setTimeout(()=>{if(OPEN)pk.classList.add('sink')},520);
+  setTimeout(()=>{if(OPEN)pk.classList.add('sink')},1000);
   setTimeout(()=>{if(!OPEN)return;pk.classList.add('gone');$('oall').style.display='';
     $('ostack').innerHTML=OPEN.res.map((x,k)=>`<div class="oc st ${x.c.r>=2?'hint'+x.c.r:''}" data-k="${k}" style="--d:${k*.09}s;--z:${OPEN.res.length-k};--o:${k}"><div class="flip"><div class="fb"><div class="card back"><div class="cb"><span>?</span></div></div></div><div class="ff">${cardHTML(x.c,{show:1,lvl:cLvl(x.c.id),shiny:x.sh})}${x.c.r===4?'<b class="tagn myth">Mythique !</b>':x.sh?'<b class="tagn sh">Brillante !</b>':x.isNew?'<b class="tagn">Nouvelle !</b>':x.up?'<b class="tagn up">Niveau +1</b>':''}</div></div></div>`).join('');
-    $('ohint').textContent='Glisse ton doigt sur l\'écran pour retourner la carte'},950)}
+    $('ohint').textContent='Glisse ton doigt sur l\'écran pour retourner la carte'},1400)}
 /* the card on top of the pile is the first one not yet turned */
 const stackTop=()=>{const els=[...$('ostack').querySelectorAll('.oc.st:not(.on):not(.fly)')];return els.sort((a,b)=>+a.dataset.k-+b.dataset.k)[0]||null};
 async function stackReveal(el,dx,dy){if(!el||!OPEN||OPEN.busy||el.classList.contains('fly'))return;const k=+el.dataset.k;el.classList.add('fly');el.style.transform='';el.style.setProperty('--fx',Math.max(-60,Math.min(60,dx))+'px');

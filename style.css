@@ -967,3 +967,28 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 .sset>summary::-webkit-details-marker{display:none}.sset>summary::after{content:"+";font-size:20px}.sset[open]>summary::after{content:"−"}
 .sset[open]{padding-bottom:8px}.bakbox{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding:8px;border-radius:10px;background:#fff6dc;border:2px dashed #d4b072}.bakbox small{font-weight:700}
 .dlr .frn small{white-space:normal}.dlogfull{max-height:60vh;overflow:auto;text-align:left}
+/* ---- the booster: a foil pouch with crimped ends ---- */
+#opack{width:176px;--pc1:#c73a3a;--pc2:#ff8a6b;--pc3:#8f2350}
+#opack[data-best="2"]{--pc1:#6b3ad1;--pc2:#c9a8ff;--pc3:#3a1f7a}#opack[data-best="3"]{--pc1:#d98a12;--pc2:#ffe27a;--pc3:#8a4a0a}#opack[data-best="4"]{--pc1:#d13ab8;--pc2:#7cf5ff;--pc3:#3a1f7a}
+#opack .pkb.bst{aspect-ratio:.64;border:none;border-radius:3px;overflow:hidden;position:relative;z-index:2;
+  background:repeating-linear-gradient(90deg,#ffffff00 0 14px,#ffffff10 14px 15px,#00000010 15px 16px),linear-gradient(100deg,var(--pc3) 0%,var(--pc1) 22%,var(--pc2) 44%,var(--pc1) 58%,var(--pc3) 100%);
+  box-shadow:inset 0 0 0 3px #ffffff30,inset 0 0 24px #00000040,0 10px 18px #00000066;padding-top:22%;justify-content:flex-start;gap:4px}
+#opack .pkb.bst .pkart{width:58%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#ffffff66,#ffffff00 70%);margin:6% 0 2%}
+#opack .pkb.bst .pkart>*{width:80%!important;height:80%!important;filter:drop-shadow(0 4px 0 #24122e88)}
+#opack .pkb.bst span{font-size:21px}#opack .pkb.bst small{font-size:11px;background:#24122e;border-radius:99px;padding:2px 9px;margin-top:4px}
+/* crimped ends: ridged foil, zigzag outer edge */
+#opack .pkt,#opack .crb{position:absolute;left:0;right:0;height:9%;z-index:3;border:none;border-radius:0;box-shadow:none;
+  background:repeating-linear-gradient(90deg,#ffffff55 0 2px,#00000022 2px 5px),linear-gradient(var(--pc2),var(--pc1));}
+#opack .pkt{top:-4%;-webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50%/10px 100%;mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50%/10px 100%}
+#opack .crb{bottom:-4%;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/10px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/10px 100%}
+#opack .pkt .tl{bottom:-3px}
+#opack .tfg{top:6%}
+/* the cards inside: hidden, they rise when the top is torn off */
+#opack .pkfan{position:absolute;left:14%;right:14%;top:4%;height:70%;z-index:1;pointer-events:none}
+#opack .pkfan i{position:absolute;inset:0;border-radius:8px;border:3px solid #24122e;background:repeating-linear-gradient(45deg,#3a2a52 0 8px,#2a1d3e 8px 16px);box-shadow:inset 0 0 0 3px #ffd23f;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+#opack.ripped .pkfan{z-index:2}
+#opack.ripped .pkfan i:nth-child(1){transform:translate(-16%,-46%) rotate(-12deg);transition-delay:.15s}
+#opack.ripped .pkfan i:nth-child(2){transform:translate(0,-58%);transition-delay:.25s}
+#opack.ripped .pkfan i:nth-child(3){transform:translate(16%,-46%) rotate(12deg);transition-delay:.35s}
+#opack.ripped .pkb.bst{z-index:3}
+#opack.ripped .pkt{animation:pkfly .6s cubic-bezier(.3,.6,.4,1) forwards}
