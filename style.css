@@ -922,3 +922,9 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 #tdinfo b{font-family:"Luckiest Guy";font-weight:400;font-size:14px;letter-spacing:.03em}#tdinfo small{font-size:11.5px;font-weight:700;line-height:1.2}
 @media (max-height:500px){#warui.td button,#warui.td .tdgo{flex-basis:54px;min-height:42px}#warui.td b,#warui.td .tdgo b{font-size:12px}#warui.td small{font-size:8.5px}#tdinfo{bottom:80px}#warui.war,#vill.raid #warui.td{padding-top:15px}}
 #warui.td .tdsp b,#warui.td .tdgo b{font-size:10.5px;letter-spacing:0}#warui.td button b{white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}#warui.war button b{white-space:nowrap;max-width:100%;overflow:hidden}
+/* iPhone: buttons take the width of their text and each group wraps its own buttons (Safari sized the groups from the planned width and the buttons spilled over) */
+#vill #warui.war .wgrp,#vill #warui.td .wgrp{width:max-content;min-width:max-content;flex:0 0 auto;box-sizing:border-box}
+#vill #warui.war .wgrp>button,#vill #warui.td .wgrp>button{flex:0 0 auto;width:auto;min-width:56px;max-width:none;box-sizing:border-box;padding:3px 7px;white-space:nowrap}
+#vill #warui.war .wgrp>button small,#vill #warui.td .wgrp>button small{white-space:nowrap;max-height:none}
+#vill #warui.war .wgrp>.wcard small{white-space:normal;max-width:76px}
+#vill #warui.war,#vill #warui.td{align-items:flex-end}
