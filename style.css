@@ -928,3 +928,9 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 #vill #warui.war .wgrp>button small,#vill #warui.td .wgrp>button small{white-space:nowrap;max-height:none}
 #vill #warui.war .wgrp>.wcard small{white-space:normal;max-width:76px}
 #vill #warui.war,#vill #warui.td{align-items:flex-end}
+/* "Tout récolter" sits under "Tout améliorer" */
+#vupall{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+#vcolall{position:absolute;left:8px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:3;width:64px;height:58px;padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--grain),var(--wood);border:3px solid var(--ink);border-radius:14px;color:#fff;font:400 10px/1 'Luckiest Guy',sans-serif;text-align:center;text-shadow:0 2px 0 var(--ink);box-shadow:inset 0 2px 0 var(--woodl),inset 0 -5px 0 #8a8a8a,0 4px 0 var(--ink);opacity:.75;cursor:pointer}
+#vcolall.ok{opacity:1;box-shadow:inset 0 2px 0 var(--woodl),inset 0 -5px 0 #4fd0ff,0 4px 0 var(--ink)}
+#vcolall .colic,#vcolall .colic>*{width:22px;height:22px;display:block}#vcolall:active{transform:translateY(3px)}#vill.raid #vcolall{display:none}
+@media (max-height:500px){#vupall,#vcolall{height:46px;width:56px;font-size:9px}#vupall{bottom:calc(132px + env(safe-area-inset-bottom,0px))}}
