@@ -2176,7 +2176,15 @@ const decS=async s=>{const url=URL.createObjectURL(s.b),im=new Image();im.src=ur
 async function encMap(o){const r={};for(const k in o)r[k]=await encS(o[k]);return r}
 async function decMap(o){const r={};await Promise.all(Object.keys(o).map(async k=>{r[k]=await decS(o[k])}));return r}
 const TST=new Set();
-function tstep(k){TST.add(k);const e=$('tload');if(e&&e.style.display!=='none')e.textContent=`${firstBake?'Première préparation des modèles 3D':'Chargement'}… ${Math.min(99,Math.round(TST.size/6*100))} %`}
+function tstep(k){TST.add(k);const e=$('tload');if(e&&e.style.display!=='none')e.textContent=`${firstBake?'Première préparation des modèles 3D':'Chargement'}… ${Math.min(99,Math.round(TST.size/6*100))} %`;bootTick()}
+/* loading screen at start: real progress (with a slow creep so it never looks frozen), tips, then a fade to the title */
+const BTIPS=['Astuce : « Tout améliorer » lance autant de chantiers que tu as d\'ouvriers libres.','Astuce : dans les Tours, appelle la vague plus tôt pour gagner de l\'or de siège.','Astuce : les tirs magiques traversent l\'armure, mais les spectres y résistent.','Astuce : les camps d\'entraînement agrandissent ton armée d\'attaque.','Astuce : le laboratoire rend chaque troupe plus forte.','Astuce : glisse ton doigt sur l\'écran pour déchirer un paquet de cartes.','Astuce : ton château renforce toutes les tours de défense.','Astuce : les cartes de ton deck donnent des bonus dans chaque mode.'];
+let BOOT={t0:Date.now(),p:0,done:false,tip:Math.floor(Math.random()*BTIPS.length),tt:0};
+function bootTick(){const b=$('boot');if(!b||BOOT.done)return;const real=Math.min(.99,TST.size/6),creep=Math.min(.9,(Date.now()-BOOT.t0)/14000);BOOT.p=Math.max(BOOT.p,real,creep*.85);
+  $('bbarf').style.width=Math.round(BOOT.p*100)+'%';$('btxt').textContent=`${firstBake?'Première préparation des modèles 3D (une seule fois)':'Chargement'}… ${Math.round(BOOT.p*100)} %`;
+  if(Date.now()-BOOT.tt>3500){BOOT.tt=Date.now();BOOT.tip=(BOOT.tip+1)%BTIPS.length;const t=$('btip');t.classList.remove('in');void t.offsetWidth;t.textContent=BTIPS[BOOT.tip];t.classList.add('in')}}
+function bootDone(){if(BOOT.done)return;BOOT.done=true;const b=$('boot');if(!b)return;$('bbarf').style.width='100%';$('btxt').textContent='Prêt !';setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),600)},250)}
+{const loop=()=>{if(BOOT.done)return;bootTick();if(Date.now()-BOOT.t0>20000){bootDone();return}setTimeout(loop,200)};setTimeout(loop,50)}
 let SPR=null,sprP=null;
 const SPRDEF={
   sk_min:['Skeleton_Minion','Walking_D_Skeletons',0],sk_war:['Skeleton_Warrior','Walking_D_Skeletons',0],sk_rog:['Skeleton_Rogue','Running_C',0],sk_mag:['Skeleton_Mage','Walking_A',0],
@@ -2262,7 +2270,7 @@ function bakeBackdrops(){
       R.render(sc,cam);out[bi]=R.domElement.toDataURL('image/jpeg',.86);
     }
     R.dispose();cset('bg',out)}
-    BGI=out;tstep('bg');setTimeout(()=>three().catch(()=>{}),2500);applyBiome();$('title').style.background=`url(${out[0]}) 50% 100%/cover`;$('tload').style.display='none';return out;
+    BGI=out;tstep('bg');setTimeout(()=>three().catch(()=>{}),2500);applyBiome();$('title').style.background=`url(${out[0]}) 50% 100%/cover`;$('tload').style.display='none';bootDone();return out;
   })().catch(e=>{console.error(e);bgP=null});
   return bgP;
 }

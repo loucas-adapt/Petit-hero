@@ -934,3 +934,19 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 #vcolall.ok{opacity:1;box-shadow:inset 0 2px 0 var(--woodl),inset 0 -5px 0 #4fd0ff,0 4px 0 var(--ink)}
 #vcolall .colic,#vcolall .colic>*{width:22px;height:22px;display:block}#vcolall:active{transform:translateY(3px)}#vill.raid #vcolall{display:none}
 @media (max-height:500px){#vupall,#vcolall{height:46px;width:56px;font-size:9px}#vupall{bottom:calc(132px + env(safe-area-inset-bottom,0px))}}
+/* ---- loading screen at start ---- */
+#boot{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:radial-gradient(circle at 50% 38%,#6a4aa8,#2a1748 62%,#160c26);color:#fff;text-align:center;transition:opacity .5s ease}
+#boot.out{opacity:0;pointer-events:none}
+#boot .bglow{position:absolute;left:50%;top:38%;width:120vmin;height:120vmin;transform:translate(-50%,-50%);background:conic-gradient(from 0deg,#ffd23f22,transparent 12%,#ffd23f22 25%,transparent 37%,#ffd23f22 50%,transparent 62%,#ffd23f22 75%,transparent 87%,#ffd23f22);border-radius:50%;animation:bspin 18s linear infinite;pointer-events:none}
+@keyframes bspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#boot .blogo{position:relative;font:400 clamp(44px,13vw,76px)/.9 'Luckiest Guy',sans-serif;color:var(--gold,#ffd23f);text-shadow:0 4px 0 #24122e,3px 0 0 #24122e,-3px 0 0 #24122e,0 -3px 0 #24122e;letter-spacing:.02em;animation:bfloat 2.4s ease-in-out infinite}
+#boot .blogo span{display:block;color:#fff;font-size:.55em;margin-top:4px}
+@keyframes bfloat{50%{transform:translateY(-6px)}}
+#boot .bring{position:relative;width:46px;height:46px;border-radius:50%;border:5px solid #ffffff22;border-top-color:#ffd23f;animation:bring 1s linear infinite}
+@keyframes bring{to{transform:rotate(360deg)}}
+#boot .bbar{position:relative;width:min(78vw,340px);height:16px;border-radius:99px;background:#24122e;border:3px solid #24122e;box-shadow:0 0 0 2px #ffffff22;overflow:hidden}
+#boot .bbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffb03a,#ffd23f,#fff3a8);transition:width .35s ease;box-shadow:0 0 12px #ffd23f}
+#btxt{position:relative;margin:0;font:400 15px 'Luckiest Guy',sans-serif;letter-spacing:.03em;text-shadow:0 2px 0 #24122e}
+#btip{position:relative;margin:0;max-width:min(86vw,420px);min-height:2.6em;font-weight:800;font-size:13px;color:#e8dcff;opacity:0}
+#btip.in{animation:btip .5s ease forwards}
+@keyframes btip{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
