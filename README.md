@@ -19,6 +19,7 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 ## Journal de développement (de la plus récente à la plus ancienne étape)
 ### Étape 23
 - Tower defense sans fin (bouton « Tours » du village) : les squelettes suivent un chemin sinueux jusqu'au château ; tours d'archer, de mage et catapultes à placer, améliorer (niveau 5) ou vendre avec l'or de siège. Les vagues s'enchaînent sans limite, de plus en plus dures, avec un boss toutes les 10 vagues ; bouton Auto ; 20 vies. Pierre à chaque vague, étoiles tous les 5, paquet au premier passage de chaque dizaine ; palier gardé toutes les 5 vagues pour reprendre. Le château du village renforce les tours.
+- 5 nouvelles tours dans le tower defense (8 au total) : Givre (ralentit), Brasier (brûle), Baliste (très longue portée, vise le plus solide), Éclair (rebondit sur 3 squelettes), Comptoir (or de siège à chaque vague).
 
 ### Étape 22
 - Inventaire (onglet Héros, bouton « Inventaire » ou toucher un emplacement) : fenêtre plein écran comme les cartes, onglets Armes / Boucliers / Sorts / Armures, recherche, tri, filtre « Possédés », fiche détaillée avec « Équiper ». 5 nouveaux boucliers (15) et 9 nouveaux sorts (15).
