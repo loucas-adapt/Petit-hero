@@ -54,7 +54,7 @@ function warRanges(on){if(!V3)return;if(V3.rng){freeObj(V3.rng);V3.rng=null}if(!
   V3.rng=g;V3.scene.add(g)}
 function warUI(){
   const R=RS;if(!R||!R.war){$('warui').classList.remove('on','war');$('vill').classList.remove('warm');return}
-  if(R.scout){const n=t=>R.bl.filter(b=>b.t===t&&!b.dead).length;$('warui').classList.add('on');
+  if(R.scout){tutoOnce('atk',...TUTO.atk);const n=t=>R.bl.filter(b=>b.t===t&&!b.dead).length;$('warui').classList.add('on');
     setH($('warui'),`<div class="wscout"><b>Éclaireur</b><small>${n('archer')} archers · ${n('mage')} mages · ${n('cata')} catapultes · ${n('trap')} pièges · ${n('wall')} remparts</small></div><button data-wm="go" class="on"><b>À l'attaque !</b></button><button data-wm="cancel" class="wcancel"><b>Quitter</b><small>sans attaquer</small></button>`);return}
   const left=R.en.filter(e=>e.t0===Infinity&&!e.hero).length,me=R.en.find(e=>e.hero),sk=mySkills().slice(0,4);
   $('warui').classList.add('on');
@@ -316,7 +316,7 @@ const labMax=()=>1+sumL('lab');const labMaxAll=()=>99;
 const labCost=(k,l)=>Math.ceil(200*(TRP[k]?TRP[k].pl:1)*1.7**(l-1));
 const labTime=l=>Math.min(8*3600,900*2**(l-1));
 function labTick(){if(S.labR&&Date.now()>=S.labR.end){if(!S.tlv)S.tlv={};S.tlv[S.labR.k]=S.labR.to;const k=S.labR.k;S.labR=null;try{if(V3){syncWorkers();vBubbles()}}catch(e){}try{vToast(`Recherche terminée : ${TRP[k].n} niveau ${tLvl(k)}`)}catch(e){}sfx('evolve');dirty=true}}
-function labHtml(){const R=S.labR;
+function labHtml(){const R=S.labR;tutoOnce('lab',...TUTO.lab);
   return `<div class="army"><b>Recherches (niveau max ${labMax()})</b><small>Une recherche à la fois. Chaque niveau ajoute 25 % de la force de base (vie et dégâts) ; l'artificier casse aussi les remparts plus vite. Améliore le laboratoire pour débloquer les niveaux suivants.</small>
   ${R?`<p class="note">En cours : <b>${TRP[R.k].n} → niveau ${R.to}</b> · <span class="vtmL">${fmtT((R.end-Date.now())/1000)}</span> <button class="vb2" data-labskip>Finir (${Math.max(2,Math.ceil((R.end-Date.now())/120000))} ★)</button></p>`:''}
   ${Object.entries(TRP).map(([k,T])=>{const l=tLvl(k),lk=T.need&&!T.need(),mx=l>=labMax(),c=labCost(k,l+1),a=trpSt(k,l),b=trpSt(k,l+1);return `<div class="arow ${lk?'off':''}"><span><b>${T.n} · niv ${l}</b> <small>${lk?'Il faut : '+T.how:`${T.d}<br>Maintenant : ${fmt(a.hp)} PV · ${fmt(a.dps)} dégâts/s${k==='pz'?` · remparts ×${5+3*(l-1)}`:''}<br>${mx?(l>=labMaxAll()?'Niveau maximum':`Niveau ${l+1} : il faut améliorer le laboratoire`):`<b class="lnext">Niveau ${l+1}</b> : ${fmt(b.hp)} PV (+${fmt(b.hp-a.hp)}) · ${fmt(b.dps)} dégâts/s (+${fmt(b.dps-a.dps)})${k==='pz'?` · remparts ×${5+3*l}`:''} · ${fmtT(labTime(l+1))}`}`}</small></span>${lk||mx||R?'':`<button class="buy" data-lab="${k}" ${S.stone<c?'disabled':''}><small>Rechercher</small><span>${STONE}${fmt(c)}</span></button>`}</div>`}).join('')}</div>`}
@@ -479,7 +479,7 @@ function raidFrame(dt){
   if(R.war){const cnt=R.bl.filter(x=>x.t!=='wall'),pc=Math.round(cnt.filter(x=>x.dead).length/Math.max(1,cnt.length)*100),dep=R.en.filter(e=>e.t0===Infinity&&!e.hero).length;warUI();setH($('vraidhud'),R.over?'':`<b>Guerre : ${R.foe}</b><span>${pc} %</span><span>${dep?dep+' à envoyer':'Tous envoyés'}</span><span>${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}</span>`);return}
   setH($('vraidhud'),R.over?'':`<b>${R.king?'Raid du Roi':'Raid niveau '+R.L}</b><span>${left} squelette${left>1?'s':''}</span><span>${R.wait?'Ils arrivent…':`${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}`}</span>`);
 }
-function raidBtn(){const R=raidState();if(!R)return;const b=$('vraidb');for(const id of ['vwarb','vdgb','vstb','vptb','vtdb'])$(id).style.display=raidLive()||vMode?'none':'';$('vupall').style.display=$('vcolall').style.display=raidLive()||vMode||vSheet?'none':'';if(raidLive()||vMode){b.style.display='none';return}b.style.display='';
+function raidBtn(){const R=raidState();if(!R)return;const b=$('vraidb');for(const id of ['vwarb','vdgb','vstb','vptb','vtdb'])$(id).style.display=raidLive()||vMode?'none':'';$('vupall').style.display=$('vcolall').style.display=$('vnext').style.display=raidLive()||vMode||vSheet?'none':'';if(raidLive()||vMode){b.style.display='none';return}b.style.display='';
   {const s=Math.max(0,(R.next-Date.now())/1000),tt=s>=3600?Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.max(1,Math.floor(s/60))+' min',h=`${i3('vb_raid','')}<span>Raid<br><b>${tt}</b></span>`;b.classList.toggle('soon',s<600);if(b._h!==h){b._h=h;b.innerHTML=h}return}
   const s=Math.max(0,(R.next-Date.now())/1000);const t=`Raid niv ${R.lvl} dans ${fmtT(s)} · Défendre maintenant`;if(b.textContent!==t)b.textContent=t}
 function vLight(){
@@ -708,7 +708,8 @@ $('vill').addEventListener('click',ev=>{
   else if(b.id==='vtdb'){if(RS)return;tdAsk();return}
   else if(b.id==='vupall'){upAll()}
   else if(b.id==='vcolall'){colAll()}
-  else if(b.id==='vstb'){vSheet=vSheet==='story'?'':'story';vSel=-1;vMode=null;sfx('ui')}
+  else if(b.id==='vstb'){vSheet=vSheet==='story'?'':'story';vSel=-1;vMode=null;sfx('ui');if(vSheet)tutoOnce('story',...TUTO.story)}
+  else if(b.id==='vnext'){nextShow();return}
   else if(b.id==='vwarb'){onlRefresh();vSheet=vSheet==='war'?'':'war';warV='home';ONL.tgt=null;vSel=-1;vMode=null;sfx('ui')}
   else if(b.dataset.wshare!==undefined){warShare();return}
   else if(b.dataset.wattack!==undefined){const o=warImport(warDecode($('wcode').value||window.__wcode||''));if(o)warStart(o);return}

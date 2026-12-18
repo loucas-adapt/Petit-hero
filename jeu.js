@@ -3289,7 +3289,7 @@ function warRanges(on){if(!V3)return;if(V3.rng){freeObj(V3.rng);V3.rng=null}if(!
   V3.rng=g;V3.scene.add(g)}
 function warUI(){
   const R=RS;if(!R||!R.war){$('warui').classList.remove('on','war');$('vill').classList.remove('warm');return}
-  if(R.scout){const n=t=>R.bl.filter(b=>b.t===t&&!b.dead).length;$('warui').classList.add('on');
+  if(R.scout){tutoOnce('atk',...TUTO.atk);const n=t=>R.bl.filter(b=>b.t===t&&!b.dead).length;$('warui').classList.add('on');
     setH($('warui'),`<div class="wscout"><b>Éclaireur</b><small>${n('archer')} archers · ${n('mage')} mages · ${n('cata')} catapultes · ${n('trap')} pièges · ${n('wall')} remparts</small></div><button data-wm="go" class="on"><b>À l'attaque !</b></button><button data-wm="cancel" class="wcancel"><b>Quitter</b><small>sans attaquer</small></button>`);return}
   const left=R.en.filter(e=>e.t0===Infinity&&!e.hero).length,me=R.en.find(e=>e.hero),sk=mySkills().slice(0,4);
   $('warui').classList.add('on');
@@ -3551,7 +3551,7 @@ const labMax=()=>1+sumL('lab');const labMaxAll=()=>99;
 const labCost=(k,l)=>Math.ceil(200*(TRP[k]?TRP[k].pl:1)*1.7**(l-1));
 const labTime=l=>Math.min(8*3600,900*2**(l-1));
 function labTick(){if(S.labR&&Date.now()>=S.labR.end){if(!S.tlv)S.tlv={};S.tlv[S.labR.k]=S.labR.to;const k=S.labR.k;S.labR=null;try{if(V3){syncWorkers();vBubbles()}}catch(e){}try{vToast(`Recherche terminée : ${TRP[k].n} niveau ${tLvl(k)}`)}catch(e){}sfx('evolve');dirty=true}}
-function labHtml(){const R=S.labR;
+function labHtml(){const R=S.labR;tutoOnce('lab',...TUTO.lab);
   return `<div class="army"><b>Recherches (niveau max ${labMax()})</b><small>Une recherche à la fois. Chaque niveau ajoute 25 % de la force de base (vie et dégâts) ; l'artificier casse aussi les remparts plus vite. Améliore le laboratoire pour débloquer les niveaux suivants.</small>
   ${R?`<p class="note">En cours : <b>${TRP[R.k].n} → niveau ${R.to}</b> · <span class="vtmL">${fmtT((R.end-Date.now())/1000)}</span> <button class="vb2" data-labskip>Finir (${Math.max(2,Math.ceil((R.end-Date.now())/120000))} ★)</button></p>`:''}
   ${Object.entries(TRP).map(([k,T])=>{const l=tLvl(k),lk=T.need&&!T.need(),mx=l>=labMax(),c=labCost(k,l+1),a=trpSt(k,l),b=trpSt(k,l+1);return `<div class="arow ${lk?'off':''}"><span><b>${T.n} · niv ${l}</b> <small>${lk?'Il faut : '+T.how:`${T.d}<br>Maintenant : ${fmt(a.hp)} PV · ${fmt(a.dps)} dégâts/s${k==='pz'?` · remparts ×${5+3*(l-1)}`:''}<br>${mx?(l>=labMaxAll()?'Niveau maximum':`Niveau ${l+1} : il faut améliorer le laboratoire`):`<b class="lnext">Niveau ${l+1}</b> : ${fmt(b.hp)} PV (+${fmt(b.hp-a.hp)}) · ${fmt(b.dps)} dégâts/s (+${fmt(b.dps-a.dps)})${k==='pz'?` · remparts ×${5+3*l}`:''} · ${fmtT(labTime(l+1))}`}`}</small></span>${lk||mx||R?'':`<button class="buy" data-lab="${k}" ${S.stone<c?'disabled':''}><small>Rechercher</small><span>${STONE}${fmt(c)}</span></button>`}</div>`}).join('')}</div>`}
@@ -3714,7 +3714,7 @@ function raidFrame(dt){
   if(R.war){const cnt=R.bl.filter(x=>x.t!=='wall'),pc=Math.round(cnt.filter(x=>x.dead).length/Math.max(1,cnt.length)*100),dep=R.en.filter(e=>e.t0===Infinity&&!e.hero).length;warUI();setH($('vraidhud'),R.over?'':`<b>Guerre : ${R.foe}</b><span>${pc} %</span><span>${dep?dep+' à envoyer':'Tous envoyés'}</span><span>${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}</span>`);return}
   setH($('vraidhud'),R.over?'':`<b>${R.king?'Raid du Roi':'Raid niveau '+R.L}</b><span>${left} squelette${left>1?'s':''}</span><span>${R.wait?'Ils arrivent…':`${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}`}</span>`);
 }
-function raidBtn(){const R=raidState();if(!R)return;const b=$('vraidb');for(const id of ['vwarb','vdgb','vstb','vptb','vtdb'])$(id).style.display=raidLive()||vMode?'none':'';$('vupall').style.display=$('vcolall').style.display=raidLive()||vMode||vSheet?'none':'';if(raidLive()||vMode){b.style.display='none';return}b.style.display='';
+function raidBtn(){const R=raidState();if(!R)return;const b=$('vraidb');for(const id of ['vwarb','vdgb','vstb','vptb','vtdb'])$(id).style.display=raidLive()||vMode?'none':'';$('vupall').style.display=$('vcolall').style.display=$('vnext').style.display=raidLive()||vMode||vSheet?'none':'';if(raidLive()||vMode){b.style.display='none';return}b.style.display='';
   {const s=Math.max(0,(R.next-Date.now())/1000),tt=s>=3600?Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.max(1,Math.floor(s/60))+' min',h=`${i3('vb_raid','')}<span>Raid<br><b>${tt}</b></span>`;b.classList.toggle('soon',s<600);if(b._h!==h){b._h=h;b.innerHTML=h}return}
   const s=Math.max(0,(R.next-Date.now())/1000);const t=`Raid niv ${R.lvl} dans ${fmtT(s)} · Défendre maintenant`;if(b.textContent!==t)b.textContent=t}
 function vLight(){
@@ -3943,7 +3943,8 @@ $('vill').addEventListener('click',ev=>{
   else if(b.id==='vtdb'){if(RS)return;tdAsk();return}
   else if(b.id==='vupall'){upAll()}
   else if(b.id==='vcolall'){colAll()}
-  else if(b.id==='vstb'){vSheet=vSheet==='story'?'':'story';vSel=-1;vMode=null;sfx('ui')}
+  else if(b.id==='vstb'){vSheet=vSheet==='story'?'':'story';vSel=-1;vMode=null;sfx('ui');if(vSheet)tutoOnce('story',...TUTO.story)}
+  else if(b.id==='vnext'){nextShow();return}
   else if(b.id==='vwarb'){onlRefresh();vSheet=vSheet==='war'?'':'war';warV='home';ONL.tgt=null;vSel=-1;vMode=null;sfx('ui')}
   else if(b.dataset.wshare!==undefined){warShare();return}
   else if(b.dataset.wattack!==undefined){const o=warImport(warDecode($('wcode').value||window.__wcode||''));if(o)warStart(o);return}
@@ -4867,6 +4868,33 @@ function openAllPacks(){
 }
 function givePack(why){S.packs=(S.packs||0)+1;toast(`Paquet de cartes gagné ${why} !`,'');sfx('chest')}
 
+/* ---------- help: a short guide the first time you meet a mode, and "Que faire maintenant ?" in the village ---------- */
+function tutoOnce(k,title,lines){if(!S.tuto||typeof S.tuto!=='object')S.tuto={};if(S.tuto[k])return;S.tuto[k]=1;dirty=true;
+  setTimeout(()=>showModal(`<h2>${title}</h2><p class="note" style="text-align:left">${lines.map(l=>'• '+l).join('<br>')}</p><button class="big" data-close>Compris !</button>`),350)}
+const TUTO={
+  atk:['Attaquer un village',['D\'abord l\'<b>éclaireur</b> : regarde les défenses, puis touche « À l\'attaque ! » (ou « Quitter » pour partir sans rien perdre).','Choisis une troupe en bas, puis touche l\'<b>eau au bord de l\'île</b> pour l\'envoyer. Recommence pour les autres.','<b>Lumi</b> : place-le, puis touche un bâtiment pour le diriger.','<b>Cartes</b> (une fois chacune) et <b>capacités</b> : touche-les puis touche le terrain.','Étoiles : château détruit, 50 % du village, 100 % du village.']],
+  lab:['Le laboratoire',['Une <b>recherche</b> à la fois, payée en pierre, sans ouvrier.','Chaque niveau rend une troupe plus solide et plus forte (les chiffres du niveau suivant sont affichés).','Améliore le laboratoire pour débloquer les niveaux suivants.']],
+  story:['Le mode histoire',['30 villages pris par l\'armée du Roi d\'os, à libérer dans l\'ordre.','Chaque étoile se gagne une seule fois ; rejouer rapporte un peu de pierre.','Prépare ton armée dans l\'onglet Amis (camps d\'entraînement et laboratoire).']]};
+/* what to do now: the most useful next steps, each with a button that goes there */
+function nextList(){const L=[],free=maxB()-busyB(),hall=S.vil.b.find(b=>b.t==='hall');
+  const col=S.vil.b.some(x=>!x.bt&&(x.t==='mine'||x.t==='well')&&(x.st||0)>=1);if(col)L.push(['col','Récolter','Tes carrières et tes puits ont des ressources à récolter.']);
+  if(hall&&!hall.bt&&hall.l<bCap('hall')){const w=hallWait();if(!w.length&&S.stone>=bCost('hall',hall.l+1)&&free>0)L.push(['hall','Améliorer le château',`Niveau ${hall.l+1} : plus de bâtiments, des tours plus fortes, une armée plus grande.`]);
+    else if(w.length)L.push(['upall','Préparer le château',`Améliore encore ${w.length} bâtiment${w.length>1?'s':''} au niveau ${hallL()} pour pouvoir monter le château.`])}
+  if(free>0&&upShow().size)L.push(['upall','Lancer des chantiers',`${free} ouvrier${free>1?'s':''} libre${free>1?'s':''} : « Tout améliorer » les met au travail.`]);
+  else if(free<=0)L.push(['','Ouvriers occupés','Tous tes ouvriers travaillent : reviens quand un chantier est fini.']);
+  const lab=S.vil.b.findIndex(b=>b.t==='lab'&&b.l>0);if(lab>=0&&!S.labR&&Object.keys(TRP).some(k=>(!TRP[k].need||TRP[k].need())&&tLvl(k)<labMax()&&S.stone>=labCost(k,tLvl(k)+1)))L.push(['lab','Lancer une recherche','Le laboratoire est libre : rends une troupe plus forte.']);
+  if((S.packs||0)+(S.epacks||0)>0)L.push(['packs','Ouvrir tes paquets',`${(S.packs||0)+(S.epacks||0)} paquet${(S.packs||0)+(S.epacks||0)>1?'s':''} de cartes t\'attend${(S.packs||0)+(S.epacks||0)>1?'ent':''}.`]);
+  L.push(['story','Mode histoire','Libère le prochain village du Roi d\'os.']);
+  L.push(['tours','Tours',`Ton record : vague ${tdGet().best}. Les vagues rapportent de la pierre.`]);
+  return L.slice(0,6)}
+function nextShow(){const L=nextList();sfx('ui');
+  showModal(`<h2>Que faire maintenant ?</h2><div class="nxl">${L.map(([k,t,d])=>`<div class="nxr"><span><b>${t}</b><small>${d}</small></span>${k?`<button class="claim" data-nx="${k}">Y aller</button>`:''}</div>`).join('')}</div><button class="big alt" data-close style="margin-top:8px">Fermer</button>`)}
+$('mbox').addEventListener('click',e=>{const b=e.target.closest('[data-nx]');if(!b)return;const k=b.dataset.nx;$('modal').classList.remove('on');
+  if(k==='col')colAll();else if(k==='upall')upAll();
+  else if(k==='hall'||k==='lab'){const i=S.vil.b.findIndex(x=>x.t===k);if(i>=0){vSel=i;vSheet='info';vRender()}}
+  else if(k==='packs'){closeVillage();setTimeout(()=>{const t=document.querySelector('#tabs [data-t="best"]');if(t)t.click()},250)}
+  else if(k==='story'){vSheet='story';vSel=-1;vMode=null;vRender()}
+  else if(k==='tours')tdAsk()});
 /* ---------- audio unlock, sound button, title ---------- */
 let silentEl=null;
 function silentURL(){const n=4000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};

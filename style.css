@@ -950,3 +950,9 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 #btip{position:relative;margin:0;max-width:min(86vw,420px);min-height:2.6em;font-weight:800;font-size:13px;color:#e8dcff;opacity:0}
 #btip.in{animation:btip .5s ease forwards}
 @keyframes btip{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* "Que faire ?" above the two village buttons */
+#vnext{position:absolute;left:8px;bottom:calc(216px + env(safe-area-inset-bottom,0px));z-index:3;width:64px;height:58px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--grain),var(--wood);border:3px solid var(--ink);border-radius:14px;color:#fff;font:400 10px/1 'Luckiest Guy',sans-serif;text-align:center;text-shadow:0 2px 0 var(--ink);box-shadow:inset 0 2px 0 var(--woodl),inset 0 -5px 0 #ffd23f,0 4px 0 var(--ink);cursor:pointer}
+#vnext b{font-size:20px;line-height:1;color:#ffd23f}#vnext:active{transform:translateY(3px)}#vill.raid #vnext{display:none}
+@media (max-height:500px){#vnext{height:46px;width:56px;font-size:9px;bottom:calc(180px + env(safe-area-inset-bottom,0px))}#vnext b{font-size:15px}}
+.nxl{display:flex;flex-direction:column;gap:6px;text-align:left}.nxr{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--parchl);border:2px solid var(--ink);border-radius:10px;padding:6px 8px}
+.nxr span{display:flex;flex-direction:column}.nxr b{font-family:"Luckiest Guy";font-weight:400;letter-spacing:.02em}.nxr small{font-weight:700;font-size:12px;opacity:.85}.nxr .claim{flex:0 0 auto}
