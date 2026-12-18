@@ -3000,20 +3000,22 @@ function tdAsk(){if(RS||!V3)return;const c=tdCk(),b=tdGet().best;
   if(!c){tdStart(1);return}
   showModal(`<h2>Tours</h2><p>Record : <b>vague ${b}</b>.</p><button class="big" data-tdfrom="${c+1}">Reprendre à la vague ${c+1}</button><button class="big alt" data-tdfrom="1" style="margin-top:8px">Recommencer à la vague 1</button><p class="note">Les vagues s'enchaînent sans fin, de plus en plus dures. Un palier est gardé toutes les 5 vagues.</p><button class="big alt" data-close style="margin-top:8px">Fermer</button>`)}
 $('mbox').addEventListener('click',e=>{const b=e.target.closest('[data-tdfrom]');if(!b)return;$('modal').classList.remove('on');tdStart(+b.dataset.tdfrom)});
+/* starting from a checkpoint gives the siege gold a good player would have earned on the way */
+const tdGold0=f=>{let g=120;for(let w=1;w<f;w++)g+=.9*(Math.min(45,7+2*w)*Math.round(5+w*.9)+18+4*w+(w%10===0?40+5*w:0));return Math.round(g)};
 function tdStart(from){if(RS||!V3)return;from=Math.max(1,from||1);const L=1+Math.floor((from-1)/10);
   WAR={o:{td:1,n:'Tours'},saved:S.vil,foe:'Tours'};S.vil={b:[{t:'hall',q:0,r:0,l:hallLv0w()}],hex:1,ex:1,pc:[],raid:WAR.saved.raid};
   vSheet='';vSel=-1;vMode=null;vGrid();vBuildBg();syncV3();
   const path=tdPath(Math.floor(Math.random()*1e6)),hb={b:S.vil.b[0],t:'hall',q:0,r:0,l:S.vil.b[0].l,hp:1,max:1,cd:1,dead:false};
-  RS={td:1,L,en:[],bl:[hb],t:0,T:Infinity,shots:[],live:true,over:false,field:null,res:null,path,pset:new Set(path.map(h=>h.join(','))),wave:from-1,from,waves:Infinity,gold:120+45*(from-1),lives:20,sel:null,next:true,hero:null,auto:!!tdGet().auto,earned:{stn:0,st:0,pk:0}};
+  RS={td:1,L,en:[],bl:[hb],t:0,T:Infinity,shots:[],live:true,over:false,field:null,res:null,path,pset:new Set(path.map(h=>h.join(','))),wave:from-1,from,waves:Infinity,gold:tdGold0(from),lives:20,sel:null,next:true,hero:null,auto:!!tdGet().auto,earned:{stn:0,st:0,pk:0}};
   V3.hexGeo.userData.keep=1;
   /* the path on the ground */
   V3.hexGeo.userData.keep=1;
   {const T=V3.T,g=new T.Group(),mat=new T.MeshBasicMaterial({color:0xc08a4a,transparent:true,opacity:.85,depthWrite:false});for(const [q,r] of path){const m=new T.Mesh(V3.hexGeo,mat);const [x,z]=hx(q,r);m.position.set(x,.05,z);g.add(m)}V3.scene.add(g);V3.tdg=g}
   $('vill').classList.add('raid');sfx('boss');vToast('Touche une case libre pour construire une tour, puis lance la première vague !');tdUI();vRender()
   if(!tdGet().seen){tdGet().seen=1;showModal(`<h2>Tours</h2><p>Les squelettes suivent le chemin jusqu'à ton château. Arrête-les avec des tours !</p><p class="note" style="text-align:left">• Les vagues s'enchaînent sans fin, de plus en plus dures, avec un boss toutes les 10 vagues. Chaque vague repoussée rapporte de la pierre ; un palier est gardé toutes les 5 vagues.<br>• Touche une case libre à côté du chemin pour y construire une tour : archers (rapides), mage (dégâts de zone), catapulte (très loin), givre (ralentit), brasier (brûle), baliste (vise le plus solide), éclair (rebondit sur plusieurs squelettes) ou comptoir (rapporte de l'or de siège à chaque vague).<br>• Touche une tour pour l'améliorer (jusqu'au niveau 5) ou la vendre.<br>• Chaque squelette vaincu rapporte de l'or de siège ; chaque squelette qui passe te coûte une vie (5 pour le boss).<br>• Le niveau de ton château du village renforce toutes les tours.</p><button class="big" data-close>C'est parti !</button>`)}}
-function tdWave(R){R.wave++;R.next=false;R.autoT=0;const w=R.wave,L=1+Math.floor((w-1)/10),n=Math.min(40,6+2*w),hp=22*1.15**(w-1),last=w%10===0;
-  for(let i=0;i<n;i++){const ty=i<3?'min':pickRaidType(Math.max(1,Math.round(L/2+w/2))),E=ETY[ty];R.en.push({ty,q:R.path[0][0],r:R.path[0][1],pi:0,hp:hp*E.hp,max:hp*E.hp,dps:1,sp:E.sp,t0:R.t+1+i*.8,on:false,dead:false,gold:Math.round(5+w*1.1)})}
-  if(last){const E=ETY.boss;R.en.push({ty:'boss',q:R.path[0][0],r:R.path[0][1],pi:0,hp:hp*E.hp*2.2,max:hp*E.hp*2.2,dps:1,sp:E.sp,t0:R.t+2+n*.8,on:false,dead:false,gold:40+6*w})}
+function tdWave(R){R.wave++;R.next=false;R.autoT=0;const w=R.wave,L=1+Math.floor((w-1)/10),n=Math.min(45,7+2*w),hp=28*1.165**(w-1),last=w%10===0;
+  for(let i=0;i<n;i++){const ty=i<3?'min':pickRaidType(Math.max(1,Math.round(L/2+w/2))),E=ETY[ty];R.en.push({ty,q:R.path[0][0],r:R.path[0][1],pi:0,hp:hp*E.hp,max:hp*E.hp,dps:1,sp:E.sp*(1+Math.min(.35,w*.007)),t0:R.t+1+i*Math.max(.45,.75-w*.006),on:false,dead:false,gold:Math.round(5+w*.9)})}
+  if(last){const E=ETY.boss;R.en.push({ty:'boss',q:R.path[0][0],r:R.path[0][1],pi:0,hp:hp*E.hp*2.6,max:hp*E.hp*2.6,dps:1,sp:E.sp,t0:R.t+2+n*Math.max(.45,.75-w*.006),on:false,dead:false,gold:40+5*w})}
   for(const e of R.en)if(e.x===undefined)[e.x,e.z]=hx(e.q,e.r);sfx('boss');vToast(last?`Vague ${w} : un boss arrive !`:`Vague ${w}`)}
 const hallLv0w=()=>{const h=S.vil&&Array.isArray(S.vil.b)&&S.vil.b.find(b=>b.t==='hall');return h?h.l:1};
 const hallLv0=()=>{const v=WAR&&WAR.saved;const h=v&&Array.isArray(v.b)&&v.b.find(b=>b.t==='hall');return h?h.l:1};
@@ -3036,7 +3038,7 @@ function tdStep(dt){const R=RS;if(R.over)return;R.t+=dt;
       if(R.live)raidLandVis(sh)}}
   R.shots=R.shots.filter(s=>!s.done||(s.vis&&s.vt>0));
   if(R.lives<=0){tdEnd();return}
-  if(R.wave>0&&!R.next&&R.en.every(e=>e.dead)){R.next=true;R.en=R.en.filter(e=>!e.dead);const w=R.wave,b=20+5*w+R.bl.filter(x=>x.t==='tdor').reduce((a,x)=>a+25*x.l,0);R.gold+=b;tdPay(R,w);vToast(`Vague ${w} repoussée : +${b} or de siège`);tdUI()}
+  if(R.wave>0&&!R.next&&R.en.every(e=>e.dead)){R.next=true;R.en=R.en.filter(e=>!e.dead);const w=R.wave,b=18+4*w+R.bl.filter(x=>x.t==='tdor').reduce((a,x)=>a+25*x.l,0);R.gold+=b;tdPay(R,w);vToast(`Vague ${w} repoussée : +${b} or de siège`);tdUI()}
   if(R.next&&R.auto&&R.wave>0){R.autoT=(R.autoT||0)+dt;if(R.autoT>=3){tdWave(R);tdUI()}}}
 /* rewards are paid at each wave: stone each time, stars every 5 waves, a pack the first time you pass each 10th wave */
 function tdPay(R,w){const td=tdGet(),first=w>td.best,stn=Math.round(4+w*1.5);let st=0,pk=0;
