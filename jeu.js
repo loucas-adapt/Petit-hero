@@ -1886,8 +1886,8 @@ const lvlZ=l=>8*Math.max(1,l)+2;
 const vEco=()=>vEcoZ(lvlZ(hallL()));
 /* the village has its own currency, the stone (gold stays the adventure's money, which grows without end and resets at rebirth).
    Stone prices are fixed and small: they only depend on the building and the level bought */
-const bCost=(t,l)=>Math.ceil(BLD[t].base*.1*(t==='hall'?1.6:1.45)**(l-1));
-const refundOf=x=>{let r=0;for(let l=1;l<=x.l;l++)r+=bCost(x.t,l);return Math.floor(r*.5)};
+const bCost=(t,l)=>Math.ceil(BLD[t].base*.2*(t==='hall'?1.75:t==='wall'?1.5:1.6)**(l-1));
+const refundOf=x=>{let r=0;for(let l=1;l<=x.l;l++)r+=bCost(x.t,l);if(x.sp>0)r=Math.min(r,x.sp);return Math.floor(r*.5)};
 const bCap=t=>t==='hall'?15:(BLD[t].maxL||hallL());
 /* the castle goes up a level only once every other building is at the highest level the castle allows (walls and decorations aside) */
 const hallWait=()=>S.vil.b.filter(b=>b.t!=='hall'&&b.t!=='wall'&&!isDeco(b.t)&&Math.max(b.l,b.bt?b.nl||0:0)<Math.min(bCap(b.t),hallL())&&!(b.bt&&(b.nl||0)>=Math.min(bCap(b.t),hallL())));
@@ -1928,7 +1928,7 @@ vGrid();
 const EXMAX=8,exCap=()=>Math.min(EXMAX,hallL());
 /* land parcels: price grows with the land already owned; each parcel may hide something */
 const pcCount=()=>((S.vil&&S.vil.pc)||[]).length+6*((S.vil&&S.vil.ex)||0);
-const pcCost=()=>Math.ceil(100*1.35**pcCount());
+const pcCost=()=>Math.ceil(200*1.4**pcCount());
 const PCFIND=[[35,'Terrain dégagé',null],[25,'Une petite forêt pousse sur ta parcelle','trees'],[15,'Un coffre enterré !','chest'],[10,'Un filon d\'or !','vein'],[8,'Des cristaux d\'essence','ess'],[5,'Un paquet de cartes oublié','pack'],[2,'Une étoile filante tombée ici : 10 étoiles !','stars']];
 function buyParcel(q,r){if(!BORDER.some(b=>b[0]===q&&b[1]===r)){vToast('Touche l\'eau au bord de ton île');sfx('miss');return}if(hdist(q,r)>30){vToast('Trop loin du château');sfx('miss');return}
   const c=pcCost();if(S.stone<c){vToast('Pas assez de pierre');sfx('miss');vMode=null;return}S.stone-=c;if(!Array.isArray(S.vil.pc))S.vil.pc=[];S.vil.pc.push([q,r]);vGrid();
@@ -3389,7 +3389,7 @@ function onlHtml(){
 /* laboratory: troop levels, one research at a time, no worker needed. Each level: +25 % life and damage; the artificer breaks walls faster */
 const tLvl=k=>Math.max(1,(S.tlv&&S.tlv[k])||1);
 const labMax=()=>1+sumL('lab');
-const labCost=(k,l)=>Math.ceil(80*(TRP[k]?TRP[k].pl:1)*1.6**(l-1));
+const labCost=(k,l)=>Math.ceil(200*(TRP[k]?TRP[k].pl:1)*1.7**(l-1));
 const labTime=l=>Math.min(8*3600,900*2**(l-1));
 function labTick(){if(S.labR&&Date.now()>=S.labR.end){if(!S.tlv)S.tlv={};S.tlv[S.labR.k]=S.labR.to;const k=S.labR.k;S.labR=null;try{if(V3){syncWorkers();vBubbles()}}catch(e){}try{vToast(`Recherche terminée : ${TRP[k].n} niveau ${tLvl(k)}`)}catch(e){}sfx('evolve');dirty=true}}
 function labHtml(){const R=S.labR;
