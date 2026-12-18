@@ -17,6 +17,10 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 - Noël : calendrier de l'Avent et pack d'apparences exclusif.
 
 ## Journal de développement (de la plus récente à la plus ancienne étape)
+### Étape 22
+- Inventaire (onglet Héros, bouton « Inventaire » ou toucher un emplacement) : fenêtre plein écran comme les cartes, onglets Armes / Boucliers / Sorts / Armures, recherche, tri, filtre « Possédés », fiche détaillée avec « Équiper ». 5 nouveaux boucliers (15) et 9 nouveaux sorts (15).
+- Boutons du village en tuiles de bois avec icônes 3D.
+
 ### Étape 21
 - Mode histoire (bouton « Histoire » du village) : 6 chapitres, 30 villages tenus par l'armée du Roi d'os, du château 1 au château 15, avec de plus en plus de tours et des rangées de remparts. Chaque village libéré ouvre le suivant ; pierre et étoiles à la première victoire (chaque étoile payée une fois), paquet à chaque boss de chapitre.
 - 8 nouveaux alliés ; village plus léger sur téléphone ; gains d'absence affichés après « Jouer ».

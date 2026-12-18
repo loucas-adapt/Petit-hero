@@ -343,7 +343,7 @@ const xpOf=z=>(1+Math.floor(z*0.6))*(isBoss(z)?5:1);
 const TAPC={b:5,r:1.12},CRITC={b:60,r:2.1};
 const costN=(b,r,l,n)=>b*r**l*(r**n-1)/(r-1);
 const maxN=(b,r,l,g)=>Math.max(0,Math.floor(Math.log(g*(r-1)/(b*r**l)+1)/Math.log(r)));
-const mySkills=()=>S.path.map(id=>FORMS[id].sk).filter(Boolean).concat(S.eqg&&S.eqg.spl&&SKILLS[S.eqg.spl]?[S.eqg.spl]:[]);
+const mySkills=()=>[...new Set(S.path.map(id=>FORMS[id].sk).filter(Boolean).concat(S.eqg&&S.eqg.spl&&SKILLS[S.eqg.spl]?[S.eqg.spl]:[]))];
 
 /* ---------- sound ---------- */
 let ac=null,sfxG,musG,nbuf,lastHitS=0;
@@ -1041,7 +1041,7 @@ onPanel(e=>{
   if(b.dataset.xm){xmOpen(+b.dataset.xm);return}
   if(b.dataset.fam){const f=FAMS.find(x=>x.k===b.dataset.fam);if(!f)return;if(!S.fams)S.fams=[];if(!S.fams.includes(f.k)){if(S.stars<f.c)return;S.stars-=f.c;S.fams.push(f.k);sfx('relic');toast(f.n+' rejoint Lumi !','')}S.fam=f.k;renderPets();full=true;dirty=true;return}
   if(b.dataset.ch){chStart(b.dataset.ch);return}
-  if(b.dataset.gslot){gearPick(b.dataset.gslot);return}
+  if(b.dataset.gslot){invOpen({w:'w',o:'o',a:'a',s:'s'}[b.dataset.gslot]||'w');return}
   if(b.dataset.gowar!==undefined){openVillage();vSheet='war';vRender();return}
   if(b.dataset.dshare!==undefined){duelShare();return}
   if(b.dataset.dfight!==undefined){const v=$('dcode').value||window.__dcode||'';duelStart(b64d(v));return}
@@ -1653,7 +1653,12 @@ const OFFH=[
   {k:'pointes',n:'Bouclier à pointes',r:2,m:'wp_shield_spikes_color',hp:.4,thorn:.15,d:'PV en duel, renvoie 15 % des coups'},
   {k:'carquois',n:'Carquois',r:2,m:'wp_quiver',crit:.06,d:'chance de critique'},
   {k:'potionv',n:'Fiole de vie',r:3,m:'dg_potion_green',hp:.6,gold:.1,d:'PV en duel et or'},
-  {k:'egide',n:'Égide dorée',r:3,m:'wp_shield_badge',hp:.7,crit:.04,tint:[1.5,1.15,.5],d:'PV en duel et critique'}
+  {k:'egide',n:'Égide dorée',r:3,m:'wp_shield_badge',hp:.7,crit:.04,tint:[1.5,1.15,.5],d:'PV en duel et critique'},
+  {k:'bois',n:'Bouclier de bois',r:0,m:'wp_shield_round_color',hp:.2,d:'PV en duel'},
+  {k:'os',n:'Bouclier d\'os',r:1,m:'w_Skeleton_Shield_Small_A',hp:.25,crit:.02,tint:[1.25,1.2,1.05],d:'PV en duel et critique'},
+  {k:'glace',n:'Bouclier de glace',r:2,m:'wp_shield_round_color',hp:.45,cd:.05,tint:[.6,1.1,1.6],d:'PV en duel, capacités plus rapides'},
+  {k:'lave',n:'Bouclier de lave',r:3,m:'wp_shield_spikes_color',hp:.6,thorn:.25,tint:[1.6,.55,.3],d:'PV en duel, renvoie 25 % des coups'},
+  {k:'royal',n:'Pavois royal',r:3,m:'wp_shield_badge',hp:.8,gold:.1,tint:[.55,.75,1.6],d:'PV en duel et or'}
 ];
 const ARM=[
   {n:'Tenue de voyage',r:0,tap:0},
@@ -1665,7 +1670,7 @@ const ARM=[
   {n:'Armure d\'ombre',r:3,tap:.85,tint:[0.28,0.15,0.64],cape:1,helm:1},
   {n:'Armure du dragon',r:3,tap:1.2,tint:[1.51,0.16,0.15],cape:1,helm:1}
 ];
-const SPELLS=['foudre','gel','horde','benediction','spectre','potion'],SPR_R={foudre:0,gel:1,benediction:1,horde:2,spectre:2,potion:3};
+const SPELLS=['foudre','tourbillon','pluie','gel','benediction','bouclier','lame','horde','spectre','meteore','rage','tresors','potion','boucle','eclipse'],SPR_R={foudre:0,tourbillon:0,pluie:0,gel:1,benediction:1,bouclier:1,lame:1,horde:2,spectre:2,meteore:2,rage:2,tresors:2,potion:3,boucle:3,eclipse:3};
 function gearInit(){if(!S.gear)S.gear={off:{},arm:{0:1},spl:{}};if(!S.eqg)S.eqg={off:null,arm:0,spl:null};if(!S.gear.arm[0])S.gear.arm[0]=1}
 const gLv=(t,k)=>(S.gear&&S.gear[t]&&S.gear[t][k])||0;
 const gearStat=st=>{const o=S.eqg&&S.eqg.off&&OFFH.find(x=>x.k===S.eqg.off);return o&&o[st]?o[st]*(1+.15*(gLv('off',o.k)-1)):0};
@@ -1675,13 +1680,39 @@ function offImg(o){return `<span class="gi3">${i3('off_'+o.k,icon('round-shield'
 function gearHtml(){
   gearInit();const W=eqW(),o=S.eqg.off&&OFFH.find(x=>x.k===S.eqg.off),A=ARM[S.eqg.arm||0],sp=S.eqg.spl;
   const slot=(k,lab,img,name,sub)=>`<button class="gslot" data-gslot="${k}"><span class="gimg">${img}</span><b>${lab}</b><span>${name}</span><small>${sub}</small></button>`;
-  return `<div class="ph"><div><h2>Équipement</h2><p>Ce que porte Lumi se voit sur lui, en aventure comme en raid.</p></div></div><div class="gslots">
+  return `<div class="ph"><div><h2>Équipement</h2><p>Ce que porte Lumi se voit sur lui, en aventure comme en raid.</p></div><button class="vb2 invbtn" data-gslot="w">Inventaire</button></div><div class="gslots">
   ${slot('w','Arme',weaponImg(W),W.n,`Coups +${Math.round(eqTap()*100)} %`)}
   ${slot('o','Main gauche',o?offImg(o):'<span class="gnone">—</span>',o?o.n:'Rien',o?`+${Math.round(((o.hp||o.cd||o.crit||o.gold)||0)*(1+.15*(gLv('off',o.k)-1))*100)} % ${o.d}`:'Gagne-en sur les boss')}
   ${slot('a','Armure',`<span class="garm" style="background:${A.tint?`rgb(${A.tint.map(v=>Math.min(255,Math.round(v*150))).join(',')})`:'#cfc6b4'}"></span>`,A.n,`Coups +${Math.round(armTap()*100)} %`)}
   ${slot('s','Sort',sp?i3('sk_'+sp,icon(SKILLS[sp].i,'#fff')):'<span class="gnone">—</span>',sp?SKILLS[sp].n:'Aucun',sp?'Bouton de capacité en plus':'Équipe un parchemin')}
   </div><p class="note">Les boss, les défis et les raids donnent parfois de l'équipement. Les doublons le font monter de niveau.</p>`;
 }
+/* ---------- inventory: weapons, shields (left hand), spells and armours, shown like the cards ---------- */
+let invT='w',invQ='',invSort='p',invOwn=false;
+const offVal=o=>((o.hp||o.cd||o.crit||o.gold)||0)*(1+.15*(Math.max(1,gLv('off',o.k))-1));
+function invItems(){gearInit();
+  if(invT==='w')return WEAP.map(w=>({k:w.k,n:w.n,r:w.r,l:wLvl(w.k),on:S.def.eq===w.k,img:weaponImg(w,!wLvl(w.k)),eq:'w:'+w.k,sub:`Défense ×${w.dmg} · ${PATN[w.pat]}`}));
+  if(invT==='o')return OFFH.map(o=>({k:o.k,n:o.n,r:o.r,l:gLv('off',o.k),on:S.eqg.off===o.k,img:offImg(o),eq:'o:'+o.k,sub:`+${Math.round(offVal(o)*100)} % ${o.d}`}));
+  if(invT==='s')return SPELLS.filter(k=>SKILLS[k]).map(k=>({k,n:SKILLS[k].n,r:SPR_R[k]||0,l:gLv('spl',k),on:S.eqg.spl===k,img:i3('sk_'+k,icon(SKILLS[k].i,'#fff')),eq:'s:'+k,sub:SKILLS[k].d||''}));
+  return ARM.map((a,i)=>({k:String(i),n:a.n,r:a.r,l:gLv('arm',i),on:(S.eqg.arm||0)===i,img:`<span class="garm" style="background:${a.tint?`rgb(${a.tint.map(v=>Math.min(255,Math.round(v*150))).join(',')})`:'#cfc6b4'}"></span>`,eq:'a:'+i,sub:`Coups +${Math.round(a.tap*100)} %`}))}
+function invHtml(){const all=invItems(),q=fold(invQ.trim());
+  let list=all.filter(x=>(!invOwn||x.l)&&(!q||(x.l&&fold(x.n).includes(q))||fold(RAR[x.r].n).includes(q)));
+  const by={p:(a,b)=>(b.l?1:0)-(a.l?1:0)||b.r-a.r||b.l-a.l,r:(a,b)=>b.r-a.r||b.l-a.l||a.n.localeCompare(b.n,'fr'),l:(a,b)=>b.l-a.l||b.r-a.r,n:(a,b)=>a.n.localeCompare(b.n,'fr'),o:(a,b)=>(a.l?1:0)-(b.l?1:0)||b.r-a.r}[invSort];list=list.slice().sort(by);
+  const cur=all.find(x=>x.on);
+  return `<div class="invcur">${cur?`<span class="invcimg">${cur.img}</span><div><small>Équipé</small><b>${cur.n}</b><span>${cur.sub}</span></div>`:`<div><small>Équipé</small><b>Rien</b></div>`}</div>
+  <p class="note cfcount">${list.length} affiché${list.length>1?'s':''} · ${all.filter(x=>x.l).length} / ${all.length} possédés · les doublons font monter le niveau (max 10)</p>
+  <div class="invgrid">${list.map(x=>`<button class="invit r${x.r} ${x.on?'on':''} ${x.l?'':'lock'}" data-invi="${x.eq}" style="--rc:${RAR[x.r].c}"><span class="invimg">${x.img}</span><b>${x.l?x.n:'???'}</b><small>${RAR[x.r].n}${x.l?' · niv '+x.l:''}</small>${x.on?'<i class="invon">Équipé</i>':''}</button>`).join('')||'<p class="note">Aucun objet ne correspond.</p>'}</div>`}
+function invRefresh(){document.querySelectorAll('#invw [data-it]').forEach(b=>b.classList.toggle('on',b.dataset.it===invT));setH($('invlist'),invHtml());
+  $('invsum').textContent=`Armes ${WEAP.filter(w=>wLvl(w.k)).length}/${WEAP.length} · Boucliers ${OFFH.filter(o=>gLv('off',o.k)).length}/${OFFH.length} · Sorts ${SPELLS.filter(k=>gLv('spl',k)).length}/${SPELLS.length}`}
+function invOpen(t){invT=t||invT;document.body.classList.add('invfull');$('invw').scrollTop=0;sfx('ui');setTimeout(invRefresh,60)}
+function invClose(){document.body.classList.remove('invfull');sfx('ui')}
+function invDetail(eq){const x=invItems().find(i=>i.eq===eq);if(!x)return;
+  if(!x.l){showModal(`<div class="invbig lock" style="--rc:${RAR[x.r].c}">${x.img}</div><h2>Objet inconnu</h2><p>${RAR[x.r].n} · ${{w:'arme',o:'bouclier',s:'sort',a:'armure'}[invT]}</p><p class="note">Les boss, les défis, les raids et les caisses de la défense donnent de l'équipement.</p><button class="big alt" data-close>Fermer</button>`);return}
+  showModal(`<div class="invbig" style="--rc:${RAR[x.r].c}">${x.img}</div><h2>${x.n}</h2><p><b style="color:${RAR[x.r].c}">${RAR[x.r].n}</b> · niveau ${x.l}/10</p><p>${x.sub}</p>${x.on?'<button class="big alt" disabled>Déjà équipé</button>':`<button class="big" data-geq="${x.eq}">Équiper</button>`}<button class="big alt" data-close style="margin-top:8px">Fermer</button>`)}
+$('invw').addEventListener('click',e=>{const t=e.target.closest('[data-it]');if(t){invT=t.dataset.it;sfx('ui');$('invw').scrollTop=0;invRefresh();return}
+  const it=e.target.closest('[data-invi]');if(it){invDetail(it.dataset.invi);return}if(e.target.closest('#invclose'))invClose()});
+$('invback').addEventListener('click',invClose);
+$('isearch').addEventListener('input',e=>{invQ=e.target.value;invRefresh()});$('isort').addEventListener('change',e=>{invSort=e.target.value;invRefresh()});$('iown').addEventListener('change',e=>{invOwn=e.target.checked;invRefresh()});
 function gearPick(slot){
   gearInit();let h='';
   if(slot==='w'){h=`<h2>Armes</h2><div class="glist">${WEAP.map(w=>{const l=wLvl(w.k),on=S.def.eq===w.k;return `<button class="gitem ${on?'on':''} ${l?'':'lock'}" ${l?`data-geq="w:${w.k}"`:''} style="--rc:${RAR[w.r].c}">${weaponImg(w,!l)}<b>${l?w.n:'???'}</b><small>${RAR[w.r].n}${l?' · niv '+l:''}</small></button>`}).join('')}</div><p class="note">Les armes se gagnent dans les caisses des défenses du village.</p>`}
@@ -1694,7 +1725,7 @@ $('mbox').addEventListener('click',e=>{if(e.target.closest('[data-wacc]')&&windo
 $('mbox').addEventListener('click',e=>{if(e.target.closest('[data-dacc]')&&window.__duelO){$('modal').classList.remove('on');duelStart(window.__duelO)}});
 $('mbox').addEventListener('click',e=>{const b=e.target.closest('[data-geq]');if(!b)return;const [t,v]=b.dataset.geq.split(':');gearInit();
   if(t==='w'&&wLvl(v))S.def.eq=v;if(t==='o')S.eqg.off=v||null;if(t==='a')S.eqg.arm=+v||0;if(t==='s'){S.eqg.spl=v||null;renderSkills()}
-  sfx('relic');vib(15);$('modal').classList.remove('on');HB=null;renderHero();full=true;dirty=true;save()});
+  sfx('relic');vib(15);$('modal').classList.remove('on');HB=null;renderHero();full=true;dirty=true;save();if(document.body.classList.contains('invfull'))invRefresh()});
 /* ---------- duels between friends (v1.2): share a code, fight the friend's hero ---------- */
 const duelPow=()=>Math.round(10*Math.log10(1+tapDmg()*5+dps()))+5*(S.eqg?S.eqg.arm||0:0);
 const duelHp=(arm,off,ol)=>{const o=OFFH.find(x=>x.k===off);return Math.round(1000*(1+.12*(arm||0))*(1+(o&&o.hp?o.hp*(1+.15*((ol||1)-1)):0)))};
@@ -2475,7 +2506,7 @@ const ICONDEF={
   sk_frenesie:['dg_potion_brown','sepia(1) hue-rotate(-30deg) saturate(4)'],sk_tourbillon:['wp_sword_2handed'],sk_meteore:['rock_single_A','sepia(1) hue-rotate(-20deg) saturate(5) brightness(1.1)'],sk_pluie:['dg_coins'],
   sk_bouclier:['wp_shield_badge'],sk_rage:['wp_axe_2handed','sepia(.6) hue-rotate(-40deg) saturate(3)'],sk_brasier:['dg_torch'],sk_distorsion:['hw_lantern_standing','hue-rotate(200deg) saturate(1.8)'],
   sk_lame:['wp_dagger'],sk_midas:['dg_coin'],sk_jugement:['wp_sword_2handed_color','sepia(.7) saturate(3) brightness(1.15)'],sk_cri:['dg_banner_red'],sk_renaissance:['dg_torch','sepia(.5) saturate(3) brightness(1.15)'],
-  off_rond:['w_Skeleton_Shield_Small_A'],off_livre:['wp_spellbook_closed'],off_parade:['wp_dagger'],off_torcheg:['dg_torch'],off_blason:['wp_shield_badge'],off_livreo:['wp_spellbook_open'],off_pointes:['wp_shield_spikes_color'],off_carquois:['wp_quiver'],off_potionv:['dg_potion_green'],off_egide:['wp_shield_badge','sepia(1) saturate(4) brightness(1.2)'],
+  off_rond:['w_Skeleton_Shield_Small_A'],off_livre:['wp_spellbook_closed'],off_parade:['wp_dagger'],off_torcheg:['dg_torch'],off_blason:['wp_shield_badge'],off_livreo:['wp_spellbook_open'],off_pointes:['wp_shield_spikes_color'],off_carquois:['wp_quiver'],off_potionv:['dg_potion_green'],off_egide:['wp_shield_badge','sepia(1) saturate(4) brightness(1.2)'],off_bois:['wp_shield_round_color'],off_os:['w_Skeleton_Shield_Small_A',null,[1.25,1.2,1.05]],off_glace:['wp_shield_round_color',null,[.6,1.1,1.6]],off_lave:['wp_shield_spikes_color',null,[1.6,.55,.3]],off_royal:['wp_shield_badge',null,[.55,.75,1.6]],
   sk_foudre:['wp_wand','sepia(1) saturate(4) brightness(1.3)'],sk_gel:['rock_single_C','sepia(1) hue-rotate(160deg) saturate(3) brightness(1.3)'],sk_horde:['wp_arrow_bundle'],sk_benediction:['dg_coins'],sk_spectre:['wp_sword_1handed','hue-rotate(180deg) saturate(2) brightness(1.3)'],sk_potion:['dg_potion_brown','sepia(1) hue-rotate(-30deg) saturate(4)'],
   sk_boucle:['wp_spellbook_open','hue-rotate(70deg) saturate(1.7)'],sk_eclipse:['hw_skull','brightness(.7) hue-rotate(220deg) saturate(2)'],sk_tresors:['dg_chest_gold'],
   rl_plume:['wp_wand'],rl_gant:['wp_sword_1handed'],rl_piece:['dg_coin'],rl_oeil:['wp_crossbow_1handed'],rl_sablier:['hw_lantern_standing'],rl_cristal:['dg_potion_green','hue-rotate(120deg) saturate(1.6)'],
