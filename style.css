@@ -966,3 +966,4 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 .sset>summary{cursor:pointer;list-style:none;padding:9px 0;font:400 16px 'Luckiest Guy',sans-serif;letter-spacing:.03em;display:flex;justify-content:space-between;align-items:center}
 .sset>summary::-webkit-details-marker{display:none}.sset>summary::after{content:"+";font-size:20px}.sset[open]>summary::after{content:"−"}
 .sset[open]{padding-bottom:8px}.bakbox{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding:8px;border-radius:10px;background:#fff6dc;border:2px dashed #d4b072}.bakbox small{font-weight:700}
+.dlr .frn small{white-space:normal}.dlogfull{max-height:60vh;overflow:auto;text-align:left}

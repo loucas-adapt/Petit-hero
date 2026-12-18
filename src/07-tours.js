@@ -197,7 +197,7 @@ function raidEnd(){
   else if(stars===1){stn=8*L;gold=Math.round(base*4*L)}
   else{if(shieldLeft()<=0){lost=Math.round(Math.min((S.stone||0)*.1,40+20*L));S.stone=Math.max(0,(S.stone||0)-lost);for(const b of S.vil.b)if(b.t==='mine')b.st=0;
     /* the buildings knocked down must be repaired; then a shield protects the village for a while */
-    const d=R.bl.filter(x=>x.dead&&x.b&&x.t!=='hall'&&x.t!=='wall'&&!isDeco(x.t)&&!x.b.dmg).slice(0,DMG_MAX);for(const x of d)x.b.dmg=1;R.dmgN=d.length;S.shield=Date.now()+SHIELD_H*3600e3}RR.lvl=Math.max(1,L-1);RR.losses++}
+    const d=R.bl.filter(x=>x.dead&&x.b&&x.t!=='hall'&&x.t!=='wall'&&!isDeco(x.t)&&!x.b.dmg).slice(0,DMG_MAX);for(const x of d)x.b.dmg=1;R.dmgN=d.length;S.shield=Date.now()+SHIELD_H*3600e3;dlogAdd({t:Date.now(),who:`Raid de squelettes niv ${L}`,stars:3,pct:Math.round(f*100),stone:lost,n:d.length})}RR.lvl=Math.max(1,L-1);RR.losses++}
   S.gold+=gold;S.stats.earned+=gold;S.stone=(S.stone||0)+stn;S.stars+=st;if(pack)S.packs=(S.packs||0)+1;
   let epic=false;if(R.king&&stars>=2){S.epacks=(S.epacks||0)+1;RR.wk=weekKey();epic=true}
   RR.next=Date.now()+raidGap();delete RR.warn;

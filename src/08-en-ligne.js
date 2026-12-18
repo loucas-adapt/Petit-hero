@@ -366,7 +366,7 @@ function warHtml(){
   let h=hd('Amis')+`<div class="drow wme"><span>Connecté : <b>${esc(S.acct.name)}</b>${me?` · puissance ${me.power}`:''}</span><button class="vb2" data-orefresh ${ONL.loading?'disabled':''}>${ONL.loading?'<span class="spin"></span>…':'Actualiser'}</button></div>
     ${ONL.err?`<p class="note">Connexion impossible pour l'instant (${esc(ONL.err)}).</p>`:''}
     <button class="big watk" data-wv="t"><b>Attaque en ligne</b><small>Prépare tes troupes, choisis tes cartes, puis trouve un adversaire</small></button>
-    ${rev.map(a=>`<div class="wrow"><span>${esc(pName(a.attacker))} t'a attaqué : ${a.stars}★ ${a.pct} %</span><button class="claim" data-oatk="${a.attacker}">Revanche</button></div>`).join('')}
+    ${(S.dhist&&S.dhist.length)?dlogHtml(3):rev.map(a=>`<div class="wrow"><span>${esc(pName(a.attacker))} t'a attaqué : ${a.stars}★ ${a.pct} %</span><button class="claim" data-oatk="${a.attacker}">Revanche</button></div>`).join('')}
     <div class="seg wtabs">${[['f',`Amis (${fr.length})`],['c','Clan'],['l','Classement']].map(([k,n])=>`<button class="${warTab===k?'on':''}" data-wtab="${k}">${n}</button>`).join('')}</div>`;
   if(warTab==='c')h+=clanHtml();
   else if(warTab==='l')h+=lbHtml()||'<p class="note">Le classement arrive dès que le serveur est mis à jour.</p>';
@@ -690,6 +690,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.wtab){warTab=b.dataset.wtab;sfx('ui')}
   else if(b.dataset.wtgt!==undefined){ONL.tgt=b.dataset.wtgt||null;warV=ONL.tgt?'t':'s';sfx('ui');$('vsheet').scrollTop=0}
   else if(b.dataset.ofadd){const f=frGet();if(!f.includes(b.dataset.ofadd))f.push(b.dataset.ofadd);sfx('coin');vToast(pName(b.dataset.ofadd)+' ajouté à tes amis')}
+  else if(b.dataset.dlogall!==undefined){showModal(`<h2>Attaques subies</h2><div class="dlogfull">${(S.dhist||[]).map(dlogRow).join('')}</div><button class="big alt" data-close style="margin-top:8px">Fermer</button>`);return}
   else if(b.dataset.ofdel){S.friends=frGet().filter(x=>x!==b.dataset.ofdel);sfx('miss')}
   else if(b.dataset.osearch!==undefined){const pl=(ONL.players||[]).filter(x=>x.id!==S.acct.id);if(!pl.length)return;ONL.mLast=ONL.match;const p=matchPick(pl);ONL.match=p&&p.id;sfx('ui');vRender();return}
   else if(b.dataset.olbshow!==undefined){ONL.showLb=true;sfx('ui');vRender();return}

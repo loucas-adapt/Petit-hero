@@ -27,5 +27,13 @@ function onlDefCheck(){if(!S.acct||!Array.isArray(ONL.atk))return;const me=S.acc
   if(!S.dlog){S.dlog={t:mine.reduce((m,a)=>Math.max(m,Date.parse(a.created_at)||0),Date.now())};dirty=true;return}
   const nw=mine.filter(a=>(Date.parse(a.created_at)||0)>S.dlog.t).sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at));if(!nw.length)return;
   S.dlog.t=Date.parse(nw[nw.length-1].created_at);dirty=true;let rep=null;
-  for(const a of nw){const r=villageHit(a.pct|0,a.stars|0,Date.parse(a.created_at),pName(a.attacker));if(r)rep=r}
+  for(const a of nw){const r=villageHit(a.pct|0,a.stars|0,Date.parse(a.created_at),pName(a.attacker));if(r)rep=r;dlogAdd({t:Date.parse(a.created_at)||Date.now(),id:a.attacker,who:pName(a.attacker),stars:a.stars|0,pct:a.pct|0,stone:r?r.stone:0,n:r?r.n:0,sh:!r})}
   if(rep&&!RS&&!$('modal').classList.contains('on'))hitReport(rep);else if(rep)vToast(`${rep.who} t'a attaqué : ${rep.n} bâtiment${rep.n>1?'s':''} endommagé${rep.n>1?'s':''}`);else vToast('Ton bouclier a protégé ton village d\'une attaque')}
+
+/* attack journal: the last 20 attacks received (players and lost raids), with what they cost and a way to strike back */
+function dlogAdd(e){if(!Array.isArray(S.dhist))S.dhist=[];S.dhist.unshift(e);S.dhist=S.dhist.slice(0,20);dirty=true}
+const agoTxt=t=>{const m=(Date.now()-t)/6e4;return m<1?'à l\'instant':m<60?`il y a ${Math.round(m)} min`:m<1440?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`};
+function dlogRow(e){return `<div class="wrow dlr"><span class="frn"><b>${esc(e.who||'?')} · ${'★'.repeat(e.stars)}${'☆'.repeat(3-e.stars)} ${e.pct} %</b><small>${agoTxt(e.t)} · ${e.sh?'bouclier : rien perdu':[e.stone?`−${fmt(e.stone)} pierres`:'',e.n?`${e.n} bâtiment${e.n>1?'s':''} endommagé${e.n>1?'s':''}`:''].filter(Boolean).join(' · ')||'rien perdu'}</small></span>${e.id?`<button class="claim" data-oatk="${e.id}">Revanche</button>`:''}</div>`}
+function dlogHtml(n){const L=S.dhist||[];if(!L.length)return '';const sh=shieldLeft();
+  return `<h4 style="margin:10px 0 4px">Attaques subies</h4>${sh>0?`<p class="note" style="margin:0 0 4px">Bouclier actif encore ${fmtT(sh/1000)} : les attaques ne te font rien perdre.</p>`:''}${L.slice(0,n).map(dlogRow).join('')}${L.length>n?`<button class="vb2" data-dlogall style="margin-top:6px">Tout voir (${L.length})</button>`:''}`}
+$('mbox').addEventListener('click',e=>{const b=e.target.closest('[data-oatk]');if(!b||!$('mbox').querySelector('.dlogfull'))return;$('modal').classList.remove('on');onlAttack(b.dataset.oatk)});
