@@ -2081,7 +2081,9 @@ function three(){
     const CDN='https://cdn.jsdelivr.net/npm/three@0.147.0/';
     const L=window.claude?null:'lib/';
     const ld=async(cdn,loc)=>{if(L){try{await loadScript(L+loc);return}catch(e){}}await loadScript(CDN+cdn)};
-    await ld('build/three.min.js','three.min.js');await ld('examples/js/loaders/GLTFLoader.js','GLTFLoader.js');await ld('examples/js/controls/OrbitControls.js','OrbitControls.js');
+    await ld('build/three.min.js','three.min.js');
+    /* a renderer made to bake a picture must give its WebGL context back to the phone, or after many bakes the browser drops the oldest one: the village */
+    {const TH=window.THREE,R0=TH.WebGLRenderer;if(!R0.__ctxFree){const R1=function(o){const r=new R0(o),d0=r.dispose;r.dispose=function(){d0.call(r);try{if(!r.__keep)r.forceContextLoss()}catch(e){}};return r};R1.prototype=R0.prototype;R1.__ctxFree=1;TH.WebGLRenderer=R1}}await ld('examples/js/loaders/GLTFLoader.js','GLTFLoader.js');await ld('examples/js/controls/OrbitControls.js','OrbitControls.js');
     G3={T:window.THREE,loader:new window.THREE.GLTFLoader(),cache:{},json:{}};return G3;
   })().catch(e=>{g3p=null;throw e});
   return g3p;
@@ -2643,13 +2645,17 @@ function villagersStep(dt){
   }
 }
 
+function v3Revive(){if(!V3||!V3.lost||RS||(D&&!D.over))return;try{save()}catch(e){}try{sessionStorage.setItem('ph_reopen','vil')}catch(e){}location.reload()}
 function initV3(){
   if(v3p)return v3p;
   v3p=(async()=>{
     $('vload').classList.add('on');
     await three();
     const T=window.THREE,wrap=$('v3d');
-    const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
+    const renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.__keep=1;
+    /* if the phone still drops the village's 3D, draw again when it comes back, else reload the village cleanly */
+    renderer.domElement.addEventListener('webglcontextlost',()=>{if(!V3)return;V3.lost=Date.now();setTimeout(()=>{if(V3&&V3.lost&&$('vill').classList.contains('on'))v3Revive()},2500)});
+    renderer.domElement.addEventListener('webglcontextrestored',()=>{if(!V3)return;V3.lost=0;V3.shDirty=true;try{syncV3()}catch(e){}});
     /* phones: start a bit less sharp than the screen allows, and let the quality guard adjust (see v3Quality) */
     const prMax=Math.min(gdpr(),matchMedia('(pointer:coarse)').matches?1.5:2);
     renderer.setPixelRatio(prMax);renderer.outputEncoding=T.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=matchMedia('(pointer:coarse)').matches?T.PCFShadowMap:T.PCFSoftShadowMap;
@@ -3730,6 +3736,7 @@ function vSheetRender(){
 function openVillage(){
   if(!S.vil.hex)migrateVil();
   vGrid();if(V3&&V3.bgR!==LANDSIG)vBuildBg();raidState();
+  if(V3&&V3.lost){v3Revive();return}
   S.tutV=1;amb(true);vTick();setTimeout(preDef,3000);vSel=-1;vMode=null;vSheet='';$('vill').classList.add('on');sfx('ui');
   if(!S.stoneTip){S.stoneTip=1;setTimeout(()=>{if(!$('modal').classList.contains('on'))showModal(`<h2>La pierre</h2><p>Le village a sa propre monnaie : la <b>pierre</b> ${STONE}. Elle paie les bâtiments, les remparts, le laboratoire et les parcelles, et elle n'est pas perdue à la Renaissance.</p><p class="note" style="text-align:left">Pour en gagner : récolte tes <b>carrières</b>, défends le village, repousse les raids et attaque d'autres villages. Tu peux aussi échanger un peu d'or chaque jour (menu Construire).</p><button class="big" data-close>Compris</button>`)},900)}
   initV3().then(()=>{if(V3&&$('vill').classList.contains('on')){V3.renderer.setAnimationLoop(v3Frame);vRender()}});vRender();
@@ -4714,7 +4721,7 @@ $('snd').onclick=()=>{const on=!(S.opt.sfx||S.opt.mus);S.opt.sfx=on;S.opt.mus=on
 cget0('icn4').then(v=>{if(!v)['hth3','icn4','spr','bg'].forEach(preFetch)});orientBtn();
 $('tart').innerHTML=heroImg(curForm());prefetchModels();bakeHeroThumbs();
 {const w=()=>{if($('tload').style.display==='none'||Date.now()-T0L>15000)bakeHero();else setTimeout(w,120)};const T0L=Date.now();setTimeout(w,120)}
-$('title').addEventListener('click',e=>{if(e.target.closest('.tfoot,#tinst,#tgoogle'))return;unlockAudio();sfx('evolve');$('title').classList.add('off');if(!offDone){offDone=true;const tryOff=()=>{if($('modal').classList.contains('on'))return setTimeout(tryOff,700);offline(OFFT)};setTimeout(tryOff,400)}applyOpt();newsCheck();clockCheck();if(!S.prolog&&S.tut<99&&S.maxZone<=2)setTimeout(()=>prologue(0),350);if(S.maxZone>=PTUNLOCK&&!S.ptIntro)setTimeout(()=>{if(!$('modal').classList.contains('on'))ptIntro()},3500);setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
+$('title').addEventListener('click',e=>{if(e.target.closest('.tfoot,#tinst,#tgoogle'))return;unlockAudio();sfx('evolve');$('title').classList.add('off');try{if(sessionStorage.getItem('ph_reopen')==='vil'){sessionStorage.removeItem('ph_reopen');setTimeout(()=>{if(!$('vill').classList.contains('on'))openVillage()},400)}}catch(e){}if(!offDone){offDone=true;const tryOff=()=>{if($('modal').classList.contains('on'))return setTimeout(tryOff,700);offline(OFFT)};setTimeout(tryOff,400)}applyOpt();newsCheck();clockCheck();if(!S.prolog&&S.tut<99&&S.maxZone<=2)setTimeout(()=>prologue(0),350);if(S.maxZone>=PTUNLOCK&&!S.ptIntro)setTimeout(()=>{if(!$('modal').classList.contains('on'))ptIntro()},3500);setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
 
 /* ---------- start ---------- */
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
