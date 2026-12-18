@@ -840,3 +840,5 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 @media (max-height:700px){#vtdb{width:50px;height:52px;font-size:9.5px;border-radius:12px;top:284px}#vtdb svg{width:26px;height:26px}}
 @media (max-height:500px){#vtdb{width:44px;height:46px;font-size:8.5px;border-width:2px;top:46px;right:58px}#vtdb svg{width:22px;height:22px}}
 #warui .tdgo{max-width:150px;flex:1.6}#warui .tdgo b{font-size:15px}#warui .tdq{max-width:70px;opacity:.85}
+/* a new bubble stays hidden until it has been placed over its building (no flash in the corner) */
+#vbubs .vbub{visibility:hidden}

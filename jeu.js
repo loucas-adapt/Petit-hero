@@ -3534,7 +3534,7 @@ function v3Frame(){
   const ce=cam.matrixWorld.elements,cs=ce[12].toFixed(2)+ce[13].toFixed(2)+ce[14].toFixed(2)+ce[8].toFixed(3)+ce[10].toFixed(3)+cam.zoom+$('vbubs').childElementCount;
   if(cs===V3.bsig&&V3.q.n%15)return;V3.bsig=cs;
   const r=V3.renderer.domElement.getBoundingClientRect(),v=new V3.T.Vector3();
-  document.querySelectorAll('#vbubs .vbub').forEach(el=>{const b=S.vil.b[+el.dataset.i];if(!b)return;if(b.bt&&el.classList.contains('vtm')){const t2=fmtT((b.bt-Date.now())/1000);if(el.textContent!==t2)el.textContent=t2}else if(S.labR&&el.classList.contains('vlab')){const t2=fmtT(Math.max(0,(S.labR.end-Date.now())/1000));if(el.textContent!==t2)el.textContent=t2}const [x,z]=hx(b.q,b.r);v.set(x,2.3,z).project(cam);el.style.left=((v.x+1)/2*r.width-22)+'px';el.style.top=((1-v.y)/2*r.height-22)+'px'});
+  document.querySelectorAll('#vbubs .vbub').forEach(el=>{const b=S.vil.b[+el.dataset.i];if(!b)return;if(b.bt&&el.classList.contains('vtm')){const t2=fmtT((b.bt-Date.now())/1000);if(el.textContent!==t2)el.textContent=t2}else if(S.labR&&el.classList.contains('vlab')){const t2=fmtT(Math.max(0,(S.labR.end-Date.now())/1000));if(el.textContent!==t2)el.textContent=t2}const [x,z]=hx(b.q,b.r);v.set(x,2.3,z).project(cam);el.style.left=((v.x+1)/2*r.width-22)+'px';el.style.top=((1-v.y)/2*r.height-22)+'px';if(el.style.visibility!=='visible')el.style.visibility='visible'});
   document.querySelectorAll('.vtm2').forEach(el=>{const b=S.vil.b[+el.dataset.i];if(b&&b.bt){const t2=fmtT((b.bt-Date.now())/1000);if(el.textContent!==t2)el.textContent=t2}});
 }
 /* a green arrow over each building that can be upgraded right now (enough gold, a free worker, castle rule met) */
@@ -3548,8 +3548,11 @@ function vBubbles(){
   const h=S.vil.b.map((b,i)=>{if(b.bt)return `<button class="vbub vtm" data-i="${i}" data-sel="1" aria-label="En construction">${fmtT((b.bt-Date.now())/1000)}</button>`;if(labBusy(b))return `<button class="vbub vtm vlab" data-i="${i}" aria-label="Recherche en cours">${fmtT((S.labR.end-Date.now())/1000)}</button>`;if(b.t==='mine'&&(b.st||0)>=Math.max(1,mineRate(b.l)*30))return `<button class="vbub" data-i="${i}" aria-label="Récolter la pierre">${STONE}</button>`;
     if(b.t==='well'&&(b.st||0)>=1)return `<button class="vbub" data-i="${i}" aria-label="Récolter les essences">${elIcon(biome(S.maxZone).el)}</button>`;
     if(canUpB(b))return `<button class="vbub vup" data-i="${i}" data-sel="1" aria-label="Amélioration possible"><span class="uparr"></span></button>`;return ''}).join('');
-  setH($('vbubs'),h);
+  /* rebuilt only when the bubbles themselves change: the timers tick in place (rebuilding every second made them blink) */
+  const sig=h.replace(/(class="vbub (?:vtm|vtm vlab)"[^>]*>)[^<]*/g,'$1');if(sig===vBubSig&&$('vbubs').childElementCount)return;vBubSig=sig;
+  setH($('vbubs'),h);if(V3)V3.bsig=null;
 }
+let vBubSig='';
 $('vbubs').addEventListener('click',e=>{const b=e.target.closest('.vbub');if(!b)return;const x=S.vil.b[+b.dataset.i];if(x&&(x.bt||b.classList.contains('vlab')||b.classList.contains('vup'))){vSel=+b.dataset.i;vSheet='info';vRender();return}if(x){vCollect(x);vBounce(x);vRender()}});
 async function makeThumbs(){
   {const ch=await cget('vth7');if(ch&&BKEYS.every(t=>t==='hall'||ch[t])){Object.assign(V3.thumbs,ch);vSheetRender();return}}
