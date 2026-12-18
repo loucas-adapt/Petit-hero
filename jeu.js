@@ -4757,7 +4757,7 @@ const COBJ=[
 ];
 const ownN=()=>CARDS.filter(c=>cCount(c.id)).length;
 function cobjHtml(){if(!S.colObj)S.colObj={};return `<h4>Objectifs de collection</h4><div class="cobj">${COBJ.map(o=>{const got=S.colObj[o.k],ok=o.ok();return `<div class="${got?'got':ok?'ready':''}"><b>${o.n}</b><small>${o.rw}</small>${got?'<span>✓</span>':ok?`<button class="claim" data-cobj="${o.k}">Prendre</button>`:''}</div>`}).join('')}</div>`}
-let colCat='all',colView='col',colQ='',colSort='r',colOwn=false;
+let colCat='all',colView='packs',colQ='',colSort='r',colOwn=false;
 /* text search ignores accents and capitals */
 const fold=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function colHtml(){

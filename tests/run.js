@@ -126,10 +126,11 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
   {const {p,ctx}=await game(base({cards:{}}));
     await p.evaluate(()=>{const S=__t.S();S.cards=S.cards||{}});
     const r=await p.evaluate(async()=>{document.querySelector('#tabs [data-t="best"]').click();await new Promise(x=>setTimeout(x,300));
-      const full=document.body.classList.contains('cardsfull'),all=document.querySelectorAll('#bestlist .cgrid > *').length;
+      const first=document.querySelector('.cfview .on').dataset.cv;document.querySelector('.cfview [data-cv="col"]').click();await new Promise(x=>setTimeout(x,200));
+      const full=document.body.classList.contains('cardsfull')&&first==='packs',all=document.querySelectorAll('#bestlist .cgrid > *').length;
       const s=document.getElementById('csearch');s.value='mythique';s.dispatchEvent(new Event('input'));const my=document.querySelectorAll('#bestlist .cgrid > *').length;
       document.getElementById('cfclose').click();await new Promise(x=>setTimeout(x,200));return [full,all,my,document.body.classList.contains('cardsfull')]});
-    check('Cartes : l\'onglet s\'ouvre en plein écran, la recherche filtre (mythique), la croix referme',r[0]&&r[1]>100&&r[2]>0&&r[2]<r[1]&&!r[3],r);await ctx.close()}
+    check('Cartes : l\'onglet s\'ouvre en plein écran sur les paquets, la recherche filtre (mythique), la croix referme',r[0]&&r[1]>100&&r[2]>0&&r[2]<r[1]&&!r[3],r);await ctx.close()}
   {const {p,ctx}=await game(base({vil:{hex:1,b:[{t:'hall',q:0,r:0,l:4},{t:'mine',q:2,r:0,l:3,st:5e12}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0}}}));
     const r=await p.evaluate(()=>__t.stone());const st=await p.evaluate(()=>__t.S().vil.b.find(b=>b.t==='mine').st);
     check('Pierre : une ancienne sauvegarde reçoit un stock de départ, l\'or des mines est vidé, les prix restent petits, l\'échange or → pierre est limité',r[0]>150&&r[1]&&r[2]>0&&r[3]&&st<1e6,[r,st]);await ctx.close()}
