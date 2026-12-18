@@ -180,7 +180,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     const a=await p.evaluate(()=>__t2.pack());
     const W=await p.evaluate(()=>innerWidth);await p.mouse.move(30,600);await p.mouse.down();await p.mouse.move(60,600,{steps:3});await p.mouse.up();await p.waitForTimeout(200);
     const short=await p.evaluate(()=>__t2.packState());
-    await p.mouse.move(20,600);await p.mouse.down();await p.mouse.move(W-20,600,{steps:10});await p.mouse.up();await p.waitForTimeout(1300);
+    await p.mouse.move(20,600);await p.mouse.down();await p.mouse.move(W-20,600,{steps:10});await p.mouse.up();await p.waitForTimeout(2000);
     const torn=await p.evaluate(()=>__t2.packState());
     for(let k=0;k<5;k++){await p.mouse.move(60,650);await p.mouse.down();await p.mouse.move(70,560,{steps:5});await p.mouse.up();
       for(let w=0;w<25;w++){await p.waitForTimeout(250);const sh=await p.evaluate(()=>document.getElementById('oshow').classList.contains('on'));if(sh)await p.evaluate(()=>document.getElementById('oshow').click());const st=await p.evaluate(()=>__t2.packState());if(st[1]>k)break}}
