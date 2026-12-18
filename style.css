@@ -805,3 +805,16 @@ body.cardsfull #scene>*:not(.bg){visibility:hidden}
 .stv{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
 .stn{text-align:left;border:3px solid var(--ink);border-radius:12px;background:#fff3d6;padding:6px 8px;font-family:inherit;box-shadow:0 3px 0 var(--ink)}.stn b{display:block;font-size:13px;line-height:1.15}.stn small{display:block;font-weight:800;font-size:12px;color:#b07d10;margin-top:2px}
 .stn.done{background:#dff5d8}.stn.boss{border-color:#a8262f;background:#ffe2dc}.stn.boss.done{background:#e6f7d9}.stn.off{filter:grayscale(1);opacity:.55}
+/* ---------- village side buttons: wooden tiles like the rest of the game, 3D icon + name ---------- */
+#vwarb,#vdgb,#vstb,#vptb{position:absolute;right:8px;left:auto;z-index:3;width:60px;height:62px;padding:3px 0 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:var(--grain),var(--wood);border:3px solid var(--ink);border-radius:14px;color:#fff;font:400 11px 'Luckiest Guy',sans-serif;letter-spacing:.03em;text-shadow:0 2px 0 var(--ink);
+  box-shadow:inset 0 2px 0 var(--woodl),inset 0 -5px 0 var(--acc,#ffc93c),0 4px 0 var(--ink);animation:none;cursor:pointer}
+#vwarb svg,#vdgb svg,#vstb svg,#vptb svg{width:32px;height:32px;filter:drop-shadow(0 2px 0 #24122e88)}
+#vwarb:active,#vdgb:active,#vstb:active,#vptb:active{transform:translateY(3px);box-shadow:inset 0 2px 0 var(--woodl),inset 0 -5px 0 var(--acc,#ffc93c),0 1px 0 var(--ink)}
+#vwarb{top:58px;--acc:#ffc93c}#vdgb{top:126px;--acc:#b06bff}#vstb{top:194px;--acc:#ff5b5b}#vptb{top:262px;--acc:#4fe3ff}
+#vraidb{right:8px;top:8px;height:auto;min-width:60px;padding:3px 8px 3px 4px;gap:4px;background:var(--grain),var(--wood);border:3px solid var(--ink);border-radius:12px;color:#fff;font:400 10px 'Luckiest Guy',sans-serif;letter-spacing:.03em;line-height:1.05;text-shadow:0 2px 0 var(--ink);box-shadow:inset 0 2px 0 var(--woodl),0 3px 0 var(--ink)}
+#vraidb .i3d,#vraidb svg{width:24px;height:24px}#vraidb b{font-weight:400;color:#ffd23f}
+#vraidb.soon{box-shadow:inset 0 2px 0 var(--woodl),0 3px 0 var(--ink),0 0 0 3px #ff4d6d}
+/* small screens and phones held sideways: smaller tiles */
+@media (max-height:700px){#vwarb,#vdgb,#vstb,#vptb{width:50px;height:52px;font-size:9.5px;border-radius:12px}#vwarb svg,#vdgb svg,#vstb svg,#vptb svg{width:26px;height:26px}#vwarb{top:52px}#vdgb{top:110px}#vstb{top:168px}#vptb{top:226px}}
+@media (max-height:500px){#vwarb,#vdgb,#vstb,#vptb{width:44px;height:46px;font-size:8.5px;border-width:2px;padding:2px 0 4px}#vwarb svg,#vdgb svg,#vstb svg,#vptb svg{width:22px;height:22px}#vwarb{top:46px}#vdgb{top:96px}#vstb{top:146px}#vptb{top:196px}#vraidb{padding:2px 6px 2px 3px;font-size:9px}}

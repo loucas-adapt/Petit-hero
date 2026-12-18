@@ -3,7 +3,7 @@
    À relancer après un changement de modèle ou d'icône :  node outils/precalcul.js  (Playwright requis) */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
-const ALL=['icn4','hth3','xth3','spr','bg','dgi2','vth7','crs3','pti'];
+const ALL=['icn5','hth3','xth3','spr','bg','dgi2','vth7','crs3','pti'];
 /* node outils/precalcul.js            -> tout refaire
    node outils/precalcul.js crs3,xth3  -> refaire seulement ces images (les autres fichiers de pre/ sont gardés) */
 const KEYS=process.argv[2]?process.argv[2].split(','):ALL;
