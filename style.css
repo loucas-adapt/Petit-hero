@@ -877,3 +877,4 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 #vill.warm #vbar{display:none}
 @media (max-height:500px){#warui.war button{flex-basis:52px;min-height:42px}#warui.war b{font-size:14px}#warui.war small{font-size:9px}#warui.war button img,#warui.war button svg{width:20px;height:20px}}
 #vill.raid #warui.war{flex-wrap:nowrap}#vill.warm #vtoasts{bottom:auto;top:56px}#vill.warm .vside{display:none!important}
+.arow small .lnext{font-family:inherit;font-weight:800;color:#2f7a3a}

@@ -1835,7 +1835,7 @@ const BLD={
   archer:{n:'Tour d\'archer',i:'bow-arrow',base:120,m:2.8,d:'Un archer se poste au bord de la route et tire sur les monstres.',eff:l=>`Flèches : ${4+3*l} fois les dégâts de ton arme`},
   mage:{n:'Tour du mage',i:'crystal-wand',base:1500,m:2.8,d:'Un mage au bord de la route lance des boules de feu qui explosent.',eff:l=>`Boule de feu : ${6+4*l} fois les dégâts, en zone`},
   cata:{n:'Tour à catapulte',i:'burning-meteor',base:6000,m:2.8,d:'Tire de gros rochers depuis le village sur les groupes de monstres.',eff:l=>`Rocher : ${20+12*l} fois les dégâts, grande zone`},
-  barracks:{n:'Caserne',i:'broadsword',base:200,m:2.8,d:'Forme des soldats pour la troupe de Lumi.',eff:l=>`+${2*l} soldats au départ`},
+  barracks:{n:'Caserne',i:'broadsword',base:200,m:2.8,d:'Forme des soldats pour la troupe de Lumi, et ajoute 1 place dans ton armée d\'attaque par niveau.',eff:l=>`+${2*l} soldats au départ · +${l} places d'armée`},
   home:{n:'Maison',i:'village',base:80,m:2.5,d:'Des villageois rejoignent la troupe quand le village est attaqué.',eff:l=>`+${l} soldat${l>1?'s':''} au départ`},
   forge:{n:'Forge',i:'battle-axe',base:300,m:2.8,d:'Aiguise les armes de toute la troupe.',eff:l=>`Dégâts des armes +${15*l} %`},
   mine:{n:'Carrière',i:'coins-pile',base:100,m:2.6,d:'Produit de la pierre même quand tu ne joues pas : la pierre paie les bâtiments, les remparts et les recherches. Touche la bulle au-dessus pour récolter.',eff:l=>`${fmt(mineRate(l)*3600)} pierres par heure`},
@@ -1848,7 +1848,7 @@ const BLD={
   church:{n:'Église',i:'sunbeams',base:3000,m:2.8,d:'Les prières protègent le village.',eff:l=>`Village +${10*l} % PV en défense`,parts:[['building_church_blue']]},
   watermill:{n:'Moulin à eau',i:'star-cycle',base:1800,m:2.7,d:'La roue tourne jour et nuit pour les mines.',eff:l=>`Mines +${8*l} %`,parts:[['building_watermill_blue']]},
   archery:{n:'Stand de tir',i:'bow-arrow',base:2500,m:2.8,d:'Les archers du village s\'y entraînent chaque jour.',eff:l=>`Tours d'archer : dégâts +${12*l} %`,parts:[['building_archeryrange_blue']]},
-  camp:{n:'Camp d\'entraînement',i:'broadsword',base:400,m:2.7,d:'Loge les troupes d\'attaque : chaque niveau ajoute 5 places dans ton armée.',eff:l=>`+${5*l} places d'armée`,parts:[['tent',0,0,0,1.5],['flag_blue',0,.62,-.5,.8],['weaponrack',0,-.6,.42,.9],['target',0,.6,.5,.8]]},
+  camp:{n:'Camp d\'entraînement',i:'broadsword',base:400,m:2.7,d:'Loge les troupes d\'attaque : chaque niveau ajoute 2 places dans ton armée (dans la limite permise par ton château).',eff:l=>`+${2*l} places d'armée`,parts:[['tent',0,0,0,1.5],['flag_blue',0,.62,-.5,.8],['weaponrack',0,-.6,.42,.9],['target',0,.6,.5,.8]]},
   lab:{n:'Laboratoire',i:'burning-meteor',base:1500,m:2.8,d:'Améliore tes troupes d\'attaque, une recherche à la fois, sans prendre d\'ouvrier.',eff:l=>`Troupes jusqu'au niveau ${l+1}`,parts:[['building_home_B_blue'],['dg_shelf_candles',0,.62,.5,.32],['dg_table',0,-.58,.52,.3]]},
   hut:{n:'Cabane d\'ouvrier',i:'stone-tower',base:800,m:3,maxL:1,d:'Loge un ouvrier de plus : un chantier de plus en même temps.',eff:()=>'+1 ouvrier',parts:[['building_scaffolding',0,0,0,.85],['resource_lumber',0,.55,.45,.9]]},
   store:{n:'Entrepôt',i:'coins-pile',base:600,m:2.7,d:'Les mines gardent plus d\'or quand tu ne joues pas.',eff:l=>`Mines : +${l} h de réserve`,parts:[['dg_box_stacked',0,-.25,-.05,.38],['dg_barrel_large',0,.42,.3,.4],['crate_A_big',0,.38,-.42,.9],['sack',0,-.48,.45,1]]}
@@ -3213,7 +3213,10 @@ const TRP={pk:{n:'Chevalier',pl:1,d:'Solide, attaque le plus proche',pref:''},pr
   pb:{n:'Barbare',pl:2,d:'Casse les remparts 4 fois plus vite',pref:'',need:()=>sumL('barracks')>0,how:'Caserne'},pm:{n:'Mage',pl:2,d:'Tire de loin, vise les tours',pref:'D',need:()=>sumL('mage')>0,how:'Tour de mage'},
   pz:{n:'Artificier',pl:2,d:'Lance des bombes : dégâts de zone, très fort contre les remparts (encore plus en l\'améliorant)',pref:'',need:()=>sumL('lab')>0,how:'Laboratoire (château 3)'},
   pf:{n:'Dragon',pl:3,d:'Vole par-dessus les remparts et fonce sur les tours',pref:'D',need:()=>sumL('archery')>0,how:'Stand de tir (château 5)'}};
-const armyCap=()=>Math.min(120,8+2*sumL('barracks')+sumL('home')+5*sumL('camp'));
+/* army places: training camps (+2 per level) and the barracks (+1 per level), never more than the castle allows (10 + 5 per castle level) */
+const armyMax=(h=hallL())=>10+5*h;
+const armyCap=()=>Math.min(armyMax(),6+2*sumL('camp')+sumL('barracks'));
+const trpSt=(k,lv)=>{const F=1.35**(hallL()-1)*(1+.12*sumL('forge'))*(1+deckB('a')),E=ETY[k],lm=1+.25*(lv-1);return{hp:60*F*E.hp*lm,dps:7*F*E.dps*lm}};
 const armyUsed=a=>Object.entries(a).reduce((x,[k,n])=>x+(TRP[k]?TRP[k].pl*n:0),0);
 function armyGet(){let a=S.army&&typeof S.army==='object'?{...S.army}:null;for(const k in TRP)if(a&&TRP[k].need&&!TRP[k].need())a[k]=0;
   if(!a||!armyUsed(a)){const cap=armyCap();a={pk:Math.ceil(cap*.4),pr:Math.floor(cap*.2),pb:0,pm:0};if(TRP.pb.need())a.pb=Math.floor(cap*.1);if(TRP.pm.need())a.pm=Math.floor(cap*.1)}
@@ -3507,17 +3510,17 @@ function onlHtml(){
 }
 /* laboratory: troop levels, one research at a time, no worker needed. Each level: +25 % life and damage; the artificer breaks walls faster */
 const tLvl=k=>Math.max(1,(S.tlv&&S.tlv[k])||1);
-const labMax=()=>1+sumL('lab');
+const labMax=()=>1+sumL('lab');const labMaxAll=()=>99;
 const labCost=(k,l)=>Math.ceil(200*(TRP[k]?TRP[k].pl:1)*1.7**(l-1));
 const labTime=l=>Math.min(8*3600,900*2**(l-1));
 function labTick(){if(S.labR&&Date.now()>=S.labR.end){if(!S.tlv)S.tlv={};S.tlv[S.labR.k]=S.labR.to;const k=S.labR.k;S.labR=null;try{if(V3){syncWorkers();vBubbles()}}catch(e){}try{vToast(`Recherche terminée : ${TRP[k].n} niveau ${tLvl(k)}`)}catch(e){}sfx('evolve');dirty=true}}
 function labHtml(){const R=S.labR;
-  return `<div class="army"><b>Recherches (niveau max ${labMax()})</b><small>Une recherche à la fois. Chaque niveau : +25 % de vie et de dégâts. L'artificier casse aussi les remparts plus vite.</small>
+  return `<div class="army"><b>Recherches (niveau max ${labMax()})</b><small>Une recherche à la fois. Chaque niveau ajoute 25 % de la force de base (vie et dégâts) ; l'artificier casse aussi les remparts plus vite. Améliore le laboratoire pour débloquer les niveaux suivants.</small>
   ${R?`<p class="note">En cours : <b>${TRP[R.k].n} → niveau ${R.to}</b> · <span class="vtmL">${fmtT((R.end-Date.now())/1000)}</span> <button class="vb2" data-labskip>Finir (${Math.max(2,Math.ceil((R.end-Date.now())/120000))} ★)</button></p>`:''}
-  ${Object.entries(TRP).map(([k,T])=>{const l=tLvl(k),lk=T.need&&!T.need(),mx=l>=labMax(),c=labCost(k,l+1);return `<div class="arow ${lk?'off':''}"><span><b>${T.n} · niv ${l}</b> <small>${lk?'Il faut : '+T.how:mx?'Niveau maximum du laboratoire':`Niveau ${l+1} : ${fmtT(labTime(l+1))}${k==='pz'?` · remparts ×${5+3*l}`:''}`}</small></span>${lk||mx||R?'':`<button class="buy" data-lab="${k}" ${S.gold<c?'disabled':''}><small>Rechercher</small><span>${STONE}${fmt(c)}</span></button>`}</div>`}).join('')}</div>`}
+  ${Object.entries(TRP).map(([k,T])=>{const l=tLvl(k),lk=T.need&&!T.need(),mx=l>=labMax(),c=labCost(k,l+1),a=trpSt(k,l),b=trpSt(k,l+1);return `<div class="arow ${lk?'off':''}"><span><b>${T.n} · niv ${l}</b> <small>${lk?'Il faut : '+T.how:`${T.d}<br>Maintenant : ${fmt(a.hp)} PV · ${fmt(a.dps)} dégâts/s${k==='pz'?` · remparts ×${5+3*(l-1)}`:''}<br>${mx?(l>=labMaxAll()?'Niveau maximum':`Niveau ${l+1} : il faut améliorer le laboratoire`):`<b class="lnext">Niveau ${l+1}</b> : ${fmt(b.hp)} PV (+${fmt(b.hp-a.hp)}) · ${fmt(b.dps)} dégâts/s (+${fmt(b.dps-a.dps)})${k==='pz'?` · remparts ×${5+3*l}`:''} · ${fmtT(labTime(l+1))}`}`}</small></span>${lk||mx||R?'':`<button class="buy" data-lab="${k}" ${S.stone<c?'disabled':''}><small>Rechercher</small><span>${STONE}${fmt(c)}</span></button>`}</div>`}).join('')}</div>`}
 function armyHtml(){const a=armyGet(),cap=armyCap(),u=armyUsed(a);
-  return `<div class="army"><b>Mon armée d'attaque : ${u} / ${cap} places</b><small>Plus de places avec les camps d'entraînement, la caserne et les maisons. Les cartes Alliés de ton deck rendent tes troupes plus fortes.</small>
-  ${Object.entries(TRP).map(([k,T])=>{const lk=T.need&&!T.need();return `<div class="arow ${lk?'off':''}"><span><b>${T.n}</b> <small>${T.pl} place${T.pl>1?'s':''} · ${lk?'Il faut : '+T.how:T.d}</small></span>${lk?'':`<span class="astep"><button data-arm="${k}:-1">−</button><b>${a[k]||0}</b><button data-arm="${k}:1" ${u+T.pl>cap?'disabled':''}>+</button></span>`}</div>`}).join('')}</div>`}
+  return `<div class="army"><b>Mon armée d'attaque : ${u} / ${cap} places</b><small>Places : camps d'entraînement (+2 par niveau) et caserne (+1 par niveau), jusqu'à ${armyMax()} places avec ton château niveau ${hallL()}${cap>=armyMax()?' (maximum atteint : améliore le château pour aller plus loin)':''}. Le laboratoire rend chaque troupe plus forte ; les cartes Alliés de ton deck aussi.</small>
+  ${Object.entries(TRP).map(([k,T])=>{const lk=T.need&&!T.need();const st=trpSt(k,tLvl(k));return `<div class="arow ${lk?'off':''}"><span><b>${T.n}${lk?'':' · niv '+tLvl(k)}</b> <small>${T.pl} place${T.pl>1?'s':''} · ${lk?'Il faut : '+T.how:`${T.d}<br>${fmt(st.hp)} PV · ${fmt(st.dps)} dégâts/s`}</small></span>${lk?'':`<span class="astep"><button data-arm="${k}:-1">−</button><b>${a[k]||0}</b><button data-arm="${k}:1" ${u+T.pl>cap?'disabled':''}>+</button></span>`}</div>`}).join('')}</div>`}
 /* combat deck: 3 cards chosen before the attack, each played once as a trump card. The effect depends on the card's family, its power on rarity and level */
 const CDK={m:['Furie des monstres','Toutes tes troupes frappent ×2'],h:['Héros galvanisé','Lumi est soigné et frappe ×2'],a:['Renforts','Touche le bord : des chevaliers arrivent'],w:['Pluie de flèches','Touche une zone : dégâts aux bâtiments'],
   r:['Bouclier sacré','Touche une zone : tes troupes y prennent 2 fois moins de dégâts'],v:['Bombardement','Touche une zone : gros dégâts, remparts compris'],s:['Sort de la carte','Touche une zone : lance le sort de cette capacité'],x:['Pouvoir mythique','Toutes tes troupes ×2, soignées']};
