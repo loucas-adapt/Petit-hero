@@ -863,3 +863,5 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 .frlist{max-height:46vh;overflow:auto}.wme{margin-bottom:0}.vs-h .wback{font-size:24px;line-height:1}
 .vs-h .wback+h3{flex:1}
 .wnav{position:sticky;bottom:-12px;background:var(--parch);padding:8px 0 10px;margin-bottom:-12px;z-index:2;box-shadow:0 -6px 8px -6px #24122e55}
+.rbar.ally i{background:#5fd068}.rbar.ally{border-color:#2d6a35}#warui .tdsp{background:linear-gradient(#8a5bd6,#5a2f9e)}#warui .tdsp.on{background:linear-gradient(#ffe27a,var(--gold));color:var(--ink)}
+#warui .tdsp b{font-size:11px;letter-spacing:0}
