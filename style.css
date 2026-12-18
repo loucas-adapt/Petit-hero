@@ -869,3 +869,11 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 #vill.raid #warui .tdinfo{flex:1 1 100%;max-width:none;min-height:0;padding:4px 8px;opacity:1}#vill.raid #warui .tdinfo small{white-space:normal}
 #warui.td b{font-size:14px}#warui.td .tdgo{flex:0 0 96px}#warui.td .tdgo b{font-size:12px}#warui.td .tdq{max-width:none}
 #warui.td .tdsp b{font-size:11px}
+/* online attack bar: one scrolling row of labelled groups */
+#warui.war{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:visible;gap:8px;padding:16px 2px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#warui.war::-webkit-scrollbar{display:none}
+#warui.war .wgrp{flex:0 0 auto;display:flex;gap:4px;padding:4px;background:#24122ecc;border:2px solid #24122e;border-radius:12px;position:relative}
+#warui.war .wgrp>i{position:absolute;top:-15px;left:6px;font:400 11px 'Luckiest Guy',sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 0 #24122e,0 0 3px #24122e;letter-spacing:.03em}
+#warui.war button{flex:0 0 58px;min-height:50px;padding:3px 2px}#warui.war b{font-size:17px}#warui.war .wcard b{font-size:10px}#warui.war button img,#warui.war button svg{width:26px;height:26px}
+#vill.warm #vbar{display:none}
+@media (max-height:500px){#warui.war button{flex-basis:52px;min-height:42px}#warui.war b{font-size:14px}#warui.war small{font-size:9px}#warui.war button img,#warui.war button svg{width:20px;height:20px}}
+#vill.raid #warui.war{flex-wrap:nowrap}#vill.warm #vtoasts{bottom:auto;top:56px}#vill.warm .vside{display:none!important}

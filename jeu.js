@@ -3251,16 +3251,19 @@ function warRanges(on){if(!V3)return;if(V3.rng){freeObj(V3.rng);V3.rng=null}if(!
   for(const b of RS.bl){const D=TOW[b.t];if(!D||b.dead||b.t==='hall')continue;const [x,z]=hx(b.q,b.r),m=new T.Mesh(new T.RingGeometry(D.rg-.06,D.rg,48),new T.MeshBasicMaterial({color:b.t==='cata'?0xff9a3c:b.t==='mage'?0xc05bff:0xff4d6d,transparent:true,opacity:.75,side:T.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,.12,z);g.add(m)}
   V3.rng=g;V3.scene.add(g)}
 function warUI(){
-  const R=RS;if(!R||!R.war){$('warui').classList.remove('on');return}
+  const R=RS;if(!R||!R.war){$('warui').classList.remove('on','war');$('vill').classList.remove('warm');return}
   if(R.scout){const n=t=>R.bl.filter(b=>b.t===t&&!b.dead).length;$('warui').classList.add('on');
     setH($('warui'),`<div class="wscout"><b>Éclaireur</b><small>${n('archer')} archers · ${n('mage')} mages · ${n('cata')} catapultes · ${n('trap')} pièges · ${n('wall')} remparts</small></div><button data-wm="go" class="on"><b>À l'attaque !</b></button><button data-wm="cancel" class="wcancel"><b>Quitter</b><small>sans attaquer</small></button>`);return}
   const left=R.en.filter(e=>e.t0===Infinity&&!e.hero).length,me=R.en.find(e=>e.hero),sk=mySkills().slice(0,4);
   $('warui').classList.add('on');
   const tys=['pk','pr','pb','pm','pz','pf'].filter(t=>R.en.some(e=>e.ty===t&&!e.hero));
-  setH($('warui'),`${tys.map(t=>{const n=R.en.filter(e=>e.ty===t&&e.t0===Infinity).length;return `<button data-wm="t:${t}" class="${R.mode==='t:'+t?'on':''} ${n?'':'off'}"><b>${n}</b><small>${TRP[t].n}</small></button>`}).join('')}
-  ${(R.cards||[]).map((id,i)=>{const c=CBYID[id];return `<button data-wm="cd:${i}" class="wcard r${c.r} ${R.mode==='cd:'+i?'on':''} ${R.cused[i]?'off':''}"><b>${CATN[c.cat]}</b><small>${c.n}</small></button>`}).join('')}
-  <button data-wm="hero" class="${R.mode==='hero'?'on':''} ${me&&me.dead?'off':''}">${heroImg(curForm())}<small>${!me||me.t0===Infinity?'Lumi':me.dead?'K.O.':'Diriger'}</small></button>
-  ${sk.map(k=>`<button data-wm="sp:${k}" class="${R.mode==='sp:'+k?'on':''} ${R.used[k]?'off':''}">${i3('sk_'+k,icon(SKILLS[k].i,'#ffd23f','#000'))}<small>${SKILLS[k].s}</small></button>`).join('')}`);
+  /* one row, in labelled groups, that scrolls sideways: the map stays visible */
+  $('warui').classList.add('war');$('vill').classList.add('warm');
+  const grp=(t,h)=>h?`<div class="wgrp"><i>${t}</i>${h}</div>`:'';
+  setH($('warui'),grp('Troupes',tys.map(t=>{const n=R.en.filter(e=>e.ty===t&&e.t0===Infinity).length;return `<button data-wm="t:${t}" class="${R.mode==='t:'+t?'on':''} ${n?'':'off'}"><b>${n}</b><small>${TRP[t].n}</small></button>`}).join(''))
+  +grp('Lumi',`<button data-wm="hero" class="${R.mode==='hero'?'on':''} ${me&&me.dead?'off':''}">${heroImg(curForm())}<small>${!me||me.t0===Infinity?'Placer':me.dead?'K.O.':'Diriger'}</small></button>`)
+  +grp('Cartes',(R.cards||[]).map((id,i)=>{const c=CBYID[id];return `<button data-wm="cd:${i}" class="wcard r${c.r} ${R.mode==='cd:'+i?'on':''} ${R.cused[i]?'off':''}"><b>${CATN[c.cat]}</b><small>${c.n}</small></button>`}).join(''))
+  +grp('Capacités',sk.map(k=>`<button data-wm="sp:${k}" class="${R.mode==='sp:'+k?'on':''} ${R.used[k]?'off':''}">${i3('sk_'+k,icon(SKILLS[k].i,'#ffd23f','#000'))}<small>${SKILLS[k].s}</small></button>`).join('')));
 }
 /* leave before the attack starts: nothing is lost, nothing is recorded */
 function warCancel(){const R=RS;if(!R||!R.war||!R.scout||R.over)return;R.over=true;warRanges(false);raidCleanVis();S.vil=WAR.saved;WAR=null;RS=null;vGrid();vBuildBg();syncV3();save();vRender();sfx('ui');vToast('Attaque annulée')}
@@ -3635,7 +3638,7 @@ function raidLandVis(sh){if(sh.vis){freeObj(sh.vis);sh.vis=null}sh.vt=0;if(sh.sp
 function raidPuff(x,z,c,s){const T=V3.T,m=new T.Mesh(new T.SphereGeometry(.5,10,8),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.7,depthWrite:false}));m.position.set(x,.4,z);V3.scene.add(m);
   V3.anim.push({g:m,t:0,d:.45,f:(o,k)=>{o.scale.setScalar(.3+s*k);o.material.opacity=.7*(1-k)},end:()=>{freeObj(m)}})}
 function raidCleanVis(){if(RS&&RS.rng){freeObj(RS.rng.g);RS.rng=null}
-  $('warui').classList.remove('on','td');$('warui').innerHTML='';$('warui')._h='';
+  $('warui').classList.remove('on','td','war');$('vill').classList.remove('warm');$('warui').innerHTML='';$('warui')._h='';
   if(!RS)return;for(const e of (RS.sol?RS.en.concat(RS.sol):RS.en)){if(e.vis){try{e.vis.mx&&e.vis.mx.stopAllAction()}catch(x){}freeObj(e.vis.o);e.vis=null}if(e.bar)e.bar.remove()}for(const s of RS.shots)if(s.vis){freeObj(s.vis);s.vis=null}
   for(const x of RS.bl)if(x.bar)x.bar.remove();
   if(RS.hvis){freeObj(RS.hvis.o);RS.hvis=null}if(RS.hbar)RS.hbar.remove();
