@@ -4675,7 +4675,7 @@ function openPack(minR){
   const pk=$('opack');pk.className='';pk.dataset.best=best;pk.style.removeProperty('--tp');
   pk.innerHTML=`<div class="pkb"><span>Lumi<br>et l'Étoile</span><small>5 cartes</small></div><div class="pkt"><i class="tl"></i></div><div class="tfg"></div>`;
   $('open').classList.add('on');$('ocards').innerHTML='';$('ostack').innerHTML='';$('onext').style.display='none';$('oall').style.display='none';
-  $('ohint').textContent='Glisse ton doigt le long du haut du paquet pour le déchirer';
+  $('ohint').textContent='Glisse ton doigt sur l\'écran pour déchirer le paquet';
   sfx('chest');
 }
 function packTear(){
@@ -4685,7 +4685,7 @@ function packTear(){
   setTimeout(()=>{if(OPEN)pk.classList.add('sink')},520);
   setTimeout(()=>{if(!OPEN)return;pk.classList.add('gone');$('oall').style.display='';
     $('ostack').innerHTML=OPEN.res.map((x,k)=>`<div class="oc st ${x.c.r>=2?'hint'+x.c.r:''}" data-k="${k}" style="--d:${k*.09}s;--z:${OPEN.res.length-k};--o:${k}"><div class="flip"><div class="fb"><div class="card back"><div class="cb"><span>?</span></div></div></div><div class="ff">${cardHTML(x.c,{show:1,lvl:cLvl(x.c.id),shiny:x.sh})}${x.c.r===4?'<b class="tagn myth">Mythique !</b>':x.sh?'<b class="tagn sh">Brillante !</b>':x.isNew?'<b class="tagn">Nouvelle !</b>':x.up?'<b class="tagn up">Niveau +1</b>':''}</div></div></div>`).join('');
-    $('ohint').textContent='Glisse la carte du dessus pour la retourner'},950)}
+    $('ohint').textContent='Glisse ton doigt sur l\'écran pour retourner la carte'},950)}
 /* the card on top of the pile is the first one not yet turned */
 const stackTop=()=>{const els=[...$('ostack').querySelectorAll('.oc.st:not(.on):not(.fly)')];return els.sort((a,b)=>+a.dataset.k-+b.dataset.k)[0]||null};
 async function stackReveal(el,dx,dy){if(!el||!OPEN||OPEN.busy||el.classList.contains('fly'))return;const k=+el.dataset.k;el.classList.add('fly');el.style.transform='';el.style.setProperty('--fx',Math.max(-60,Math.min(60,dx))+'px');
@@ -4694,15 +4694,16 @@ async function stackReveal(el,dx,dy){if(!el||!OPEN||OPEN.busy||el.classList.cont
   OPEN.done++;if(OPEN.done>=OPEN.res.length){$('onext').style.display='block';$('oall').style.display='none';$('ohint').textContent=OPEN.dust?`Doublons : +${OPEN.dust} poussière d'étoile`:''}}
 /* finger tracking: tearing the pack and pushing a card away */
 {let drag=null;const op=$('open');
-  op.addEventListener('pointerdown',e=>{if(!OPEN)return;const pk=e.target.closest('#opack');
-    if(pk&&OPEN.i<0){const r=pk.getBoundingClientRect();drag={k:'tear',r,x0:e.clientX,max:0,dir:0};pk.classList.add('tearing');try{op.setPointerCapture(e.pointerId)}catch(x){}return}
-    const c=e.target.closest('.oc.st');if(c&&!OPEN.busy&&!OPEN.all&&c===stackTop()){drag={k:'card',el:c,x0:e.clientX,y0:e.clientY};c.classList.add('drag');try{op.setPointerCapture(e.pointerId)}catch(x){}}});
+  /* the gesture works anywhere on the screen, not only on the pack or the card (buttons keep their own taps) */
+  op.addEventListener('pointerdown',e=>{if(!OPEN||e.target.closest('button,#oshow.on'))return;const pk=$('opack');
+    if(OPEN.i<0){const r=pk.getBoundingClientRect(),w=Math.max(r.width,Math.min(innerWidth*.55,320));drag={k:'tear',r:{width:w},x0:e.clientX,max:0,dir:0};pk.classList.add('tearing');try{op.setPointerCapture(e.pointerId)}catch(x){}return}
+    const c=stackTop();if(c&&!OPEN.busy&&!OPEN.all){drag={k:'card',el:c,x0:e.clientX,y0:e.clientY};c.classList.add('drag');try{op.setPointerCapture(e.pointerId)}catch(x){}}});
   op.addEventListener('pointermove',e=>{if(!drag)return;
     if(drag.k==='tear'){const dx=e.clientX-drag.x0;if(!drag.dir&&Math.abs(dx)>6)drag.dir=dx>0?1:-1;const p=Math.max(0,Math.min(1,Math.abs(dx)/(drag.r.width*.85)));if(drag.dir&&Math.sign(dx)===drag.dir&&p>drag.max){drag.max=p;const pk=$('opack');pk.style.setProperty('--tp',p.toFixed(3));pk.classList.toggle('rtl',drag.dir<0);if(Math.random()<.35)sfx('ui');if(p>=1){drag=null;pk.classList.remove('tearing');packTear()}}return}
     const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;drag.el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/12}deg)`;drag.dx=dx;drag.dy=dy});
   const up=()=>{if(!drag)return;const d=drag;drag=null;
-    if(d.k==='tear'){const pk=$('opack');pk.classList.remove('tearing');if(OPEN&&OPEN.i<0&&d.max<.75){pk.style.setProperty('--tp',0);$('ohint').textContent=d.max>.05?'Encore un peu : glisse jusqu\'au bout !':'Glisse ton doigt le long du haut du paquet pour le déchirer'}else if(OPEN&&OPEN.i<0)packTear();return}
-    d.el.classList.remove('drag');if(Math.hypot(d.dx||0,d.dy||0)>45)stackReveal(d.el,d.dx||0,d.dy||0);else{d.el.style.transform='';if(OPEN&&!OPEN.busy)$('ohint').textContent='Glisse la carte (pas juste toucher) pour la retourner'}};
+    if(d.k==='tear'){const pk=$('opack');pk.classList.remove('tearing');if(OPEN&&OPEN.i<0&&d.max<.75){pk.style.setProperty('--tp',0);$('ohint').textContent=d.max>.05?'Encore un peu : glisse jusqu\'au bout !':'Glisse ton doigt sur l\'écran pour déchirer le paquet'}else if(OPEN&&OPEN.i<0)packTear();return}
+    d.el.classList.remove('drag');if(Math.hypot(d.dx||0,d.dy||0)>45)stackReveal(d.el,d.dx||0,d.dy||0);else{d.el.style.transform='';if(OPEN&&!OPEN.busy)$('ohint').textContent='Glisse ton doigt (pas juste toucher) pour retourner la carte'}};
   op.addEventListener('pointerup',up);op.addEventListener('pointercancel',up)}
 function confetti(cols,n){const box=$('oconf');for(let i=0;i<n;i++){const d=document.createElement('i');d.style.left=Math.random()*100+'%';d.style.background=cols[i%cols.length];d.style.animationDelay=Math.random()*.6+'s';d.style.animationDuration=1.6+Math.random()*1.4+'s';d.style.setProperty('--rx',(Math.random()*720-360)+'deg');box.appendChild(d);setTimeout(()=>d.remove(),3400)}}
 function showcase(x){return new Promise(res=>{
