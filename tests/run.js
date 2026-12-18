@@ -92,7 +92,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
   {const {p,ctx}=await game(base({vil:{hex:1,b:[{t:'hall',q:0,r:0,l:5},{t:'mine',q:3,r:0,l:3},{t:'camp',q:-3,r:1,l:2},{t:'hut',q:0,r:3,l:1},{t:'store',q:2,r:-3,l:2},{t:'lab',q:-2,r:-1,l:1}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0,wk:0}}}));
     const r=await p.evaluate(()=>__t.vil());
     check('Village : des chemins relient les bâtiments au château, avec une tuile de route pour chaque croisement',r.roads>=4&&r.ok,r);
-    check('Village : camp (+10 places), cabane (+1 ouvrier), entrepôt (+2 h de réserve des mines)',r.cap===8+10&&r.workers===3&&Math.abs(r.mc-4)<1e-6,r);await ctx.close()}
+    check('Village : camp (+2 places par niveau), cabane (+1 ouvrier), entrepôt (+2 h de réserve des mines)',r.cap===6+4&&r.workers===3&&Math.abs(r.mc-4)<1e-6,r);await ctx.close()}
   {/* sync between devices: a newer online save (played on another device) is loaded, and nothing is sent before checking */
     const calls=[];const cloud=base({gold:777777,savedAt:Date.now()+120000});
     const ctx=await browser.newContext({viewport:{width:390,height:780}});
