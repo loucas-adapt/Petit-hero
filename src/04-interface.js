@@ -88,10 +88,12 @@ function loop(now){
     if(CH&&!CH.c.boss){CH.t-=raw;if(CH.t<=0)chEnd(false)}
     if(CH){const tl=Math.max(0,Math.ceil(CH.c.boss&&M?M.t:CH.t)),h=`<b>${CH.c.n}</b><span>${CH.kills} / ${CH.c.need}</span><span>${tl} s</span><button id="chquit">Abandonner</button>`;if($('chbar')._h!==h){$('chbar')._h=h;$('chbar').innerHTML=h}}
     if(!chestEl&&(chestQ>0||t>nextChest)&&S.maxZone>=2){if(chestQ>0)chestQ--;spawnChest();nextChest=t+rnd(45000,95000)/chestMult()}
-    monFrame();heroFrame();petFrame(performance.now());hud();tutTick();
+    /* the adventure is not drawn while something covers it (village, defense, cards, pack): the fight goes on, only the drawing stops (battery) */
+    const covered=$('vill').classList.contains('on')||$('def').classList.contains('on')||$('open').classList.contains('on')||document.body.classList.contains('cardsfull');
+    if(!covered){monFrame();heroFrame();petFrame(performance.now())}hud();tutTick();
     panelT+=raw;
     if(full){renderPanel();full=false;panelT=0}
-    else if(panelT>0.5){panelT=0;renderPanel()}
+    else if(panelT>(covered?2:.5)){panelT=0;renderPanel()}
     saveT+=raw;if(saveT>5){saveT=0;save();cloudSave()}
   }catch(e){console.error(e)}
   requestAnimationFrame(loop);

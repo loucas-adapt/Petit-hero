@@ -393,7 +393,8 @@ function musicTick(){
   if(!ac)return;
   amb(musOn()&&ac.state==='running'&&!document.hidden);
 }
-setInterval(musicTick,60);
+/* the music timer stops while the game is in the background (battery) */
+let mtI=setInterval(musicTick,60);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInterval(mtI);mtI=0;try{musicTick()}catch(e){}}else if(!mtI)mtI=setInterval(musicTick,60)});
 
 /* ---------- art ---------- */
 /* the hero, monsters and companions are only shown as 3D renders; PH holds their place while those load */
