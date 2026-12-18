@@ -3712,15 +3712,17 @@ function upAll(){if(WAR||RS)return;let n=0,sp=0;const ws=[];for(const x of upAll
   if(n){sfx('build');vib(20);vToast(`${n} amélioration${n>1?'s':''} lancée${n>1?'s':''} · ${fmt(sp)} pierre`);try{if(V3)syncWorkers()}catch(e){}vBubbles();upAllBtn()}
   else{sfx('miss');vToast(busyB()>=maxB()?'Tes ouvriers sont tous occupés : attends la fin d\'un chantier':!upAllList().length?'Tout est déjà au niveau maximum':'Pas assez de pierre')}}
 function upAllBtn(){const b=$('vupall');if(!b)return;const ok=S.vil.b.some(canUpB);b.classList.toggle('ok',ok)}
-let vUpSig='';function vUpCheck(){if(!$('vill').classList.contains('on'))return;const sg=S.vil.b.map(b=>canUpB(b)?1:0).join('');if(sg!==vUpSig){vUpSig=sg;vBubbles();upAllBtn()}}
+/* green arrows only on what can really start now: one per free worker, the castle first, then the cheapest */
+function upShow(){const free=Math.max(0,maxB()-busyB());if(!free)return new Set();return new Set(S.vil.b.filter(canUpB).sort((a,c)=>(a.t==='hall'?-1:0)-(c.t==='hall'?-1:0)||bCost(a.t,a.l+1)-bCost(c.t,c.l+1)).slice(0,free))}
+let vUpSig='';function vUpCheck(){if(!$('vill').classList.contains('on'))return;const us=upShow(),sg=S.vil.b.map(b=>us.has(b)?1:0).join('');if(sg!==vUpSig){vUpSig=sg;vBubbles();upAllBtn()}}
 /* a limited bridge between the two currencies: some adventure gold can be turned into stone each day, never enough to buy the whole village */
 const xchCap=()=>Math.round(300*1.5**(hallL()-1)),xchLot=()=>Math.ceil(xchCap()/4),xchPrice=()=>Math.ceil(xchLot()*goldOf(Math.max(1,S.maxZone))*.5);
 const xchLeft=()=>{if(!S.xch||S.xch.day!==dayKey())S.xch={day:dayKey(),n:0};return Math.max(0,xchCap()-S.xch.n)};
 function xchHtml(){const l=xchLeft(),n=Math.min(l,xchLot()),p=xchPrice();return `<div class="vexp vxch"><div><b>Échanger de l'or contre de la pierre</b><small>${l?`Encore ${fmt(l)} pierres échangeables aujourd'hui.`:'Limite du jour atteinte, reviens demain.'} La pierre se gagne surtout avec les carrières, la défense et les attaques.</small></div><button class="buy" data-xch ${!n||S.gold<p?'disabled':''}><small>${COIN}${fmt(p)}</small><span>${STONE}+${fmt(n)}</span></button></div>`}
 function vBubbles(){
-  const h=S.vil.b.map((b,i)=>{if(b.bt)return `<button class="vbub vtm" data-i="${i}" data-sel="1" aria-label="En construction">${fmtT((b.bt-Date.now())/1000)}</button>`;if(labBusy(b))return `<button class="vbub vtm vlab" data-i="${i}" aria-label="Recherche en cours">${fmtT((S.labR.end-Date.now())/1000)}</button>`;if(b.t==='mine'&&(b.st||0)>=Math.max(1,mineRate(b.l)*30))return `<button class="vbub" data-i="${i}" aria-label="Récolter la pierre">${STONE}</button>`;
+  const UPS=upShow();const h=S.vil.b.map((b,i)=>{if(b.bt)return `<button class="vbub vtm" data-i="${i}" data-sel="1" aria-label="En construction">${fmtT((b.bt-Date.now())/1000)}</button>`;if(labBusy(b))return `<button class="vbub vtm vlab" data-i="${i}" aria-label="Recherche en cours">${fmtT((S.labR.end-Date.now())/1000)}</button>`;if(b.t==='mine'&&(b.st||0)>=Math.max(1,mineRate(b.l)*30))return `<button class="vbub" data-i="${i}" aria-label="Récolter la pierre">${STONE}</button>`;
     if(b.t==='well'&&(b.st||0)>=1)return `<button class="vbub" data-i="${i}" aria-label="Récolter les essences">${elIcon(biome(S.maxZone).el)}</button>`;
-    if(canUpB(b))return `<button class="vbub vup" data-i="${i}" data-sel="1" aria-label="Amélioration possible"><span class="uparr"></span></button>`;return ''}).join('');
+    if(UPS.has(b))return `<button class="vbub vup" data-i="${i}" data-sel="1" aria-label="Amélioration possible"><span class="uparr"></span></button>`;return ''}).join('');
   /* rebuilt only when the bubbles themselves change: the timers tick in place (rebuilding every second made them blink) */
   const sig=h.replace(/(class="vbub (?:vtm|vtm vlab)"[^>]*>)[^<]*/g,'$1');if(sig===vBubSig&&$('vbubs').childElementCount)return;vBubSig=sig;
   setH($('vbubs'),h);if(V3)V3.bsig=null;
