@@ -3736,10 +3736,11 @@ function v3Static(o){o.traverse(x=>{x.updateMatrix();x.matrixAutoUpdate=false})}
 /* quality guard: if the phone struggles (slow frames), lower the sharpness step by step, then draw one frame out of two;
    go back up when it is comfortable again */
 function v3Quality(rdt){const q=V3.q;q.ema=q.ema*.92+Math.min(.2,rdt)*.08;q.t+=rdt;if(q.t<2)return;q.t=0;
-  /* steps down when the phone struggles: sharpness, then smaller shadows, then "economy" (no shadows, a little less sharp); and back up when it is easy again */
-  if(q.ema>.03){if(V3.pr>1){V3.pr=Math.max(1,V3.pr-.25);V3.renderer.setPixelRatio(V3.pr)}else if(!q.skip){q.skip=true;V3.sun.shadow.mapSize.set(512,512);if(V3.sun.shadow.map){V3.sun.shadow.map.dispose();V3.sun.shadow.map=null}V3.shDirty=true}else if(!q.eco)v3Eco(true)}
-  else if(q.ema<.019){if(q.eco&&!(S.opt&&S.opt.lite))v3Eco(false);else if(q.skip){q.skip=false}else if(V3.pr<V3.prMax){V3.pr=Math.min(V3.prMax,V3.pr+.25);V3.renderer.setPixelRatio(V3.pr)}}}
-function v3Eco(on){if(!V3)return;V3.q.eco=on;V3.sun.castShadow=!on;V3.pr=on?.8:1;V3.renderer.setPixelRatio(V3.pr);V3.shDirty=true}
+  /* only a phone really below ~22 images a second steps down (a phone in power saving runs at 30 and that is fine):
+     sharpness down to normal (never below), then smaller shadows, then no shadows; back up when it is easy again. No image is ever skipped here. */
+  if(q.ema>.045){if(V3.pr>1){V3.pr=Math.max(1,V3.pr-.25);V3.renderer.setPixelRatio(V3.pr)}else if(!q.small){q.small=true;V3.sun.shadow.mapSize.set(512,512);if(V3.sun.shadow.map){V3.sun.shadow.map.dispose();V3.sun.shadow.map=null}V3.shDirty=true}else if(!q.eco)v3Eco(true)}
+  else if(q.ema<.028){if(q.eco&&!(S.opt&&S.opt.lite))v3Eco(false);else if(V3.pr<V3.prMax){V3.pr=Math.min(V3.prMax,V3.pr+.25);V3.renderer.setPixelRatio(V3.pr)}}}
+function v3Eco(on){if(!V3)return;V3.q.eco=on;V3.sun.castShadow=!on;V3.shDirty=true}
 function v3Frame(){
   if(!V3)return;
   if(!V3.lT||performance.now()-V3.lT>5000){V3.lT=performance.now();vLight()}
@@ -3753,7 +3754,8 @@ function v3Frame(){
   v3Quality(rdt);V3.q.n++;
   /* phones: 30 images a second are enough while the camera is still (a big village otherwise heats the phone); full speed while you move it */
   const ce0=cam.matrixWorld.elements,cm=ce0[12].toFixed(2)+ce0[13].toFixed(2)+ce0[14].toFixed(2)+ce0[8].toFixed(3),moving=cm!==V3.cm0;V3.cm0=cm;if(moving)V3.mvT=t;
-  if((V3.q.skip||(V3.mob&&t-(V3.mvT||0)>.6))&&V3.q.n%2&&!RS)return;
+  /* a still camera on a phone draws one image in two, only when the screen runs at 60 (never down to 15 a second) */
+  if(V3.mob&&t-(V3.mvT||0)>.6&&V3.q.ema<.022&&V3.q.n%2&&!RS)return;
   if(V3.shDirty||V3.anim.length||(RS&&V3.q.n%3===0)){V3.renderer.shadowMap.needsUpdate=true;V3.shDirty=false}
   V3.renderer.render(V3.scene,cam);
   /* bubbles follow the buildings only when the camera has moved (reading the layout every frame is costly) */
