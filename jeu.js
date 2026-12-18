@@ -2125,7 +2125,8 @@ const PROPS=['1H_Sword_Offhand','Badge_Shield','Rectangle_Shield','Round_Shield'
    instead of 60 full copies that used to fill the phone's memory and crash the page */
 const CHC={};
 function skClone(src){const look=new Map(),clone=src.clone(),pt=(a,b)=>{look.set(a,b);for(let i=0;i<a.children.length;i++)pt(a.children[i],b.children[i])};pt(src,clone);
-  clone.traverse(n=>{if(!n.isSkinnedMesh)return;const s0=[...look].find(([a,b])=>b===n)[0];n.skeleton=s0.skeleton.clone();n.bindMatrix.copy(s0.bindMatrix);n.skeleton.bones=s0.skeleton.bones.map(b=>look.get(b));n.bind(n.skeleton,n.bindMatrix)});
+  /* the pieces of one character share one skeleton copy (one bone texture per character instead of one per piece: much less memory on phones) */
+  const sks=new Map(),back=new Map([...look].map(([a,b])=>[b,a]));clone.traverse(n=>{if(!n.isSkinnedMesh)return;const s0=back.get(n);let sk=sks.get(s0.skeleton);if(!sk){sk=s0.skeleton.clone();sk.bones=s0.skeleton.bones.map(b=>look.get(b));sks.set(s0.skeleton,sk)}n.bindMatrix.copy(s0.bindMatrix);n.bind(sk,n.bindMatrix)});
   return clone}
 async function loadChar(name){
   if(!CHC[name])CHC[name]=(async()=>{const g=await loadGLB('ch_'+name),c=CHAR[name]||{};
@@ -3626,7 +3627,7 @@ function raidSpawnVis(e){
     const mx=new V3.T.AnimationMixer(m);const a=gl.animations.find(x=>x.name==='Walk')||gl.animations[0];if(a)mx.clipAction(a).play();e.vis={o:g,fly:1,mx};const bar=document.createElement('div');bar.className='rbar';bar.innerHTML='<i></i>';$('vraidui').appendChild(bar);e.bar=bar}).catch(er=>console.error(er));return}
   if(E.fly){model(E.m).then(m=>{if(!RS||RS.over||e.dead)return;const g=new V3.T.Group();g.add(m);const bx=new V3.T.Box3().setFromObject(m),sz=bx.getSize(new V3.T.Vector3());m.scale.setScalar(E.sc/Math.max(.01,sz.y));g.position.set(e.x,1.3,e.z);V3.scene.add(g);
     e.vis={o:g,fly:1};const bar=document.createElement('div');bar.className='rbar';bar.innerHTML='<i></i>';$('vraidui').appendChild(bar);e.bar=bar}).catch(()=>{});return}
-  loadChar(E.m).then(g=>{raidTint(g.scene,E.tint);if(!RS||RS.over||e.dead){freeObj(g.scene);return}g.scene.scale.setScalar(E.sc);g.scene.position.set(e.x,0,e.z);V3.scene.add(g.scene);
+  loadChar(E.m).then(g=>{raidTint(g.scene,E.tint);if(!RS||RS.over||e.dead){freeObj(g.scene);return}if(V3.mob&&RS.en.length+(RS.sol||[]).length>20)g.scene.traverse(o=>{if(o.isMesh)o.castShadow=false});g.scene.scale.setScalar(E.sc);g.scene.position.set(e.x,0,e.z);V3.scene.add(g.scene);
     const mx=new V3.T.AnimationMixer(g.scene),acts={};for(const a of g.animations)acts[a.name]=mx.clipAction(a);
     e.vis={o:g.scene,mx,acts,cur:null,w:E.w};if(E.ghost){const ms=[];g.scene.traverse(o=>{if(o.isMesh&&o.material){o.material.transparent=true;o.material.opacity=.6;ms.push(o.material)}});e.vis.gm=ms}const a=acts[E.w]||acts.Idle_Combat;if(a){a.play();e.vis.cur=a}
     const bar=document.createElement('div');bar.className='rbar'+(e.ty==='boss'||e.ty==='liche'?' boss':'');bar.innerHTML='<i></i>';$('vraidui').appendChild(bar);e.bar=bar}).catch(()=>{});
