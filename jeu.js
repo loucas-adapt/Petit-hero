@@ -2281,7 +2281,8 @@ const HERO3D={
   midas:{c:'Knight',show:['1H_Sword','Badge_Shield'],atk:'1H_Melee_Attack_Chop',f:'sepia(1) saturate(4) brightness(1.3) contrast(1.1)',glow:'#ffe680'}
 };
 let HB=null,hbP=null,HTH={},htP=null,heroAtkT=0;
-const heroFilter=id=>{const H=HERO3D[id];return `${H.f||''} drop-shadow(0 0 7px ${H.glow||COLORS[S.color].c}) drop-shadow(0 3px 0 #24122e55)`};
+/* your hero glows with the aura you chose; a form's own glow is only for its card */
+const heroFilter=(id,card)=>{const H=HERO3D[id];return `${H.f||''} drop-shadow(0 0 7px ${card?H.glow||COLORS[S.color].c:COLORS[S.color].c}) drop-shadow(0 3px 0 #24122e55)`};
 function heroImg(id,cls=''){
   if(HTH[id])return `<span class="hwrap"><img class="himg" src="${HTH[id]}" alt="" style="filter:${/sil/.test(cls)?'brightness(0) opacity(.4)':heroFilter(id)}"></span>`;
   return heroSVG(id,COLORS[S.color].c,cls);
@@ -4526,7 +4527,7 @@ function cardArt(c){
   if(c.cat==='r'){const r=RELICS.find(x=>x.k===c.k);return i3('rl_'+c.k,icon(r.i,'#ffd23f'))}
   if(c.cat==='v')return V3&&V3.thumbs&&V3.thumbs[c.k]?`<img src="${V3.thumbs[c.k]}" alt="">`:icon(BLD[c.k].i,'#ffc93c');
   if(c.cat==='s')return i3('sk_'+c.k,icon(SKILLS[c.k].i,'#fff'));
-  if(c.cat==='h')return HTH[c.f]?`<img src="${HTH[c.f]}" alt="" style="filter:${heroFilter(c.f)}">`:heroSVG(c.f,COLORS[S.color].c);
+  if(c.cat==='h')return HTH[c.f]?`<img src="${HTH[c.f]}" alt="" style="filter:${heroFilter(c.f,1)}">`:heroSVG(c.f,COLORS[S.color].c);
   if(c.cat==='a')return CTH[c.i]?`<img src="${CTH[c.i]}" alt="" style="filter:${CMOD[c.i].f||'none'}">`:compSVG(c.i);
   const sp=SPEC[c.sp],s2=SPR&&SPR['ad_'+sp.sk];
   return s2&&s2.thumb?`<img src="${s2.thumb}" alt="" style="filter:${sp.tint==='none'?'':sp.tint}${sp.boss?' drop-shadow(0 0 8px #ff4d6d)':''}">`:monSVG(c.sp,sp.col,{boss:sp.boss});
