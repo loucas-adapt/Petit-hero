@@ -3723,8 +3723,10 @@ function v3Static(o){o.traverse(x=>{x.updateMatrix();x.matrixAutoUpdate=false})}
 /* quality guard: if the phone struggles (slow frames), lower the sharpness step by step, then draw one frame out of two;
    go back up when it is comfortable again */
 function v3Quality(rdt){const q=V3.q;q.ema=q.ema*.92+Math.min(.2,rdt)*.08;q.t+=rdt;if(q.t<2)return;q.t=0;
-  if(q.ema>.03){if(V3.pr>1){V3.pr=Math.max(1,V3.pr-.25);V3.renderer.setPixelRatio(V3.pr)}else if(!q.skip){q.skip=true;V3.sun.shadow.mapSize.set(512,512);if(V3.sun.shadow.map){V3.sun.shadow.map.dispose();V3.sun.shadow.map=null}V3.shDirty=true}}
-  else if(q.ema<.019){if(q.skip){q.skip=false}else if(V3.pr<V3.prMax){V3.pr=Math.min(V3.prMax,V3.pr+.25);V3.renderer.setPixelRatio(V3.pr)}}}
+  /* steps down when the phone struggles: sharpness, then smaller shadows, then "economy" (no shadows, a little less sharp); and back up when it is easy again */
+  if(q.ema>.03){if(V3.pr>1){V3.pr=Math.max(1,V3.pr-.25);V3.renderer.setPixelRatio(V3.pr)}else if(!q.skip){q.skip=true;V3.sun.shadow.mapSize.set(512,512);if(V3.sun.shadow.map){V3.sun.shadow.map.dispose();V3.sun.shadow.map=null}V3.shDirty=true}else if(!q.eco)v3Eco(true)}
+  else if(q.ema<.019){if(q.eco&&!(S.opt&&S.opt.lite))v3Eco(false);else if(q.skip){q.skip=false}else if(V3.pr<V3.prMax){V3.pr=Math.min(V3.prMax,V3.pr+.25);V3.renderer.setPixelRatio(V3.pr)}}}
+function v3Eco(on){if(!V3)return;V3.q.eco=on;V3.sun.castShadow=!on;V3.pr=on?.8:1;V3.renderer.setPixelRatio(V3.pr);V3.shDirty=true}
 function v3Frame(){
   if(!V3)return;
   if(!V3.lT||performance.now()-V3.lT>5000){V3.lT=performance.now();vLight()}
@@ -3866,6 +3868,7 @@ function openVillage(){
   if(!S.vil.hex)migrateVil();
   vGrid();if(V3&&V3.bgR!==LANDSIG)vBuildBg();raidState();
   if(V3&&V3.lost){v3Revive();return}
+  if(V3&&S.opt&&S.opt.lite&&!V3.q.eco)v3Eco(true);
   S.tutV=1;amb(true);vTick();setTimeout(preDef,3000);vSel=-1;vMode=null;vSheet='';$('vill').classList.add('on');sfx('ui');
   if(!S.stoneTip){S.stoneTip=1;setTimeout(()=>{if(!$('modal').classList.contains('on'))showModal(`<h2>La pierre</h2><p>Le village a sa propre monnaie : la <b>pierre</b> ${STONE}. Elle paie les bâtiments, les remparts, le laboratoire et les parcelles, et elle n'est pas perdue à la Renaissance.</p><p class="note" style="text-align:left">Pour en gagner : récolte tes <b>carrières</b>, défends le village, repousse les raids et attaque d'autres villages. Tu peux aussi échanger un peu d'or chaque jour (menu Construire).</p><button class="big" data-close>Compris</button>`)},900)}
   initV3().then(()=>{if(V3&&$('vill').classList.contains('on')){V3.renderer.setAnimationLoop(v3Frame);vRender()}});vRender();
