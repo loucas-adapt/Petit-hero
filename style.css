@@ -913,3 +913,12 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 #ocards .oc.mini .tagn{font-size:8px;bottom:-12px;padding:0 4px}
 @keyframes minin{from{transform:translateY(-140px) scale(1.6);opacity:0}}
 #ostack{z-index:1}#oshow.on{z-index:90}
+/* towers bar: same one-row layout as the online attack */
+#vill.raid #warui.td{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:visible;gap:8px;padding:16px 2px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#warui.td::-webkit-scrollbar{display:none}
+#warui.td .wgrp{flex:0 0 auto;display:flex;gap:4px;padding:4px;background:#24122ecc;border:2px solid #24122e;border-radius:12px;position:relative}
+#warui.td .wgrp>i{position:absolute;top:-15px;left:6px;font:400 11px 'Luckiest Guy',sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 0 #24122e,0 0 3px #24122e;letter-spacing:.03em;white-space:nowrap}
+#warui.td button,#warui.td .tdgo{flex:0 0 60px;max-width:none;min-height:50px;padding:3px 2px}#warui.td b,#warui.td .tdgo b,#warui.td .tdsp b{font-size:13px}#warui.td small{font-size:9.5px}
+#tdinfo{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;z-index:5;max-width:min(92%,560px);background:#24122ee6;color:#fff;border:2px solid #ffd23f;border-radius:12px;padding:5px 12px;text-align:center;pointer-events:none;display:flex;flex-direction:column;gap:1px}
+#tdinfo b{font-family:"Luckiest Guy";font-weight:400;font-size:14px;letter-spacing:.03em}#tdinfo small{font-size:11.5px;font-weight:700;line-height:1.2}
+@media (max-height:500px){#warui.td button,#warui.td .tdgo{flex-basis:54px;min-height:42px}#warui.td b,#warui.td .tdgo b{font-size:12px}#warui.td small{font-size:8.5px}#tdinfo{bottom:80px}#warui.war,#vill.raid #warui.td{padding-top:15px}}
+#warui.td .tdsp b,#warui.td .tdgo b{font-size:10.5px;letter-spacing:0}#warui.td button b{white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}#warui.war button b{white-space:nowrap;max-width:100%;overflow:hidden}
