@@ -2979,7 +2979,9 @@ function raidStep(dt){
 }
 /* ---------- tower defense: skeletons walk a winding path to the castle; place and upgrade towers between and during waves ---------- */
 const TDT={archer:{n:'Tour d\'archer',c:60},mage:{n:'Tour du mage',c:100},cata:{n:'Catapulte',c:160}};
-const tdGet=()=>{if(!S.td||typeof S.td!=='object')S.td={lvl:1,best:0};return S.td};
+const tdGet=()=>{if(!S.td||typeof S.td!=='object')S.td={best:0};if(S.td.best===undefined)S.td.best=0;return S.td};
+/* checkpoints every 5 waves: you can start again from the last one reached */
+const tdCk=()=>Math.floor(tdGet().best/5)*5;
 /* the path: a random but repeatable winding way from the shore to the castle (cheapest route over random tile costs) */
 function tdPath(L){const R2=rng(4243*L+7),a0=R2()*Math.PI*2,dir=R2()<.5?1:-1;
   /* a winding road: from the shore around the island through a few waypoints, then to the castle */
@@ -2988,20 +2990,26 @@ function tdPath(L){const R2=rng(4243*L+7),a0=R2()*Math.PI*2,dir=R2()<.5?1:-1;
   const out=[];for(let i=0;i<pts.length-1;i++){const seg=hexLine(pts[i],pts[i+1]);for(const h of seg){const k=h.join(',');if(!out.length||out[out.length-1].join(',')!==k)out.push(h)}}
   /* no tile twice, and stay on the island */
   const seen=new Set(),res=[];for(const h of out){const k=h.join(',');if(seen.has(k)||!inLand(...h))continue;seen.add(k);res.push(h)}return res}
-function tdStart(){if(RS||!V3)return;const L=tdGet().lvl;
-  WAR={o:{td:1,n:'Tours'},saved:S.vil,foe:'Tours'};S.vil={b:[{t:'hall',q:0,r:0,l:Math.min(15,1+Math.floor(L/2))}],hex:1,ex:1,pc:[],raid:WAR.saved.raid};
+function tdAsk(){if(RS||!V3)return;const c=tdCk(),b=tdGet().best;
+  if(!c){tdStart(1);return}
+  showModal(`<h2>Tours</h2><p>Record : <b>vague ${b}</b>.</p><button class="big" data-tdfrom="${c+1}">Reprendre à la vague ${c+1}</button><button class="big alt" data-tdfrom="1" style="margin-top:8px">Recommencer à la vague 1</button><p class="note">Les vagues s'enchaînent sans fin, de plus en plus dures. Un palier est gardé toutes les 5 vagues.</p><button class="big alt" data-close style="margin-top:8px">Fermer</button>`)}
+$('mbox').addEventListener('click',e=>{const b=e.target.closest('[data-tdfrom]');if(!b)return;$('modal').classList.remove('on');tdStart(+b.dataset.tdfrom)});
+function tdStart(from){if(RS||!V3)return;from=Math.max(1,from||1);const L=1+Math.floor((from-1)/10);
+  WAR={o:{td:1,n:'Tours'},saved:S.vil,foe:'Tours'};S.vil={b:[{t:'hall',q:0,r:0,l:hallLv0w()}],hex:1,ex:1,pc:[],raid:WAR.saved.raid};
   vSheet='';vSel=-1;vMode=null;vGrid();vBuildBg();syncV3();
-  const path=tdPath(L),hb={b:S.vil.b[0],t:'hall',q:0,r:0,l:S.vil.b[0].l,hp:1,max:1,cd:1,dead:false};
-  RS={td:1,L,en:[],bl:[hb],t:0,T:Infinity,shots:[],live:true,over:false,field:null,res:null,path,pset:new Set(path.map(h=>h.join(','))),wave:0,waves:Math.min(15,8+Math.floor(L/2)),gold:120+30*(L-1),lives:20,sel:null,next:true,hero:null};
+  const path=tdPath(Math.floor(Math.random()*1e6)),hb={b:S.vil.b[0],t:'hall',q:0,r:0,l:S.vil.b[0].l,hp:1,max:1,cd:1,dead:false};
+  RS={td:1,L,en:[],bl:[hb],t:0,T:Infinity,shots:[],live:true,over:false,field:null,res:null,path,pset:new Set(path.map(h=>h.join(','))),wave:from-1,from,waves:Infinity,gold:120+45*(from-1),lives:20,sel:null,next:true,hero:null,auto:!!tdGet().auto,earned:{stn:0,st:0,pk:0}};
+  V3.hexGeo.userData.keep=1;
   /* the path on the ground */
   V3.hexGeo.userData.keep=1;
   {const T=V3.T,g=new T.Group(),mat=new T.MeshBasicMaterial({color:0xc08a4a,transparent:true,opacity:.85,depthWrite:false});for(const [q,r] of path){const m=new T.Mesh(V3.hexGeo,mat);const [x,z]=hx(q,r);m.position.set(x,.05,z);g.add(m)}V3.scene.add(g);V3.tdg=g}
   $('vill').classList.add('raid');sfx('boss');vToast('Touche une case libre pour construire une tour, puis lance la première vague !');tdUI();vRender()
-  if(!tdGet().seen){tdGet().seen=1;showModal(`<h2>Tours</h2><p>Les squelettes suivent le chemin jusqu'à ton château. Arrête-les avec des tours !</p><p class="note" style="text-align:left">• Touche une case libre à côté du chemin pour y construire une tour d'archer, de mage (dégâts de zone) ou une catapulte (tire loin, touche les groupes).<br>• Touche une tour pour l'améliorer (jusqu'au niveau 5) ou la vendre.<br>• Chaque squelette vaincu rapporte de l'or de siège ; chaque squelette qui passe te coûte une vie (5 pour le boss).<br>• Le niveau de ton château du village renforce toutes les tours.</p><button class="big" data-close>C'est parti !</button>`)}}
-function tdWave(R){R.wave++;R.next=false;const L=R.L,w=R.wave,n=6+2*w,hp=22*1.13**(w-1)*1.17**(L-1),last=w===R.waves;
-  for(let i=0;i<n;i++){const ty=i<3?'min':pickRaidType(Math.max(1,Math.round(L/2+w/2))),E=ETY[ty];R.en.push({ty,q:R.path[0][0],r:R.path[0][1],pi:0,hp:hp*E.hp,max:hp*E.hp,dps:1,sp:E.sp,t0:R.t+1+i*.8,on:false,dead:false,gold:Math.round((5+w*.7)*(1+.08*(L-1)))})}
-  if(last){const E=ETY.boss;R.en.push({ty:'boss',q:R.path[0][0],r:R.path[0][1],pi:0,hp:hp*E.hp*2.2,max:hp*E.hp*2.2,dps:1,sp:E.sp,t0:R.t+2+n*.8,on:false,dead:false,gold:60})}
-  for(const e of R.en)if(e.x===undefined)[e.x,e.z]=hx(e.q,e.r);sfx('boss');vToast(last?'Dernière vague : le boss arrive !':`Vague ${w} / ${R.waves}`)}
+  if(!tdGet().seen){tdGet().seen=1;showModal(`<h2>Tours</h2><p>Les squelettes suivent le chemin jusqu'à ton château. Arrête-les avec des tours !</p><p class="note" style="text-align:left">• Les vagues s'enchaînent sans fin, de plus en plus dures, avec un boss toutes les 10 vagues. Chaque vague repoussée rapporte de la pierre ; un palier est gardé toutes les 5 vagues.<br>• Touche une case libre à côté du chemin pour y construire une tour d'archer, de mage (dégâts de zone) ou une catapulte (tire loin, touche les groupes).<br>• Touche une tour pour l'améliorer (jusqu'au niveau 5) ou la vendre.<br>• Chaque squelette vaincu rapporte de l'or de siège ; chaque squelette qui passe te coûte une vie (5 pour le boss).<br>• Le niveau de ton château du village renforce toutes les tours.</p><button class="big" data-close>C'est parti !</button>`)}}
+function tdWave(R){R.wave++;R.next=false;R.autoT=0;const w=R.wave,L=1+Math.floor((w-1)/10),n=Math.min(40,6+2*w),hp=22*1.15**(w-1),last=w%10===0;
+  for(let i=0;i<n;i++){const ty=i<3?'min':pickRaidType(Math.max(1,Math.round(L/2+w/2))),E=ETY[ty];R.en.push({ty,q:R.path[0][0],r:R.path[0][1],pi:0,hp:hp*E.hp,max:hp*E.hp,dps:1,sp:E.sp,t0:R.t+1+i*.8,on:false,dead:false,gold:Math.round(5+w*1.1)})}
+  if(last){const E=ETY.boss;R.en.push({ty:'boss',q:R.path[0][0],r:R.path[0][1],pi:0,hp:hp*E.hp*2.2,max:hp*E.hp*2.2,dps:1,sp:E.sp,t0:R.t+2+n*.8,on:false,dead:false,gold:40+6*w})}
+  for(const e of R.en)if(e.x===undefined)[e.x,e.z]=hx(e.q,e.r);sfx('boss');vToast(last?`Vague ${w} : un boss arrive !`:`Vague ${w}`)}
+const hallLv0w=()=>{const h=S.vil&&Array.isArray(S.vil.b)&&S.vil.b.find(b=>b.t==='hall');return h?h.l:1};
 const hallLv0=()=>{const v=WAR&&WAR.saved;const h=v&&Array.isArray(v.b)&&v.b.find(b=>b.t==='hall');return h?h.l:1};
 function tdStep(dt){const R=RS;if(R.over)return;R.t+=dt;
   for(const e of R.en){if(e.dead){if(!e.paid){e.paid=1;if(!e.leak){R.gold+=e.gold}}continue}
@@ -3017,8 +3025,14 @@ function tdStep(dt){const R=RS;if(R.over)return;R.t+=dt;
   for(const sh of R.shots){sh.t+=dt;if(!sh.tg.dead){sh.tx=sh.tg.x;sh.tz=sh.tg.z}
     if(sh.t>=sh.d&&!sh.done){sh.done=true;if(sh.spl){for(const e of R.en)if(e.on&&!e.dead&&Math.hypot(e.x-sh.tx,e.z-sh.tz)<=sh.spl)raidHitEnemy(e,sh.dmg)}else raidHitEnemy(sh.tg,sh.dmg);if(R.live)raidLandVis(sh)}}
   R.shots=R.shots.filter(s=>!s.done||(s.vis&&s.vt>0));
-  if(R.lives<=0){tdEnd(false);return}
-  if(R.wave>0&&!R.next&&R.en.every(e=>e.dead)){if(R.wave>=R.waves){tdEnd(true);return}R.next=true;const b=20+5*R.wave;R.gold+=b;vToast(`Vague ${R.wave} repoussée : +${b} or de siège`);tdUI()}}
+  if(R.lives<=0){tdEnd();return}
+  if(R.wave>0&&!R.next&&R.en.every(e=>e.dead)){R.next=true;R.en=R.en.filter(e=>!e.dead);const w=R.wave,b=20+5*w;R.gold+=b;tdPay(R,w);vToast(`Vague ${w} repoussée : +${b} or de siège`);tdUI()}
+  if(R.next&&R.auto&&R.wave>0){R.autoT=(R.autoT||0)+dt;if(R.autoT>=3){tdWave(R);tdUI()}}}
+/* rewards are paid at each wave: stone each time, stars every 5 waves, a pack the first time you pass each 10th wave */
+function tdPay(R,w){const td=tdGet(),first=w>td.best,stn=Math.round(4+w*1.5);let st=0,pk=0;
+  if(w%5===0)st=first?3:1;if(w%10===0&&first){S.packs=(S.packs||0)+1;pk=1}
+  S.stone=(S.stone||0)+stn;S.stars+=st;if(first)td.best=w;R.earned.stn+=stn;R.earned.st+=st;R.earned.pk+=pk;dirty=true;
+  if(first&&w%5===0)setTimeout(()=>vToast(`Palier atteint : vague ${w} !`),900)}
 function tdTap(q,r){const R=RS;if(!R||!R.td||R.over)return;const k=q+','+r;if(!inLand(q,r)||R.pset.has(k)){R.sel=null;V3.selMesh.visible=false;tdUI();return}
   R.sel=[q,r];const [x,z]=hx(q,r);V3.selMesh.position.set(x,.05,z);V3.selMesh.visible=true;sfx('ui');tdUI()}
 function tdBuild(t){const R=RS;if(!R||!R.sel)return;const [q,r]=R.sel,c=TDT[t].c;if(R.gold<c){vToast('Pas assez d\'or de siège');sfx('miss');return}
@@ -3029,17 +3043,17 @@ function tdSell(){const R=RS;const i=R&&R.sel?R.bl.findIndex(y=>y.q===R.sel[0]&&
 function tdUI(){const R=RS;if(!R||!R.td)return;$('warui').classList.add('on');const x=R.sel&&R.bl.find(y=>y.q===R.sel[0]&&y.r===R.sel[1]&&y.t!=='hall');let h='';
   if(R.sel&&!x)h=Object.entries(TDT).map(([t,T])=>`<button data-td="b:${t}" class="${R.gold<T.c?'off':''}"><b>${T.c}</b><small>${T.n}</small></button>`).join('');
   else if(x)h=`<button data-td="u" class="${x.l>=5||R.gold<TDT[x.t].c*x.l?'off':''}"><b>${x.l>=5?'Max':TDT[x.t].c*x.l}</b><small>${x.l>=5?'Niveau 5':'Améliorer → '+(x.l+1)}</small></button><button data-td="s"><b>+${Math.floor(x.spent*.6)}</b><small>Vendre</small></button>`;
-  if(R.next)h+=`<button data-td="go" class="on tdgo"><b>${R.wave?'Vague suivante':'Lancer la vague'}</b><small>${R.wave+1} / ${R.waves}</small></button>`;
+  if(R.next)h+=`<button data-td="go" class="on tdgo"><b>${R.wave>=R.from?'Vague suivante':'Lancer la vague'}</b><small>vague ${R.wave+1}</small></button>`;
+  h+=`<button data-td="auto" class="${R.auto?'on':''}"><b>Auto</b><small>${R.auto?'activé':'désactivé'}</small></button>`;
   h+=`<button data-td="quit" class="tdq"><small>Abandonner</small></button>`;setH($('warui'),h)}
 $('warui').addEventListener('click',e=>{const b=e.target.closest('[data-td]');if(!b||!RS||!RS.td)return;const v=b.dataset.td;
-  if(v==='go'&&RS.next)tdWave(RS);else if(v.startsWith('b:'))tdBuild(v.slice(2));else if(v==='u')tdUp();else if(v==='s')tdSell();else if(v==='quit')tdEnd(false);tdUI()});
-function tdEnd(win){const R=RS;if(!R||R.over)return;R.over=true;const L=R.L,td=tdGet();
-  let stn=0,st=0,pk='';if(win){stn=Math.round(50+25*L);st=L>td.best?3:1;if(L%5===0&&L>td.best){S.packs=(S.packs||0)+1;pk='Paquet de cartes'}td.best=Math.max(td.best,L);td.lvl=L+1}else stn=Math.round(5*R.wave*(1+L*.2));
-  S.stone=(S.stone||0)+stn;S.stars+=st;sfx(win?'evolve':'fail');vib(80);
+  if(v==='auto'){RS.auto=!RS.auto;tdGet().auto=RS.auto;RS.autoT=0;sfx('ui')}
+  else if(v==='go'&&RS.next)tdWave(RS);else if(v.startsWith('b:'))tdBuild(v.slice(2));else if(v==='u')tdUp();else if(v==='s')tdSell();else if(v==='quit')tdEnd();tdUI()});
+function tdEnd(){const R=RS;if(!R||R.over)return;R.over=true;const td=tdGet(),held=Math.max(0,R.wave-(R.next?0:1)),E=R.earned;sfx('fail');vib(80);save();
   setTimeout(()=>{raidCleanVis();if(V3.tdg){freeObj(V3.tdg);V3.tdg=null}V3.selMesh.visible=false;S.vil=WAR.saved;WAR=null;RS=null;vGrid();vBuildBg();syncV3();save();vRender();
-    showModal(`<h2>${win?'Château défendu !':'Le château est tombé…'}</h2><p>Tours, niveau ${L} : ${win?`les ${R.waves} vagues sont repoussées, ${R.lives} vie${R.lives>1?'s':''} restante${R.lives>1?'s':''}.`:`tu as tenu ${Math.max(0,R.wave-1)} vague${R.wave>2?'s':''} sur ${R.waves}.`}</p>
-      <div class="chips" style="justify-content:center;margin:8px 0">${stn?`<span>${STONE}+${fmt(stn)}</span>`:''}${st?`<span>${STAR}+${st}</span>`:''}${pk?`<span>${pk}</span>`:''}</div>
-      ${win?`<p class="note">Niveau ${L+1} débloqué : plus de vagues, des squelettes plus solides.</p>`:'<p class="note">Place tes tours le long des virages : elles y tirent plus longtemps. Les catapultes touchent les groupes.</p>'}<button class="big" data-close>D'accord</button>`)},1200)}
+    showModal(`<h2>${held>=R.from?'Belle défense !':'Le château est tombé…'}</h2><p>Tu as tenu jusqu'à la <b>vague ${held}</b>. Record : vague ${td.best}.</p>
+      <div class="chips" style="justify-content:center;margin:8px 0">${E.stn?`<span>${STONE}+${fmt(E.stn)}</span>`:''}${E.st?`<span>${STAR}+${E.st}</span>`:''}${E.pk?`<span>${E.pk} paquet${E.pk>1?'s':''}</span>`:''}</div>
+      <p class="note">${tdCk()?`Tu pourras reprendre à la vague ${tdCk()+1}. `:''}Place tes tours dans les virages, et améliore ton château du village : il renforce toutes les tours.</p><button class="big" data-close>D'accord</button>`)},1200)}
 function raidEnd(){
   const R=RS;if(R.over)return;R.over=true;
   if(R.war){warEnd(R);return}
@@ -3451,7 +3465,7 @@ function heroVisLoad(){
 }
 function heroVisDown(){const v=RS&&RS.hvis;if(v)v.o.visible=false;vToast('Lumi est K.O. ! Retour dans 8 s');sfx('fail')}
 function heroVisRevive(){const v=RS&&RS.hvis;if(v)v.o.visible=true;vToast('Lumi revient au combat !')}
-function raidKillVis(e){sfx(e.ty==='boss'?'bosskill':'coin');if(e.bar)e.bar.remove();const v=e.vis;if(v){const o=v.o;V3.anim.push({g:o,t:0,d:.5,f:(g,k)=>{g.scale.setScalar(ETY[e.ty].sc*(1-k));g.position.y=k*.6},end:()=>V3.scene.remove(o)})}}
+function raidKillVis(e){sfx(e.ty==='boss'?'bosskill':'coin');if(e.bar)e.bar.remove();const v=e.vis;if(v){const o=v.o;V3.anim.push({g:o,t:0,d:.5,f:(g,k)=>{g.scale.setScalar(ETY[e.ty].sc*(1-k));g.position.y=k*.6},end:()=>{try{v.mx&&v.mx.stopAllAction()}catch(x){}freeObj(o);if(e.vis===v)e.vis=null}})}}
 function raidHitBld(a){const g=V3.groups.get(bKey(a.b));if(g&&!a.dead)V3.anim.push({g,t:0,d:.25,f:(o,k)=>{o.position.x=hx(a.q,a.r)[0]+Math.sin(k*30)*.06},end:()=>{g.position.x=hx(a.q,a.r)[0]},keep:1});
   if(!a.bar){a.bar=document.createElement('div');a.bar.className='rbar bld';a.bar.innerHTML='<i></i>';$('vraidui').appendChild(a.bar)}}
 function raidDestroyVis(a){sfx('boom');shakeV();const g=V3.groups.get(bKey(a.b));if(g){g.userData.ruin=1;V3.anim.push({g,t:0,d:.5,f:(o,k)=>{o.scale.set(1,1-.7*k,1);o.rotation.z=.15*k},keep:1})}if(a.bar){a.bar.remove();a.bar=null}raidPuff(...hx(a.q,a.r),0x5a4a3a,1.4)}
@@ -3488,7 +3502,7 @@ function raidFrame(dt){
   for(const s of R.shots){if(!s.vis||s.done)continue;const k=Math.min(1,s.t/s.d),y0=s.vis.userData.y0||(s.vis.userData.y0=s.vis.position.y);
     s.vis.position.set(s.x0+(s.tx-s.x0)*k,y0+(0.5-y0)*k+(s.T.arc?Math.sin(k*Math.PI)*3:0),s.z0+(s.tz-s.z0)*k)}
   const left=R.en.filter(e=>!e.dead).length,tl=Math.max(0,Math.ceil(R.T-R.t));
-  if(R.td){setH($('vraidhud'),R.over?'':`<b>Tours · niveau ${R.L}</b><span>Vague ${R.wave} / ${R.waves}</span><span>Vies ${Math.max(0,R.lives)}</span><span>Or de siège ${R.gold}</span>`);return}
+  if(R.td){setH($('vraidhud'),R.over?'':`<b>Tours · vague ${Math.max(1,R.wave)}</b><span>Record ${tdGet().best}</span><span>Vies ${Math.max(0,R.lives)}</span><span>Or ${R.gold}</span>`);return}
   if(R.war){const cnt=R.bl.filter(x=>x.t!=='wall'),pc=Math.round(cnt.filter(x=>x.dead).length/Math.max(1,cnt.length)*100),dep=R.en.filter(e=>e.t0===Infinity&&!e.hero).length;warUI();setH($('vraidhud'),R.over?'':`<b>Guerre : ${R.foe}</b><span>${pc} %</span><span>${dep?dep+' à envoyer':'Tous envoyés'}</span><span>${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}</span>`);return}
   setH($('vraidhud'),R.over?'':`<b>${R.king?'Raid du Roi':'Raid niveau '+R.L}</b><span>${left} squelette${left>1?'s':''}</span><span>${R.wait?'Ils arrivent…':`${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}`}</span>`);
 }
@@ -3695,7 +3709,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.labskip!==undefined){const R=S.labR;if(!R)return;const c=Math.max(2,Math.ceil((R.end-Date.now())/120000));if(S.stars<c)return;S.stars-=c;R.end=Date.now();labTick()}
   else if(b.dataset.cdk){const id=b.dataset.cdk;let d=cdeckGet();if(d.includes(id))d=d.filter(x=>x!==id);else if(d.length<3)d.push(id);else{vToast('Deck de combat plein : retire d\'abord une carte');sfx('miss');return}S.cdeck=d;sfx('ui')}
   else if(b.dataset.arm){const [k,d]=b.dataset.arm.split(':'),a=armyGet();a[k]=Math.max(0,(a[k]||0)+(+d));if(armyUsed(a)<=armyCap()){S.army=a;sfx('ui')}else sfx('miss')}
-  else if(b.id==='vtdb'){if(RS)return;tdStart();return}
+  else if(b.id==='vtdb'){if(RS)return;tdAsk();return}
   else if(b.id==='vstb'){vSheet=vSheet==='story'?'':'story';vSel=-1;vMode=null;sfx('ui')}
   else if(b.id==='vwarb'){onlRefresh();vSheet=vSheet==='war'?'':'war';vSel=-1;vMode=null;sfx('ui')}
   else if(b.dataset.wshare!==undefined){warShare();return}
