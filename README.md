@@ -17,6 +17,9 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 - Noël : calendrier de l'Avent et pack d'apparences exclusif.
 
 ## Journal de développement (de la plus récente à la plus ancienne étape)
+### Étape 23
+- Tower defense (bouton « Tours » du village) : les squelettes suivent un chemin sinueux jusqu'au château ; tours d'archer, de mage et catapultes à placer, améliorer (niveau 5) ou vendre avec l'or de siège ; 8 à 15 vagues avec un boss à la fin ; 20 vies. Niveaux de plus en plus durs, le château du village renforce les tours. Pierre et étoiles en récompense, paquet tous les 5 niveaux.
+
 ### Étape 22
 - Inventaire (onglet Héros, bouton « Inventaire » ou toucher un emplacement) : fenêtre plein écran comme les cartes, onglets Armes / Boucliers / Sorts / Armures, recherche, tri, filtre « Possédés », fiche détaillée avec « Équiper ». 5 nouveaux boucliers (15) et 9 nouveaux sorts (15).
 - Boutons du village en tuiles de bois avec icônes 3D.
