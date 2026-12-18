@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Lumi et l'Étoile est un jeu incrémental (clicker, idle game) pour téléphone : on tape sur plus de 70 monstres, on défend son village avec une troupe de renards qui traverse des portes à bonus et ramasse des armes, on vise leurs points faibles, on enchaîne les combos et on ouvre des coffres volants. On construit et améliore son village en vue isométrique (palissades, tours d'archer, tours de mage, catapultes, mines d'or) à la manière d'un jeu de construction de base. Lumi, un héros en 3D, commence simple recrue et évolue selon un arbre à embranchements (guerrier, mage, rôdeur, puis paladin, pyromancien, assassin…) avec des capacités, des reliques, des compagnons, des missions, un bestiaire, des effets sonores et une musique chiptune. Décors plats et colorés : prairie, forêt, désert, glacier, crypte, volcan et cosmos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1.3.1">
+<link rel="stylesheet" href="style.css?v=1.3.2">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#7a4a26">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -118,7 +118,7 @@
 <div id="vill" aria-label="Village">
   <div id="vtop"><div class="res rstone"><svg data-ic="stone" viewBox="0 0 1 1"></svg><b id="vstone">0</b></div><div class="res"><svg data-ic="coin" viewBox="0 0 1 1"></svg><b id="vgold">0</b></div><div class="res"><svg data-ic="star" viewBox="0 0 1 1"></svg><b id="vstars">0</b></div><h3 id="vtitle">Village</h3></div>
   <div id="vmapw"><div id="v3d"></div><div id="vbubs"></div><div id="vload"><span id="vloadt">Chargement du village…</span></div>
-    <div id="vhint"><span id="vhintt"></span><button id="vring">Entourer</button><button id="vcancel">Annuler</button></div><div id="vraidui"></div><button id="vraidb"></button><button id="vwarb" class="vside"><svg data-ic="vb_war" viewBox="0 0 1 1"></svg><span>Amis</span></button><button id="vdgb" class="vside"><svg data-ic="vb_dg" viewBox="0 0 1 1"></svg><span>Donjon</span></button><button id="vstb" class="vside"><svg data-ic="vb_st" viewBox="0 0 1 1"></svg><span>Histoire</span></button><button id="vptb" class="vside"><svg data-ic="vb_pt" viewBox="0 0 1 1"></svg><span>Portail</span></button><button id="vtdb" class="vside"><svg data-ic="vb_td" viewBox="0 0 1 1"></svg><span>Tours</span></button><div id="vraidhud"></div><div id="warui"></div><div id="vtoasts"></div></div>
+    <div id="vhint"><span id="vhintt"></span><button id="vring">Entourer</button><button id="vcancel">Annuler</button></div><div id="vraidui"></div><button id="vraidb"></button><button id="vwarb" class="vside"><svg data-ic="vb_war" viewBox="0 0 1 1"></svg><span>Amis</span></button><button id="vdgb" class="vside"><svg data-ic="vb_dg" viewBox="0 0 1 1"></svg><span>Donjon</span></button><button id="vstb" class="vside"><svg data-ic="vb_st" viewBox="0 0 1 1"></svg><span>Histoire</span></button><button id="vptb" class="vside"><svg data-ic="vb_pt" viewBox="0 0 1 1"></svg><span>Portail</span></button><button id="vtdb" class="vside"><svg data-ic="vb_td" viewBox="0 0 1 1"></svg><span>Tours</span></button><div id="vraidhud"></div><button id="vspd" aria-label="Vitesse du combat">×1</button><div id="warui"></div><div id="vtoasts"></div></div>
   <div id="vsheet"></div>
   <div id="vbar"><button id="vadv" class="vbb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 19l9-9M14 4l6 6-3 1-4-4zM4 16l4 4"/></svg>Aventure</button>
     <button id="vshop" class="vbb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 21V11l5-4 5 4v10M13 21V13l4-3 4 3v8M2 21h20"/><path d="M17 3v4M15 5h4" stroke-linecap="round"/></svg>Construire</button>
@@ -130,7 +130,7 @@
   <div id="opack"><div class="pkb"><span>Lumi<br>et l'Étoile</span><small>5 cartes</small></div></div>
   <div id="ocards"></div><button id="oall" class="vb2">Tout retourner</button><button id="onext" class="big">Super !</button><div id="oshow"></div><div id="oconf"></div></div>
 <div id="def" aria-label="Défense du village">
-  <div id="dbar"><h3 id="dtitle">Vague 1</h3><button id="dquit" aria-label="Abandonner">✕</button></div>
+  <div id="dbar"><h3 id="dtitle">Vague 1</h3><button id="dspd" aria-label="Vitesse">×1</button><button id="dquit" aria-label="Abandonner">✕</button></div>
   <div id="dinfo">Village <span id="dwallt"></span><div class="hp"><i id="dwallf"></i></div><div id="dprogw"><div id="dprog"></div></div><div id="dboost"></div></div>
   <div style="position:relative;flex:1;min-height:0;display:flex"><canvas id="dcv"></canvas>
   <button id="dsk" aria-label="Capacité de Lumi"></button>
@@ -154,7 +154,7 @@
 </div>
 <div id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
 
-<script src="jeu.js?v=1.3.1"></script>
+<script src="jeu.js?v=1.3.2"></script>
 
 </body>
 </html>

@@ -844,3 +844,7 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 #vbubs .vbub{visibility:hidden}
 #warui .tdb{min-width:62px;flex:0 0 auto}#warui .tdinfo{max-width:170px;flex:1.4;opacity:1;background:#24122ee6}#warui .tdinfo b{font-size:12px}#warui .tdinfo small{font-size:9.5px;line-height:1.15}
 #warui .wcancel{max-width:110px;background:linear-gradient(#7a5a8a,#4a3a5a)}#warui .wcancel b{font-size:15px}
+/* ×2 speed buttons (raids, attacks, towers, defense) */
+#vspd{display:none;position:absolute;left:8px;top:52px;z-index:5;min-width:52px;height:40px;padding:0 10px;background:var(--grain),var(--wood);border:3px solid var(--ink);border-radius:12px;color:#fff;font:400 18px 'Luckiest Guy',sans-serif;text-shadow:0 2px 0 var(--ink);box-shadow:inset 0 2px 0 var(--woodl),0 3px 0 var(--ink)}
+#vill.raid #vspd{display:block}#vspd.on,#dspd.on{background:linear-gradient(#ffe27a,var(--gold));color:var(--ink);text-shadow:none}
+#dspd{margin-left:auto;margin-right:8px;min-width:48px;height:40px;padding:0 8px;background:var(--grain),var(--wood);border:3px solid var(--ink);border-radius:12px;color:#fff;font:400 17px 'Luckiest Guy',sans-serif;text-shadow:0 2px 0 var(--ink);box-shadow:inset 0 2px 0 var(--woodl),0 3px 0 var(--ink)}

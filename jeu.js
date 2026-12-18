@@ -3496,9 +3496,13 @@ function raidCleanVis(){
   $('vraidui').innerHTML='';$('vill').classList.remove('raid');
   for(const g of V3.groups.values()){if(g.userData.ruin){g.userData.ruin=0;g.scale.set(1,1,1);g.rotation.z=0}}
 }
+/* ×2: raids, attacks, story villages and towers run twice as fast (the choice is kept) */
+const gSpd=()=>S&&S.opt&&S.opt.spd===2?2:1;
+function spdBtns(){const on=gSpd()===2;for(const id of ['vspd','dspd']){const b=$(id);if(b){b.classList.toggle('on',on);b.textContent=on?'×2':'×1'}}}
+function spdToggle(){S.opt.spd=gSpd()===2?1:2;spdBtns();sfx('ui');dirty=true}
 function raidFrame(dt){
-  const R=RS;if(!R||!R.live)return;
-  if(!R.wait&&!R.over){let left=Math.min(dt,.3);while(left>0&&!R.over){const st=Math.min(left,.05);raidStep(st);left-=st}}
+  const R=RS;if(!R||!R.live)return;dt*=gSpd();
+  if(!R.wait&&!R.over){let left=Math.min(dt,.3*gSpd());while(left>0&&!R.over){const st=Math.min(left,.05);raidStep(st);left-=st}}
   const cam=V3.cam,rc=V3.renderer.domElement.getBoundingClientRect(),v=new V3.T.Vector3();
   const place=(el,x,y,z)=>{v.set(x,y,z).project(cam);el.style.left=((v.x+1)/2*rc.width)+'px';el.style.top=((1-v.y)/2*rc.height)+'px'};
   R.fp=(R.fp||0)+1;const many=R.en.length>14;let ei=0;
@@ -3888,6 +3892,7 @@ dcv.addEventListener('pointermove',e=>{if(!D||!drag)return;D.u=Math.max(-.85,Mat
 const endDrag=()=>{drag=null};dcv.addEventListener('pointerup',endDrag);dcv.addEventListener('pointercancel',endDrag);
 document.addEventListener('keydown',e=>{if(!D||D.over||D.paused)return;if(e.key==='ArrowLeft')D.u=Math.max(-.85,D.u-.15);if(e.key==='ArrowRight')D.u=Math.min(.85,D.u+.15);if(e.key==='ArrowUp')D.ay=Math.max(D.ayMin,D.ay-30);if(e.key==='ArrowDown')D.ay=Math.min(D.ayMax,D.ay+30);if(e.key===' ')heroSkill()});
 $('dquit').onclick=()=>{if(D&&!D.over)endDef(false)};
+$('dspd').onclick=e=>{e.stopPropagation();spdToggle()};$('vspd').onclick=e=>{e.stopPropagation();spdToggle()};spdBtns();
 $('dsk').addEventListener('pointerdown',e=>e.stopPropagation());
 $('dsk').onclick=()=>heroSkill();
 /* messages that pop at the same place stack instead of being drawn on top of each other */
@@ -4357,7 +4362,7 @@ function dLoop(now){
   if(!D)return;
   if(D.over){D=null;return}
   const dt=Math.min(.05,(now-dLast)/1000);dLast=now;
-  if(!D.paused){try{dUpdate(dt)}catch(e){console.error(e)}}
+  if(!D.paused){try{for(let k=0;k<gSpd()&&D&&!D.over&&!D.paused;k++)dUpdate(dt)}catch(e){console.error(e)}}
   if(D&&!D.over)dDraw();
   requestAnimationFrame(dLoop);
 }
