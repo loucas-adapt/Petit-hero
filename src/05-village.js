@@ -140,7 +140,7 @@ function vTick(){try{labTick()}catch(e){}
   for(const b of S.vil.b){if(b.bt&&now>=b.bt){b.l=b.nl||b.l+1;delete b.bt;delete b.nl;if(b.t==='mine'||b.t==='well'){b.ts=now;b.st=b.st||0}vToast(`${BLD[b.t].n} niveau ${b.l} terminé !`);if(!$('vill').classList.contains('on'))toast(`Village : ${BLD[b.t].n} niveau ${b.l} terminé`,'');sfx('claim');dirty=true}}
   for(const b of S.vil.b){
     if(b.t!=='mine'&&b.t!=='well')continue;
-    const dt=Math.max(0,(now-(b.ts||now))/1000);b.ts=now;
+    const dt=b.dmg?0:Math.max(0,(now-(b.ts||now))/1000);b.ts=now;
     if(b.t==='mine')b.st=Math.min(mineCap(b.l),(b.st||0)+mineRate(b.l)*dt);
     else b.st=Math.min(3*b.l,(b.st||0)+dt*b.l/1800);
   }
@@ -208,7 +208,7 @@ const skinOk=b=>b.t!=='wall'&&!isDeco(b.t)&&b.t!=='trap';
 function skinParts(b){if(b.sk!=='xmas'||!skinOk(b)||b.bt)return [];return b.t==='hall'?[['q_xmas_tree',0,-.75,.55,.45],['q_snowman',0,.78,.5,.3]]:[['q_xmas_tree',0,.62,.55,.32]]}
 function skinGrant(){if(!isXmas()||CLOCKBAD)return;if(!$('title').classList.contains('off'))return;if(!S.skins)S.skins={};if(S.skins.xmas)return;S.skins.xmas=Date.now();dirty=true;
   setTimeout(()=>{if(!$('modal').classList.contains('on'))showModal(`<h2>Pack de Noël débloqué !</h2><p>Parce que tu joues pendant les fêtes, tu gagnes une apparence de Noël pour tes bâtiments : givre et petit sapin. Elle ne pourra plus être obtenue après le 6 janvier.<br><br>Touche un bâtiment du village, puis « Apparence ».</p><button class="big" data-close>Super !</button>`)},2500)}
-function bParts(b){const p=bParts0(b).concat(skinParts(b));return WAR&&!WAR.o.td?p.map(x=>REDB.has(x[0])?[x[0].replace('_blue','_red')].concat(x.slice(1)):x):p}
+function bParts(b){const p=bParts0(b).concat(skinParts(b)).concat(b.dmg&&!WAR?[['dg_rubble',0,.38,.3,.55],['dg_rubble',2,-.36,-.22,.45]]:[]);return WAR&&!WAR.o.td?p.map(x=>REDB.has(x[0])?[x[0].replace('_blue','_red')].concat(x.slice(1)):x):p}
 function bParts0(b){
   if(TDX[b.t])return TDX[b.t];
   if(b.bt)return [['building_scaffolding']];

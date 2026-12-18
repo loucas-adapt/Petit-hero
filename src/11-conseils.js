@@ -7,6 +7,7 @@ const TUTO={
   story:['Le mode histoire',['30 villages pris par l\'armée du Roi d\'os, à libérer dans l\'ordre.','Chaque étoile se gagne une seule fois ; rejouer rapporte un peu de pierre.','Prépare ton armée dans l\'onglet Amis (camps d\'entraînement et laboratoire).']]};
 /* what to do now: the most useful next steps, each with a button that goes there */
 function nextList(){const L=[],free=maxB()-busyB(),hall=S.vil.b.find(b=>b.t==='hall');
+  {const d=dmgList();if(d.length)L.push(['rep','Réparer le village',`${d.length} bâtiment${d.length>1?'s':''} endommagé${d.length>1?'s':''} : ${fmt(d.reduce((a,b)=>a+repCost(b),0))} pierres pour tout réparer.`])}
   const col=S.vil.b.some(x=>!x.bt&&(x.t==='mine'||x.t==='well')&&(x.st||0)>=1);if(col)L.push(['col','Récolter','Tes carrières et tes puits ont des ressources à récolter.']);
   if(hall&&!hall.bt&&hall.l<bCap('hall')){const w=hallWait();if(!w.length&&S.stone>=bCost('hall',hall.l+1)&&free>0)L.push(['hall','Améliorer le château',`Niveau ${hall.l+1} : plus de bâtiments, des tours plus fortes, une armée plus grande.`]);
     else if(w.length)L.push(['upall','Préparer le château',`Améliore encore ${w.length} bâtiment${w.length>1?'s':''} au niveau ${hallL()} pour pouvoir monter le château.`])}
@@ -20,7 +21,7 @@ function nextList(){const L=[],free=maxB()-busyB(),hall=S.vil.b.find(b=>b.t==='h
 function nextShow(){const L=nextList();sfx('ui');
   showModal(`<h2>Que faire maintenant ?</h2><div class="nxl">${L.map(([k,t,d])=>`<div class="nxr"><span><b>${t}</b><small>${d}</small></span>${k?`<button class="claim" data-nx="${k}">Y aller</button>`:''}</div>`).join('')}</div><button class="big alt" data-close style="margin-top:8px">Fermer</button>`)}
 $('mbox').addEventListener('click',e=>{const b=e.target.closest('[data-nx]');if(!b)return;const k=b.dataset.nx;$('modal').classList.remove('on');
-  if(k==='col')colAll();else if(k==='upall')upAll();
+  if(k==='col')colAll();else if(k==='upall')upAll();else if(k==='rep'){repairAll();vRender()}
   else if(k==='hall'||k==='lab'){const i=S.vil.b.findIndex(x=>x.t===k);if(i>=0){vSel=i;vSheet='info';vRender()}}
   else if(k==='packs'){closeVillage();setTimeout(()=>{const t=document.querySelector('#tabs [data-t="best"]');if(t)t.click()},250)}
   else if(k==='story'){vSheet='story';vSel=-1;vMode=null;vRender()}

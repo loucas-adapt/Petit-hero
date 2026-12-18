@@ -126,7 +126,7 @@ function raidStep(dt){
     const nb=R.bm.get(hk(...best));if(nb&&!nb.dead&&!((E.fly||e.jumpT>R.t)&&nb.t==='wall')){e.atk=nb;const [x,z]=hx(nb.q,nb.r);e.ry=Math.atan2(x-e.x,z-e.z);continue}
     e.dest=best;
   }
-  for(const x of R.bl){const T=TOW[x.t];if(!T||x.dead||x.l<1||x.b.bt||(R.war&&R.frz>R.t)||x.frzT>R.t)continue;x.cd-=dt;if(x.cd>0)continue;
+  for(const x of R.bl){const T=TOW[x.t];if(!T||x.dead||x.l<1||x.b.bt||x.b.dmg||(R.war&&R.frz>R.t)||x.frzT>R.t)continue;x.cd-=dt;if(x.cd>0)continue;
     const [bx,bz]=hx(x.q,x.r);let tg=null,td=Infinity;
     for(const e of R.en){if(!e.on||e.dead)continue;const d=Math.hypot(e.x-bx,e.z-bz);if(d<=T.rg*2&&d>=(T.min||0)*2&&d<td){td=d;tg=e}}
     if(!tg){x.cd=.2;continue}

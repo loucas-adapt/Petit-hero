@@ -195,11 +195,13 @@ function raidEnd(){
   if(stars===3&&Math.random()<.5)setTimeout(()=>giveGear('du raid'),1600);
   if(stars>=2){stn=Math.round((30+15*L)*(stars===3?1.5:1));gold=Math.round(base*(15+5*L)*(stars===3?1.5:1));st=stars===3?2+Math.floor(L/5):1;pack=stars===3||Math.random()<.3;RR.lvl++;RR.wins++}
   else if(stars===1){stn=8*L;gold=Math.round(base*4*L)}
-  else{lost=Math.round(Math.min((S.stone||0)*.1,40+20*L));S.stone=Math.max(0,(S.stone||0)-lost);for(const b of S.vil.b)if(b.t==='mine')b.st=0;RR.lvl=Math.max(1,L-1);RR.losses++}
+  else{if(shieldLeft()<=0){lost=Math.round(Math.min((S.stone||0)*.1,40+20*L));S.stone=Math.max(0,(S.stone||0)-lost);for(const b of S.vil.b)if(b.t==='mine')b.st=0;
+    /* the buildings knocked down must be repaired; then a shield protects the village for a while */
+    const d=R.bl.filter(x=>x.dead&&x.b&&x.t!=='hall'&&x.t!=='wall'&&!isDeco(x.t)&&!x.b.dmg).slice(0,DMG_MAX);for(const x of d)x.b.dmg=1;R.dmgN=d.length;S.shield=Date.now()+SHIELD_H*3600e3}RR.lvl=Math.max(1,L-1);RR.losses++}
   S.gold+=gold;S.stats.earned+=gold;S.stone=(S.stone||0)+stn;S.stars+=st;if(pack)S.packs=(S.packs||0)+1;
   let epic=false;if(R.king&&stars>=2){S.epacks=(S.epacks||0)+1;RR.wk=weekKey();epic=true}
   RR.next=Date.now()+raidGap();delete RR.warn;
-  R.res={L,stars,won,gold,stn,st,pack,epic,king:R.king,lost,dest,hk:R.hero?R.hero.kills:0,tot:cnt.length,kills:R.en.filter(e=>e.dead).length,n:R.en.length};
+  R.res={L,stars,won,gold,stn,st,pack,epic,king:R.king,lost,dmgN:R.dmgN||0,dest,hk:R.hero?R.hero.kills:0,tot:cnt.length,kills:R.en.filter(e=>e.dead).length,n:R.en.length};
   save();dirty=true;full=true;
   if(R.live){sfx(stars>=2?'evolve':'fail');vib(60);setTimeout(()=>{raidCleanVis();raidReport(R.res);RS=null;vRender()},1400)}
   else{RS=null;RR.report=R.res}

@@ -956,3 +956,8 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 @media (max-height:500px){#vnext{height:46px;width:56px;font-size:9px;bottom:calc(180px + env(safe-area-inset-bottom,0px))}#vnext b{font-size:15px}}
 .nxl{display:flex;flex-direction:column;gap:6px;text-align:left}.nxr{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--parchl);border:2px solid var(--ink);border-radius:10px;padding:6px 8px}
 .nxr span{display:flex;flex-direction:column}.nxr b{font-family:"Luckiest Guy";font-weight:400;letter-spacing:.02em}.nxr small{font-weight:700;font-size:12px;opacity:.85}.nxr .claim{flex:0 0 auto}
+/* damaged buildings: a red repair bubble, and the repair box in the building sheet */
+.vbub.vrep{background:#e8434f;border-color:#24122e}.vbub.vrep .rpic{display:block;width:16px;height:16px;position:relative}
+.vbub.vrep .rpic::before{content:"";position:absolute;left:6px;top:0;width:4px;height:16px;background:#fff;border-radius:2px;transform:rotate(45deg)}.vbub.vrep .rpic::after{content:"";position:absolute;left:2px;top:1px;width:8px;height:8px;border:3px solid #fff;border-radius:50%;border-right-color:transparent;transform:rotate(45deg)}
+.hwait.vdmg{background:#ffe1dd}.hwait.vdmg .vb2{align-self:stretch}
+.cost{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.cost svg,.cost img,.cost .i3s{width:1.2em!important;height:1.2em!important;flex:0 0 auto}
