@@ -2164,14 +2164,15 @@ async function revive(v){if(v&&typeof v==='object'){if(v.__b)return await (await
 /* precomputed images: one download per key, started early and in parallel on a first launch */
 const PREP={};
 const preFetch=k=>PREP[k]||(PREP[k]=fetch('pre/'+BAKEV+k+'.json').then(r=>r.ok?r.json():null).catch(()=>null));
-async function preGet(k){if(!PRE.includes(k))return null;try{const j=await preFetch(k);return j?await revive(j):null}catch(e){return null}}
+async function preGet(k){if(!PRE.includes(k))return null;try{const j=await preFetch(k);delete PREP[k];return j?await revive(j):null}catch(e){return null}}
 async function cget(k){let v=await cget0(k);if(v)return v;v=await preGet(k);if(v){cset(k,v);return v}firstBake=true;return null}
 /* the value is fully prepared before the transaction opens: a transaction left waiting closes by itself and the save was silently lost */
 async function cset(k,v){try{const val=await v,db=await idb();if(!db)return;const tx=db.transaction('bake','readwrite');tx.onabort=tx.onerror=()=>console.warn('cache',k,tx.error&&tx.error.name);tx.objectStore('bake').put(val,BAKEV+k)}catch(e){console.warn('cache',k,e&&e.name)}}
 const cv2b=cv=>new Promise(r=>cv.toBlob(b=>r(b),'image/png'));
 async function b2cv(b){const im=await createImageBitmap(b),c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);if(im.close)im.close();return c}
 const encS=async s=>({b:await cv2b(s.cv),fw:s.fw,fh:s.fh,n:s.n,thumb:s.thumb});
-const decS=async s=>({cv:await b2cv(s.b),fw:s.fw,fh:s.fh,n:s.n,thumb:s.thumb});
+/* sprite sheets stay compressed: an <img> the browser may un-decode when it is not drawn, instead of a canvas that keeps every pixel in memory (~50 MB before) */
+const decS=async s=>{const url=URL.createObjectURL(s.b),im=new Image();im.src=url;try{await im.decode()}catch(e){}return{cv:im,url,fw:s.fw,fh:s.fh,n:s.n,thumb:s.thumb}};
 async function encMap(o){const r={};for(const k in o)r[k]=await encS(o[k]);return r}
 async function decMap(o){const r={};await Promise.all(Object.keys(o).map(async k=>{r[k]=await decS(o[k])}));return r}
 const TST=new Set();
