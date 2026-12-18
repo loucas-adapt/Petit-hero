@@ -865,3 +865,7 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 .wnav{position:sticky;bottom:-12px;background:var(--parch);padding:8px 0 10px;margin-bottom:-12px;z-index:2;box-shadow:0 -6px 8px -6px #24122e55}
 .rbar.ally i{background:#5fd068}.rbar.ally{border-color:#2d6a35}#warui .tdsp{background:linear-gradient(#8a5bd6,#5a2f9e)}#warui .tdsp.on{background:linear-gradient(#ffe27a,var(--gold));color:var(--ink)}
 #warui .tdsp b{font-size:11px;letter-spacing:0}
+#vill.raid #warui{flex-wrap:wrap;row-gap:5px}#warui .tdspec{background:linear-gradient(#3fa34d,#24713a)}#warui .tdhero{background:linear-gradient(#ffb03a,#d9771f)}#warui .tdhero.on{background:linear-gradient(#ffe27a,var(--gold));color:var(--ink)}
+#vill.raid #warui .tdinfo{flex:1 1 100%;max-width:none;min-height:0;padding:4px 8px;opacity:1}#vill.raid #warui .tdinfo small{white-space:normal}
+#warui.td b{font-size:14px}#warui.td .tdgo{flex:0 0 96px}#warui.td .tdgo b{font-size:12px}#warui.td .tdq{max-width:none}
+#warui.td .tdsp b{font-size:11px}
