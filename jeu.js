@@ -3072,7 +3072,58 @@ function warDeploy(x,z,ty){
   if(!best)return;const [bx,bz]=hx(...best);
   left.slice(0,ty&&TRP[ty].pl>=3?1:3).forEach((e,i)=>{e.q=best[0];e.r=best[1];e.x=bx;e.z=bz;e.t0=R.t+i*.35});raidPuff(bx,bz,0x7cf5ff,1);sfx('ui');vib(10);
 }
-function warEnd(R){warRanges(false);
+/* ---------- story mode: the villages taken by the Bone King's army, freed one after another ---------- */
+const STORY=[
+  {n:'Les plaines envahies',d:'L\'armée du Roi d\'os a pris les villages autour de chez toi.',v:['Hameau des Os','Moulin hanté','Ferme des Corbeaux','Pont des Squelettes','Fort du Sergent d\'os']},
+  {n:'La forêt des ombres',d:'Sous les grands arbres, les squelettes se cachent et tendent des pièges.',v:['Clairière maudite','Campement des pillards','Tour du guetteur','Village des lianes','Bastion de la Liche verte']},
+  {n:'Le désert brûlant',d:'Les oasis sont tombées une à une. Leurs puits sont gardés par des catapultes.',v:['Oasis perdue','Caravane volée','Puits des sables','Cité ensablée','Palais du Roi des sables']},
+  {n:'Les glaces éternelles',d:'Le froid a figé les villages du nord, et leurs murailles sont épaisses.',v:['Camp gelé','Port pris par les glaces','Village du blizzard','Citadelle de givre','Forteresse du Roi givré']},
+  {n:'Les cryptes',d:'Sous la terre, les morts ne dorment plus. Les remparts y sont doubles.',v:['Cimetière ouvert','Chapelle hantée','Catacombes','Nécropole','Donjon de la Liche']},
+  {n:'Le château du Roi d\'os',d:'Le cœur de l\'armée d\'os. Libère-le et l\'Étoile brillera de nouveau.',v:['Avant-poste noir','Remparts d\'os','Cour des ombres','Tour du Roi','Trône du Roi d\'os']}];
+const STN=STORY.length*5,storyName=i=>STORY[Math.floor(i/5)].v[i%5];
+const stGet=()=>{if(!S.story||typeof S.story!=='object')S.story={best:{}};if(!S.story.best)S.story.best={};return S.story};
+const stOpen=i=>i===0||(stGet().best[i-1]||0)>=1;
+/* each village is drawn the same way every time (seeded), and grows with the stage: castle level, more towers, wall rings */
+function storyVillage(i){
+  const R2=rng(7919*(i+1)+13),H=Math.min(15,1+Math.floor(i*14/(STN-1))),big=i>=15;
+  const lv=()=>Math.max(1,Math.min(H,H-1+Math.floor(R2()*2))),K=t=>BKEYS.indexOf(t);
+  const ring=r=>{const o=[];for(let q=-r;q<=r;q++)for(let r2=-r;r2<=r;r2++)if(hdist(q,r2)===r)o.push([q,r2]);return o};
+  const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(R2()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+  const b=[[K('hall'),0,0,H]];
+  /* defenses and other buildings, the defenses closest to the castle */
+  const def=[];const add=(t,n)=>{for(let k=0;k<n;k++)def.push(t)};
+  add('mage',i>=4?Math.min(4,1+Math.floor((i-4)/6)):0);add('cata',i>=10?Math.min(3,1+Math.floor((i-10)/7)):0);
+  add('archer',Math.min(8,1+Math.floor(i/3)));add('trap',i>=6?Math.min(4,1+Math.floor((i-6)/6)):0);
+  const fill=shuffle(['home','mine','barracks','market','tavern','forge','windmill','church','well','store','home','mine','camp','lumbermill'].filter(t=>BKEYS.includes(t))).slice(0,Math.min(14,3+Math.floor(i/2)));
+  const slots=shuffle(ring(1)).concat(shuffle(ring(3)),big?shuffle(ring(5)):[]);
+  for(const t of def.concat(fill)){const p=slots.shift();if(!p)break;b.push([K(t),p[0],p[1],t==='trap'?Math.min(lv(),4):lv()])}
+  /* wall rings: a few gaps at first, closed later; a second ring in the late chapters */
+  const wl=Math.max(1,H-2);
+  if(i>=2){const w=shuffle(ring(2)),gaps=Math.max(0,4-Math.floor(i/4));w.slice(gaps).forEach(([q,r])=>b.push([K('wall'),q,r,wl]))}
+  if(big){const w=shuffle(ring(4)),gaps=Math.max(0,6-Math.floor((i-15)/3));w.slice(gaps).forEach(([q,r])=>b.push([K('wall'),q,r,Math.max(1,wl-1)]))}
+  return {n:storyName(i),v:2,b,ex:big?2:0,pc:[],h:H,l:5+i*4,st:Math.floor(i/6),f:['guerrier','mage','rodeur'][i%3],story:i};
+}
+function storyHtml(){const st=stGet();let h=`<div class="vs-h"><div><h3>Mode histoire</h3><span class="lv">${Object.values(st.best).filter(x=>x>0).length} / ${STN} villages libérés</span></div><button class="vx" data-vclose aria-label="Fermer">✕</button></div>
+  <p class="note">L'armée du Roi d'os a pris les villages du royaume. Attaque-les avec ton armée (réglée dans « Amis ») pour les libérer, un par un. Chaque village libéré ouvre le suivant.</p>`;
+  STORY.forEach((c,ci)=>{const open=stOpen(ci*5);h+=`<div class="stch ${open?'':'off'}"><b>Chapitre ${ci+1} · ${c.n}</b><small>${c.d}</small><div class="stv">${c.v.map((n,k)=>{const i=ci*5+k,o=stOpen(i),bs=st.best[i]||0,H=storyVillage(i).h;
+    return `<button class="stn ${o?'':'off'} ${bs?'done':''} ${k===4?'boss':''}" data-story="${i}" ${o?'':'disabled'}><b>${k===4?'Boss · ':''}${n}</b><small>Château ${H} · ${'★'.repeat(bs)}${'☆'.repeat(3-bs)}</small></button>`}).join('')}</div></div>`});
+  return h}
+function storyAttack(i){if(!stOpen(i)||RS)return;if(!V3){vToast('Le village se charge encore…');return}vSheet='';warStart(storyVillage(i))}
+function storyEnd(R){warRanges(false);
+  const o=WAR.o,i=o.story,st=stGet(),cnt=R.bl.filter(x=>x.t!=='wall'),dest=cnt.filter(x=>x.dead).length,pct=Math.round(dest/Math.max(1,cnt.length)*100),hall=R.bl.find(x=>x.t==='hall');
+  const stars=(hall&&hall.dead?1:0)+(pct>=50?1:0)+(pct>=100?1:0),old=st.best[i]||0,nw=Math.max(0,stars-old);
+  /* rewards: each star is paid once; replays give a little stone */
+  const per=Math.round(60*1.22**i),stn=nw*per+(stars?Math.round(per*.15*stars):0),strs=3*nw;let pk='';
+  if(stars>old)st.best[i]=stars;
+  if(!old&&stars&&i%5===4){if(i>=10){S.epacks=(S.epacks||0)+1;pk='Paquet épique'}else{S.packs=(S.packs||0)+1;pk='Paquet de cartes'}}
+  S.stone=(S.stone||0)+stn;S.stars+=strs;
+  sfx(stars>=2?'evolve':stars?'claim':'fail');vib(80);
+  setTimeout(()=>{raidCleanVis();S.vil=WAR.saved;WAR=null;RS=null;vGrid();vBuildBg();syncV3();save();vSheet='story';vRender();
+    const sv=[0,1,2].map(k=>`<span class="rs ${k<stars?'on':''}">★</span>`).join(''),next=i+1<STN&&stars&&!old?storyName(i+1):'';
+    showModal(`<h2>${stars?(old?'Village repris !':'Village libéré !'):'Attaque repoussée…'}</h2><div class="rstars">${sv}</div><p><b>${o.n}</b> : <b>${pct} %</b> détruit.</p>
+      <div class="chips" style="justify-content:center;margin:8px 0">${stn?`<span>${STONE}+${fmt(stn)}</span>`:''}${strs?`<span>${STAR}+${strs}</span>`:''}${pk?`<span>${pk}</span>`:''}</div>
+      ${next?`<p class="note">Nouveau village à libérer : <b>${next}</b>.</p>`:stars<3?`<p class="note">Reviens avec une armée plus forte pour gagner ${3-stars} étoile${3-stars>1?'s':''} de plus.</p>`:''}<button class="big" data-close>D'accord</button>`)},1400)}
+function warEnd(R){if(WAR&&WAR.o.story!==undefined){storyEnd(R);return}warRanges(false);
   const online=!!(WAR&&WAR.o.onlineId);
   const cnt=R.bl.filter(x=>x.t!=='wall'),dest=cnt.filter(x=>x.dead).length,pct=Math.round(dest/Math.max(1,cnt.length)*100),hall=R.bl.find(x=>x.t==='hall');
   const stars=(hall&&hall.dead?1:0)+(pct>=50?1:0)+(pct>=100?1:0),n=WAR.foe;
@@ -3460,6 +3511,7 @@ function vSheetRender(){
     ${tl==='line'&&vMode.prev?`<div class="wconf"><button class="buy" data-wok><small>Construire ${vMode.prev.length}</small><span>${STONE}${fmt(vMode.prev.length*c)}</span></button><button class="vb2" data-wredo>Recommencer</button></div>`:''}
     ${grp?`<div class="wconf"><button class="buy" data-vwallall data-c="${uc}"><small>Améliorer ${grp} rempart${grp>1?'s':''} niv ${lo} → ${lo+1}</small><span>${STONE}${fmt(uc)} chacun</span></button></div>`:''}
     <p class="note">${fmt(c)} or le morceau, construit tout de suite. Les remparts bloquent les squelettes pendant les raids (ils doivent les casser pour entrer) et donnent des PV au village en défense. Il en reste ${left} à poser (plus avec un Château plus haut).</p>`;
+  }else if(vSheet==='story'){h=storyHtml();
   }else if(vSheet==='war'){
     h=warHtml();
   }else if(vSheet==='raid'){
@@ -3514,6 +3566,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.wtool){vMode={k:'wall',tool:b.dataset.wtool,a:null,prev:null};sfx('ui')}
   else if(b.dataset.wring!==undefined){wallRing()}
   else if(b.dataset.wundo!==undefined){wallUndo()}
+  else if(b.dataset.story!==undefined){storyAttack(+b.dataset.story);return}
   else if(b.dataset.xch!==undefined){const n=Math.min(xchLeft(),xchLot()),p=xchPrice();if(!n||S.gold<p)return;S.gold-=p;S.stone=(S.stone||0)+n;S.xch.n+=n;sfx('coin');vToast(`+${fmt(n)} pierres`);dirty=true}
   else if(b.dataset.vnext!==undefined){const w=hallWait()[0];if(w){vSel=S.vil.b.indexOf(w);vSheet='info';sfx('ui')}}
   else if(b.dataset.wok!==undefined){if(vMode&&vMode.prev){placeWalls(vMode.prev);vMode.a=null;vMode.prev=null}}
@@ -3542,6 +3595,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.labskip!==undefined){const R=S.labR;if(!R)return;const c=Math.max(2,Math.ceil((R.end-Date.now())/120000));if(S.stars<c)return;S.stars-=c;R.end=Date.now();labTick()}
   else if(b.dataset.cdk){const id=b.dataset.cdk;let d=cdeckGet();if(d.includes(id))d=d.filter(x=>x!==id);else if(d.length<3)d.push(id);else{vToast('Deck de combat plein : retire d\'abord une carte');sfx('miss');return}S.cdeck=d;sfx('ui')}
   else if(b.dataset.arm){const [k,d]=b.dataset.arm.split(':'),a=armyGet();a[k]=Math.max(0,(a[k]||0)+(+d));if(armyUsed(a)<=armyCap()){S.army=a;sfx('ui')}else sfx('miss')}
+  else if(b.id==='vstb'){vSheet=vSheet==='story'?'':'story';vSel=-1;vMode=null;sfx('ui')}
   else if(b.id==='vwarb'){onlRefresh();vSheet=vSheet==='war'?'':'war';vSel=-1;vMode=null;sfx('ui')}
   else if(b.dataset.wshare!==undefined){warShare();return}
   else if(b.dataset.wattack!==undefined){const o=warImport(warDecode($('wcode').value||window.__wcode||''));if(o)warStart(o);return}

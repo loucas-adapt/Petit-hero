@@ -800,3 +800,8 @@ body.cardsfull #scene>*:not(.bg){visibility:hidden}
 @keyframes cfin{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes cffade{from{opacity:0}to{opacity:1}}
 #t-best .cgrid>*{content-visibility:auto;contain-intrinsic-size:auto 170px}
+#vstb{position:absolute;right:8px;top:152px;z-index:3;background:#24122ecc;color:#fff;border:2px solid #ffc93c;border-radius:99px;padding:3px 10px;font:800 13px 'Baloo 2',sans-serif}
+.stch{background:#fff8;border:3px solid var(--ink);border-radius:14px;padding:8px 10px;margin:8px 0}.stch>b{display:block;font-family:'Luckiest Guy';font-weight:400;font-size:16px;letter-spacing:.02em}.stch>small{display:block;font-weight:700;margin:2px 0 6px;opacity:.85}.stch.off{opacity:.6}
+.stv{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.stn{text-align:left;border:3px solid var(--ink);border-radius:12px;background:#fff3d6;padding:6px 8px;font-family:inherit;box-shadow:0 3px 0 var(--ink)}.stn b{display:block;font-size:13px;line-height:1.15}.stn small{display:block;font-weight:800;font-size:12px;color:#b07d10;margin-top:2px}
+.stn.done{background:#dff5d8}.stn.boss{border-color:#a8262f;background:#ffe2dc}.stn.boss.done{background:#e6f7d9}.stn.off{filter:grayscale(1);opacity:.55}

@@ -17,6 +17,10 @@ La partie est enregistrée dans le navigateur de chaque joueur.
 - Noël : calendrier de l'Avent et pack d'apparences exclusif.
 
 ## Journal de développement (de la plus récente à la plus ancienne étape)
+### Étape 21
+- Mode histoire (bouton « Histoire » du village) : 6 chapitres, 30 villages tenus par l'armée du Roi d'os, du château 1 au château 15, avec de plus en plus de tours et des rangées de remparts. Chaque village libéré ouvre le suivant ; pierre et étoiles à la première victoire (chaque étoile payée une fois), paquet à chaque boss de chapitre.
+- 8 nouveaux alliés ; village plus léger sur téléphone ; gains d'absence affichés après « Jouer ».
+
 ### Étape 20
 - Deux monnaies : l'or reste la monnaie de l'aventure ; le village a sa propre monnaie, la **pierre** (bâtiments, remparts, laboratoire, parcelles). Prix fixes et lisibles, non remis à zéro par la Renaissance.
 - 8 nouveaux alliés (18 au total) : Garde royal, Lanceuse de dagues, Bouclier du Nord, Druidesse, Squelette repenti, Ombre libérée, Champion des glaces, Liche de l'Étoile, avec leurs cartes ; en combat, les 10 plus forts sont affichés. Village sur téléphone : 30 images/s quand la caméra ne bouge pas, ombres plus simples.
