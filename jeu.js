@@ -1797,7 +1797,7 @@ $('duel').addEventListener('click',e=>{
   if(b.id==='dpar'){if(DU.warn>0){DU.parried=true;dFloat(0,'Paré !','big');sfx('claim');DU.warn=.01;dHit(0,1.2,'Riposte')}else{DU.cd=Math.max(DU.cd,.8);dFloat(0,'Raté','')}}
   if(b.id==='dsp'&&DU.ch[0]>=1){DU.ch[0]=0;dHit(0,DCLS[DU.me.c].m,DCLS[DU.me.c].n);shake()}
 });
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='pname'){S.pname=e.target.value.slice(0,16);dirty=true}if(e.target&&e.target.id==='dcode')window.__dcode=e.target.value;if(e.target&&e.target.id==='wcode')window.__wcode=e.target.value});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='fsearch'){frQ=e.target.value;const q=frQ.trim().toLowerCase();document.querySelectorAll('.frlist [data-fname]').forEach(r=>r.hidden=!!q&&!r.dataset.fname.includes(q))}if(e.target&&e.target.id==='pname'){S.pname=e.target.value.slice(0,16);dirty=true}if(e.target&&e.target.id==='dcode')window.__dcode=e.target.value;if(e.target&&e.target.id==='wcode')window.__wcode=e.target.value});
 async function duelShare(){
   const t=duelLink(),msg=`Affronte mon héros dans Lumi et l'Étoile ! ${/^https?:/.test(t)?t:'Code : '+t}`;
   try{if(navigator.share&&/^https?:/.test(t)){await navigator.share({title:'Lumi et l\'Étoile : duel',text:msg});return}}catch(e){}
@@ -3418,10 +3418,40 @@ function cdPlay(i,x,z){const R=RS;if(!R||R.over||R.cused[i])return;const c=CBYID
   else if(c.cat==='r'){for(const e of mine)if(inZ(e.x,e.z))e.shT=R.t+10+5*p;raidPuff(x,z,0x7cc8ff,SPR3)}
   else if(c.cat==='s'){R.used['__cd']=0;const k=c.k;R.used[k]=0;R.mode='sp:'+k;warTap(x,z)}
   R.cused[i]=1;R.mode='troops';sfx('relic');vib(30);vToast('Atout : '+CDK[c.cat][0]);warUI()}
+/* friends tab: a home page (online attack button, friends / clan / ranking), and the attack in 3 steps: troops, cards, search */
+let warV='home',warTab='f',frQ='';
+const esc=t=>String(t==null?'':t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+const frGet=()=>Array.isArray(S.friends)?S.friends:(S.friends=[]);
+function seenAgo(t){const m=(Date.now()-Date.parse(t||0))/6e4;if(!isFinite(m))return '';return m<10?'en ligne':m<60?`vu il y a ${Math.round(m)} min`:m<1440?`vu il y a ${Math.round(m/60)} h`:`vu il y a ${Math.round(m/1440)} j`}
+function warSteps(n){return `<div class="wsteps">${['Troupes','Cartes','Adversaire'].map((t,i)=>`<span class="${i+1===n?'on':i+1<n?'ok':''}"><i>${i+1<n?'✓':i+1}</i>${t}</span>`).join('')}</div>`}
 function warHtml(){
-  const list=Object.keys(S.war||{});
   if(!ONL.players&&!ONL.err)onlRefresh(true);
-  return `<div class="vs-h"><h3>Guerre entre amis</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div>${armyHtml()}${cdeckHtml()}${onlHtml()}`;
+  const hd=(t,back)=>`<div class="vs-h">${back?`<button class="vx wback" data-wv="${back}" aria-label="Retour">‹</button>`:''}<h3>${t}</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div>`;
+  if(!S.acct)return hd('Amis')+onlHtml();
+  const tg=ONL.tgt&&(ONL.players||[]).find(x=>x.id===ONL.tgt);
+  if(warV==='t'){const u=armyUsed(armyGet());
+    return hd('Attaque en ligne','home')+warSteps(1)+armyHtml()+`<div class="wnav"><button class="vb2" data-wv="home">Annuler</button><button class="big" data-wv="c" ${u?'':'disabled'}>Suivant : les cartes</button></div>${u?'':'<p class="note">Ajoute au moins une troupe pour continuer.</p>'}`}
+  if(warV==='c')return hd('Attaque en ligne','t')+warSteps(2)+cdeckHtml()+`<div class="wnav"><button class="vb2" data-wv="t">Retour</button><button class="big" data-wv="s">Suivant : l'adversaire</button></div>`;
+  if(warV==='s'){const pl=(ONL.players||[]).filter(x=>x.id!==S.acct.id);
+    const body=tg?`<div class="wmatch"><b>Ton ami ${esc(tg.name)}</b><div class="wrow"><span>Puissance ${tg.power}</span>${onlMatch(tg.id)}</div><div class="drow"><button class="claim" data-oatk="${tg.id}">Attaquer</button><button class="vb2" data-wtgt="">Chercher quelqu'un d'autre</button></div></div>`
+      :ONL.players===null?'<p class="note">Chargement des joueurs…</p>':pl.length?matchHtml(pl):'<p class="note">Aucun autre joueur pour l\'instant : invite tes amis à créer leur compte !</p>';
+    return hd('Attaque en ligne','c')+warSteps(3)+`<div class="army"><small>${armyUsed(armyGet())} places de troupes · ${cdeckGet().length} carte${cdeckGet().length>1?'s':''} de combat</small></div>`+body+`<div class="wnav"><button class="vb2" data-wv="c">Retour</button></div>`}
+  /* home */
+  const ps=ONL.players||[],me=ps.find(p=>p.id===S.acct.id),fr=frGet(),clanOf=p=>p&&p.clan&&(ONL.clans.find(c=>c.id===p.clan)||{}).name;
+  const rev=(ONL.atk||[]).filter(a=>a.defender===S.acct.id).slice(0,3);
+  let h=hd('Amis')+`<div class="drow wme"><span>Connecté : <b>${esc(S.acct.name)}</b>${me?` · puissance ${me.power}`:''}</span><button class="vb2" data-orefresh ${ONL.loading?'disabled':''}>${ONL.loading?'<span class="spin"></span>…':'Actualiser'}</button></div>
+    ${ONL.err?`<p class="note">Connexion impossible pour l'instant (${esc(ONL.err)}).</p>`:''}
+    <button class="big watk" data-wv="t"><b>Attaque en ligne</b><small>Prépare tes troupes, choisis tes cartes, puis trouve un adversaire</small></button>
+    ${rev.map(a=>`<div class="wrow"><span>${esc(pName(a.attacker))} t'a attaqué : ${a.stars}★ ${a.pct} %</span><button class="claim" data-oatk="${a.attacker}">Revanche</button></div>`).join('')}
+    <div class="seg wtabs">${[['f',`Amis (${fr.length})`],['c','Clan'],['l','Classement']].map(([k,n])=>`<button class="${warTab===k?'on':''}" data-wtab="${k}">${n}</button>`).join('')}</div>`;
+  if(warTab==='c')h+=clanHtml();
+  else if(warTab==='l')h+=lbHtml()||'<p class="note">Le classement arrive dès que le serveur est mis à jour.</p>';
+  else{const mine=fr.map(id=>ps.find(p=>p.id===id)).filter(Boolean),others=ps.filter(p=>p.id!==S.acct.id&&!fr.includes(p.id));
+    h+=`<h4 style="margin:10px 0 4px">Mes amis</h4>`+(mine.length?mine.map(p=>{const cn=clanOf(p),canJoin=ONL.v15&&p.clan&&!(me&&me.clan)&&ps.filter(x=>x.clan===p.clan).length<5;
+      return `<div class="wrow fr"><span class="frn"><b>${esc(p.name)}</b><small>Puissance ${p.power} · ${seenAgo(p.updated_at)}${cn?' · clan '+esc(cn):''}</small></span><span class="frb"><button class="claim" data-wtgt="${p.id}">Attaquer</button>${ONL.v15?`<button class="vb2" data-ogift="${p.id}" ${ONL.sent.includes(p.id)?'disabled':''}>${ONL.sent.includes(p.id)?'Envoyé':'Cadeau'}</button>`:''}${canJoin?`<button class="vb2" data-ojoin="${p.clan}">Rejoindre son clan</button>`:''}<button class="vb2 frx" data-ofdel="${p.id}" aria-label="Retirer des amis">✕</button></span></div>`}).join('')
+      :'<p class="note">Pas encore d\'amis : ajoute des joueurs ci-dessous pour les retrouver ici, les attaquer et leur envoyer des cadeaux.</p>');
+    h+=`<h4 style="margin:12px 0 4px">Ajouter des amis</h4><input id="fsearch" class="fsearch" placeholder="Chercher un pseudo" autocomplete="off" value="${esc(frQ)}">`+(ONL.players===null?'<p class="note">Chargement des joueurs…</p>':others.length?`<div class="frlist">${others.map(p=>`<div class="wrow fr" data-fname="${esc(p.name.toLowerCase())}" ${frQ&&!p.name.toLowerCase().includes(frQ.toLowerCase())?'hidden':''}><span class="frn"><b>${esc(p.name)}</b><small>Puissance ${p.power}${clanOf(p)?' · clan '+esc(clanOf(p)):''}</small></span><button class="claim" data-ofadd="${p.id}">Ajouter</button></div>`).join('')}</div>`:'<p class="note">Aucun autre joueur pour l\'instant : invite tes amis à créer leur compte !</p>')}
+  return h;
 }
 async function warShare(){
   const t=warLink(),msg=`Attaque mon village dans Lumi et l'Étoile ! ${/^https?:/.test(t)?t:'Code : '+t}`;
@@ -3524,7 +3554,7 @@ function raidFrame(dt){
   if(R.war){const cnt=R.bl.filter(x=>x.t!=='wall'),pc=Math.round(cnt.filter(x=>x.dead).length/Math.max(1,cnt.length)*100),dep=R.en.filter(e=>e.t0===Infinity&&!e.hero).length;warUI();setH($('vraidhud'),R.over?'':`<b>Guerre : ${R.foe}</b><span>${pc} %</span><span>${dep?dep+' à envoyer':'Tous envoyés'}</span><span>${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}</span>`);return}
   setH($('vraidhud'),R.over?'':`<b>${R.king?'Raid du Roi':'Raid niveau '+R.L}</b><span>${left} squelette${left>1?'s':''}</span><span>${R.wait?'Ils arrivent…':`${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}`}</span>`);
 }
-function raidBtn(){const R=raidState();if(!R)return;const b=$('vraidb');for(const id of ['vwarb','vdgb','vstb','vptb','vtdb','vupall'])$(id).style.display=raidLive()||vMode?'none':'';if(raidLive()||vMode){b.style.display='none';return}b.style.display='';
+function raidBtn(){const R=raidState();if(!R)return;const b=$('vraidb');for(const id of ['vwarb','vdgb','vstb','vptb','vtdb'])$(id).style.display=raidLive()||vMode?'none':'';$('vupall').style.display=raidLive()||vMode||vSheet?'none':'';if(raidLive()||vMode){b.style.display='none';return}b.style.display='';
   {const s=Math.max(0,(R.next-Date.now())/1000),tt=s>=3600?Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.max(1,Math.floor(s/60))+' min',h=`${i3('vb_raid','')}<span>Raid<br><b>${tt}</b></span>`;b.classList.toggle('soon',s<600);if(b._h!==h){b._h=h;b.innerHTML=h}return}
   const s=Math.max(0,(R.next-Date.now())/1000);const t=`Raid niv ${R.lvl} dans ${fmtT(s)} · Défendre maintenant`;if(b.textContent!==t)b.textContent=t}
 function vLight(){
@@ -3714,6 +3744,11 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.glogin!==undefined){googleLogin();return}
   else if(b.dataset.oreg!==undefined){onlRegister($('pname')&&$('pname').value);return}
   else if(b.dataset.orefresh!==undefined){onlRefresh(true,true);return}
+  else if(b.dataset.wv){warV=b.dataset.wv;if(warV==='s'&&!ONL.tgt&&!ONL.match){const pl=(ONL.players||[]).filter(x=>x.id!==S.acct.id);const q=pl.length&&matchPick(pl);ONL.match=q&&q.id}sfx('ui');$('vsheet').scrollTop=0}
+  else if(b.dataset.wtab){warTab=b.dataset.wtab;sfx('ui')}
+  else if(b.dataset.wtgt!==undefined){ONL.tgt=b.dataset.wtgt||null;warV=ONL.tgt?'t':'s';sfx('ui');$('vsheet').scrollTop=0}
+  else if(b.dataset.ofadd){const f=frGet();if(!f.includes(b.dataset.ofadd))f.push(b.dataset.ofadd);sfx('coin');vToast(pName(b.dataset.ofadd)+' ajouté à tes amis')}
+  else if(b.dataset.ofdel){S.friends=frGet().filter(x=>x!==b.dataset.ofdel);sfx('miss')}
   else if(b.dataset.osearch!==undefined){const pl=(ONL.players||[]).filter(x=>x.id!==S.acct.id);if(!pl.length)return;ONL.mLast=ONL.match;const p=matchPick(pl);ONL.match=p&&p.id;sfx('ui');vRender();return}
   else if(b.dataset.olbshow!==undefined){ONL.showLb=true;sfx('ui');vRender();return}
   else if(b.dataset.olbhide!==undefined){ONL.showLb=false;sfx('ui');vRender();return}
@@ -3735,7 +3770,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.id==='vtdb'){if(RS)return;tdAsk();return}
   else if(b.id==='vupall'){upAll()}
   else if(b.id==='vstb'){vSheet=vSheet==='story'?'':'story';vSel=-1;vMode=null;sfx('ui')}
-  else if(b.id==='vwarb'){onlRefresh();vSheet=vSheet==='war'?'':'war';vSel=-1;vMode=null;sfx('ui')}
+  else if(b.id==='vwarb'){onlRefresh();vSheet=vSheet==='war'?'':'war';warV='home';ONL.tgt=null;vSel=-1;vMode=null;sfx('ui')}
   else if(b.dataset.wshare!==undefined){warShare();return}
   else if(b.dataset.wattack!==undefined){const o=warImport(warDecode($('wcode').value||window.__wcode||''));if(o)warStart(o);return}
   else if(b.id==='vraidb'){vSheet=vSheet==='raid'?'':'raid';vSel=-1;vMode=null;sfx('ui')}

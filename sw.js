@@ -1,5 +1,5 @@
 /* Lumi et l'Étoile: keeps the game playable offline once it has been opened. */
-const V='ph-v102';
+const V='ph-v103';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(['./','index.html','style.css','jeu.js','manifest.json','lib/three.min.js','lib/GLTFLoader.js','lib/OrbitControls.js']).catch(()=>{})))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

@@ -851,3 +851,15 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 #vupall{position:absolute;left:8px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:3;width:64px;height:58px;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--grain),var(--wood);border:3px solid var(--ink);border-radius:14px;color:#fff;font:400 10px/1 'Luckiest Guy',sans-serif;text-align:center;text-shadow:0 2px 0 var(--ink);box-shadow:inset 0 2px 0 var(--woodl),inset 0 -5px 0 #8a8a8a,0 4px 0 var(--ink);opacity:.75;cursor:pointer}
 #vupall.ok{opacity:1;box-shadow:inset 0 2px 0 var(--woodl),inset 0 -5px 0 #5fd068,0 4px 0 var(--ink)}#vupall.ok .uparr{border-bottom-color:#7dff8a}#vupall.ok .uparr::after{background:#7dff8a}
 #vupall:active{transform:translateY(3px)}#vill.raid #vupall{display:none}
+.wsteps{display:flex;gap:4px;margin:2px 0 8px}.wsteps span{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 2px;border-radius:10px;background:#ffffff55;border:2px solid #24122e33;font:400 12px 'Luckiest Guy',sans-serif;color:#24122e99}
+.wsteps i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#24122e33;color:#fff;font-size:11px}
+.wsteps span.on{background:linear-gradient(#ffe27a,var(--gold));border-color:var(--ink);color:var(--ink)}.wsteps span.on i{background:var(--ink)}.wsteps span.ok{color:var(--ink)}.wsteps span.ok i{background:#3fa34d}
+.wnav{display:flex;gap:8px;align-items:center;margin-top:8px}.wnav .big{flex:1;margin:0}.wnav .big:disabled{opacity:.5}
+.big.watk{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;margin:8px 0;padding:10px 8px;background:linear-gradient(#ff7a6b,#d93a3a)}.big.watk b{font-size:20px}.big.watk small{font:700 11.5px 'Baloo 2',sans-serif;opacity:.95;text-shadow:none}
+.wtabs{margin:10px 0 4px}.wtabs button{flex:1}
+.wrow.fr{flex-wrap:nowrap;justify-content:space-between}.frn{display:flex;flex-direction:column;min-width:0}.frn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frn small{font-weight:700;opacity:.75;font-size:11px}
+.frb{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.frb .vb2{min-height:34px;padding:0 8px;font-size:12px}.frb .claim{min-height:34px}.frx{min-width:34px}
+.fsearch{width:100%;box-sizing:border-box;padding:9px 12px;border:2px solid var(--ink);border-radius:10px;font:700 14px 'Baloo 2',sans-serif;margin-bottom:2px}
+.frlist{max-height:46vh;overflow:auto}.wme{margin-bottom:0}.vs-h .wback{font-size:24px;line-height:1}
+.vs-h .wback+h3{flex:1}
+.wnav{position:sticky;bottom:-12px;background:var(--parch);padding:8px 0 10px;margin-bottom:-12px;z-index:2;box-shadow:0 -6px 8px -6px #24122e55}
