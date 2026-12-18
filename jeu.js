@@ -4659,16 +4659,42 @@ function rollPackRes(minR){
   S.stats.packs=(S.stats.packs||0)+1;
   return {res,dust,best:Math.max(...got.map(c=>c.r))};
 }
+/* opening a pack: swipe along the top of the pack to tear it, then swipe each card of the pile to turn it over */
 function openPack(minR){
   const {res,dust,best}=rollPackRes(minR);save();
-  OPEN={res,i:-1,dust,busy:false};
-  $('open').classList.add('on');$('opack').classList.remove('torn');$('opack').dataset.best=best;$('ocards').innerHTML='';$('onext').style.display='none';$('ohint').textContent='Touche le paquet pour l\'ouvrir';
+  OPEN={res,i:-1,dust,busy:false,done:0};
+  const pk=$('opack');pk.className='';pk.dataset.best=best;pk.style.removeProperty('--tp');
+  pk.innerHTML=`<div class="pkb"><span>Lumi<br>et l'Étoile</span><small>5 cartes</small></div><div class="pkt"><i class="tl"></i></div><div class="tfg"></div>`;
+  $('open').classList.add('on');$('ocards').innerHTML='';$('ostack').innerHTML='';$('onext').style.display='none';$('oall').style.display='none';
+  $('ohint').textContent='Glisse ton doigt le long du haut du paquet pour le déchirer';
   sfx('chest');
 }
 function packTear(){
-  if(!OPEN||OPEN.i>=0)return;OPEN.i=0;$('opack').classList.add('torn');sfx('boom');vib(30);$('ohint').textContent='Touche les cartes pour les retourner';
-  $('ocards').innerHTML=OPEN.res.map((x,k)=>`<div class="oc ${x.c.r>=2?'hint'+x.c.r:''}" data-k="${k}" style="--d:${k*.08}s"><div class="flip"><div class="fb"><div class="card back"><div class="cb"><span>?</span></div></div></div><div class="ff">${cardHTML(x.c,{show:1,lvl:cLvl(x.c.id),shiny:x.sh})}${x.c.r===4?'<b class="tagn myth">Mythique !</b>':x.sh?'<b class="tagn sh">Brillante !</b>':x.isNew?'<b class="tagn">Nouvelle !</b>':x.up?'<b class="tagn up">Niveau +1</b>':''}</div></div></div>`).join('');
-}
+  if(!OPEN||OPEN.i>=0)return;OPEN.i=0;$('ohint').textContent='Le paquet s\'ouvre…';const pk=$('opack'),b=+pk.dataset.best||0;pk.classList.add('ripped');pk.style.setProperty('--tp',1);sfx('boom');vib(b>=3?[40,30,90]:30);
+  const f=$('oflash');f.style.background=b>=4?'#ffd6fb':b>=3?'#fff3c4':'#ffffff';f.style.opacity=.9;setTimeout(()=>{f.style.opacity=0},120);
+  if(b>=2)confetti(b>=4?['#ff3df0','#7a5bff','#3dd8ff','#fff']:b>=3?['#ffd23f','#ff9f1c','#fff']:['#c9a8ff','#9b5bff','#fff'],b>=3?40:18);
+  setTimeout(()=>{if(OPEN)pk.classList.add('sink')},520);
+  setTimeout(()=>{if(!OPEN)return;pk.classList.add('gone');$('oall').style.display='';
+    $('ostack').innerHTML=OPEN.res.map((x,k)=>`<div class="oc st ${x.c.r>=2?'hint'+x.c.r:''}" data-k="${k}" style="--d:${k*.09}s;--z:${OPEN.res.length-k};--o:${k}"><div class="flip"><div class="fb"><div class="card back"><div class="cb"><span>?</span></div></div></div><div class="ff">${cardHTML(x.c,{show:1,lvl:cLvl(x.c.id),shiny:x.sh})}${x.c.r===4?'<b class="tagn myth">Mythique !</b>':x.sh?'<b class="tagn sh">Brillante !</b>':x.isNew?'<b class="tagn">Nouvelle !</b>':x.up?'<b class="tagn up">Niveau +1</b>':''}</div></div></div>`).join('');
+    $('ohint').textContent='Glisse la carte du dessus pour la retourner'},950)}
+/* the card on top of the pile is the first one not yet turned */
+const stackTop=()=>{const els=[...$('ostack').querySelectorAll('.oc.st:not(.on):not(.fly)')];return els.sort((a,b)=>+a.dataset.k-+b.dataset.k)[0]||null};
+async function stackReveal(el,dx,dy){if(!el||OPEN.busy)return;const k=+el.dataset.k;el.classList.add('fly');el.style.transform='';el.style.setProperty('--fx',Math.max(-60,Math.min(60,dx))+'px');
+  await flipCard(k);await new Promise(r=>setTimeout(r,OPEN&&OPEN.all?250:900));if(!OPEN)return;
+  el.classList.remove('st','fly','hint2','hint3','hint4','charge');el.classList.add('mini');el.style.cssText='';$('ocards').appendChild(el);
+  OPEN.done++;if(OPEN.done>=OPEN.res.length){$('onext').style.display='block';$('oall').style.display='none';$('ohint').textContent=OPEN.dust?`Doublons : +${OPEN.dust} poussière d'étoile`:''}}
+/* finger tracking: tearing the pack and pushing a card away */
+{let drag=null;const op=$('open');
+  op.addEventListener('pointerdown',e=>{if(!OPEN)return;const pk=e.target.closest('#opack');
+    if(pk&&OPEN.i<0){const r=pk.getBoundingClientRect();drag={k:'tear',r,x0:e.clientX,max:0,dir:0};pk.classList.add('tearing');try{op.setPointerCapture(e.pointerId)}catch(x){}return}
+    const c=e.target.closest('.oc.st');if(c&&!OPEN.busy&&!OPEN.all&&c===stackTop()){drag={k:'card',el:c,x0:e.clientX,y0:e.clientY};c.classList.add('drag');try{op.setPointerCapture(e.pointerId)}catch(x){}}});
+  op.addEventListener('pointermove',e=>{if(!drag)return;
+    if(drag.k==='tear'){const dx=e.clientX-drag.x0;if(!drag.dir&&Math.abs(dx)>6)drag.dir=dx>0?1:-1;const p=Math.max(0,Math.min(1,Math.abs(dx)/(drag.r.width*.85)));if(drag.dir&&Math.sign(dx)===drag.dir&&p>drag.max){drag.max=p;const pk=$('opack');pk.style.setProperty('--tp',p.toFixed(3));pk.classList.toggle('rtl',drag.dir<0);if(Math.random()<.35)sfx('ui');if(p>=1){drag=null;pk.classList.remove('tearing');packTear()}}return}
+    const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;drag.el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/12}deg)`;drag.dx=dx;drag.dy=dy});
+  const up=()=>{if(!drag)return;const d=drag;drag=null;
+    if(d.k==='tear'){const pk=$('opack');pk.classList.remove('tearing');if(OPEN&&OPEN.i<0&&d.max<.75){pk.style.setProperty('--tp',0);$('ohint').textContent=d.max>.05?'Encore un peu : glisse jusqu\'au bout !':'Glisse ton doigt le long du haut du paquet pour le déchirer'}else if(OPEN&&OPEN.i<0)packTear();return}
+    d.el.classList.remove('drag');if(Math.hypot(d.dx||0,d.dy||0)>45)stackReveal(d.el,d.dx||0,d.dy||0);else{d.el.style.transform='';if(OPEN&&!OPEN.busy)$('ohint').textContent='Glisse la carte (pas juste toucher) pour la retourner'}};
+  op.addEventListener('pointerup',up);op.addEventListener('pointercancel',up)}
 function confetti(cols,n){const box=$('oconf');for(let i=0;i<n;i++){const d=document.createElement('i');d.style.left=Math.random()*100+'%';d.style.background=cols[i%cols.length];d.style.animationDelay=Math.random()*.6+'s';d.style.animationDuration=1.6+Math.random()*1.4+'s';d.style.setProperty('--rx',(Math.random()*720-360)+'deg');box.appendChild(d);setTimeout(()=>d.remove(),3400)}}
 function showcase(x){return new Promise(res=>{
   const r=x.c.r,el=$('oshow'),myth=r===4;
@@ -4682,7 +4708,7 @@ function showcase(x){return new Promise(res=>{
   else go();
 })}
 function flipCard(k){
-  const el=$('ocards').querySelector(`.oc[data-k="${k}"]`);if(!el||el.classList.contains('on')||OPEN.busy)return Promise.resolve();
+  const el=$('open').querySelector(`.oc[data-k="${k}"]`);if(!el||el.classList.contains('on')||OPEN.busy)return Promise.resolve();
   const x=OPEN.res[k];
   const reveal=()=>{
     el.classList.add('on');
@@ -4690,18 +4716,16 @@ function flipCard(k){
     if(x.c.r>=3){OPEN.busy=true;p=new Promise(r=>setTimeout(r,520)).then(()=>showcase(x)).then(()=>{OPEN.busy=false})}
     else if(x.c.r===2){sfx('relic');vib(25);el.classList.add('burst')}else sfx(x.c.r?'claim':'coin');
     if(x.sh){setTimeout(()=>{sfx('evolve');vib(80)},300);el.classList.add('burst','shb')}
-    return p.then(()=>{if([...$('ocards').children].every(e=>e.classList.contains('on'))){$('onext').style.display='block';$('ohint').textContent=OPEN.dust?`Doublons : +${OPEN.dust} poussière d'étoile`:''}});
+    return p;
   };
   if(x.c.r>=3){OPEN.busy=true;el.classList.add('charge');sfx('skill');vib(40);return new Promise(r=>setTimeout(r,x.c.r===4?1100:800)).then(()=>{el.classList.remove('charge');OPEN.busy=false;return reveal()})}
   return reveal();
 }
-async function flipAll(){if(!OPEN||OPEN.all)return;OPEN.all=true;const n=OPEN.res.length;for(let k=0;k<n;k++){if(!OPEN)return;const el=$('ocards').querySelector(`.oc[data-k="${k}"]`);if(el&&!el.classList.contains('on')){await flipCard(k);await new Promise(r=>setTimeout(r,170))}}if(OPEN)OPEN.all=false}
+async function flipAll(){if(!OPEN||OPEN.all||OPEN.i<0)return;OPEN.all=true;let el;while(OPEN&&(el=stackTop())){await stackReveal(el,0,-1)}if(OPEN)OPEN.all=false}
 $('open').addEventListener('click',e=>{
   if(e.target.closest('#onext')){$('open').classList.remove('on');OPEN=null;full=true;bestT=0;return}
-  if(e.target.closest('#opack')){packTear();return}
   if(e.target.closest('#oshow'))return;
-  const oc=e.target.closest('.oc');if(oc&&!OPEN.all)flipCard(+oc.dataset.k);
-  else if(OPEN&&OPEN.i>=0&&e.target.closest('#oall'))flipAll();
+  if(OPEN&&OPEN.i>=0&&e.target.closest('#oall'))flipAll();
 });
 function craftH(e){
   if(e.target.closest('[data-docraft]')){const id=e.target.closest('[data-docraft]').dataset.docraft,c=CBYID[id],cost=CRAFT[c.r];
