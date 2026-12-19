@@ -1031,3 +1031,4 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 #vbarsb{display:none;position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;align-items:center;gap:6px;padding:5px 16px;border:3px solid var(--ink);border-radius:999px;background:#fff8e8e6;font-weight:900;font-size:14px;color:var(--ink);transition:bottom .25s}
 #vbarsb span{display:inline-block;transition:transform .25s}
 #vill.raid #vbarsb,#vill.warm #vbarsb{opacity:.6}
+#warui.war .wgo{flex:0 0 auto!important;min-width:0!important;padding:3px 10px!important}#warui.war .wgo b{font-size:14px}#warui.war .wgo small{font-size:9.5px}

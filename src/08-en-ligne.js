@@ -54,8 +54,12 @@ function warRanges(on){if(!V3)return;if(V3.rng){freeObj(V3.rng);V3.rng=null}if(!
   V3.rng=g;V3.scene.add(g)}
 function warUI(){
   const R=RS;if(!R||!R.war){$('warui').classList.remove('on','war');$('vill').classList.remove('warm');return}
-  if(R.scout){tutoOnce('atk',...TUTO.atk);const n=t=>R.bl.filter(b=>b.t===t&&!b.dead).length;$('warui').classList.add('on');
-    setH($('warui'),`<div class="wscout"><b>Éclaireur</b><small>${n('archer')} archers · ${n('mage')} mages · ${n('cata')} catapultes${n('frost')?` · ${n('frost')} glace`:''}${n('ballista')?` · ${n('ballista')} balistes`:''}${n('storm')?` · ${n('storm')} foudre`:''} · ${n('trap')} pièges · ${n('wall')} remparts</small></div><button data-wm="go" class="on"><b>À l'attaque !</b></button><button data-wm="cancel" class="wcancel"><b>Quitter</b><small>sans attaquer</small></button>`);return}
+  if(R.scout){tutoOnce('atk',...TUTO.atk);const n=t=>R.bl.filter(b=>b.t===t&&!b.dead).length;$('warui').classList.add('on','war');$('vill').classList.add('warm');
+    /* scouting and placing: the time is stopped, every troop can be put on the shore before the attack starts */
+    const tys=['pk','pr','pb','pm','pz','pf'].filter(t=>R.en.some(e=>e.ty===t&&!e.hero)),me=R.en.find(e=>e.hero),grp=(t,h)=>h?`<div class="wgrp"><i>${t}</i>${h}</div>`:'';
+    const placed=R.en.filter(e=>!e.hero&&e.t0!==Infinity).length,all=R.en.filter(e=>!e.hero).length;
+    setH($('warui'),grp(`Placer · ${placed}/${all}`,tys.map(t=>{const k=R.en.filter(e=>e.ty===t&&e.t0===Infinity).length;return `<button data-wm="t:${t}" class="${R.mode==='t:'+t?'on':''} ${k?'':'off'}"><b>${k}</b><small>${TRP[t].n}</small></button>`}).join('')+`<button data-wm="hero" class="${R.mode==='hero'?'on':''} ${me&&me.t0!==Infinity?'off':''}">${heroImg(curForm())}<small>${me&&me.t0!==Infinity?'Placé':'Lumi'}</small></button>`)
+      +`<button data-wm="go" class="on wgo"><b>Lancer l'attaque</b><small>${placed?placed+' troupe'+(placed>1?'s':'')+' prête'+(placed>1?'s':''):'ou place d\'abord tes troupes'}</small></button>${placed||(me&&me.t0!==Infinity)?'<button data-wm="undo" class="wcancel"><b>Retirer</b><small>tout</small></button>':''}<button data-wm="cancel" class="wcancel"><b>Quitter</b><small>sans attaquer</small></button>`);return}
   const left=R.en.filter(e=>e.t0===Infinity&&!e.hero).length,me=R.en.find(e=>e.hero),sk=mySkills().slice(0,4);
   $('warui').classList.add('on');
   const tys=['pk','pr','pb','pm','pz','pf'].filter(t=>R.en.some(e=>e.ty===t&&!e.hero));
@@ -74,14 +78,17 @@ function warMode(m){
   if(m==='cancel'){warCancel();return}
   if(m.startsWith('cd:')){const i=+m.slice(3),c=CBYID[R.cards[i]];if(!c||R.cused[i])return;if(CDZ[c.cat]){R.mode=m;vToast(CDK[c.cat][0]+' : '+CDK[c.cat][1]);sfx('ui');warUI()}else cdPlay(i,0,0);return}
   if(m.startsWith('t:')){R.mode=m;sfx('ui');warUI();vToast('Touche le bord de l\'île pour envoyer : '+TRP[m.slice(2)].n);return}
-  if(m==='go'){R.scout=false;warRanges(false);{const t0=['pk','pr','pb','pm','pz','pf'].find(t=>R.en.some(e=>e.ty===t));if(t0)R.mode='t:'+t0}sfx('boss');vToast('Touche l\'eau au bord de l\'île pour envoyer tes troupes, fais entrer Lumi et pose tes sorts !');warUI();return}
+  if(m==='undo'){if(!R.scout)return;for(const e of R.en)e.t0=Infinity;warPrepVis();R.mode='troops';sfx('ui');warUI();vToast('Troupes retirées');return}
+  if(m==='go'){R.scout=false;warRanges(false);warPrepVis(true);{const t0=['pk','pr','pb','pm','pz','pf'].find(t=>R.en.some(e=>e.ty===t));if(t0)R.mode='t:'+t0}sfx('boss');vToast('Touche l\'eau au bord de l\'île pour envoyer tes troupes, fais entrer Lumi et pose tes sorts !');warUI();return}
   if(m.startsWith('sp:')){const k=m.slice(3);if(R.used[k]){vToast('Sort déjà utilisé dans cette attaque');return}const t=wspT(k);
     R.mode=m;vToast(WSPD[t])
   }else{R.mode=m;if(m==='hero'){const me=R.en.find(e=>e.hero);vToast(me&&me.t0!==Infinity?'Touche un bâtiment ou un endroit : Lumi y va':'Touche le bord de l\'île pour faire entrer Lumi')}}
   sfx('ui');warUI();
 }
 function warTap(x,z){
-  const R=RS;if(!R||!R.war||R.over||R.scout)return;const m=R.mode;
+  const R=RS;if(!R||!R.war||R.over)return;const m=R.mode;
+  /* while scouting only troops and Lumi can be placed (the spells and cards wait for the attack) */
+  if(R.scout){if(m.startsWith('t:')){warDeploy(x,z,m.slice(2));warPrepVis();warUI()}else if(m==='hero'){const me=R.en.find(e=>e.hero);if(me&&me.t0===Infinity){const p=warEdge(x,z);if(!p)return;const [bx,bz]=hx(...p);me.q=p[0];me.r=p[1];me.x=bx;me.z=bz;me.t0=0;raidPuff(bx,bz,0xffd23f,1.2);sfx('evolve');R.mode='troops';warPrepVis();warUI()}}else vToast('Choisis une troupe en bas, puis touche le bord de l\'île');return}
   if(m==='troops'){warDeploy(x,z);return}
   if(m.startsWith('t:')){warDeploy(x,z,m.slice(2));warUI();return}
   if(m.startsWith('cd:')){cdPlay(+m.slice(3),x,z);return}
@@ -99,6 +106,12 @@ function warTap(x,z){
     if(t==='quake'){for(const b of R.bl){if(b.dead||b.t!=='wall')continue;const [bx,bz]=hx(b.q,b.r);if(inZ(bx,bz))raidDmgBld(R,b,b.max*.5)}raidPuff(x,z,0x9a7a5a,SPR3);sfx('boom');shakeV();R.field=null}
     warUI()}
 }
+/* blue flags on the shore where troops wait (a gold ring where Lumi waits); removed when the attack starts */
+function warPrepVis(clear){if(!V3)return;if(V3.prepG){freeObj(V3.prepG);V3.prepG=null}if(clear||!RS||!RS.scout)return;
+  const T=V3.T,g=new T.Group(),pts=new Map();for(const e of RS.en){if(e.t0===Infinity)continue;const k=e.q+','+e.r;const o=pts.get(k)||{x:e.x,z:e.z,n:0,h:0};if(e.hero)o.h=1;else o.n++;pts.set(k,o)}
+  for(const o of pts.values()){model('flag_blue').then(m=>{if(V3.prepG!==g)return;m.position.set(o.x,0,o.z);m.scale.setScalar(1.3);g.add(m)}).catch(()=>{});
+    const ring=new T.Mesh(new T.RingGeometry(.35,.55,24),new T.MeshBasicMaterial({color:o.h?0xffd23f:0x7cf5ff,transparent:true,opacity:.85,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(o.x,.1,o.z);g.add(ring);}
+  V3.prepG=g;V3.scene.add(g)}
 function warEdge(x,z){let best=null,bd=Infinity;for(const [q,r] of BORDER){const [hx1,hz1]=hx(q,r),d=Math.hypot(hx1-x,hz1-z);if(d<bd){bd=d;best=[q,r]}}return best}
 function warHeroStep(R,e,dt){
   const H=R.hero,bf=R.buffT>R.t||e.bufT>R.t?2:1;e.moving=false;
@@ -114,7 +127,9 @@ function warDeploy(x,z,ty){
   const R=RS;if(!R||!R.war||R.over)return;const left=R.en.filter(e=>e.t0===Infinity&&!e.hero&&(!ty||e.ty===ty));if(!left.length){vToast(ty?'Plus de '+TRP[ty].n.toLowerCase()+' à envoyer':'Toutes tes troupes sont déjà envoyées');return}
   let best=null,bd=Infinity;for(const [q,r] of BORDER){const [hx1,hz1]=hx(q,r),d=Math.hypot(hx1-x,hz1-z);if(d<bd){bd=d;best=[q,r]}}
   if(!best)return;const [bx,bz]=hx(...best);
-  left.slice(0,ty&&TRP[ty].pl>=3?1:3).forEach((e,i)=>{e.q=best[0];e.r=best[1];e.x=bx;e.z=bz;e.t0=R.t+i*.35});raidPuff(bx,bz,0x7cf5ff,1);sfx('ui');vib(10);
+  /* placed while scouting: they enter one after another once the attack starts */
+  const base=R.scout?R.en.filter(e=>!e.hero&&e.t0!==Infinity).length*.15:R.t;
+  left.slice(0,ty&&TRP[ty].pl>=3?1:3).forEach((e,i)=>{e.q=best[0];e.r=best[1];e.x=bx;e.z=bz;e.t0=base+i*.35});raidPuff(bx,bz,0x7cf5ff,1);sfx('ui');vib(10);
 }
 /* ---------- story mode: the villages taken by the Bone King's army, freed one after another ---------- */
 const STORY=[
@@ -494,7 +509,7 @@ function raidFrame(dt){
     s.vis.position.set(s.x0+(s.tx-s.x0)*k,y0+(0.5-y0)*k+(s.T.arc?Math.sin(k*Math.PI)*3:0),s.z0+(s.tz-s.z0)*k)}
   const left=R.en.filter(e=>!e.dead).length,tl=Math.max(0,Math.ceil(R.T-R.t));
   if(R.td){setH($('vraidhud'),R.over?'':`<b>Tours · vague ${Math.max(1,R.wave)}</b><span>Record ${tdGet().best}</span><span>Vies ${Math.max(0,R.lives)}</span><span>Or ${R.gold}</span>`);return}
-  if(R.war){const cnt=R.bl.filter(x=>x.t!=='wall'),pc=Math.round(cnt.filter(x=>x.dead).length/Math.max(1,cnt.length)*100),dep=R.en.filter(e=>e.t0===Infinity&&!e.hero).length;warUI();setH($('vraidhud'),R.over?'':`<b>Guerre : ${R.foe}</b><span>${pc} %</span><span>${dep?dep+' à envoyer':'Tous envoyés'}</span><span>${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}</span>`);return}
+  if(R.war){const cnt=R.bl.filter(x=>x.t!=='wall'),pc=Math.round(cnt.filter(x=>x.dead).length/Math.max(1,cnt.length)*100),dep=R.en.filter(e=>e.t0===Infinity&&!e.hero).length;warUI();if(R.scout){const n=t=>R.bl.filter(b=>b.t===t&&!b.dead).length,d=[['archer','archers'],['mage','mages'],['cata','catapultes'],['frost','glace'],['ballista','balistes'],['storm','foudre'],['trap','pièges']].filter(([t])=>n(t)).map(([t,w])=>n(t)+' '+w).join(' · ');setH($('vraidhud'),`<b>Éclaireur : ${R.foe}</b><span>${d||'aucune défense'}</span><span>Temps arrêté</span>`);return}setH($('vraidhud'),R.over?'':`<b>Guerre : ${R.foe}</b><span>${pc} %</span><span>${dep?dep+' à envoyer':'Tous envoyés'}</span><span>${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}</span>`);return}
   setH($('vraidhud'),R.over?'':`<b>${R.king?'Raid du Roi':'Raid niveau '+R.L}</b><span>${left} squelette${left>1?'s':''}</span><span>${R.wait?'Ils arrivent…':`${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}`}</span>`);
 }
 function raidBtn(){const R=raidState();if(!R)return;const b=$('vraidb');for(const id of ['vwarb','vdgb','vstb','vptb','vtdb'])$(id).style.display=raidLive()||vMode?'none':'';$('vupall').style.display=$('vcolall').style.display=$('vnext').style.display=raidLive()||vMode||vSheet?'none':'';if(raidLive()||vMode){b.style.display='none';return}b.style.display='';

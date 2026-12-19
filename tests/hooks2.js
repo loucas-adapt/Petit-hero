@@ -1,5 +1,7 @@
 /* hooks for the newer tests (inserted into the game's block, like the hooks of run.js) */
 window.__t2={
+  atkPrep:async()=>{storyAttack(0);await new Promise(f=>setTimeout(f,1500));const R=RS;if(!R)return 'pas d\'attaque';const B=BORDER;R.mode='t:pk';for(let k=0;k<12;k++){const [x,z]=hx(...B[(k*3)%B.length]);warTap(x,z)}
+    const placed=R.en.filter(e=>!e.hero&&e.t0!==Infinity).length,all=R.en.filter(e=>!e.hero).length,t0=R.t;await new Promise(f=>setTimeout(f,1200));const t1=R.t;warMode('go');await new Promise(f=>setTimeout(f,2500));return [placed===all,t0===0&&t1===0,R.t>1,R.en.some(e=>e.on)]},
   specs:()=>{const b0=S.vil.b,st0=S.stone;S.vil.b=[{t:'hall',q:0,r:0,l:6},{t:'archer',q:2,r:0,l:5},{t:'ballista',q:-2,r:0,l:5,sp:1}];
     const a=S.vil.b[1],r=[vSpec(a)===null];a.sp=0;const T=specT(TOW.archer,vSpec(a));r.push(Math.abs(T.rg-TOW.archer.rg*1.4)<1e-9,specT(TOW.ballista,vSpec(S.vil.b[2])).bossx===2);
     a.l=4;r.push(vSpec(a)===null);S.vil.b=b0;S.stone=st0;return r},

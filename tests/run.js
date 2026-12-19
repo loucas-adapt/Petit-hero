@@ -239,5 +239,9 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     for(const [w,h] of [[844,390],[390,780],[844,390]]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(800);res.push(w+'x'+h+':'+(await alive()))}
     await p.click('#vbarsb').catch(()=>{});await p.waitForTimeout(400);await p.evaluate(()=>document.getElementById('vadv').click()).catch(()=>{});await p.waitForTimeout(800);res.push('paysage-sortie:'+(await alive()));
     check('Quitter le village vers chaque mode et tourner le téléphone ne bloque jamais le jeu',res.every(x=>x.endsWith('true'))&&!p.errs.length,res.concat(p.errs.slice(0,2)));await ctx.close()}
+  {const {p,ctx}=await game(base({vil:{hex:2,b:[{t:'hall',q:0,r:0,l:7},{t:'camp',q:-2,r:0,l:7},{t:'camp',q:0,r:2,l:7},{t:'barracks',q:0,r:-2,l:7}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0,wk:Math.floor((Date.now()/864e5+3)/7)}},army:{pk:12},tutos:{atk:1}}));
+    await p.evaluate(()=>document.querySelector('#tabs [data-t=vil]').click());await p.waitForTimeout(4000);await p.evaluate(()=>document.querySelectorAll('[data-close]').forEach(b=>b.click()));
+    const r=await p.evaluate(()=>__t2.atkPrep());
+    check('Attaque : toutes les troupes se placent pendant l\'éclaireur (temps arrêté), puis entrent au lancement',Array.isArray(r)&&r.every(Boolean),r);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();
