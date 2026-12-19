@@ -8,7 +8,7 @@ const day=(d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate())(new Date());
 const base=o=>Object.assign({v:2,path:['egg','lumi','guerrier'],zone:22,maxZone:22,lvl:50,stars:30,gold:1e9,tut:99,seenVer:'1.5',dch:{last:day,streak:1},hint:{tour:1,deck:1,slot:1,slots:9,sets:{},setsMsg:1},skins:{xmas:1},wevSeen:Math.floor((Date.now()/864e5+3)/7),savedAt:Date.now(),
   vil:{hex:1,b:[{t:'hall',q:0,r:0,l:3}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0,wk:Math.floor((Date.now()/864e5+3)/7)}}},o);
 let browser,fails=0;
-async function game(save){
+async function game(save,pre){
   const ctx=await browser.newContext({viewport:{width:390,height:780}});
   await ctx.addInitScript(()=>{try{Object.defineProperty(navigator,'audioSession',{value:{type:'auto'},configurable:true})}catch(e){}});
   await ctx.route('http://game.local/**',r=>{const f=path.join(ROOT,decodeURIComponent(new URL(r.request().url()).pathname));if(!fs.existsSync(f))return r.fulfill({status:404,body:''});
@@ -19,7 +19,7 @@ async function game(save){
   await ctx.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({status:200,body:fs.readFileSync(path.join(ROOT,'lib',path.basename(new URL(r.request().url()).pathname))),contentType:'application/javascript'}));
   await ctx.route('https://*.supabase.co/**',r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));
   const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
-  await p.addInitScript(`localStorage.setItem('petitheros.v2',${JSON.stringify(JSON.stringify(save))})`);
+  await p.addInitScript(`localStorage.setItem('petitheros.v2',${JSON.stringify(JSON.stringify(save))});${pre||''}`);
   await p.goto('http://game.local/index.html');await p.waitForFunction(()=>document.getElementById('tload').style.display==='none',null,{timeout:300000});
   await p.click('#play');await p.waitForTimeout(1000);await p.evaluate(()=>document.querySelectorAll('[data-close]').forEach(b=>b.click()));
   return {p,ctx};
@@ -199,5 +199,20 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     const cn=await p.evaluate(()=>__t2.cancel());check('Annuler un chantier rend toute la pierre de ce niveau',cn[0]&&cn[1],cn);
     const n=await p.evaluate(()=>__t2.perf1());await p.waitForTimeout(7000);const pf=await p.evaluate(()=>__t2.perf2());
     check('Performance : une attaque de '+n+' personnages reste sous 700 dessins par image et 250 textures (au-delà, les iPhone risquent l\'écran blanc)',n>20&&pf[0]<700&&pf[1]<250,pf);await ctx.close()}
+  {const {p,ctx}=await game(base({}));
+    const r=await p.evaluate(()=>__t2.inf());
+    check('Défense infinie : un boss tué trop vite rend le palier suivant bien plus dur (monstres et boss), un palier difficile garde la montée normale',r[0][0]>300&&r[0][1]>2&&r[0][2]>1&&Math.abs(r[1][0]-132)<1&&r[1][1]===1,r);
+    check('Défense infinie : les bonus qui s\'empilent ont un plafond et la Puissance s\'additionne au lieu de se multiplier',r[2][0]===true&&r[2][1]===false&&Math.abs(r[2][2]-1.5)<1e-9,r[2]);await ctx.close()}
+  {const {p,ctx}=await game(base({}),`if(!sessionStorage.getItem('x1')){sessionStorage.setItem('x1',1);localStorage.setItem('ph_act',JSON.stringify({k:'raid',t:Date.now()}))}`);
+    await p.waitForTimeout(1200);const r=await p.evaluate(()=>{const m=document.getElementById('modal');return [m.classList.contains('on')?m.querySelector('h2').textContent:'',__t.S().opt.lite]});
+    check('Fermeture par manque de mémoire pendant une attaque : au retour, le mode léger s\'active et le joueur est prévenu',/fermé/.test(r[0])&&r[1]===1,r);await ctx.close()}
+  {const {p,ctx}=await game(base({}));
+    await p.route('**/index.html?u=*',async r=>{const b=fs.readFileSync(path.join(ROOT,'index.html'),'utf8').replace(/jeu\.js\?v=[0-9.]+/,'jeu.js?v=9.9.9');r.fulfill({status:200,body:b,contentType:'text/html'})});
+    await p.evaluate(()=>{window.__mk=1});
+    const alive=async()=>{try{return await p.evaluate(()=>window.__mk===1)}catch(e){return false}};
+    await p.evaluate(()=>__t2.upd(false));await p.waitForTimeout(800);const a=await alive();
+    await p.evaluate(()=>{showModal('<h2>x</h2><button data-close>ok</button>')});await p.evaluate(()=>__t2.upd(true));await p.waitForTimeout(800);const b=await alive();
+    await p.evaluate(()=>document.querySelectorAll('[data-close]').forEach(x=>x.click()));await p.evaluate(()=>__t2.upd(true)).catch(()=>{});await p.waitForTimeout(2500);const c=await alive();
+    check('Mise à jour : jamais en pleine partie ni avec une fenêtre ouverte, seulement au retour dans le jeu',a&&b&&!c,[a,b,c]);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();

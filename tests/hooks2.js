@@ -1,5 +1,9 @@
 /* hooks for the newer tests (inserted into the game's block, like the hooks of run.js) */
 window.__t2={
+  upd:b=>{updT=0;return updCheck(b)},
+  inf:()=>{const keep=D,mk=o=>Object.assign({wl0:100,wall:100,wallMax:100,nl:0,n0:30,n:30,eh:100,bmul:1,seg:1},o);
+    D=mk({bvis:2});infAdapt();const a=[D.eh,D.bmul,D.wdm];D=mk({bvis:20,wall:60});infAdapt();const b=[D.eh,D.bmul];
+    D=mk({multi:6,pierce:2,inf:1,bD:1,bD0:1});const pm=PERKS.find(x=>x.k==='multi'),pp=PERKS.find(x=>x.k==='pierce'),pd=PERKS.find(x=>x.k==='dmg');pd.f();pd.f();const c=[pm.max(),pp.max(),D.bD];D=keep;return [a,b,c]},
   army:()=>{const b0=S.vil.b;S.vil.b=[{t:'hall',q:0,r:0,l:3},{t:'camp',q:2,r:0,l:3},{t:'camp',q:-2,r:0,l:3},{t:'barracks',q:0,r:2,l:3}];
     const r=[armyMax(),armyCap()];S.vil.b[0].l=1;r.push(armyCap());S.vil.b[0].l=3;S.army={pk:500};const a=armyGet();r.push(armyUsed(a)<=armyCap());
     r.push(trpSt('pk',2).hp>trpSt('pk',1).hp,trpSt('pk',3).dps>trpSt('pk',2).dps);S.vil.b=b0;return r},

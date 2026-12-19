@@ -1188,13 +1188,27 @@ setTimeout(()=>{if(S.acct)cloudSync(SYNC.ref)},1500);
 /* silent updates: a game left open on the phone keeps its old version; when it comes back to the screen (and every 10 min)
    it checks the site, and if a newer version is out it saves and reloads by itself (never during a battle) */
 const MYV=((document.querySelector('script[src*="jeu.js"]')||{}).src||'').split('v=')[1]||'';
-let updT=0;async function updCheck(){if(!MYV||window.claude||!/^https?:/.test(location.protocol)||Date.now()-updT<15000)return;updT=Date.now();
+/* an update never interrupts the game: it is installed only on the title screen or when the player comes back to the app,
+   and never during a fight, a pack opening, an attack or an open window */
+const updBusy=()=>!!(RS||CH||D||WAR||$('open').classList.contains('on')||$('modal').classList.contains('on')||$('vill').classList.contains('raid'));
+let updT=0;async function updCheck(back){if(!MYV||window.claude||!/^https?:/.test(location.protocol)||Date.now()-updT<15000)return;updT=Date.now();
   try{const t=await (await fetch('index.html?u='+Date.now(),{cache:'no-store'})).text(),m=t.match(/jeu\.js\?v=([0-9a-z.]+)/i);
-    if(m&&m[1]!==MYV){if(RS||CH||D||$('open').classList.contains('on')){updT=0;setTimeout(updCheck,30000);return}/* never loop: at most 2 reloads for the same new version in 10 minutes (the site's cache can lag behind), and the page is asked for fresh */
+    if(m&&m[1]!==MYV){const onTitle=!$('title').classList.contains('off');if(!(onTitle||back)||updBusy()){updT=0;return}/* never loop: at most 2 reloads for the same new version in 10 minutes (the site's cache can lag behind), and the page is asked for fresh */
       let u={};try{u=JSON.parse(sessionStorage.getItem('ph_upd')||'{}')}catch(e){}if(u.v===m[1]&&Date.now()-u.t<600000&&u.n>=2)return;
       try{sessionStorage.setItem('ph_upd',JSON.stringify({v:m[1],t:u.v===m[1]?u.t:Date.now(),n:u.v===m[1]?(u.n||0)+1:1}))}catch(e){}
-      save();try{await cloudBackup(true)}catch(e){}location.replace(location.pathname+'?u='+Date.now())}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(updCheck,800)});setInterval(updCheck,600000);
+      actMark('');save();try{await cloudBackup(true)}catch(e){}location.replace(location.pathname+'?u='+Date.now())}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>updCheck(true),800);else actMark('')});setInterval(()=>updCheck(false),600000);
+/* memory guard: what the player is doing is noted every 2 s; if the phone closed the page in the middle of an attack or a
+   pack opening (it does that when memory runs out), the next start switches to the light mode and says why */
+let PREVACT=null;try{PREVACT=JSON.parse(localStorage.getItem('ph_act')||'null')}catch(e){}
+const actNow=()=>RS?'raid':$('open').classList.contains('on')?'pack':D?'def':'';
+function actMark(k){try{localStorage.setItem('ph_act',JSON.stringify({k,t:Date.now()}))}catch(e){}}
+window.addEventListener('pagehide',()=>actMark(''));
+setInterval(()=>{if(!document.hidden)actMark(actNow())},2000);
+function crashCheck(){const a=PREVACT;PREVACT=null;
+  if(!a||!a.k||Date.now()-a.t>180000||!S||!S.opt)return;S.crashN=(S.crashN||0)+1;dirty=true;
+  const what={raid:'une attaque',pack:"l'ouverture d'un paquet",def:'une défense'}[a.k]||'une partie';
+  if(!S.opt.lite){S.opt.lite=1;applyOpt();setTimeout(()=>showModal(`<h2>Le jeu s'est fermé</h2><p>Ton téléphone a fermé le jeu pendant ${what}, sans doute faute de mémoire. Le <b>mode léger</b> est maintenant activé pour que ça ne se reproduise pas. Tu peux le retirer dans les Réglages.</p><button class="big" data-close>D'accord</button>`),1500)}}
 function orientBtn(){const b=$('torient');if(b)b.textContent=S.opt.land?'Écran : paysage':'Écran : portrait'}
 document.addEventListener('click',e=>{if(e.target.closest('#tlegal')){showModal(legalHtml());sfx('ui')}else if(e.target.closest('#torient')){setOrient(!S.opt.land);sfx('ui')}});
 function newsCheck(){if(S.tut<99){S.seenVer=VER;return}if(S.seenVer===VER)return;const big=String(S.seenVer||'0').split('.')[0]!==VER.split('.')[0];S.seenVer=VER;dirty=true;if(!big)return;setTimeout(()=>{if($('modal').classList.contains('on'))return;showModal(newsHtml())},1400)}
@@ -4103,17 +4117,17 @@ const ETYPE={
   bomb:{hp:.8,v:1.45,pw:4,r:17},mole:{hp:1.2,v:1.1,pw:2,r:16},chief:{hp:14,v:.75,pw:6,r:26}
 };
 const PERKS=[
-  {k:'rate',n:'Cadence',d:'+15 % de tirs',i:'lightning-helix',f:()=>{D.bR*=1.15}},
-  {k:'dmg',n:'Puissance',d:'+25 % de dégâts',i:'broadsword',f:()=>{D.bD*=1.25}},
-  {k:'multi',n:'Tir multiple',d:'+1 projectile à chaque tir',i:'ninja-star',f:()=>{D.multi++}},
-  {k:'pierce',n:'Perforation',d:'Les tirs traversent un monstre de plus',i:'crossbow',f:()=>{D.pierce++}},
-  {k:'boom',n:'Balles explosives',d:'Chaque impact touche aussi les voisins',i:'burning-meteor',f:()=>{D.boom++}},
+  {k:'rate',n:'Cadence',d:'+15 % de tirs',i:'lightning-helix',f:()=>{if(D.inf)D.bR+=.15;else D.bR*=1.15}},
+  {k:'dmg',n:'Puissance',d:'+25 % de dégâts',i:'broadsword',f:()=>{if(D.inf)D.bD+=.25*D.bD0;else D.bD*=1.25}},
+  {k:'multi',n:'Tir multiple',d:'+1 projectile à chaque tir',i:'ninja-star',f:()=>{D.multi++},max:()=>D.multi>=6},
+  {k:'pierce',n:'Perforation',d:'Les tirs traversent un monstre de plus',i:'crossbow',f:()=>{D.pierce++},max:()=>D.pierce>=6},
+  {k:'boom',n:'Balles explosives',d:'Chaque impact touche aussi les voisins',i:'burning-meteor',f:()=>{D.boom++},max:()=>D.boom>=4},
   {k:'recruit',n:'Renforts',d:'+6 soldats tout de suite',i:'village',f:()=>{D.n+=6}},
   {k:'shield',n:'Bouclier',d:'Les 6 prochaines pertes sont évitées',i:'templar-shield',f:()=>{D.shield+=6}},
-  {k:'frost',n:'Givre',d:'Les monstres avancent 20 % moins vite',i:'ice-bolt',f:()=>{D.slow=Math.min(.6,D.slow+.2)}},
+  {k:'frost',n:'Givre',d:'Les monstres avancent 20 % moins vite',i:'ice-bolt',f:()=>{D.slow=Math.min(.6,D.slow+.2)},max:()=>D.slow>=.6},
   {k:'repair',n:'Réparation',d:'Le village récupère la moitié de sa vie',i:'stone-tower',f:()=>{D.wall=Math.min(D.wallMax,D.wall+D.wallMax*.5)}},
   {k:'ally',n:'Archer allié',d:'Un archer de plus au bord de la route',i:'bow-arrow',f:()=>{D.units.push({k:'archer',l:Math.max(1,hallL()),temp:1,cd:0});placeUnits()}},
-  {k:'hero',n:'Héros entraîné',d:'La capacité de Lumi recharge 2 fois plus vite',i:'spell-book',f:()=>{D.hcd*=.5}}
+  {k:'hero',n:'Héros entraîné',d:'La capacité de Lumi recharge 2 fois plus vite',i:'spell-book',f:()=>{D.hcd*=.5},max:()=>D.hcd<=.125}
 ];
 const MODS=[
   {n:'Ruée',d:'Les monstres rapides déferlent',w:{fast:70}},
@@ -4176,15 +4190,24 @@ async function startDef(opt={}){
     await Promise.race([bakeSprites(),new Promise(r=>setTimeout(r,12000))])}
   startDefRun(opt);
 }
+/* infinite mode: the monsters follow the player's real strength. Each level measures how long the boss stayed on screen
+   and how much the village and the troop suffered; an easy level makes the next one much harder, so the run always ends */
+function infAdapt(){
+  const tb=D.bvis||0,hurt=(D.wl0-D.wall)/D.wallMax+(D.nl||0)/Math.max(10,D.n0||10);
+  const g=tb<3?2.6:tb<6?1.9:tb<10?1.4:tb<16?1.15:1;
+  D.eh*=1.32*g*(hurt<.05?1.25:1);
+  D.bmul*=tb<3?2.4:tb<6?1.7:tb<10?1.25:tb>22?.85:1;
+  D.wdm=1+.12*D.seg;D.bvis=0;D.crP=0;D.nl=0;D.n0=D.n;D.wl0=Math.min(D.wallMax,D.wall+D.wallMax*.2);
+}
 const INFU=30,infL=()=>Math.max(10,S.def.cleared-10);
 function startDefRun(opt={}){
   const L=opt.inf?infL():S.def.lvl,bi=Math.floor((L-1)/3)%BIOMES.length,b=BIOMES[bi];
   D={L,bi,b,t:0,n:vSoldiers(),u:0,wall:vWallMax(),en:[],gates:[],crates:[],barrels:[],spikes:[],cages:[],shots:[],bul:[],proj:[],fx:[],txt:[],ev:[],
     bD:1,bR:1,multi:0,pierce:0,boom:0,shield:0,slow:0,acc:0,boss:null,over:false,paused:false,loot:[],perks:[],kills:0,scroll:0,eh:4.6*1.32**(L-1),
-    units:[],traps:levels('trap').slice(0,4),hcd:1,hcdT:0,frz:0,mod:null,banner:2.6,v:(L-1)%3,inf:!!opt.inf,seg:1};
+    units:[],traps:levels('trap').slice(0,4),hcd:1,hcdT:0,frz:0,mod:null,banner:2.6,v:(L-1)%3,inf:!!opt.inf,seg:1,bD0:1,bmul:1,wdm:1,bvis:0,nl:0};
   D.wx=isXmas()?'neige':L>=2&&Math.random()<.45?pick(WXB[bi]||['pluie']):null;D.xm=isXmas();
   Object.assign(D,{logs:[],pk:[],zones:[],combo:0,lastK:-9,bestC:0,dbl:0,gel:0,pendPerk:0,wind:0,metT2:3,wv:{pluie:.85,neige:.8}[D.wx]||1});if(D.v===2)D.eh*=1.15;
-  D.wallMax=D.wall;
+  D.wallMax=D.wall;D.wl0=D.wall;D.n0=D.n;
   levels('archer').slice(0,8).forEach(l=>D.units.push({k:'archer',l,cd:Math.random()}));
   levels('mage').slice(0,4).forEach(l=>D.units.push({k:'mage',l,cd:Math.random()}));
   levels('cata').slice(0,3).forEach((l,ci)=>D.units.push({k:'cata',l,ci,cd:1+Math.random()}));
@@ -4215,7 +4238,7 @@ $('dsk').onclick=()=>heroSkill();
 /* messages that pop at the same place stack instead of being drawn on top of each other */
 function dTxt(t,x,y,c,s=20){for(let k=0;k<6;k++){const o=D.txt.find(o=>Math.abs(o.x-x)<140&&Math.abs(o.y-y)<(o.s+s)*.55);if(!o)break;y=o.y+(o.s+s)*.6}D.txt.push({t,x,y,c,s,l:1})}
 function dPuff(x,y,c,n=6,sp=1){for(let i=0;i<n;i++)D.fx.push({x,y,vx:rnd(-90,90)*sp,vy:rnd(-140,-20)*sp,c,l:.55,r:rnd(2,4.5)*sp})}
-function lose(n){const a=Math.min(D.shield,n);D.shield-=a;n-=a;if(a)dTxt('Bouclier !',sx(D.u,D.ay),D.ay-80,'#7cc8ff',16);D.n=Math.max(0,D.n-n);return n}
+function lose(n){const a=Math.min(D.shield,n);D.shield-=a;n-=a;if(a)dTxt('Bouclier !',sx(D.u,D.ay),D.ay-80,'#7cc8ff',16);D.nl=(D.nl||0)+Math.min(D.n,n);D.n=Math.max(0,D.n-n);return n}
 function spawnEnemy(sp,u,y,type,hpm=1){
   const T=ETYPE[type],hp=D.eh*T.hp*hpm;
   const e={sp,u:Math.max(-.92,Math.min(.92,u)),y,type,hp,max:hp,pw:T.pw,r:T.r,v:(66+D.L*2)*T.v*rnd(.92,1.08),col:SPEC[sp].col,sh:T.sh?D.eh*T.sh:0,ph:Math.random()*6};
@@ -4244,7 +4267,7 @@ function dEvent(e){
   if(e.k==='spike')D.spikes.push({y:-30,side:Math.random()<.5?0:1});
   if(e.k==='cage')D.cages.push({u:rnd(-.65,.65),y:-30,hp:D.eh*5,max:D.eh*5,n:3+Math.floor(L/2)});
   if(e.k==='archer'&&D.en.filter(x=>x.type==='archer').length<2){const a=spawnEnemy(pick(b.mons),rnd(-.7,.7),-30,'archer');a.cd=1.5}
-  if(e.k==='boss'){const sp=b.boss[D.L%2],hp=Math.max(D.eh*60,dpsTotal()*11*(1+.15*D.units.length));D.en=D.en.filter(x=>x.type!=='boss');const kind=BOSSK[(D.L+(D.seg||0))%BOSSK.length];D.boss={sp,u:0,y:-60,type:'boss',ph:0,hp,max:hp,pw:999,r:56,v:24+D.L*.5,col:SPEC[sp].col,sh:0,phase:0,kind:kind.k,tu:0};D.en.push(D.boss);sfx('boss');vib(40);dTxt('BOSS !',D.W/2,D.H*.33,'#ff4d6d',40);dTxt(kind.n,D.W/2,D.H*.33+34,'#ffc93c',22)}
+  if(e.k==='boss'){const sp=b.boss[D.L%2];let hp=Math.max(D.eh*60,dpsTotal()*11*(1+.15*D.units.length));D.en=D.en.filter(x=>x.type!=='boss');const kind=BOSSK[(D.L+(D.seg||0))%BOSSK.length];if(D.inf)hp*=D.bmul;D.boss={sp,u:0,y:-60,type:'boss',ph:0,hp,max:hp,pw:999,r:56,v:24+D.L*.5,col:SPEC[sp].col,sh:0,phase:0,kind:kind.k,tu:0};D.en.push(D.boss);sfx('boss');vib(40);dTxt('BOSS !',D.W/2,D.H*.33,'#ff4d6d',40);dTxt(kind.n,D.W/2,D.H*.33+34,'#ffc93c',22)}
 }
 const dPow=()=>(1+cBonus('w'))*(1+deckB('w'))*setB('w',1.5)*vForge()*(1+.3*stage())*(1+.02*(S.lvl-1))*D.bD;
 const DEFK=.55;
@@ -4282,7 +4305,7 @@ function dKill(e){
   if(e.type==='bomb'){const s2=sc(e.y);dTxt('BOUM',sx(e.u,e.y),e.y-30,'#ff7a3c',20);explode(sx(e.u,e.y),e.y-e.r*s2,70*s2,D.eh*2.5)}
   if(e.type==='chief'){D.pendPerk++;dTxt('Chef vaincu ! Bonus',sx(e.u,e.y),e.y-50,'#ffc93c',22)}
   if(e!==D.boss){if(D.t-D.lastK<1.6)D.combo++;else D.combo=1;D.lastK=D.t;if(D.combo>D.bestC)D.bestC=D.combo;if(D.combo%25===0){dTxt('Combo ×'+D.combo+' !',D.W/2,D.H*.42,'#ffc93c',26);sfx('claim')}}
-  if(e===D.boss){D.boss=null;sfx('bosskill');vib(60);if(D.inf){D.seg++;D.L++;D.eh*=1.32;defEvents(D.t+2);D.ev.sort((a,c)=>a.t-c.t);D.wall=Math.min(D.wallMax,D.wall+D.wallMax*.2);D.pendPerk++;dTxt('Palier '+D.seg+' !',D.W/2,D.H*.35,'#ffc93c',34)}else endDef(true)}else if(Math.random()<.35)sfx('coin');
+  if(e===D.boss){D.boss=null;sfx('bosskill');vib(60);if(D.inf){infAdapt();D.seg++;D.L++;defEvents(D.t+2);D.ev.sort((a,c)=>a.t-c.t);D.wall=Math.min(D.wallMax,D.wall+D.wallMax*.2);D.pendPerk++;dTxt('Palier '+D.seg+' !',D.W/2,D.H*.35,'#ffc93c',34)}else endDef(true)}else if(Math.random()<.35)sfx('coin');
 }
 /* the village's own spike rows sit in a narrow strip right in front of the wall, never where the troop stands */
 const trapY=k=>D.wallY-10-k*12;
@@ -4304,7 +4327,7 @@ function pkApply(k,x){const [n,,col]=PKB[k.k];dTxt(n,x,k.y-40,col,22);dPuff(x,k.
   else{const tot=dpsTotal();D.en.filter(e=>!e.dead&&!e.burrow&&e.y>0).slice(0,12).forEach((e,i)=>setTimeout(()=>{if(D&&!D.over&&!e.dead)explode(sx(e.u,e.y),e.y-e.r,60,tot*1.2)},i*70))}}
 function choosePerk(){
   D.paused=true;
-  const opts=[];const pool=PERKS.slice();while(opts.length<3&&pool.length)opts.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  const opts=[];const pool=PERKS.filter(p=>!p.max||!p.max());while(opts.length<3&&pool.length)opts.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
   $('perkl').innerHTML=opts.map(p=>`<button class="perk" data-perk="${p.k}">${i3('pk_'+p.k,icon(p.i,'#ffc93c'))}<b>${p.n}</b><small>${p.d}</small></button>`).join('');
   $('perks').classList.add('on');sfx('chest');
 }
@@ -4322,7 +4345,7 @@ function unitFire(u){
   return true;
 }
 function dUpdate(dt){
-  D.t+=dt;D.scroll=(D.scroll+90*dt)%40;if(D.banner>0)D.banner-=dt;
+  D.t+=dt;if(D.boss&&D.boss.y>=25)D.bvis+=dt;D.scroll=(D.scroll+90*dt)%40;if(D.banner>0)D.banner-=dt;
   while(D.ev.length&&D.ev[0].t<=D.t)dEvent(D.ev.shift());
   const w=eqW(),slow=1-D.slow;
   D.acc+=dt*w.rate*(1+Math.min(D.n,40)*.3)*D.bR*(D.t<D.frz?2:1)*(D.t-D.lastK<1.6?1+Math.min(D.combo,50)*.01:1);
@@ -4366,7 +4389,7 @@ function dUpdate(dt){
   for(const c of D.crates){
     c.y+=88*sc(c.y)*dt;
     if(c.hp<=0){c.dead=1;const x=sx(c.u,c.y),y=c.y-30;const wpn=rollWeapon(D.L);const msg=giveWeapon(wpn);D.loot.push({w:wpn,msg});
-      dTxt(msg,x,y,RAR[wpn.r].c,15);dPuff(x,y,'#ffd23f',16);vib(20);D.crates=D.crates.filter(o=>o!==c);choosePerk();return}
+      dTxt(msg,x,y,RAR[wpn.r].c,15);dPuff(x,y,'#ffd23f',16);vib(20);D.crates=D.crates.filter(o=>o!==c);if(!D.inf||(D.crP=(D.crP||0)+1)<=2)choosePerk();return}
     else if(c.y>D.ay+10)c.dead=1;
   }
   D.crates=D.crates.filter(c=>!c.dead);
@@ -4424,8 +4447,8 @@ function dUpdate(dt){
     D.traps.forEach((l,k)=>{const ty=trapY(k);if(py<ty&&e.y>=ty){dmgEnemy(e,e===D.boss?e.max*.03:e.max*(.25+.05*l));dPuff(ex,ty,'#dfe6ee',5)}});
     if(e.dead)continue;
     /* the boss stops at the wall and pounds it (12 % every 1.5 s): there is still time to finish it off */
-    if(e===D.boss&&e.y>=D.wallY-8){e.y=D.wallY-8;e.pound=(e.pound||0)-dt;if(e.pound<=0){e.pound=1.5;D.wall-=D.wallMax*.12;dPuff(ex,D.wallY,'#a8774f',16,1.5);sfx('boom');vib(30);D.shake=.3;if(D.wall<=0){endDef(false);return}}continue}
-    if(e.y>=D.wallY){e.dead=1;D.wall-=e.pw*10*(1+D.L*.04);dPuff(ex,D.wallY,'#a8774f',10)
+    if(e===D.boss&&e.y>=D.wallY-8){e.y=D.wallY-8;e.pound=(e.pound||0)-dt;if(e.pound<=0){e.pound=1.5;D.wall-=D.wallMax*.12*(D.wdm||1);dPuff(ex,D.wallY,'#a8774f',16,1.5);sfx('boom');vib(30);D.shake=.3;if(D.wall<=0){endDef(false);return}}continue}
+    if(e.y>=D.wallY){e.dead=1;D.wall-=e.pw*10*(1+D.L*.04)*(D.wdm||1);dPuff(ex,D.wallY,'#a8774f',10)
       sfx('miss');vib(25);D.shake=.25;if(D.wall<=0){endDef(false);return}}
   }
   D.en=D.en.filter(e=>!e.dead);
@@ -4522,7 +4545,7 @@ function atmoFront(c){
   for(let i=0;i<D.amb.length;i+=lite?3:1){const p=D.amb[i];ambStep(p,dt);ambDraw(c,p)}
   for(let i=0;i<D.wxp.length;i+=lite?3:1){const p=D.wxp[i];ambStep(p,dt);ambDraw(c,p)}
   c.globalAlpha=1;c.globalCompositeOperation='source-over';
-  if(D.spl.length){c.strokeStyle='#d4e8ff';c.lineWidth=1;for(const s of D.spl){s.l-=dt;c.globalAlpha=Math.max(0,s.l*2);const z=(.3-s.l)*26*sc(s.y);c.beginPath();c.ellipse(s.x,s.y,z,z*.35,0,0,7);c.stroke()}D.spl=D.spl.filter(s=>s.l>0)}
+  if(D.spl.length){c.strokeStyle='#d4e8ff';c.lineWidth=1;for(const s of D.spl){s.l-=dt;c.globalAlpha=Math.max(0,s.l*2);const z=Math.max(0,(.3-s.l)*26*sc(s.y));c.beginPath();c.ellipse(s.x,s.y,z,z*.35,0,0,7);c.stroke()}D.spl=D.spl.filter(s=>s.l>0)}
   /* shooting stars */
   if(D.bi===6||D.wx==='etoiles'||(D.v===2&&D.bi!==7)){D.metT-=dt;if(D.metT<=0&&!D.met){D.met={x:Math.random()*W,y:Math.random()*H*.3,l:.9};D.metT=(D.wx==='etoiles'?.8:4)+Math.random()*(D.wx==='etoiles'?1.5:6)}
     if(D.met){const m=D.met;m.l-=dt*1.4;m.x+=260*dt;m.y+=150*dt;c.globalAlpha=Math.max(0,m.l);const g=c.createLinearGradient(m.x,m.y,m.x-70,m.y-40);g.addColorStop(0,'#ffffff');g.addColorStop(1,'rgba(255,255,255,0)');c.strokeStyle=g;c.lineWidth=2.5;c.beginPath();c.moveTo(m.x,m.y);c.lineTo(m.x-70,m.y-40);c.stroke();if(m.l<=0)D.met=null}}
@@ -4678,7 +4701,7 @@ function dDraw(){
 function dLoop(now){
   if(!D)return;
   if(D.over){D=null;return}
-  const dt=Math.min(.05,(now-dLast)/1000);dLast=now;
+  const dt=Math.max(0,Math.min(.05,(now-dLast)/1000));dLast=now;
   if(!D.paused){try{for(let k=0;k<gSpd()&&D&&!D.over&&!D.paused;k++)dUpdate(dt)}catch(e){console.error(e)}}
   if(D&&!D.over)dDraw();
   requestAnimationFrame(dLoop);
@@ -5080,7 +5103,7 @@ cget0('icn4').then(v=>{if(!v)['hth3','icn4','spr','bg'].forEach(preFetch)});orie
 $('tart').innerHTML=heroImg(curForm());prefetchModels();bakeHeroThumbs();
 /* the adventure hero is prepared during the loading screen (it used to wait for the end of it) */
 setTimeout(()=>{try{bakeHero()}catch(e){}},50);
-$('title').addEventListener('click',e=>{if(e.target.closest('.tfoot,#tinst,#tgoogle'))return;unlockAudio();sfx('evolve');$('title').classList.add('off');try{if(sessionStorage.getItem('ph_reopen')==='vil'){sessionStorage.removeItem('ph_reopen');setTimeout(()=>{if(!$('vill').classList.contains('on'))openVillage()},400)}}catch(e){}if(!offDone){offDone=true;const tryOff=()=>{if($('modal').classList.contains('on'))return setTimeout(tryOff,700);offline(OFFT)};setTimeout(tryOff,400)}applyOpt();newsCheck();clockCheck();if(!S.prolog&&S.tut<99&&S.maxZone<=2)setTimeout(()=>prologue(0),350);if(S.maxZone>=PTUNLOCK&&!S.ptIntro)setTimeout(()=>{if(!$('modal').classList.contains('on'))ptIntro()},3500);setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
+$('title').addEventListener('click',e=>{if(e.target.closest('.tfoot,#tinst,#tgoogle'))return;unlockAudio();sfx('evolve');$('title').classList.add('off');try{if(sessionStorage.getItem('ph_reopen')==='vil'){sessionStorage.removeItem('ph_reopen');setTimeout(()=>{if(!$('vill').classList.contains('on'))openVillage()},400)}}catch(e){}if(!offDone){offDone=true;const tryOff=()=>{if($('modal').classList.contains('on'))return setTimeout(tryOff,700);offline(OFFT)};setTimeout(tryOff,400)}applyOpt();newsCheck();clockCheck();try{crashCheck()}catch(e){}if(!S.prolog&&S.tut<99&&S.maxZone<=2)setTimeout(()=>prologue(0),350);if(S.maxZone>=PTUNLOCK&&!S.ptIntro)setTimeout(()=>{if(!$('modal').classList.contains('on'))ptIntro()},3500);setTimeout(googleCheck,500);{const q2=new URLSearchParams(location.search).get('guerre');if(q2){const o=warImport(warDecode(q2));if(o){history.replaceState(null,'',location.pathname);window.__warO=o;setTimeout(()=>showModal(`<h2>Guerre de villages !</h2><p><b>${String(o.n).replace(/</g,'')}</b> t'envoie son village. Attaque-le, puis renvoie-lui ton code pour qu'il t'attaque à son tour.</p>${warMatch(String(o.n).slice(0,16))}<button class="big" data-wacc>Attaquer son village</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600)}}}{const q=new URLSearchParams(location.search).get('duel');if(q){const o=b64d(q);if(o){history.replaceState(null,'',location.pathname);setTimeout(()=>showModal(`<h2>Défi reçu !</h2><p><b>${String(o.n).replace(/</g,'')}</b> te défie en duel (puissance ${o.p}, toi ${duelPow()}).</p><button class="big" data-dacc>Combattre</button><button class="big alt" data-close style="margin-top:8px">Plus tard</button>`),600);window.__duelO=o}}}setTimeout(()=>{if(chestReady()&&S.tut>=4&&!$('modal').classList.contains('on'))showChest()},900);setTimeout(()=>bakeSprites().then(()=>bakeBackdrops()),300)});
 
 /* ---------- start ---------- */
 if(!window.claude&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});

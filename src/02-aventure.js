@@ -594,13 +594,27 @@ setTimeout(()=>{if(S.acct)cloudSync(SYNC.ref)},1500);
 /* silent updates: a game left open on the phone keeps its old version; when it comes back to the screen (and every 10 min)
    it checks the site, and if a newer version is out it saves and reloads by itself (never during a battle) */
 const MYV=((document.querySelector('script[src*="jeu.js"]')||{}).src||'').split('v=')[1]||'';
-let updT=0;async function updCheck(){if(!MYV||window.claude||!/^https?:/.test(location.protocol)||Date.now()-updT<15000)return;updT=Date.now();
+/* an update never interrupts the game: it is installed only on the title screen or when the player comes back to the app,
+   and never during a fight, a pack opening, an attack or an open window */
+const updBusy=()=>!!(RS||CH||D||WAR||$('open').classList.contains('on')||$('modal').classList.contains('on')||$('vill').classList.contains('raid'));
+let updT=0;async function updCheck(back){if(!MYV||window.claude||!/^https?:/.test(location.protocol)||Date.now()-updT<15000)return;updT=Date.now();
   try{const t=await (await fetch('index.html?u='+Date.now(),{cache:'no-store'})).text(),m=t.match(/jeu\.js\?v=([0-9a-z.]+)/i);
-    if(m&&m[1]!==MYV){if(RS||CH||D||$('open').classList.contains('on')){updT=0;setTimeout(updCheck,30000);return}/* never loop: at most 2 reloads for the same new version in 10 minutes (the site's cache can lag behind), and the page is asked for fresh */
+    if(m&&m[1]!==MYV){const onTitle=!$('title').classList.contains('off');if(!(onTitle||back)||updBusy()){updT=0;return}/* never loop: at most 2 reloads for the same new version in 10 minutes (the site's cache can lag behind), and the page is asked for fresh */
       let u={};try{u=JSON.parse(sessionStorage.getItem('ph_upd')||'{}')}catch(e){}if(u.v===m[1]&&Date.now()-u.t<600000&&u.n>=2)return;
       try{sessionStorage.setItem('ph_upd',JSON.stringify({v:m[1],t:u.v===m[1]?u.t:Date.now(),n:u.v===m[1]?(u.n||0)+1:1}))}catch(e){}
-      save();try{await cloudBackup(true)}catch(e){}location.replace(location.pathname+'?u='+Date.now())}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(updCheck,800)});setInterval(updCheck,600000);
+      actMark('');save();try{await cloudBackup(true)}catch(e){}location.replace(location.pathname+'?u='+Date.now())}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>updCheck(true),800);else actMark('')});setInterval(()=>updCheck(false),600000);
+/* memory guard: what the player is doing is noted every 2 s; if the phone closed the page in the middle of an attack or a
+   pack opening (it does that when memory runs out), the next start switches to the light mode and says why */
+let PREVACT=null;try{PREVACT=JSON.parse(localStorage.getItem('ph_act')||'null')}catch(e){}
+const actNow=()=>RS?'raid':$('open').classList.contains('on')?'pack':D?'def':'';
+function actMark(k){try{localStorage.setItem('ph_act',JSON.stringify({k,t:Date.now()}))}catch(e){}}
+window.addEventListener('pagehide',()=>actMark(''));
+setInterval(()=>{if(!document.hidden)actMark(actNow())},2000);
+function crashCheck(){const a=PREVACT;PREVACT=null;
+  if(!a||!a.k||Date.now()-a.t>180000||!S||!S.opt)return;S.crashN=(S.crashN||0)+1;dirty=true;
+  const what={raid:'une attaque',pack:"l'ouverture d'un paquet",def:'une défense'}[a.k]||'une partie';
+  if(!S.opt.lite){S.opt.lite=1;applyOpt();setTimeout(()=>showModal(`<h2>Le jeu s'est fermé</h2><p>Ton téléphone a fermé le jeu pendant ${what}, sans doute faute de mémoire. Le <b>mode léger</b> est maintenant activé pour que ça ne se reproduise pas. Tu peux le retirer dans les Réglages.</p><button class="big" data-close>D'accord</button>`),1500)}}
 function orientBtn(){const b=$('torient');if(b)b.textContent=S.opt.land?'Écran : paysage':'Écran : portrait'}
 document.addEventListener('click',e=>{if(e.target.closest('#tlegal')){showModal(legalHtml());sfx('ui')}else if(e.target.closest('#torient')){setOrient(!S.opt.land);sfx('ui')}});
 function newsCheck(){if(S.tut<99){S.seenVer=VER;return}if(S.seenVer===VER)return;const big=String(S.seenVer||'0').split('.')[0]!==VER.split('.')[0];S.seenVer=VER;dirty=true;if(!big)return;setTimeout(()=>{if($('modal').classList.contains('on'))return;showModal(newsHtml())},1400)}
