@@ -1,5 +1,11 @@
 /* hooks for the newer tests (inserted into the game's block, like the hooks of run.js) */
 window.__t2={
+  defRun:async()=>{const b0=S.vil.b;S.vil.b=[{t:'hall',q:0,r:0,l:6}];let k=0;const H=[[2,0],[-2,0],[0,2],[0,-2],[2,-2],[-2,2],[1,1],[-1,-1],[3,0],[-3,0],[0,3],[0,-3]];
+    for(const t of ['archer','mage','cata','frost','ballista','storm'])for(let i=0;i<2;i++){const h=H[k++];S.vil.b.push({t,q:h[0],r:h[1],l:5,sp:i})}
+    S.def.lvl=8;startDef({});await new Promise(f=>setTimeout(f,2500));if(document.getElementById('perks').classList.contains('on'))document.querySelector('#perkl [data-perk]').click();
+    const errs=[];const ce=console.error;console.error=(...a)=>{errs.push(String(a[0]&&a[0].message||a[0]));ce(...a)};
+    const y0=new Map();await new Promise(f=>setTimeout(f,1500));for(const e of D.en)y0.set(e,e.y);await new Promise(f=>setTimeout(f,2500));console.error=ce;
+    let moved=0;for(const [e,y] of y0)if(e.dead||e.y>y+20)moved++;const r=[errs.length===0,y0.size>0&&moved/y0.size>.8,D.units.length===12];if(D)D.over=true;S.vil.b=b0;return r.concat(errs.slice(0,1))},
   live:async()=>{LS.on=true;LS.n='yugnat72';LS.last=Date.now();lvWatch();await new Promise(f=>setTimeout(f,1500));const R=RS;if(!R||!R.spect)return 'pas de direct';
     const b=R.bl.find(x=>x.t!=='hall'&&x.t!=='wall')||R.bl[0];lvApply({e:[[7,0,0,0,100,0],[8,1,1,1,60,1]],b:[[b.q,b.r,0,0]],pc:50});const a=[R.en.filter(e=>!e.dead).length===2,b.dead===true];
     lvApply({e:[[7,.5,.5,0,90,0]],b:[],pc:60});a.push(R.en.filter(e=>!e.dead).length===1);lvStep(R,.5);a.push(R.en[0].x>0);lvStop();a.push(RS===null);LS.on=false;return a},

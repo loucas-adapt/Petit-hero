@@ -4389,6 +4389,9 @@ function startDefRun(opt={}){
   tw('storm',3).forEach(({l,P})=>D.units.push({k:'storm',l,P,cd:Math.random()}));
   D.bolts=[];
   if(L>=3&&Math.random()<.6)D.mod=pick(MODS);
+  /* a village far stronger than its wave killed every monster the moment it showed up: nothing to see, nothing to do.
+     As in the adventure, monsters then get enough life to stand at least half a second of all the village's fire */
+  {const fl=(dpsTotal()+towerDps())*.5;if(fl>D.eh){D.ehAdapt=fl/D.eh;D.eh=fl}}
   const T=28+Math.min(L,25)*1.1;D.T=T;
   D.we=isWE();defEvents(0);
   D.pendPerk=1;
@@ -4458,13 +4461,13 @@ function fire(){
   if(!lead&&m){const i=Math.floor(Math.random()*m),r=7*Math.sqrt(i+1);ox=r*Math.cos(i*2.4);oy=8+r*.55*Math.sin(i*2.4)}
   const y0=D.ay+oy-14,u0=D.u+ox/hw(D.ay);
   let tg=null,best=-1e9;
-  for(const e of D.en){if(e.y<y0-20&&e.y>-30&&!e.burrow){const s2=e.y-Math.abs(e.u-u0)*220+Math.random()*90+(e.type==='archer'||e.type==='healer'?120:0);if(s2>best){best=s2;tg=e}}}
+  for(const e of D.en){if(e.y<y0-20&&e.y>18&&!e.burrow){const s2=e.y-Math.abs(e.u-u0)*220+Math.random()*90+(e.type==='archer'||e.type==='healer'?120:0);if(s2>best){best=s2;tg=e}}}
   if(!tg)for(const c of D.crates.concat(D.cages))if(c.y<y0&&c.y>-20)tg=c;
   if(!tg||Math.random()<.15)for(const c of D.barrels)if(c.y<y0-30&&c.y>0){tg=c;break}
   const tt=tg?Math.max(.12,(y0-tg.y)/760):1,du=tg?(tg.u-u0)/tt:0;
   const base=w.pat==='two'?2:w.pat==='three'?3:1,n=base+D.multi+(D.t<D.dbl?base:0),spread=w.pat==='three'?.32:.1;
-  /* at most 5 arrows a volley: the others add their damage to these */
-  const nv=Math.min(n,5),per=vd*(D.fm||1)*(1+.2*(n-1))/nv,pr=(w.pat==='pierce'?3:1)+D.pierce;
+  /* at most 3 arrows a volley: the others add their damage to these */
+  const nv=Math.min(n,3),per=vd*(D.fm||1)*(1+.2*(n-1))/nv,pr=(w.pat==='pierce'?3:1)+D.pierce;
   for(let i=0;i<nv;i++){const o=i-(nv-1)/2;D.bul.push({u:u0+o*.025,y:y0,du:du+o*spread,d:per,p:pr,hit:[]})}
   if(Math.random()<.2)sfx('shot');
 }
@@ -4519,6 +4522,10 @@ function stormHit(u,tg,dm){const pts=[[u.x,u.y-40]],hit=new Set();let e=tg;
   for(let k=0;e&&k<=Math.max(0,stormN(u.l)+(((u.P&&u.P.s)||{}).chainP||0));k++){hit.add(e);pts.push([sx(e.u,e.y),e.y-e.r*sc(e.y)]);dmgEnemy(e,dm);dm*=.8;
     const ex=sx(e.u,e.y);let nb=null,bd=120;for(const o of D.en){if(o.dead||o.burrow||hit.has(o)||o.y<10)continue;const d=Math.hypot(sx(o.u,o.y)-ex,o.y-e.y);if(d<bd){bd=d;nb=o}}e=nb}
   D.bolts.push({pts,l:.25});if(Math.random()<.5)sfx('skill')}
+/* what all the towers deal per second together (estimate used to keep the monsters visible) */
+function towerDps(){const base=wDmg(eqW())*dPow();let s=0;for(const u of D.units){const pm=(u.P&&u.P.m)||{},l=u.l;
+  let dm=u.k==='archer'?base*(4+3*l)*(1+.12*sumL('archery')):u.k==='mage'?base*(6+4*l):u.k==='frost'?base*(2+l):u.k==='ballista'?base*(30+15*l):u.k==='storm'?base*(8+5*l)*2:base*(20+12*l);
+  const rate=(u.k==='archer'?1.2:u.k==='mage'?.6:u.k==='frost'?.7:u.k==='ballista'?.35:u.k==='storm'?.5:.28)/(pm.cd||1);s+=dm*(pm.dmg||1)*rate}return s}
 function unitFire(u){
   const pm=(u.P&&u.P.m)||{},ps=(u.P&&u.P.s)||{};
   const range=(u.k==='cata'||u.k==='ballista'?D.H:u.k==='archer'||u.k==='mage'?360:320)*(pm.rg||1);let tg=null,bd=1e9;
@@ -4528,7 +4535,7 @@ function unitFire(u){
     if(d<range&&sco<bd){bd=sco;tg=e}}
   if(!tg)return false;
   const base=wDmg(eqW())*dPow();
-  const dm=u.k==='archer'?base*(4+3*u.l)*(1+.12*sumL('archery')):u.k==='mage'?base*(6+4*u.l):u.k==='frost'?base*(2+u.l):u.k==='ballista'?base*(30+15*u.l):u.k==='storm'?base*(8+5*u.l):base*(20+12*u.l);
+  let dm=u.k==='archer'?base*(4+3*u.l)*(1+.12*sumL('archery')):u.k==='mage'?base*(6+4*u.l):u.k==='frost'?base*(2+u.l):u.k==='ballista'?base*(30+15*u.l):u.k==='storm'?base*(8+5*u.l):base*(20+12*u.l);
   dm*=pm.dmg||1;if(u.k==='ballista'&&ps.bossx&&tg===D.boss)dm*=ps.bossx;
   if(u.k==='storm'){stormHit(u,tg,dm);return true}
   D.proj.push({k:u.k,l:u.l,P:u.P,x:u.x,y:u.y-20,tg,tx:sx(tg.u,tg.y),ty:tg.y-tg.r,t:0,T:u.k==='cata'?.9:u.k==='mage'||u.k==='frost'?.5:.3,d:dm});
@@ -4540,8 +4547,8 @@ function dUpdate(dt){
   D.t+=dt;if(D.boss&&D.boss.y>=25)D.bvis+=dt;D.scroll=(D.scroll+90*dt)%40;if(D.banner>0)D.banner-=dt;
   while(D.ev.length&&D.ev[0].t<=D.t)dEvent(D.ev.shift());
   const w=eqW(),slow=1-D.slow;
-  /* past 9 volleys a second the extra speed makes the arrows hit harder instead of filling the screen (and slowing the phone) */
-  {const r=w.rate*(1+Math.min(D.n,40)*.3)*D.bR*(D.t<D.frz?2:1)*(D.t-D.lastK<1.6?1+Math.min(D.combo,50)*.01:1),cap=9;D.fm=Math.max(1,r/cap);D.acc+=dt*Math.min(r,cap)}
+  /* past 6 volleys a second (real time, whatever the speed) the extra speed makes the arrows hit harder instead of filling the screen (and slowing the phone) */
+  {const r=w.rate*(1+Math.min(D.n,40)*.3)*D.bR*(D.t<D.frz?2:1)*(D.t-D.lastK<1.6?1+Math.min(D.combo,50)*.01:1),cap=6/gSpd();D.fm=Math.max(1,r/cap);D.acc+=dt*Math.min(r,cap)}
   if(D.wx==='petales')D.wall=Math.min(D.wallMax,D.wall+D.wallMax*.008*dt);
   D.wind=D.wx==='sable'?Math.sin(D.t*.45)*.55:0;
   let guard=0;while(D.acc>=1&&guard++<60){D.acc--;fire()}
@@ -4569,7 +4576,7 @@ function dUpdate(dt){
     if(b.dead)continue;
     for(const c of D.crates.concat(D.cages)){const s=sc(c.y);if(Math.abs(bx-sx(c.u,c.y))<24*s&&Math.abs(b.y-(c.y-20*s))<24*s){c.hp-=b.d;b.dead=1;break}}
     if(b.dead)continue;
-    for(const e of D.en){if(e.dead||e.burrow||e.ghost||b.hit.includes(e))continue;const s=sc(e.y),r=e.r*s,ey=e.y-(e.type==='flyer'?18*s:0);
+    for(const e of D.en){if(e.dead||e.burrow||e.ghost||e.y<18||b.hit.includes(e))continue;const s=sc(e.y),r=e.r*s,ey=e.y-(e.type==='flyer'?18*s:0);
       if(Math.abs(bx-sx(e.u,e.y))<r&&Math.abs(b.y-(ey-r))<r*1.1){
         dmgEnemy(e,b.d);b.hit.push(e);if(Math.random()<.3)dPuff(bx,b.y,'#fff3a8',2);
         if(D.boom){const R=36+14*D.boom;for(const o of D.en){if(o===e||o.dead)continue;const ox=sx(o.u,o.y),oy=o.y-o.r*sc(o.y);if((ox-bx)**2+(oy-b.y)**2<R*R)dmgEnemy(o,b.d*.35*Math.min(3,D.boom))}}
