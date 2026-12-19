@@ -4515,11 +4515,13 @@ function fire(){
   for(const e of D.en){if(e.y<y0-20&&e.y>18&&!e.burrow){const s2=e.y-Math.abs(e.u-u0)*220+Math.random()*90+(e.type==='archer'||e.type==='healer'?120:0);if(s2>best){best=s2;tg=e}}}
   if(!tg)for(const c of D.crates.concat(D.cages))if(c.y<y0&&c.y>-20)tg=c;
   if(!tg||Math.random()<.15)for(const c of D.barrels)if(c.y<y0-30&&c.y>0){tg=c;break}
-  const tt=tg?Math.max(.12,(y0-tg.y)/760):1,du=tg?(tg.u-u0)/tt:0;
+  /* a gate just ahead: the troop shoots straight into it (that is how its number goes up), then back to the monsters */
+  const gAhead=D.gates.some(g=>!g.done&&g.y>D.ay-320&&g.y<D.ay-30);
+  const tt=tg?Math.max(.12,(y0-tg.y)/760):1,du=tg&&!gAhead?(tg.u-u0)/tt:0;
   const base=w.pat==='two'?2:w.pat==='three'?3:1,n=base+D.multi+(D.t<D.dbl?base:0),spread=w.pat==='three'?.32:.1;
   /* at most 3 arrows a volley: the others add their damage to these */
   const nv=Math.min(n,3),per=vd*(D.fm||1)*(1+.2*(n-1))/nv,pr=(w.pat==='pierce'?3:1)+D.pierce;
-  for(let i=0;i<nv;i++){const o=i-(nv-1)/2;D.bul.push({u:u0+o*.025,y:y0,du:du+o*spread,d:per,p:pr,hit:[]})}
+  const wgt=(D.fm||1)*n/nv;for(let i=0;i<nv;i++){const o=i-(nv-1)/2;D.bul.push({u:u0+o*.025,y:y0,du:du+o*spread,d:per,p:pr,hit:[],w:wgt})}
   if(Math.random()<.2)sfx('shot');
 }
 function heroSkill(){
@@ -4619,7 +4621,7 @@ function dUpdate(dt){
     b.y-=760*dt;b.u+=(b.du+D.wind)*dt;
     if(b.y<-20||Math.abs(b.u)>1.2){b.dead=1;continue}
     const bx=sx(b.u,b.y);
-    if(!b.arrow)for(const g of D.gates){if(Math.abs(b.y-g.y)<14*sc(g.y)&&Math.abs(b.u)<=1){const s=g.s[b.u<0?0:1];if(s.op==='+'||s.op==='−'){let v=s.op==='+'?s.v:-s.v;v=Math.min(6+D.L,v+.02);s.op=v>=0?'+':'−';s.v=Math.abs(v)}b.dead=1;break}}
+    if(!b.arrow)for(const g of D.gates){if(Math.abs(b.y-g.y)<14*sc(g.y)&&Math.abs(b.u)<=1){const s=g.s[b.u<0?0:1];if(s.op==='+'||s.op==='−'){let v=s.op==='+'?s.v:-s.v;v=Math.min(6+D.L,v+.18*Math.min(4,b.w||1));s.op=v>=0?'+':'−';s.v=Math.abs(v);s.fl=.12}b.dead=1;break}}
     if(b.dead)continue;
     for(const c of D.barrels){const s=sc(c.y);if(Math.abs(bx-sx(c.u,c.y))<18*s&&Math.abs(b.y-(c.y-18*s))<20*s){c.hp-=b.d;b.dead=1;break}}
     if(b.dead)continue;
@@ -4655,8 +4657,10 @@ function dUpdate(dt){
     g.y+=100*sc(g.y)*dt;
     if(!g.done&&g.y>=D.ay-10){g.done=1;const s=g.s[D.u<0?0:1],v=Math.round(s.v),o=D.n;
       if(s.op==='+')D.n+=v;else if(s.op==='×')D.n*=v;else{const ls=s.op==='−'?v:Math.floor(D.n/2);lose(ls)}
-      D.n=Math.min(999,D.n);const dlt=D.n-o;
-      dTxt((dlt>=0?'+':'')+dlt,sx(D.u,D.ay),D.ay-70,dlt>=0?'#7cf5ff':'#ff4d6d',30);sfx(dlt>=0?'claim':'fail')}
+      D.n=Math.min(999,D.n);const dlt=D.n-o;g.pass=D.u<0?0:1;g.pt=.6;D.npulse=.5;
+      dPuff(sx(D.u,D.ay),D.ay-30,dlt>=0?'#7cf5ff':'#ff4d6d',18,1.4);
+      dTxt((dlt>=0?'+':'')+dlt+(dlt>=0?' soldats':''),sx(D.u,D.ay),D.ay-80,dlt>=0?'#7cf5ff':'#ff4d6d',34);sfx(dlt>=0?'claim':'fail');vib(dlt>=0?15:40)}
+    if(g.pt>0)g.pt-=dt;for(const sd of g.s)if(sd.fl>0)sd.fl-=dt;
     if(g.y>D.H)g.dead=1;
   }
   D.gates=D.gates.filter(g=>!g.dead);
@@ -4722,7 +4726,7 @@ function dUpdate(dt){
   D.txt=D.txt.filter(t=>t.l>0);
   if(D.ring){D.ring.l-=dt;if(D.ring.l<=0)D.ring=null}
   if(D.bolts&&D.bolts.length){for(const b of D.bolts)b.l-=dt;D.bolts=D.bolts.filter(b=>b.l>0)}
-  if(D.shake)D.shake=Math.max(0,D.shake-dt);
+  if(D.shake)D.shake=Math.max(0,D.shake-dt);if(D.npulse>0)D.npulse-=dt;
   /* no soldier left: after 2.5 s (time to cross a + gate) the defense is lost instead of going on with nothing to do */
   if(D.n<=0&&!D.over){D.zeroT=(D.zeroT||0)+dt;if(D.zeroT>2.5){D.troopKO=1;endDef(false);return}}else D.zeroT=0;
   if(D.pendPerk>0&&!D.paused&&!D.over){D.pendPerk--;choosePerk()}
@@ -4852,7 +4856,9 @@ function dDraw(){
       else{c.fillStyle='#24122e';rr(x0+2,y-3,x1-x0-4,h+6,10*s);c.fill();
       c.fillStyle=good?'#2f86ff':'#ef3b4a';rr(x0+5,y,x1-x0-10,h,8*s);c.fill();
       c.fillStyle='#ffffff40';rr(x0+8,y+3,x1-x0-16,h*.35,6*s);c.fill()}
-      otext(sd.op+Math.round(sd.v),(x0+x1)/2,y+h/2+2,Math.round(30*s),'#fff',5*s)});
+      if(sd.fl>0){c.fillStyle='#ffffff55';rr(x0+4,y-2,x1-x0-8,h+4,8*s);c.fill()}
+      if(g.pt>0&&g.pass===i){c.globalAlpha=Math.min(1,g.pt*2);c.strokeStyle=good?'#7cf5ff':'#ff4d6d';c.lineWidth=6*s;rr(x0+2,y-4,x1-x0-4,h+8,10*s);c.stroke();c.globalAlpha=1}
+      otext(sd.op+Math.round(sd.v),(x0+x1)/2,y+h/2+2,Math.round(30*s*(sd.fl>0?1.15:1)),'#fff',5*s)});
     if(SPR&&SPR.p_pillar)[-1,0,1].forEach(u=>drawSpr(c,'p_pillar',0,sx(u,g.y),g.y+6*s,h*2.4));else [-1,0,1].forEach(u=>{c.fillStyle='#24122e';c.fillRect(sx(u,g.y)-4*s,y-12*s,8*s,h+14*s);c.fillStyle='#ffc93c';c.fillRect(sx(u,g.y)-2*s,y-10*s,4*s,6*s)});
   }
   for(const k of D.barrels){const s=sc(k.y),x=sx(k.u,k.y),w2=26*s,h=34*s;
@@ -4912,7 +4918,7 @@ function dDraw(){
     if(!(SPR&&drawSpr(c,'p_bomb',0,x,y+9,20))){c.fillStyle='#24122e';c.beginPath();c.arc(x,y,6,0,7);c.fill();c.fillStyle='#ef3b4a';c.beginPath();c.arc(x,y,4,0,7);c.fill()}
     c.strokeStyle='#ef3b4a88';c.lineWidth=2;c.beginPath();c.ellipse(s.tx,s.ty,14,5,0,0,7);c.stroke()}
   for(const bl of D.bul){const x=sx(bl.u,bl.y),s=sc(bl.y);
-    if(SPR&&SPR.p_arrow){drawSpr(c,'p_arrow',0,x,bl.y+18*s,(bl.arrow?46:38)*s);continue}
+    if(SPR&&SPR.p_arrow){const h=(bl.arrow?46:38)*s,cy=bl.y+18*s-h/2;c.save();c.translate(x,cy);c.scale(1,-1);drawSpr(c,'p_arrow',0,0,h/2,h);c.restore();continue}
     if(bl.arrow){c.strokeStyle='#24122e';c.lineWidth=4;c.beginPath();c.moveTo(x,bl.y);c.lineTo(x,bl.y+16*s);c.stroke();c.strokeStyle='#ffe680';c.lineWidth=2;c.stroke();continue}
     c.fillStyle='#ffb02088';c.beginPath();c.ellipse(x,bl.y,4.5*s,12*s,0,0,7);c.fill();c.fillStyle='#fffbe0';c.beginPath();c.ellipse(x,bl.y,2.2*s,8*s,0,0,7);c.fill()}
   for(const p of D.proj){const k=Math.min(1,p.t/p.T),x=p.x+(p.tx-p.x)*k,y=p.y+(p.ty-p.y)*k-(p.k==='cata'?Math.sin(k*Math.PI)*120:0);
@@ -4939,9 +4945,11 @@ function dDraw(){
     if(!l&&SPR){c.fillStyle='#0003';c.beginPath();c.ellipse(x,y+z*.45,z*.35,z*.12,0,0,7);c.fill();drawSpr(c,SOLK[i%SOLK.length],Math.floor(D.t*12+i*1.7),x,y+z*.5,z*1.75);continue}
     c.fillStyle='#0003';c.beginPath();c.ellipse(x,y+z*.45,z*.35,z*.12,0,0,7);c.fill();
     if(sp.ok)c.drawImage(sp.img,x-z/2,y-z*.55-bob,z,z*1.05);else{c.fillStyle=COLORS[S.color].c;c.beginPath();c.arc(x,y,z/3,0,7);c.fill()}}
+  /* the troop count swells for a moment after a gate */
+  {const k=1+Math.max(0,D.npulse||0)*.9;c.save();c.translate(ax,D.ay-54);c.scale(k,k);c.translate(-ax,-(D.ay-54));
   c.font=`22px ${FONT}`;const lab=String(D.n),lw=c.measureText(lab).width+22;
   c.fillStyle='#24122e';rr(ax-lw/2-3,D.ay-69,lw+6,30,15);c.fill();
-  c.fillStyle=D.n?'#2f86ff':'#ef3b4a';rr(ax-lw/2,D.ay-66,lw,24,12);c.fill();otext(lab,ax,D.ay-52,22,'#fff',4);
+  c.fillStyle=D.n?'#2f86ff':'#ef3b4a';rr(ax-lw/2,D.ay-66,lw,24,12);c.fill();otext(lab,ax,D.ay-52,22,'#fff',4);c.restore()}
   const wy=D.wallY;if(!D.bgc){c.fillStyle=b.far;c.fillRect(0,wy+20,W,H-wy);
   if(SPR){[[.08,'p_tower',70],[.27,'p_home',50],[.73,'p_home',50],[.92,'p_tower',70]].forEach(([f,k,h])=>drawSpr(c,k,0,W*f,wy+64,h))}
   else [[.12,'#e8433f'],[.3,'#2f86ff'],[.72,'#ffc93c'],[.9,'#e8433f']].forEach(([f,col])=>{const x=W*f;c.fillStyle='#24122e';c.fillRect(x-20,wy+28,40,34);c.fillStyle='#fff3dc';c.fillRect(x-17,wy+31,34,30);c.fillStyle='#24122e';c.beginPath();c.moveTo(x-28,wy+33);c.lineTo(x,wy+8);c.lineTo(x+28,wy+33);c.fill();c.fillStyle=col;c.beginPath();c.moveTo(x-23,wy+31);c.lineTo(x,wy+13);c.lineTo(x+23,wy+31);c.fill()});
