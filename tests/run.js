@@ -252,5 +252,13 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     const r=await p.evaluate(()=>__t2.live());check('Attaque en direct : le défenseur voit les troupes arriver, bouger et les bâtiments tomber, puis son village revient',Array.isArray(r)&&r.every(Boolean),r);await ctx.close()}
   {const {p,ctx}=await game(base({tutos:{def:1,vil:1},stoneTip:1}));
     const r=await p.evaluate(()=>__t2.defRun());check('Défense avec les 6 sortes de tours (spécialités comprises) : aucune erreur, les monstres avancent',r[0]&&r[1]&&r[2],r);await ctx.close()}
+  {const {p,ctx}=await game(base({tutos:{def:1,vil:1},stoneTip:1}));
+    const r4=await p.evaluate(()=>__t2.q4());check('Trésor du roi : un niveau s\'achète avec l\'or, donne +5 % et coûte plus cher ensuite',r4.every(Boolean),r4);
+    const r11=await p.evaluate(()=>__t2.q11());check('Défense : deux fois le même texte au même endroit devient un seul texte ×2',r11.every(Boolean),r11);
+    const r12=await p.evaluate(()=>__t2.q12());check('Fenêtres d\'aide : attendent la fin de la partie en cours',r12.every(Boolean),r12);
+    const r9=await p.evaluate(()=>__t2.q9());check('Défi du jour : même village pour tous aujourd\'hui, armée fixe, 3 essais',r9.every(Boolean),r9);
+    const r13=await p.evaluate(()=>__t2.q13());check('Expéditions : 3 destinations du jour, départ, retour et butin',r13.every(Boolean),r13);
+    const r14=await p.evaluate(()=>__t2.q14());check('Nouvelles régions : Marais sauvage (zones 101-110) et Vallée des Tyrans (111-120) avec leurs créatures et décors',r14.every(Boolean),r14);
+    await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();

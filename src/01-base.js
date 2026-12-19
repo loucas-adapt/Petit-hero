@@ -79,7 +79,16 @@ const BIOMES=[
   {n:'Citadelle d\'ombre',el:'ombre',sky:'#1c1028',far:'#3a2350',near:'#2a1a3c',gr:'#140b1e',sun:'#ff5ddb',mc:['#ff5ddb','#9b5bff','#ff4d6d','#c9b8ff'],
    mons:['om-1','om-2','om-3','om-4','om-5','om-6','om-7','om-8'],boss:['om-b1','om-b2'],names:[]},
   {n:'Éden céleste',el:'astral',sky:'#ffd9f2',far:'#f3c6ff',near:'#d9b0ff',gr:'#a88ad9',sun:'#fff7c2',mc:['#ffd23f','#ff9ff3','#9ff4ff','#ffffff'],
-   mons:['ce-1','ce-2','ce-3','ce-4','ce-5','ce-6','ce-7','ce-8'],boss:['ce-b1','ce-b2'],names:[]}
+   mons:['ce-1','ce-2','ce-3','ce-4','ce-5','ce-6','ce-7','ce-8'],boss:['ce-b1','ce-b2'],names:[]},
+  /* 1.11: the creatures of the Wild Lands came through the portal (KayKit / Quaternius models, already used by the portal) */
+  {n:'Marais sauvage',el:'nature',sky:'#b9d7a0',far:'#5f8f55',near:'#3f6b3c',gr:'#4a3a24',sun:'#f4ffd0',mc:['#9be26b','#4ec9b0','#c9b8ff','#ffd23f'],
+   mons:['ms-1','ms-2','ms-3','ms-4','ms-5','ms-6','ms-7','ms-8'],boss:['ms-b1','ms-b2'],
+   sks:['frog','snake','rat','wasp','spider','min','rog','mag','frog','spider'],scl:[1,1,.9,1,1,1,1,1,1.4,1.35],
+   names:['Crapaud des marais','Serpent d\'eau','Rat des roseaux','Guêpe des tourbières','Araignée des saules','Noyé','Rôdeur des brumes','Sorcier des marais','Crapaud roi','Reine des araignées']},
+  {n:'Vallée des Tyrans',el:'feu',sky:'#ffcf8a',far:'#c07a3e',near:'#8f5a2e',gr:'#5e3a1c',sun:'#fff0b0',mc:['#ff9f1c','#ff4d6d','#9be26b','#ffd23f'],
+   mons:['vt-1','vt-2','vt-3','vt-4','vt-5','vt-6','vt-7','vt-8'],boss:['vt-b1','vt-b2'],
+   sks:['raptor','snake','wasp','raptor','rat','war','rog','spider','trex','raptor'],scl:[1,1.1,1.05,1.15,1.1,1.05,1,1.15,1.45,1.6],
+   names:['Raptor','Serpent des laves','Guêpe ardente','Raptor chasseur','Rat des cendres','Guerrier de la vallée','Pilleur d\'os','Araignée de feu','Tyran','Grand raptor']}
 ];
 const SPEC={};
 const SKT=['min','min','rog','war','mag','min','rog','war','war','mag'];
@@ -87,7 +96,7 @@ const SKN=['Sbire','Squelette errant','Voleur d\'os','Garde squelette','Mage d\'
 const SKSUF=[' des prés',' sylvestre',' des sables',' givré',' maudit',' ardent',' astral',' abyssal',' de l\'ombre',' céleste'];
 const SKTINT=['none','sepia(.5) hue-rotate(50deg) saturate(2.2)','sepia(.7) hue-rotate(-10deg) saturate(1.8)','sepia(.6) hue-rotate(150deg) saturate(2.4)','sepia(.6) hue-rotate(220deg) saturate(2.6)','sepia(.8) hue-rotate(-40deg) saturate(3)','sepia(.6) hue-rotate(260deg) saturate(3) brightness(1.05)','sepia(.6) hue-rotate(170deg) saturate(3.2) brightness(.95)','sepia(.7) hue-rotate(280deg) saturate(2.6) brightness(.8)','sepia(.4) hue-rotate(10deg) saturate(1.6) brightness(1.25)'];
 const SKSC=[1,1.05,1,1.05,1,.85,1.05,1.12,1.25,1.25];
-BIOMES.forEach((b,bi)=>{b.mons.concat(b.boss).forEach((m,i)=>{SPEC[m]={n:SKN[i]+SKSUF[bi],bi,boss:i>=8,sk:SKT[i],tint:SKTINT[bi],scl:SKSC[i],col:i>=8?['#ff4d6d','#8f6bff'][i-8]:b.mc[i%b.mc.length]}})});
+BIOMES.forEach((b,bi)=>{b.mons.concat(b.boss).forEach((m,i)=>{SPEC[m]={n:b.sks?b.names[i]:SKN[i]+SKSUF[bi],bi,boss:i>=8,sk:b.sks?b.sks[i]:SKT[i],tint:b.sks?'none':SKTINT[bi],scl:b.sks?b.scl[i]:SKSC[i],col:i>=8?['#ff4d6d','#8f6bff'][i-8]:b.mc[i%b.mc.length]}})});
 const ALLSPEC=Object.keys(SPEC);
 
 const SKILLS={
@@ -444,7 +453,8 @@ const AFX=[{k:'armor',n:'Blindé',c:'b',d:'coups ×0,4'},{k:'agile',n:'Agile',c:
 function spawn(){
   const z=S.zone,b=biome(z),boss=CH?!!CH.c.boss:isBoss(z);
   const th=CH&&CH.dg&&CH.dg.th,sp=th&&th.mons?(boss?'dg_'+th.boss+'_b':'dg_'+pick(th.mons)):boss?b.boss[z%10===5?0:1]:pick(b.mons);
-  const tier=Math.floor((z-1)/(BIOMES.length*10));
+  /* the strength step stays every 100 zones (the two regions of 1.11 did not make the monsters weaker) */
+  const tier=Math.floor((z-1)/100);
   const rare=!boss&&z>=3&&Math.random()<.025;
   const af=CH&&CH.c.af?CH.c.af:boss?(z>=25?pick(AFX.filter(a=>a.k!=='giant')).k:null):!rare&&z>=6&&Math.random()<.28?pick(AFX).k:null;
   const h0=hpOf(z)*(af==='giant'?3:1)*(rare?2:1)*(CH&&CH.c.hpM||1);

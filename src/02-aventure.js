@@ -162,7 +162,7 @@ function ptHtml(){
     ${i===cur?`<div class="ft"><div class="chips"><span>Zone ${ptZone()}</span><span>5 salles et un boss</span></div>${left?`<button class="claim" data-pt ${CH?'disabled':''}>Traverser</button>`:'<span>Reviens demain</span>'}</div>`:''}</div>`).join('')}`;
 }
 function ptIntro(){if(S.ptIntro||S.maxZone<PTUNLOCK)return;S.ptIntro=1;dirty=true;bakePortal().then(()=>{
-  showModal(`${PTI?`<div class="plimg" style="background-image:url(${PTI[3]})"></div>`:''}<h2>Un portail s'est ouvert !</h2><p class="plx">Un éclat de l'Étoile est tombé près du village et a ouvert un passage vers les <b>Terres sauvages</b>, un monde oublié où vivent des créatures que personne n'a jamais vues : crapauds géants, araignées, raptors… et le terrible Tyran.</p>
+  helpModal(`${PTI?`<div class="plimg" style="background-image:url(${PTI[3]})"></div>`:''}<h2>Un portail s'est ouvert !</h2><p class="plx">Un éclat de l'Étoile est tombé près du village et a ouvert un passage vers les <b>Terres sauvages</b>, un monde oublié où vivent des créatures que personne n'a jamais vues : crapauds géants, araignées, raptors… et le terrible Tyran.</p>
     <p class="plx">Traverse le portail depuis le village (bouton « Portail ») ou l'onglet Missions. Chaque zone libérée ouvre la suivante.</p><button class="big" data-close>En route !</button>`);sfx('xmas')})}
 function dgHtml(){
   if(S.maxZone<DGUNLOCK)return `<div class="ph"><div><h2>Donjon</h2><p>Débloqué à la zone ${DGUNLOCK}.</p></div></div>`;
@@ -419,7 +419,7 @@ let tabNow='hero',bestT=0;
 function setH(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
 function renderPanel(){
   if(tabNow==='hero'){setH($('gearbox'),gearHtml());setH($('fambox'),famHtml());setH($('duelbox'),`<div class="ph"><div><h2>Guerre entre amis</h2><p>Attaque le village de ton ami, il attaque le tien : rendez-vous au village, bouton « Amis ».</p></div></div><button class="big" data-gowar>Aller au village</button>`);setH($('herolist'),heroRows());setH($('skilllist'),skillRows());setH($('relics'),relicHtml());statsHtml()}
-  if(tabNow==='comp')setH($('complist'),compRows());
+  if(tabNow==='comp'){setH($('explist'),expHtml());setH($('complist'),compRows())}
   if(tabNow==='mis'){setH($('xmlist'),xmasHtml());setH($('ptlist'),ptHtml());setH($('dglist'),dgHtml());setH($('sealist'),seaHtml());setH($('achlist'),achHtml());setH($('chlist'),chHtml());setH($('dlylist'),dailyHtml());setH($('mislist'),misRows());$('misdone').textContent=S.mdone+' missions réussies'}
   if(tabNow==='evo'){evoHtml();setH($('reb'),rebHtml())}
   if(tabNow==='best'&&Date.now()-bestT>3000)colRefresh();

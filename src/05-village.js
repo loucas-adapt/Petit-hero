@@ -68,6 +68,10 @@ const SPECL=5,vSpec=b=>b&&b.sp!=null&&b.l>=SPECL&&VSPEC[b.t]?VSPEC[b.t][b.sp]:nu
 const specCost=b=>Math.ceil(bCost(b.t,b.l)*.25);
 /* a tower's numbers once its specialty is applied (used by raids and attacks) */
 function specT(base,P){if(!P)return base;const o=Object.assign({},base);for(const k in P.m||{})o[k]=(o[k]||0)*P.m[k];Object.assign(o,P.s||{});return o}
+/* king's treasure (1.11): late in the game gold piles up with nothing to buy; it pays permanent bonuses here.
+   Prices follow the adventure (the gold of the current zone), so it stays a choice at every stage */
+const TRES={dmg:{n:'Arsenal royal',d:'Dégâts de la troupe et des tours en défense',p:5},stn:{n:'Carrières royales',d:'Pierre produite par les carrières',p:4},arm:{n:'Écuries royales',d:'Vie et dégâts des troupes d\'attaque',p:4}};
+const trL=k=>((S.tres||{})[k]|0),trB=k=>1+TRES[k].p/100*trL(k),trCost=k=>Math.ceil(goldOf(Math.max(1,S.maxZone))*goldMult()*60*1.55**trL(k)),TRMAX=60;
 const bUnlock=t=>{for(let h=1;h<=15;h++)if(bMax(t,h)>0)return h;return 16};
 /* village prices follow the adventure economy, so upgrades always cost a few minutes of play */
 /* village prices are fixed: they depend only on the building and the level you buy, never on how far you went in the adventure
@@ -91,7 +95,7 @@ const busyB=()=>S.vil.b.filter(b=>b.bt).length;
 const fmtT=x=>{x=Math.max(0,Math.ceil(x));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s2=x%60;return h?`${h} h ${String(m).padStart(2,'0')}`:m?`${m} min ${String(s2).padStart(2,'0')}`:`${s2} s`};
 const skipCost=b=>Math.max(2,Math.ceil((b.bt-Date.now())/120000));
 const mineCap=l=>mineRate(l)*3600*(2+sumL('store'));
-const mineRate=l=>l*1.3**(l-1)*450/3600*(wevOn('mine')?1.5:1)*(1+.1*sumL('windmill')+.08*sumL('watermill'))*(1+.5*deckB('v'))*setB('v',1.25);
+const mineRate=l=>l*1.3**(l-1)*450/3600*trB('stn')*(wevOn('mine')?1.5:1)*(1+.1*sumL('windmill')+.08*sumL('watermill'))*(1+.5*deckB('v'))*setB('v',1.25);
 const vWallMax=()=>Math.round((100+25*hallL()+20*sumL('wall'))*(1+.1*sumL('church')));
 const vSoldiers=()=>3+2*sumL('barracks')+sumL('home')+sumL('tavern');
 const vForge=()=>1+.15*sumL('forge');
@@ -228,7 +232,7 @@ const SKINS={xmas:{n:'Noël ❄',d:'Pack exclusif de Noël 2026'},hiver:{n:'Givr
 const skinOk=b=>b.t!=='wall'&&!isDeco(b.t)&&b.t!=='trap';
 function skinParts(b){if(b.sk==='hiver'&&skinOk(b)&&!b.bt)return [['q_bush_snow',0,.62,.55,.32]];if(b.sk!=='xmas'||!skinOk(b)||b.bt)return [];return b.t==='hall'?[['q_xmas_tree',0,-.75,.55,.45],['q_snowman',0,.78,.5,.3]]:[['q_xmas_tree',0,.62,.55,.32]]}
 function skinGrant(){if(!isXmas()||CLOCKBAD)return;if(!$('title').classList.contains('off'))return;if(!S.skins)S.skins={};if(S.skins.xmas)return;S.skins.xmas=Date.now();dirty=true;
-  setTimeout(()=>{if(!$('modal').classList.contains('on'))showModal(`<h2>Pack de Noël débloqué !</h2><p>Parce que tu joues pendant les fêtes, tu gagnes une apparence de Noël pour tes bâtiments : givre et petit sapin. Elle ne pourra plus être obtenue après le 6 janvier.<br><br>Touche un bâtiment du village, puis « Apparence ».</p><button class="big" data-close>Super !</button>`)},2500)}
+  setTimeout(()=>{if(!$('modal').classList.contains('on'))helpModal(`<h2>Pack de Noël débloqué !</h2><p>Parce que tu joues pendant les fêtes, tu gagnes une apparence de Noël pour tes bâtiments : givre et petit sapin. Elle ne pourra plus être obtenue après le 6 janvier.<br><br>Touche un bâtiment du village, puis « Apparence ».</p><button class="big" data-close>Super !</button>`)},2500)}
 function bParts(b){const p=bParts0(b).concat(skinParts(b)).concat(b.dmg&&!WAR?[['dg_rubble',0,.38,.3,.55],['dg_rubble',2,-.36,-.22,.45]]:[]);return WAR&&!WAR.o.td?p.map(x=>REDB.has(x[0])?[x[0].replace('_blue','_red')].concat(x.slice(1)):x):p}
 function bParts0(b){
   if(TDX[b.t])return TDX[b.t];
@@ -457,15 +461,18 @@ const BGDEF=[
   {g:[.25,.45,.6],flat:0x1f5a73,t:[.55,.85,1.25],pool:[['rock_single_A',4],['rock_single_C',4],['hw_tree_dead_small',2],['hw_skull_candle',1]],far:['mountain_B_grass'],n:16,last:1},
   {g:[.22,.16,.3],flat:0x2a1d3a,t:[.6,.5,.75],pool:[['hw_gravestone',3],['hw_tree_dead_large',3],['hw_lantern_standing',2],['hw_crypt',1],['hw_fence',2]],far:['hw_crypt','mountain_B_grass'],n:20,last:1},
   {g:[.95,.88,1],flat:0xf0e2ff,t:[1.2,1.12,1.4],pool:[['tree_single_A',3],['trees_A_small',3],['rock_single_C',2],['building_tower_A_blue',1]],far:['mountain_A_grass_trees','hills_A_trees'],n:20,last:1},
+  {g:[.45,.62,.36],pool:[['qn_willow_1',3],['qn_willow_2',2],['qn_lilypad',3],['waterplant_A',3],['hw_tree_dead_medium',2],['qn_bush_1',2],['qn_treestump_moss',1]],far:['hills_A_trees','mountain_A_grass_trees'],n:24,last:1},
+  {g:[.85,.6,.36],flat:0xc98a4e,t:[1.1,.8,.6],pool:[['qn_palmtree_1',3],['qn_palmtree_2',2],['qn_plant_1',3],['qn_plant_3',2],['rock_single_A',2],['rock_single_C',2],['qn_bushberries_1',1]],far:['mountain_B_grass','hills_A_trees'],n:22,last:1},
 ];
 function bakeBackdrops(){
   if(bgP)return bgP;
   bgP=(async()=>{
-    let out=await cget('bg');if(!out){
+    /* only the regions missing from the saved pictures are drawn (1.11 added two) */
+    let out=await cget('bg');const miss=out?[...BIOMES.keys()].filter(i=>!out[i]):null;if(!out||miss.length){if(out&&miss.length){tstep('bg');BGI=out;applyBiome()}
     await three();const T=G3.T,W=720,H=760;
     const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H);R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
-    out=[];
-    for(let bi=0;bi<BIOMES.length;bi++){
+    out=out||[];
+    for(const bi of (miss||[...BIOMES.keys()])){
       const B=BIOMES[bi],D2=BGDEF[bi],sc=new T.Scene(),sky=new T.Color(B.sky);sc.background=sky;sc.fog=new T.Fog(sky,16,40);
       sc.add(new T.HemisphereLight(0xe4f0ff,0x4a4030,bi===4||bi===6?.5:.7));const sun=new T.DirectionalLight(bi===5?0xffb080:0xfff0d8,bi===4?.6:1);sun.position.set(-8,14,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:60});sc.add(sun);
       const rr=rng(bi*131+5),tint=(o,c)=>{if(!c)return;o.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.color.setRGB(m.material.color.r*c[0],m.material.color.g*c[1],m.material.color.b*c[2])}})};

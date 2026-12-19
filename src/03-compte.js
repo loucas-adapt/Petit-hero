@@ -225,7 +225,7 @@ function prologue(i=0){
     <h2>${P2.t}</h2><p class="plx">${P2.x}</p><div class="pldots">${PROLOG.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
     <div class="plb">${i<PROLOG.length-1?`<button class="vb2" data-plskip>Passer</button><button class="big" data-pl="${i+1}">Suivant</button>`:`<button class="big" data-pl="${i+1}">Commencer l'aventure</button>`}</div>`);
 }
-const REGL=[['Prairie','Les prés où tout a commencé. Les squelettes y sont encore maladroits.'],['Forêt sombre','Des arbres si serrés que le soleil n\'y entre plus.'],['Désert','Les dunes cachent des os blanchis par le soleil.'],['Glacier','Un froid qui fige même les morts.'],['Crypte','Les tombes du vieux royaume se sont ouvertes.'],['Volcan','Les éclats de l\'Étoile y ont enflammé la roche.'],['Cosmos','Là où l\'Étoile brillait autrefois, il ne reste que le vide.'],['Abysses','Les squelettes noyés remontent des profondeurs.'],['Citadelle d\'ombre','La forteresse du Roi-Liche du Néant.'],['Éden céleste','Le dernier refuge de la lumière, assiégé à son tour.']];
+const REGL=[['Prairie','Les prés où tout a commencé. Les squelettes y sont encore maladroits.'],['Forêt sombre','Des arbres si serrés que le soleil n\'y entre plus.'],['Désert','Les dunes cachent des os blanchis par le soleil.'],['Glacier','Un froid qui fige même les morts.'],['Crypte','Les tombes du vieux royaume se sont ouvertes.'],['Volcan','Les éclats de l\'Étoile y ont enflammé la roche.'],['Cosmos','Là où l\'Étoile brillait autrefois, il ne reste que le vide.'],['Abysses','Les squelettes noyés remontent des profondeurs.'],['Citadelle d\'ombre','La forteresse du Roi-Liche du Néant.'],['Éden céleste','Le dernier refuge de la lumière, assiégé à son tour.'],['Marais sauvage','Par le portail, les bêtes des Terres sauvages ont envahi les marais : crapauds géants, serpents et araignées.'],['Vallée des Tyrans','Au fond de la vallée brûlante règnent les raptors et le Tyran, le plus grand des monstres sortis du portail.']];
 function lore(){showModal(`<h2>L'histoire du royaume</h2>${PROLOG.map(p=>`<h4 style="margin:10px 0 2px">${p.t}</h4><p class="plx" style="text-align:left">${p.x}</p>`).join('')}
   <h4 style="margin:12px 0 4px">Les dix régions</h4>${REGL.map(([n,d],i)=>`<p class="note" style="text-align:left;margin:0 0 4px"><b>${i+1}. ${n}</b> · ${d}</p>`).join('')}
   <h4 style="margin:12px 0 2px">Le portail des Terres sauvages</h4><p class="plx" style="text-align:left">En tombant, un éclat de l'Étoile a déchiré le ciel près du village. Le passage mène aux Terres sauvages, un monde oublié : le Marais brumeux, la Forêt des géants et la Vallée du Tyran.</p>
@@ -238,7 +238,7 @@ function settings(){sfx('page');
   const t=(k,n)=>`<div class="opt">${n}<button class="tog ${S.opt[k]?'on':''}" data-opt="${k}">${S.opt[k]?'Oui':'Non'}</button></div>`,bk=bakInfo();
   showModal(`<h2>Réglages</h2>
   <details class="sset" open><summary>Son et vibrations</summary>${t('sfx','Effets sonores')}${t('mix','Garder ma musique (Spotify…) : le jeu ne la coupe plus')}${S.opt.mix?'':t('mus','Ambiance sonore du jeu')}<p class="note" style="margin:-2px 0 8px;text-align:left">${S.opt.mix?'Les effets du jeu se mélangent à ta musique ; l\'ambiance du jeu est coupée. Sur iPhone, le bouton silencieux coupe aussi les effets.':'Le jeu joue son ambiance et met en pause la musique des autres applis.'}</p>${t('vib','Vibrations')}<button class="vb2" data-sndreset style="margin:6px 0 2px">Le son ne marche pas ? Relancer le son</button></details>
-  <details class="sset"><summary>Affichage</summary>${t('lite','Mode économie (graphismes allégés, pour les vieux téléphones)')}${t('big','Grand texte')}${'Notification' in window?t('notif','Notifications (constructions, raids)'):''}</details>
+  <details class="sset"><summary>Affichage</summary>${t('lite','Mode économie (graphismes allégés, pour les vieux téléphones)')}${t('lowfx','Effets réduits (moins de fumées, de textes et de secousses)')}${t('fps','Afficher les images par seconde')}${t('big','Grand texte')}${'Notification' in window?t('notif','Notifications (constructions, raids)'):''}</details>
   <details class="sset"><summary>Compte et sauvegarde</summary>${saveHtml()}
     <div class="bakbox"><b>Copie de secours</b><small>${bk&&bk.raw?`Ta partie telle qu'elle était au premier lancement du jour (${new Date(bk.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}). Si un problème abîme ta partie, tu peux y revenir.`:'Une copie de ta partie est faite chaque jour au premier lancement.'}</small>${bk&&bk.raw?'<button class="vb2" data-bakask>Revenir à cette copie</button>':''}</div>
     <button class="big alt" data-reset style="font-size:17px;margin:10px 0 4px">Recommencer la partie</button></details>
@@ -290,7 +290,9 @@ function bakeCreatures(){
   })().catch(e=>{console.error(e);crP=null;return null});
   return crP;
 }
-function crApply(){if(SPR&&CRS)for(const k in CRS)if(k.startsWith('ad_'))SPR[k]=CRS[k];renderPets()}
+function crApply(){if(SPR&&CRS)for(const k in CRS)if(k.startsWith('ad_'))SPR[k]=CRS[k];renderPets();
+  /* a monster of the Wild Lands shown before its picture arrived is drawn again */
+  try{if(M&&!M.dead&&SPEC[M.sp]&&!SPR[M.sk])spawnArt()}catch(e){}}
 let famT=0;
 function petFrame(now){
   if(!CRS)return;

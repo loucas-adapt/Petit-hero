@@ -43,6 +43,14 @@ le rouvrir, pour charger la nouvelle version.
 - [ ] Ouvrir 2 ou 3 paquets puis piller un village : pas de retour à l'écran d'accueil. Si ça arrive, la fenêtre « Le jeu s'est fermé » doit s'afficher au retour.
 - [ ] Un petit jingle au début d'une défense, des Tours, d'une attaque (son activé, mode silencieux coupé).
 
+## 8. Nouveautés 1.11
+- [ ] Réglages > Affichage : « Afficher les images par seconde » montre le compteur en haut à gauche ; noter la valeur en défense vague 35.
+- [ ] « Effets réduits » : moins de fumée, aucun tremblement.
+- [ ] En défense, toucher une tour : cercle doré, elle tire plus vite ; la retoucher affiche le temps de recharge.
+- [ ] Alliés : lancer une expédition « Sûre » de 30 min, revenir plus tard et récupérer le butin.
+- [ ] Amis : « Défi du jour » se lance, le score s'affiche à la fin.
+- [ ] Zones 101 à 120 : Marais sauvage puis Vallée des Tyrans, avec les créatures (crapaud, raptor, Tyran).
+
 ## Si quelque chose ne va pas
 Faire une capture d'écran et noter **à quel moment exact** le problème arrive (et l'heure, et le niveau de batterie).
 Dans Réglages > Journal technique : « Copier le journal » et me l'envoyer.

@@ -68,3 +68,7 @@ requestAnimationFrame(loop);
   /* a building's sheet or a mode button keeps the bars where they are; opening the village starts in full screen */
   /* only when the class is really there: removing a missing class still rewrites the attribute, and the observer would call itself forever */
   new MutationObserver(()=>{if(!V.classList.contains('on')&&V.classList.contains('vbars'))V.classList.remove('vbars')}).observe(V,{attributes:true,attributeFilter:['class']});}
+
+/* images per second (Settings > Affichage): to see where the phone struggles */
+{let n=0,t0=performance.now();const el=document.createElement('div');el.id='fpsc';document.body.appendChild(el);
+  const f=now=>{n++;if(now-t0>=1000){const v=Math.round(n*1000/(now-t0));n=0;t0=now;const on=!!(S&&S.opt&&S.opt.fps);el.style.display=on?'block':'none';if(on)el.textContent=v+' i/s'+(v<25?' ⚠':'')}requestAnimationFrame(f)};requestAnimationFrame(f)}

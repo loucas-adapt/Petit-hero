@@ -21,7 +21,7 @@ function armyGet(){let a=S.army&&typeof S.army==='object'?{...S.army}:null;for(c
   if(!a||!armyUsed(a)){const cap=armyCap();a={pk:Math.ceil(cap*.4),pr:Math.floor(cap*.2),pb:0,pm:0};if(TRP.pb.need())a.pb=Math.floor(cap*.1);if(TRP.pm.need())a.pm=Math.floor(cap*.1)}
   while(armyUsed(a)>armyCap()){const k=Object.keys(a).filter(x=>a[x]>0).sort((x,y)=>TRP[y].pl-TRP[x].pl)[0];if(!k)break;a[k]--}return a}
 function myArmy(){
-  const a=armyGet(),F=1.35**(hallL()-1)*(1+.12*sumL('forge'))*(1+deckB('a')),tys=[];
+  const a=armyGet(),F=1.35**(hallL()-1)*(1+.12*sumL('forge'))*(1+deckB('a'))*trB('arm'),tys=[];
   for(const k of ['pk','pb','pr','pm','pz','pf'])for(let i=0;i<(a[k]||0);i++)tys.push(k);
   return {tys,F,a};
 }
@@ -32,14 +32,14 @@ function warImport(o){
 }
 function warStart(o){
   if(!o||RS||!V3)return;setTimeout(()=>sfx(o.story!==undefined?'mstory':'matk'),300);
-  const army=myArmy();WAR={o,saved:S.vil,foe:String(o.n).slice(0,16)};
+  const army=o.dj?djArmy():myArmy();WAR={o,saved:S.vil,foe:String(o.n).slice(0,16)};
   S.vil={b:o.b.filter(x=>Array.isArray(x)&&x.length>=4&&x.slice(0,4).every(Number.isFinite)).map(([ti,q,r,l])=>({t:BWIRE[ti]||'home',q,r,l:Math.max(1,Math.min(LVMAX,l|0))})),hex:1,ex:Math.min(EXMAX,o.ex||0),pc:Array.isArray(o.pc)?o.pc.slice(0,200):[],raid:WAR.saved.raid};
   vSheet='';vSel=-1;vMode=null;vGrid();vBuildBg();syncV3();
   const bl=S.vil.b.map(b=>({b,t:b.t,q:b.q,r:b.r,l:b.l,hp:bHp(b),max:bHp(b),cd:Math.random(),dead:false}));
   const hb=bl.find(x=>x.t==='hall'),[hx0,hz0]=hb?hx(hb.q,hb.r):[0,0],H=o.h||1,hdps=6.5*1.45**(H-1)*(1+.02*((o.l||1)-1))*(1+.2*(o.st||0)),hhp=160*1.5**(H-1)*(1+.02*((o.l||1)-1));
-  const en=army.tys.map(ty=>{const E=ETY[ty],lv=tLvl(ty),lm=1+.25*(lv-1),hp=60*army.F*E.hp*lm;return{ty,lv,wallM:ty==='pz'?5+3*(lv-1):null,pref:(TRP[ty]&&TRP[ty].pref)||'',q:0,r:0,x:0,z:0,hp,max:hp,dps:7*army.F*E.dps*lm,sp:E.sp,t0:Infinity,on:false,dead:false}});
-  {const hp=heroRaidHp()*1.2,dp=heroRaidDps()*.9;en.push({ty:'lumi',hero:1,q:0,r:0,x:0,z:0,hp,max:hp,dps:dp,sp:ETY.lumi.sp,t0:Infinity,on:false,dead:false})}
-  RS={L:0,war:true,scout:true,cards:cdeckGet(),cused:{},nrg:NRG0,hand:[],pile:[],F:army.F,mode:'troops',used:{},buffT:0,frz:0,foe:WAR.foe,heroForm:o.f,en,bl,t:0,T:120,shots:[],live:true,over:false,field:null,stolen:0,res:null,
+  const en=army.tys.map(ty=>{const E=ETY[ty],lv=o.dj?5:tLvl(ty),lm=1+.25*(lv-1),hp=60*army.F*E.hp*lm;return{ty,lv,wallM:ty==='pz'?5+3*(lv-1):null,pref:(TRP[ty]&&TRP[ty].pref)||'',q:0,r:0,x:0,z:0,hp,max:hp,dps:7*army.F*E.dps*lm,sp:E.sp,t0:Infinity,on:false,dead:false}});
+  if(!o.dj){const hp=heroRaidHp()*1.2,dp=heroRaidDps()*.9;en.push({ty:'lumi',hero:1,q:0,r:0,x:0,z:0,hp,max:hp,dps:dp,sp:ETY.lumi.sp,t0:Infinity,on:false,dead:false})}
+  RS={L:0,war:true,scout:true,cards:o.dj?[]:cdeckGet(),cused:{},nrg:NRG0,hand:[],pile:[],F:army.F,mode:'troops',used:{},buffT:0,frz:0,foe:WAR.foe,heroForm:o.f,en,bl,t:0,T:120,shots:[],live:true,over:false,field:null,stolen:0,res:null,
     hero:{x:hx0+.9,z:hz0+.9,hp:hhp,max:hhp,dps:hdps,cd:0,dead:false,resp:0,tg:null,focus:null,hx0,hz0:hz0+.9,ry:0,kills:0}};
   {const n=RS.cards.length,o=[...Array(n).keys()];for(let k=n-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[o[k],o[j]]=[o[j],o[k]]}RS.hand=o.slice(0,3);RS.pile=o.slice(3)}
   $('vill').classList.add('raid');sfx('boss');vib(60);heroVisLoad();warUI();
@@ -176,6 +176,21 @@ function storyHtml(){const st=stGet();let h=`<div class="vs-h"><div><h3>Mode his
     return `<button class="stn ${o?'':'off'} ${bs?'done':''} ${k===4?'boss':''}" data-story="${i}" ${o?'':'disabled'}><b>${k===4?'Boss · ':''}${n}</b><small>Château ${H} · ${'★'.repeat(bs)}${'☆'.repeat(3-bs)}</small></button>`}).join('')}</div></div>`});
   return h}
 function storyAttack(i){if(!stOpen(i)||RS)return;if(!V3){vToast('Le village se charge encore…');return}vSheet='';warStart(storyVillage(i))}
+/* daily challenge (1.11): the same village and the same army for everybody today; 3 tries; the best score is sent with the stats
+   (no server change) and ranked in the "Défi du jour" tab. Score: stars ×1000 + destruction ×10 + seconds left */
+const DJT=3,djDay=()=>dayKey();
+function djGet(){if(!S.dj||S.dj.d!==djDay())S.dj={d:djDay(),best:0,n:0};return S.dj}
+function djSeed(){let h=0;for(const c of djDay())h=(h*31+c.charCodeAt(0))>>>0;return h}
+function djVillage(){const i=12+djSeed()%22,o=storyVillage(i);delete o.story;return Object.assign(o,{n:'Défi du jour',dj:1})}
+function djArmy(){const sd=djSeed(),a={pk:14+sd%7,pr:6+(sd>>3)%6,pb:4+(sd>>6)%5,pm:(sd>>9)%4},tys=[];for(const k of ['pk','pb','pr','pm'])for(let i=0;i<(a[k]||0);i++)tys.push(k);return {tys,F:1.35**8,a}}
+function djHtml(){const g=djGet();return `<div class="djbox"><div><b>Défi du jour</b><small>Même village et même armée pour tous · ${Math.max(0,DJT-g.n)} essai${DJT-g.n>1?'s':''} restant${DJT-g.n>1?'s':''}${g.best?` · ton record : ${g.best}`:''}</small></div><button class="claim" data-djgo ${g.n>=DJT?'disabled':''}>Jouer</button></div>`}
+function djStart(){const g=djGet();if(g.n>=DJT){vToast('Plus d\'essai aujourd\'hui : reviens demain');return}if(RS||!V3){vToast('Le village se charge encore…');return}g.n++;dirty=true;vSheet='';warStart(djVillage())}
+function djEnd(R){warRanges(false);const cnt=R.bl.filter(x=>x.t!=='wall'),dest=cnt.filter(x=>x.dead).length,pct=Math.round(dest/Math.max(1,cnt.length)*100),hall=R.bl.find(x=>x.t==='hall');
+  const stars=(hall&&hall.dead?1:0)+(pct>=50?1:0)+(pct>=100?1:0),score=stars*1000+pct*10+Math.max(0,Math.round(R.T-R.t)),g=djGet(),rec=score>g.best;if(rec)g.best=score;
+  endFx(stars>=1,rec?'Nouveau record du jour !':'Défi terminé',stars);
+  setTimeout(()=>{raidCleanVis();S.vil=WAR.saved;WAR=null;RS=null;vGrid();vBuildBg();syncV3();save();vSheet='';vRender();if(S.acct)onlUpload(true).catch(()=>{});
+    const sv=[0,1,2].map(k=>`<span class="rs ${k<stars?'on':''}">★</span>`).join('');
+    showModal(`<h2>Défi du jour</h2><div class="rstars">${sv}</div><p><b>${pct} %</b> détruit · score <b>${score}</b>${rec?' (record !)':''}</p><p class="note">Meilleur score aujourd'hui : ${g.best} · essais restants : ${Math.max(0,DJT-g.n)}. Compare-toi dans Amis &gt; Classement &gt; Défi du jour.</p><button class="big" data-close>D'accord</button>`)},1400)}
 function storyEnd(R){warRanges(false);
   const o=WAR.o,i=o.story,st=stGet(),cnt=R.bl.filter(x=>x.t!=='wall'),dest=cnt.filter(x=>x.dead).length,pct=Math.round(dest/Math.max(1,cnt.length)*100),hall=R.bl.find(x=>x.t==='hall');
   const stars=(hall&&hall.dead?1:0)+(pct>=50?1:0)+(pct>=100?1:0),old=st.best[i]||0,nw=Math.max(0,stars-old);if(stars>=1){wfAdd(2);wkAdd('a',1)}
@@ -188,10 +203,10 @@ function storyEnd(R){warRanges(false);
   endFx(stars>=1,stars?(old?'Village repris !':'Village libéré !'):'Attaque repoussée…',stars);
   setTimeout(()=>{raidCleanVis();S.vil=WAR.saved;WAR=null;RS=null;vGrid();vBuildBg();syncV3();save();vSheet='story';vRender();
     const sv=[0,1,2].map(k=>`<span class="rs ${k<stars?'on':''}">★</span>`).join(''),next=i+1<STN&&stars&&!old?storyName(i+1):'';
-    showModal(`<h2>${stars?(old?'Village repris !':'Village libéré !'):'Attaque repoussée…'}</h2><div class="rstars">${sv}</div><p><b>${o.n}</b> : <b>${pct} %</b> détruit.</p>
+    showModal(`<h2>${stars?(old?'Village repris !':'Village libéré !'):'Attaque repoussée…'}</h2><div class="rstars">${sv}</div><p><b>${o.n}</b> : <b>${pct} %</b> détruit.</p>${cuHtml(R)}
       <div class="chips" style="justify-content:center;margin:8px 0">${stn?`<span>${STONE}+${fmt(stn)}</span>`:''}${strs?`<span>${STAR}+${strs}</span>`:''}${pk?`<span>${pk}</span>`:''}</div>
       ${fin?`<h3 style="margin:10px 0 4px">L'Étoile brille de nouveau !</h3><p class="plx">Le Roi-Liche est tombé. Sa citadelle s'effondre et, au-dessus du royaume, l'Étoile se rallume. Lumi rentre au village, acclamé par tous… mais au loin, d'autres éclats brillent encore.</p><div class="chips" style="justify-content:center;margin:8px 0"><span>${mpk(1)}3 paquets épiques</span><span>${STAR}+100</span></div>`:''}${next?`<p class="note">Nouveau village à libérer : <b>${next}</b>.</p>`:stars<3?`<p class="note">Reviens avec une armée plus forte pour gagner ${3-stars} étoile${3-stars>1?'s':''} de plus.</p>`:''}<button class="big" data-close>D'accord</button>`)},1400)}
-function warEnd(R){if(WAR&&WAR.o.story!==undefined){storyEnd(R);return}warRanges(false);
+function warEnd(R){if(WAR&&WAR.o.dj){djEnd(R);return}if(WAR&&WAR.o.story!==undefined){storyEnd(R);return}warRanges(false);
   const online=!!(WAR&&WAR.o.onlineId);
   const cnt=R.bl.filter(x=>x.t!=='wall'),dest=cnt.filter(x=>x.dead).length,pct=Math.round(dest/Math.max(1,cnt.length)*100),hall=R.bl.find(x=>x.t==='hall');
   const stars=(hall&&hall.dead?1:0)+(pct>=50?1:0)+(pct>=100?1:0),n=WAR.foe;if(stars>=1){wfAdd(2);wkAdd('a',1)}try{lvAtkEnd(R,stars,pct)}catch(e){}
@@ -205,7 +220,7 @@ function warEnd(R){if(WAR&&WAR.o.story!==undefined){storyEnd(R);return}warRanges
   endFx(stars>=1,stars>=1?'Victoire !':'Défaite…',stars);
   setTimeout(()=>{raidCleanVis();S.vil=WAR.saved;WAR=null;RS=null;vGrid();vBuildBg();syncV3();save();vRender();
     const sv=[0,1,2].map(i=>`<span class="rs ${i<stars?'on':''}">★</span>`).join('');
-    showModal(`<h2>${stars?'Attaque réussie !':'Attaque repoussée…'}</h2><div class="rstars">${sv}</div><p>Village de <b>${n}</b> : <b>${pct} %</b> détruit.</p>
+    showModal(`<h2>${stars?'Attaque réussie !':'Attaque repoussée…'}</h2><div class="rstars">${sv}</div><p>Village de <b>${n}</b> : <b>${pct} %</b> détruit.</p>${cuHtml(R)}
       <div class="chips" style="justify-content:center;margin:8px 0">${stn?`<span>${STONE}+${fmt(stn)}</span>`:''}<span>${STAR}+${stars*2}</span><span>+${20*stars} poussière</span></div>
       ${online?`<p class="note">Ton attaque est enregistrée : ${n} la verra en ouvrant le jeu et pourra riposter.</p>`:`${warMatch(n)}<p class="note">Envoie maintenant ton code à ${n} (bouton « Partager mon village ») : il pourra t'attaquer à son tour, et le jeu comparera vos résultats.</p>`}<button class="big" data-close>D'accord</button>`)},1400);
 }
@@ -223,7 +238,7 @@ function wkBoss(){if(!S.wkb||S.wkb.w!==weekId())S.wkb={w:weekId(),n:0};S.wkb.n++
 /* weekly counters, sent with the stats: they feed the clan quests and the weekly infinite ranking (no server change needed) */
 function wkc(){if(!S.wkc||S.wkc.w!==weekId())S.wkc={w:weekId(),d:0,r:0,i:0,a:0};return S.wkc}
 function wkAdd(k,n,max){const c=wkc();c[k]=max?Math.max(c[k]||0,n):(c[k]||0)+n;dirty=true}
-const myStats=()=>{const c=wkc();return {z:S.stats.zmax||S.maxZone,d:S.def.cleared||0,inf:(S.def.rec&&S.def.rec.inf)||0,lvl:S.lvl,w:weekId(),wb:S.wkb&&S.wkb.w===weekId()?S.wkb.n:0,wd:c.d,wr:c.r,wi:c.i,wa:c.a}};
+const myStats=()=>{const c=wkc(),dj=S.dj&&S.dj.d===dayKey()?S.dj.best:0;return {dj,dd:dayKey(),z:S.stats.zmax||S.maxZone,d:S.def.cleared||0,inf:(S.def.rec&&S.def.rec.inf)||0,lvl:S.lvl,w:weekId(),wb:S.wkb&&S.wkb.w===weekId()?S.wkb.n:0,wd:c.d,wr:c.r,wi:c.i,wa:c.a}};
 /* clan quests: one more goal each week, after the 300 bosses */
 const CQ=[{k:'wd',n:'défenses gagnées',g:60},{k:'wr',n:'raids de squelettes repoussés',g:25},{k:'wi',n:'paliers en mode infini (meilleur de chacun)',g:40},{k:'wa',n:'attaques gagnées (histoire et en ligne)',g:30}];
 const cqNow=()=>CQ[((weekId()%CQ.length)+CQ.length)%CQ.length];
@@ -304,20 +319,21 @@ function notifPlan(){NTF.forEach(clearTimeout);NTF=[];if(!S.opt.notif||!('Notifi
   if(S.vil){const t=S.vil.b.filter(b=>b.t==='mine'&&!b.bt&&!b.dmg&&b.l>0).map(b=>Math.max(0,(mineCap(b.l)-(b.st||0))/mineRate(b.l)*1000)).sort((a,b)=>a-b)[0];if(t>60000)at(t,'Carrière pleine','Une de tes carrières est pleine : récolte la pierre avant qu\'elle ne s\'arrête.')}
   if(S.shield&&S.shield>now)at(S.shield-now,'Bouclier terminé','Ton village n\'est plus protégé : les attaques peuvent de nouveau te faire perdre de la pierre.');
   if(S.dch&&S.dch.last===dayKey())at(new Date(new Date().setHours(24,0,10,0))-now,'Coffre du jour','Ton coffre du jour est prêt : garde ta série !');
+  if(S.exp&&S.exp.t1>now)at(S.exp.t1-now,'Expédition terminée','Tes compagnons sont rentrés avec leur butin.');
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)notifPlan();else{NTF.forEach(clearTimeout);NTF=[]}});
 function lbHtml(){
   if(!ONL.v15)return '';const k=ONL.lb,ws=Date.now()-((Date.now()/864e5+3)%7)*864e5,ps=ONL.players||[];
-  const val=p=>k==='i'?((p.stats||{}).w===weekId()?(p.stats.wi||0):0):k==='w'?(ONL.atk||[]).filter(a=>a.attacker===p.id&&Date.parse(a.created_at)>=ws).reduce((t,a)=>t+a.stars,0):k==='d'?((p.stats||{}).d||0):((p.stats||{}).z||0);
+  const val=p=>k==='j'?((p.stats||{}).dd===dayKey()?(p.stats.dj||0):0):k==='i'?((p.stats||{}).w===weekId()?(p.stats.wi||0):0):k==='w'?(ONL.atk||[]).filter(a=>a.attacker===p.id&&Date.parse(a.created_at)>=ws).reduce((t,a)=>t+a.stars,0):k==='d'?((p.stats||{}).d||0):((p.stats||{}).z||0);
   const rows=ps.map(p=>({p,v:val(p)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,10);
-  return `<h4 style="margin:10px 0 4px">Classement</h4><div class="seg lbseg">${[['z','Zone max'],['d','Défense'],['i','Infini (semaine)'],['w','Étoiles de guerre (semaine)']].map(([q,n])=>`<button class="${k===q?'on':''}" data-olb="${q}">${n}</button>`).join('')}</div>
+  return `<h4 style="margin:10px 0 4px">Classement</h4><div class="seg lbseg">${[['z','Zone max'],['d','Défense'],['j','Défi du jour'],['i','Infini (semaine)'],['w','Étoiles de guerre (semaine)']].map(([q,n])=>`<button class="${k===q?'on':''}" data-olb="${q}">${n}</button>`).join('')}</div>
     ${rows.length?rows.map((x,i)=>`<div class="wrow ${x.p.id===S.acct.id?'me':''}"><b>${i+1}. ${x.p.name.replace(/</g,'')}</b><span>${x.v}</span></div>`).join(''):'<p class="note">Pas encore de scores ici.</p>'}`;
 }
 function clanHtml(){
   if(!ONL.v15)return '<p class="note">Classement, cadeaux et clans arrivent dès que le serveur est mis à jour.</p>';
   const me=(ONL.players||[]).find(p=>p.id===S.acct.id),cid=me&&me.clan,ps=ONL.players||[];
   if(cid){const c=ONL.clans.find(x=>x.id===cid)||{name:'Mon clan'},mem=ps.filter(p=>p.clan===cid),tot=mem.reduce((t,p)=>t+((p.stats||{}).w===weekId()?(p.stats.wb||0):0),0),goal=300,done=tot>=goal,got=S.clanW===weekId();
-    return `<h4 style="margin:10px 0 4px">Clan ${c.name.replace(/</g,'')}</h4><p class="note" style="margin:0 0 4px">${mem.map(p=>p.name.replace(/</g,'')).join(', ')}</p>
+    return `<h4 style="margin:10px 0 4px">Clan ${c.name.replace(/</g,'')}</h4><p class="note" style="margin:0 0 4px">${mem.map(p=>{const on=Date.now()-Date.parse(p.updated_at||0)<6e5;return `${on?'<i class="ondot" title="en ligne"></i>':''}${p.name.replace(/</g,'')}`}).join(', ')}</p>${lcHtml()}
       <div class="mis ${done&&!got?'done':''}"><h3>Objectif de la semaine : ${goal} boss ensemble</h3><div class="bar"><i style="width:${Math.min(100,tot/goal*100)}%"></i></div>
       <div class="ft"><span>${tot} / ${goal}</span>${done&&!got?'<button class="claim" data-oclanw>Récupérer (paquet épique)</button>':got?'<span>Récompense prise</span>':''}</div></div>
       ${(()=>{const q=cqNow(),t2=mem.reduce((t,p)=>t+((p.stats||{}).w===weekId()?(p.stats[q.k]||0):0),0),g2=q.g*Math.max(1,Math.ceil(mem.length/3)),d2=t2>=g2,got2=S.clanQ===weekId();return `<div class="mis ${d2&&!got2?'done':''}"><h3>Quête de clan : ${g2} ${q.n}</h3><div class="bar"><i style="width:${Math.min(100,t2/g2*100)}%"></i></div><div class="ft"><span>${t2} / ${g2}</span>${d2&&!got2?'<button class="claim" data-oclanq>Récupérer (pierre + étoiles)</button>':got2?'<span>Récompense prise</span>':''}</div></div>`})()}
@@ -383,6 +399,8 @@ function cdEff(c){const L=CFAM[c.cat]||['rage'];let h=0;for(const ch of String(c
 const CDECK=5,NRG0=4,NRGMAX=10,NRGS=.5;
 /* kept for the older screens that name a card by its family */
 const CDK=Object.fromEntries(Object.entries(CFAM).map(([k,L])=>[k,[CEF[L[0]].n,CEF[L[0]].d]]));
+/* attack summary: which cards were played */
+function cuHtml(R){const u=R&&R.cu;if(!u||!Object.keys(u).length)return (R&&R.cards&&R.cards.length)?'<p class="note">Aucune carte jouée : pense à ton énergie ⚡.</p>':'';return `<p class="note">Cartes jouées : ${Object.entries(u).map(([n,k])=>n+(k>1?' ×'+k:'')).join(' · ')}</p>`}
 function cdeckGet(){return (Array.isArray(S.cdeck)?S.cdeck:[]).filter(id=>CBYID[id]&&cCount(id)).slice(0,CDECK)}
 function cdeckHtml(){const d=cdeckGet(),own=CARDS.filter(c=>cCount(c.id)&&!c.ev).sort((a,b)=>deckPct(b)-deckPct(a)).slice(0,30);
   const fx=[...new Set(d.map(id=>cdEff(CBYID[id])))];
@@ -406,7 +424,7 @@ function cdPlay(i,x,z){const R=RS;if(!R||R.over||R.scout)return;const c=CBYID[R.
   else if(k==='bombe'){const d=R.F*200*(1+p);for(const b of R.bl){if(b.dead)continue;const [bx,bz]=hx(b.q,b.r);if(inZ(bx,bz))raidDmgBld(R,b,b.t==='wall'?Math.max(d,b.max*.6):d)}raidPuff(x,z,0xff7a2e,SPR3);sfx('boom');shakeV();R.field=null}
   else if(k==='belier'){let n=0;for(const b of R.bl){if(b.dead||b.t!=='wall')continue;const [bx,bz]=hx(b.q,b.r);if(inZ(bx,bz)){raidDmgBld(R,b,b.max*2);n++}}raidPuff(x,z,0x9a7a5a,SPR3);sfx('boom');shakeV();R.field=null;if(!n)vToast('Aucun rempart dans la zone')}
   else if(k==='sort'){const sk=c.k;R.used[sk]=0;R.mode='sp:'+sk;warTap(x,z)}
-  R.nrg-=E.c;R.hand=R.hand.filter(h=>h!==i);R.pile.push(i);R.hand.push(R.pile.shift());R.cplay=(R.cplay||0)+1;
+  R.cu=R.cu||{};R.cu[E.n]=(R.cu[E.n]||0)+1;R.nrg-=E.c;R.hand=R.hand.filter(h=>h!==i);R.pile.push(i);R.hand.push(R.pile.shift());R.cplay=(R.cplay||0)+1;
   R.mode='troops';sfx('relic');vib(30);vToast(E.n+' !');warUI()}
 /* friends tab: a home page (online attack button, friends / clan / ranking), and the attack in 3 steps: troops, cards, search */
 let warV='home',warTab='f',frQ='';
@@ -430,7 +448,7 @@ function warHtml(){
   const ps=ONL.players||[],me=ps.find(p=>p.id===S.acct.id),fr=frGet(),clanOf=p=>p&&p.clan&&(ONL.clans.find(c=>c.id===p.clan)||{}).name;
   const rev=(ONL.atk||[]).filter(a=>a.defender===S.acct.id).slice(0,3);
   let h=hd('Amis')+`<div class="drow wme"><span>Connecté : <b>${esc(S.acct.name)}</b>${me?` · puissance ${me.power}`:''}</span><button class="vb2" data-orefresh ${ONL.loading?'disabled':''}>${ONL.loading?'<span class="spin"></span>…':'Actualiser'}</button></div>
-    ${ONL.err?`<p class="note">Connexion impossible pour l'instant (${esc(ONL.err)}).</p>`:''}
+    ${ONL.err?`<p class="note">Connexion impossible pour l'instant (${esc(ONL.err)}).</p>`:''}${djHtml()}
     <button class="big watk" data-wv="t"><b>Attaque en ligne</b><small>Prépare tes troupes, choisis tes cartes, puis trouve un adversaire</small></button>
     ${(S.dhist&&S.dhist.length)?dlogHtml(3):rev.map(a=>`<div class="wrow"><span>${esc(pName(a.attacker))} t'a attaqué : ${a.stars}★ ${a.pct} %</span><button class="claim" data-oatk="${a.attacker}">Revanche</button></div>`).join('')}
     <div class="seg wtabs">${[['f',`Amis (${fr.length})`],['c','Clan'],['l','Classement']].map(([k,n])=>`<button class="${warTab===k?'on':''}" data-wtab="${k}">${n}</button>`).join('')}</div>`;
@@ -671,6 +689,7 @@ function planApply(i){const P=S.vil.plans&&S.vil.plans[i];if(!P)return;const key
 function plansHtml(){const L=S.vil.plans||[];return `<div class="vs-h"><div><h3>Plans du village</h3><span class="lv">${PLANN} dispositions</span></div><button class="vx" data-vclose aria-label="Fermer">✕</button></div>
   <p class="note">Enregistre la place de tous tes bâtiments, essaie autre chose, puis reviens à ton plan en un geste. Gratuit.</p>
   ${[...Array(PLANN)].map((_,i)=>{const p=L[i];return `<div class="plrow"><div><b>Plan ${i+1}</b><small>${p?`${agoTxt(p.t)} · ${Object.keys(p.pos).length} bâtiments`:'Vide'}</small></div><button class="vb2" data-plsave="${i}">${p?'Remplacer':'Enregistrer'}</button>${p?`<button class="buy" data-plgo="${i}"><span>Appliquer</span></button>`:''}</div>`}).join('')}`}
+function tresHtml(){return `<div class="tres"><b>Trésor du roi</b><small>Dépense ton or contre des bonus permanents.</small>${Object.entries(TRES).map(([k,T])=>{const l=trL(k),c=trCost(k);return `<div class="plrow"><div><b>${T.n} · niv ${l}</b><small>${T.d} : +${T.p*l} %${l<TRMAX?` → +${T.p*(l+1)} %`:''}</small></div>${l<TRMAX?`<button class="buy" data-tres="${k}" ${S.gold<c?'disabled':''}><span>${COIN}${fmt(c)}</span></button>`:'<span class="ok">Max</span>'}</div>`}).join('')}</div>`}
 let vShopTab='b';
 /* the six edges of the selected wall, placed as they look from the village camera: tap one to put or take away its fence */
 function wallLinkHtml(b){const E=wallEdges(b);
@@ -723,7 +742,7 @@ function vSheetRender(){
       return `<button class="sh ${lock||full2?'off':''}" data-vbuy="${t}" ${lock||full2||S.stone<c?'disabled':''}>${V3&&V3.thumbs[t]?`<img src="${V3.thumbs[t]}" alt="">`:icon(B.i,'#ffc93c')}<b>${B.n}</b><small>${lock?`Château niv ${bUnlock(t)}`:`${n} / ${mx}${!isDeco(t)&&t!=='wall'?' · ⏱ '+fmtT(bTime(t,1)):' · immédiat'}`}</small><span>${STONE}${fmt(c)}</span></button>`}).join('')+`</div><p class="note">Améliore le Château de Lumi pour construire plus de bâtiments et monter leur niveau.</p>${lvlLegend()}`;
   }else if(vSheet==='arm'){
     const w=eqW(),owned=WEAP.filter(x=>wLvl(x.k)).length;
-    h=`<div class="vs-h"><h3>Armurerie</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div><p class="note" style="margin-bottom:8px">${owned} / ${WEAP.length} armes. L'arme équipée renforce tes coups dans l'aventure et arme ta troupe en défense. Les caisses des défenses en donnent de nouvelles.</p>
+    h=`<div class="vs-h"><h3>Armurerie</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div>${tresHtml()}<p class="note" style="margin-bottom:8px">${owned} / ${WEAP.length} armes. L'arme équipée renforce tes coups dans l'aventure et arme ta troupe en défense. Les caisses des défenses en donnent de nouvelles.</p>
     <div class="row"><div class="ic" style="background:${RAR[w.r].c}">${weaponImg(w)}</div><div class="tx"><b>${w.n}</b><span class="lv">niv ${Math.max(1,wLvl(w.k))}/10</span><small>Aventure : coups +${Math.round(eqTap()*100)} %. Défense : ${fmt(wDmg(w))} dégâts, ${w.rate} tirs/s, ${PATN[w.pat]}.</small></div></div>
     <div class="arm">${WEAP.map(x=>{const l=wLvl(x.k),on=x.k===w.k;return `<button class="wp ${on?'on':''} ${l?'':'lock'}" data-weq="${x.k}" style="--rc:${RAR[x.r].c}">${weaponImg(x,!l)}<b>${l?x.n:'???'}</b><small>${RAR[x.r].n}${l?` · niv ${l}`:''}</small>${on?'<i>Équipée</i>':''}</button>`}).join('')}</div>`;
   }
@@ -739,7 +758,7 @@ let vilJ=0;function openVillage(){
   if(V3&&S.opt&&S.opt.lite&&!V3.q.eco)v3Eco(true);
   try{wevShow()}catch(e){}try{wfIntro()}catch(e){}
   S.tutV=1;amb(true);vTick();setTimeout(preDef,3000);vSel=-1;vMode=null;vSheet='';$('vill').classList.add('on');sfx('ui');
-  if(!S.stoneTip){S.stoneTip=1;setTimeout(()=>{if(!$('modal').classList.contains('on'))showModal(`<h2>La pierre</h2><p>Le village a sa propre monnaie : la <b>pierre</b> ${STONE}. Elle paie les bâtiments, les remparts, le laboratoire et les parcelles, et elle n'est pas perdue à la Renaissance.</p><p class="note" style="text-align:left">Pour en gagner : récolte tes <b>carrières</b>, défends le village, repousse les raids et attaque d'autres villages. Tu peux aussi échanger un peu d'or chaque jour (menu Construire).</p><button class="big" data-close>Compris</button>`)},900)}
+  if(!S.stoneTip){S.stoneTip=1;setTimeout(()=>{helpModal(`<h2>La pierre</h2><p>Le village a sa propre monnaie : la <b>pierre</b> ${STONE}. Elle paie les bâtiments, les remparts, le laboratoire et les parcelles, et elle n'est pas perdue à la Renaissance.</p><p class="note" style="text-align:left">Pour en gagner : récolte tes <b>carrières</b>, défends le village, repousse les raids et attaque d'autres villages. Tu peux aussi échanger un peu d'or chaque jour (menu Construire).</p><button class="big" data-close>Compris</button>`)},900)}
   initV3().then(()=>{if(V3&&$('vill').classList.contains('on')){V3.renderer.setAnimationLoop(v3Frame);vRender()}});vRender();
 }
 function closeVillage(){if(raidLive()){vToast(RS&&RS.war?'Termine ton attaque d\'abord !':'Impossible de partir pendant un raid !');sfx('miss');return}amb(false);$('vill').classList.remove('on');if(V3)V3.renderer.setAnimationLoop(null)}
@@ -756,6 +775,7 @@ $('vill').addEventListener('click',ev=>{
   if(b.dataset.vclose!==undefined){vSheet='';vSel=-1;if(vMode&&vMode.k==='wall')vMode=null}
   else if(b.id==='vadv'){closeVillage();sfx('ui');full=true;return}
   else if(b.id==='vshop'){vSheet=vSheet==='shop'?'':'shop';vSel=-1;vMode=null;sfx('ui')}
+  else if(b.dataset.tres){const k=b.dataset.tres,c=trCost(k);if(trL(k)>=TRMAX||S.gold<c){sfx('miss');return}S.gold-=c;if(!S.tres)S.tres={};S.tres[k]=trL(k)+1;dirty=true;sfx('relic');vib(20);vToast(TRES[k].n+' niveau '+trL(k))}
   else if(b.id==='varm'){vSheet=vSheet==='arm'?'':'arm';vSel=-1;vMode=null;sfx('ui')}
   else if(b.id==='vdef'){vSheet='';vMode=null;startDef();return}
   else if(b.id==='vcancel'){vMode=null}
@@ -828,6 +848,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.skinall!==undefined){const k=b.dataset.skinall;if(k&&!(S.skins&&S.skins[k]))return;for(const x of S.vil.b)if(skinOk(x)){if(k)x.sk=k;else delete x.sk}vToast(k?'Tout le village passe en '+SKINS[k].n:'Apparence normale partout');sfx('build')}
   else if(b.dataset.wedauto!==undefined){const x=S.vil.b[vSel];if(x){delete x.ed;sfx('ui')}}
   else if(b.dataset.vspec!==undefined){const x=S.vil.b[vSel],k=+b.dataset.vspec;if(x&&VSPEC[x.t]&&x.l>=SPECL&&x.sp!==k){const c=x.sp==null?0:specCost(x);if(S.stone<c){vToast('Pas assez de pierre');return}S.stone-=c;x.sp=k;dirty=true;save();sfx('relic');vib(20);vToast('Spécialité : '+VSPEC[x.t][k].n)}}
+  else if(b.dataset.djgo!==undefined){djStart();return}
   else if(b.dataset.vplans!==undefined){vSheet='plans';vSel=-1;vMode=null;sfx('page')}
   else if(b.dataset.plsave!==undefined){planSave(+b.dataset.plsave)}
   else if(b.dataset.plgo!==undefined){planApply(+b.dataset.plgo)}
@@ -839,7 +860,7 @@ $('vill').addEventListener('click',ev=>{
   dirty=true;vRender();
 });
 function villageSVG(){
-  const bi0=Math.floor((S.def.lvl-1)/3)%BIOMES.length,b=BIOMES[bi0];
+  const bi0=Math.floor((S.def.lvl-1)/3)%DEFB,b=BIOMES[bi0];
   if(BGI&&BGI[bi0])return `<img src="${BGI[bi0]}" alt="" style="display:block;width:100%;height:130px;object-fit:cover;object-position:50% 70%">`;
   return '';
 }

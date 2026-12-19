@@ -1,5 +1,13 @@
 /* hooks for the newer tests (inserted into the game's block, like the hooks of run.js) */
 window.__t2={
+  q4:()=>{const g=S.gold,r=[];S.def.adj=1;r.push(trL('dmg')===0);const c=trCost('dmg');S.gold=c*3;document.getElementById('vill').insertAdjacentHTML('beforeend','<button id="trx" data-tres="dmg"></button>');document.getElementById('trx').click();document.getElementById('trx').remove();r.push(trL('dmg')===1,trB('dmg')===1.05,trCost('dmg')>c);S.gold=g;delete S.tres;return r},
+  q11:()=>{D={txt:[],fx:[],t:1};dTxt('Taupe !',100,100,'#fff',18);dTxt('Taupe !',110,110,'#fff',18);const r=[D.txt.length===1,D.txt[0].n===2];D=null;return r},
+  q12:async()=>{RS={spect:1,en:[],bl:[],shots:[]};helpModal('<h2>aide test</h2><button data-close>ok</button>');await new Promise(f=>setTimeout(f,600));const a=document.getElementById('modal').classList.contains('on');RS=null;await new Promise(f=>setTimeout(f,3000));const b=document.getElementById('modal').classList.contains('on')&&/aide test/.test(document.getElementById('mbox').textContent);document.querySelectorAll('[data-close]').forEach(x=>x.click());return [!a,b]},
+  q9:()=>{const v=djVillage(),a=djArmy(),v2=djVillage();return [v.dj===1,JSON.stringify(v.b)===JSON.stringify(v2.b),a.tys.length>20,djGet().n===0,typeof djHtml()==='string']},
+  q13:()=>{S.comp=S.comp||[];S.comp[0]=Math.max(1,S.comp[0]|0);const d=expDay(),r=[d.length===3,expHtml().includes('data-expgo')];const sto=S.stone||0;
+    document.body.insertAdjacentHTML('beforeend',`<button id="exx" data-expgo="${d[0].di}:${d[0].ti}:0"></button>`);document.getElementById('exx').click();document.getElementById('exx').remove();r.push(!!S.exp);S.exp.t1=Date.now()-1;
+    document.body.insertAdjacentHTML('beforeend','<button id="exy" data-expok></button>');document.getElementById('exy').click();document.getElementById('exy').remove();document.querySelectorAll('[data-close]').forEach(x=>x.click());r.push(!S.exp);return r},
+  q14:()=>[BIOMES.length===12,SPEC['ms-b1'].sk==='frog',SPEC['vt-b1'].n==='Tyran',biome(105).n==='Marais sauvage',biome(115).n==='Vallée des Tyrans',BGDEF.length===12],
   defRun:async()=>{const b0=S.vil.b;S.vil.b=[{t:'hall',q:0,r:0,l:6}];let k=0;const H=[[2,0],[-2,0],[0,2],[0,-2],[2,-2],[-2,2],[1,1],[-1,-1],[3,0],[-3,0],[0,3],[0,-3]];
     for(const t of ['archer','mage','cata','frost','ballista','storm'])for(let i=0;i<2;i++){const h=H[k++];S.vil.b.push({t,q:h[0],r:h[1],l:5,sp:i})}
     S.def.lvl=8;startDef({});await new Promise(f=>setTimeout(f,2500));if(document.getElementById('perks').classList.contains('on'))document.querySelector('#perkl [data-perk]').click();

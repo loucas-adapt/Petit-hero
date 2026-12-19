@@ -81,7 +81,16 @@ const BIOMES=[
   {n:'Citadelle d\'ombre',el:'ombre',sky:'#1c1028',far:'#3a2350',near:'#2a1a3c',gr:'#140b1e',sun:'#ff5ddb',mc:['#ff5ddb','#9b5bff','#ff4d6d','#c9b8ff'],
    mons:['om-1','om-2','om-3','om-4','om-5','om-6','om-7','om-8'],boss:['om-b1','om-b2'],names:[]},
   {n:'Éden céleste',el:'astral',sky:'#ffd9f2',far:'#f3c6ff',near:'#d9b0ff',gr:'#a88ad9',sun:'#fff7c2',mc:['#ffd23f','#ff9ff3','#9ff4ff','#ffffff'],
-   mons:['ce-1','ce-2','ce-3','ce-4','ce-5','ce-6','ce-7','ce-8'],boss:['ce-b1','ce-b2'],names:[]}
+   mons:['ce-1','ce-2','ce-3','ce-4','ce-5','ce-6','ce-7','ce-8'],boss:['ce-b1','ce-b2'],names:[]},
+  /* 1.11: the creatures of the Wild Lands came through the portal (KayKit / Quaternius models, already used by the portal) */
+  {n:'Marais sauvage',el:'nature',sky:'#b9d7a0',far:'#5f8f55',near:'#3f6b3c',gr:'#4a3a24',sun:'#f4ffd0',mc:['#9be26b','#4ec9b0','#c9b8ff','#ffd23f'],
+   mons:['ms-1','ms-2','ms-3','ms-4','ms-5','ms-6','ms-7','ms-8'],boss:['ms-b1','ms-b2'],
+   sks:['frog','snake','rat','wasp','spider','min','rog','mag','frog','spider'],scl:[1,1,.9,1,1,1,1,1,1.4,1.35],
+   names:['Crapaud des marais','Serpent d\'eau','Rat des roseaux','Guêpe des tourbières','Araignée des saules','Noyé','Rôdeur des brumes','Sorcier des marais','Crapaud roi','Reine des araignées']},
+  {n:'Vallée des Tyrans',el:'feu',sky:'#ffcf8a',far:'#c07a3e',near:'#8f5a2e',gr:'#5e3a1c',sun:'#fff0b0',mc:['#ff9f1c','#ff4d6d','#9be26b','#ffd23f'],
+   mons:['vt-1','vt-2','vt-3','vt-4','vt-5','vt-6','vt-7','vt-8'],boss:['vt-b1','vt-b2'],
+   sks:['raptor','snake','wasp','raptor','rat','war','rog','spider','trex','raptor'],scl:[1,1.1,1.05,1.15,1.1,1.05,1,1.15,1.45,1.6],
+   names:['Raptor','Serpent des laves','Guêpe ardente','Raptor chasseur','Rat des cendres','Guerrier de la vallée','Pilleur d\'os','Araignée de feu','Tyran','Grand raptor']}
 ];
 const SPEC={};
 const SKT=['min','min','rog','war','mag','min','rog','war','war','mag'];
@@ -89,7 +98,7 @@ const SKN=['Sbire','Squelette errant','Voleur d\'os','Garde squelette','Mage d\'
 const SKSUF=[' des prés',' sylvestre',' des sables',' givré',' maudit',' ardent',' astral',' abyssal',' de l\'ombre',' céleste'];
 const SKTINT=['none','sepia(.5) hue-rotate(50deg) saturate(2.2)','sepia(.7) hue-rotate(-10deg) saturate(1.8)','sepia(.6) hue-rotate(150deg) saturate(2.4)','sepia(.6) hue-rotate(220deg) saturate(2.6)','sepia(.8) hue-rotate(-40deg) saturate(3)','sepia(.6) hue-rotate(260deg) saturate(3) brightness(1.05)','sepia(.6) hue-rotate(170deg) saturate(3.2) brightness(.95)','sepia(.7) hue-rotate(280deg) saturate(2.6) brightness(.8)','sepia(.4) hue-rotate(10deg) saturate(1.6) brightness(1.25)'];
 const SKSC=[1,1.05,1,1.05,1,.85,1.05,1.12,1.25,1.25];
-BIOMES.forEach((b,bi)=>{b.mons.concat(b.boss).forEach((m,i)=>{SPEC[m]={n:SKN[i]+SKSUF[bi],bi,boss:i>=8,sk:SKT[i],tint:SKTINT[bi],scl:SKSC[i],col:i>=8?['#ff4d6d','#8f6bff'][i-8]:b.mc[i%b.mc.length]}})});
+BIOMES.forEach((b,bi)=>{b.mons.concat(b.boss).forEach((m,i)=>{SPEC[m]={n:b.sks?b.names[i]:SKN[i]+SKSUF[bi],bi,boss:i>=8,sk:b.sks?b.sks[i]:SKT[i],tint:b.sks?'none':SKTINT[bi],scl:b.sks?b.scl[i]:SKSC[i],col:i>=8?['#ff4d6d','#8f6bff'][i-8]:b.mc[i%b.mc.length]}})});
 const ALLSPEC=Object.keys(SPEC);
 
 const SKILLS={
@@ -446,7 +455,8 @@ const AFX=[{k:'armor',n:'Blindé',c:'b',d:'coups ×0,4'},{k:'agile',n:'Agile',c:
 function spawn(){
   const z=S.zone,b=biome(z),boss=CH?!!CH.c.boss:isBoss(z);
   const th=CH&&CH.dg&&CH.dg.th,sp=th&&th.mons?(boss?'dg_'+th.boss+'_b':'dg_'+pick(th.mons)):boss?b.boss[z%10===5?0:1]:pick(b.mons);
-  const tier=Math.floor((z-1)/(BIOMES.length*10));
+  /* the strength step stays every 100 zones (the two regions of 1.11 did not make the monsters weaker) */
+  const tier=Math.floor((z-1)/100);
   const rare=!boss&&z>=3&&Math.random()<.025;
   const af=CH&&CH.c.af?CH.c.af:boss?(z>=25?pick(AFX.filter(a=>a.k!=='giant')).k:null):!rare&&z>=6&&Math.random()<.28?pick(AFX).k:null;
   const h0=hpOf(z)*(af==='giant'?3:1)*(rare?2:1)*(CH&&CH.c.hpM||1);
@@ -765,7 +775,7 @@ function ptHtml(){
     ${i===cur?`<div class="ft"><div class="chips"><span>Zone ${ptZone()}</span><span>5 salles et un boss</span></div>${left?`<button class="claim" data-pt ${CH?'disabled':''}>Traverser</button>`:'<span>Reviens demain</span>'}</div>`:''}</div>`).join('')}`;
 }
 function ptIntro(){if(S.ptIntro||S.maxZone<PTUNLOCK)return;S.ptIntro=1;dirty=true;bakePortal().then(()=>{
-  showModal(`${PTI?`<div class="plimg" style="background-image:url(${PTI[3]})"></div>`:''}<h2>Un portail s'est ouvert !</h2><p class="plx">Un éclat de l'Étoile est tombé près du village et a ouvert un passage vers les <b>Terres sauvages</b>, un monde oublié où vivent des créatures que personne n'a jamais vues : crapauds géants, araignées, raptors… et le terrible Tyran.</p>
+  helpModal(`${PTI?`<div class="plimg" style="background-image:url(${PTI[3]})"></div>`:''}<h2>Un portail s'est ouvert !</h2><p class="plx">Un éclat de l'Étoile est tombé près du village et a ouvert un passage vers les <b>Terres sauvages</b>, un monde oublié où vivent des créatures que personne n'a jamais vues : crapauds géants, araignées, raptors… et le terrible Tyran.</p>
     <p class="plx">Traverse le portail depuis le village (bouton « Portail ») ou l'onglet Missions. Chaque zone libérée ouvre la suivante.</p><button class="big" data-close>En route !</button>`);sfx('xmas')})}
 function dgHtml(){
   if(S.maxZone<DGUNLOCK)return `<div class="ph"><div><h2>Donjon</h2><p>Débloqué à la zone ${DGUNLOCK}.</p></div></div>`;
@@ -1022,7 +1032,7 @@ let tabNow='hero',bestT=0;
 function setH(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
 function renderPanel(){
   if(tabNow==='hero'){setH($('gearbox'),gearHtml());setH($('fambox'),famHtml());setH($('duelbox'),`<div class="ph"><div><h2>Guerre entre amis</h2><p>Attaque le village de ton ami, il attaque le tien : rendez-vous au village, bouton « Amis ».</p></div></div><button class="big" data-gowar>Aller au village</button>`);setH($('herolist'),heroRows());setH($('skilllist'),skillRows());setH($('relics'),relicHtml());statsHtml()}
-  if(tabNow==='comp')setH($('complist'),compRows());
+  if(tabNow==='comp'){setH($('explist'),expHtml());setH($('complist'),compRows())}
   if(tabNow==='mis'){setH($('xmlist'),xmasHtml());setH($('ptlist'),ptHtml());setH($('dglist'),dgHtml());setH($('sealist'),seaHtml());setH($('achlist'),achHtml());setH($('chlist'),chHtml());setH($('dlylist'),dailyHtml());setH($('mislist'),misRows());$('misdone').textContent=S.mdone+' missions réussies'}
   if(tabNow==='evo'){evoHtml();setH($('reb'),rebHtml())}
   if(tabNow==='best'&&Date.now()-bestT>3000)colRefresh();
@@ -1473,7 +1483,7 @@ function prologue(i=0){
     <h2>${P2.t}</h2><p class="plx">${P2.x}</p><div class="pldots">${PROLOG.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
     <div class="plb">${i<PROLOG.length-1?`<button class="vb2" data-plskip>Passer</button><button class="big" data-pl="${i+1}">Suivant</button>`:`<button class="big" data-pl="${i+1}">Commencer l'aventure</button>`}</div>`);
 }
-const REGL=[['Prairie','Les prés où tout a commencé. Les squelettes y sont encore maladroits.'],['Forêt sombre','Des arbres si serrés que le soleil n\'y entre plus.'],['Désert','Les dunes cachent des os blanchis par le soleil.'],['Glacier','Un froid qui fige même les morts.'],['Crypte','Les tombes du vieux royaume se sont ouvertes.'],['Volcan','Les éclats de l\'Étoile y ont enflammé la roche.'],['Cosmos','Là où l\'Étoile brillait autrefois, il ne reste que le vide.'],['Abysses','Les squelettes noyés remontent des profondeurs.'],['Citadelle d\'ombre','La forteresse du Roi-Liche du Néant.'],['Éden céleste','Le dernier refuge de la lumière, assiégé à son tour.']];
+const REGL=[['Prairie','Les prés où tout a commencé. Les squelettes y sont encore maladroits.'],['Forêt sombre','Des arbres si serrés que le soleil n\'y entre plus.'],['Désert','Les dunes cachent des os blanchis par le soleil.'],['Glacier','Un froid qui fige même les morts.'],['Crypte','Les tombes du vieux royaume se sont ouvertes.'],['Volcan','Les éclats de l\'Étoile y ont enflammé la roche.'],['Cosmos','Là où l\'Étoile brillait autrefois, il ne reste que le vide.'],['Abysses','Les squelettes noyés remontent des profondeurs.'],['Citadelle d\'ombre','La forteresse du Roi-Liche du Néant.'],['Éden céleste','Le dernier refuge de la lumière, assiégé à son tour.'],['Marais sauvage','Par le portail, les bêtes des Terres sauvages ont envahi les marais : crapauds géants, serpents et araignées.'],['Vallée des Tyrans','Au fond de la vallée brûlante règnent les raptors et le Tyran, le plus grand des monstres sortis du portail.']];
 function lore(){showModal(`<h2>L'histoire du royaume</h2>${PROLOG.map(p=>`<h4 style="margin:10px 0 2px">${p.t}</h4><p class="plx" style="text-align:left">${p.x}</p>`).join('')}
   <h4 style="margin:12px 0 4px">Les dix régions</h4>${REGL.map(([n,d],i)=>`<p class="note" style="text-align:left;margin:0 0 4px"><b>${i+1}. ${n}</b> · ${d}</p>`).join('')}
   <h4 style="margin:12px 0 2px">Le portail des Terres sauvages</h4><p class="plx" style="text-align:left">En tombant, un éclat de l'Étoile a déchiré le ciel près du village. Le passage mène aux Terres sauvages, un monde oublié : le Marais brumeux, la Forêt des géants et la Vallée du Tyran.</p>
@@ -1486,7 +1496,7 @@ function settings(){sfx('page');
   const t=(k,n)=>`<div class="opt">${n}<button class="tog ${S.opt[k]?'on':''}" data-opt="${k}">${S.opt[k]?'Oui':'Non'}</button></div>`,bk=bakInfo();
   showModal(`<h2>Réglages</h2>
   <details class="sset" open><summary>Son et vibrations</summary>${t('sfx','Effets sonores')}${t('mix','Garder ma musique (Spotify…) : le jeu ne la coupe plus')}${S.opt.mix?'':t('mus','Ambiance sonore du jeu')}<p class="note" style="margin:-2px 0 8px;text-align:left">${S.opt.mix?'Les effets du jeu se mélangent à ta musique ; l\'ambiance du jeu est coupée. Sur iPhone, le bouton silencieux coupe aussi les effets.':'Le jeu joue son ambiance et met en pause la musique des autres applis.'}</p>${t('vib','Vibrations')}<button class="vb2" data-sndreset style="margin:6px 0 2px">Le son ne marche pas ? Relancer le son</button></details>
-  <details class="sset"><summary>Affichage</summary>${t('lite','Mode économie (graphismes allégés, pour les vieux téléphones)')}${t('big','Grand texte')}${'Notification' in window?t('notif','Notifications (constructions, raids)'):''}</details>
+  <details class="sset"><summary>Affichage</summary>${t('lite','Mode économie (graphismes allégés, pour les vieux téléphones)')}${t('lowfx','Effets réduits (moins de fumées, de textes et de secousses)')}${t('fps','Afficher les images par seconde')}${t('big','Grand texte')}${'Notification' in window?t('notif','Notifications (constructions, raids)'):''}</details>
   <details class="sset"><summary>Compte et sauvegarde</summary>${saveHtml()}
     <div class="bakbox"><b>Copie de secours</b><small>${bk&&bk.raw?`Ta partie telle qu'elle était au premier lancement du jour (${new Date(bk.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}). Si un problème abîme ta partie, tu peux y revenir.`:'Une copie de ta partie est faite chaque jour au premier lancement.'}</small>${bk&&bk.raw?'<button class="vb2" data-bakask>Revenir à cette copie</button>':''}</div>
     <button class="big alt" data-reset style="font-size:17px;margin:10px 0 4px">Recommencer la partie</button></details>
@@ -1538,7 +1548,9 @@ function bakeCreatures(){
   })().catch(e=>{console.error(e);crP=null;return null});
   return crP;
 }
-function crApply(){if(SPR&&CRS)for(const k in CRS)if(k.startsWith('ad_'))SPR[k]=CRS[k];renderPets()}
+function crApply(){if(SPR&&CRS)for(const k in CRS)if(k.startsWith('ad_'))SPR[k]=CRS[k];renderPets();
+  /* a monster of the Wild Lands shown before its picture arrived is drawn again */
+  try{if(M&&!M.dead&&SPEC[M.sp]&&!SPR[M.sk])spawnArt()}catch(e){}}
 let famT=0;
 function petFrame(now){
   if(!CRS)return;
@@ -1968,6 +1980,10 @@ const SPECL=5,vSpec=b=>b&&b.sp!=null&&b.l>=SPECL&&VSPEC[b.t]?VSPEC[b.t][b.sp]:nu
 const specCost=b=>Math.ceil(bCost(b.t,b.l)*.25);
 /* a tower's numbers once its specialty is applied (used by raids and attacks) */
 function specT(base,P){if(!P)return base;const o=Object.assign({},base);for(const k in P.m||{})o[k]=(o[k]||0)*P.m[k];Object.assign(o,P.s||{});return o}
+/* king's treasure (1.11): late in the game gold piles up with nothing to buy; it pays permanent bonuses here.
+   Prices follow the adventure (the gold of the current zone), so it stays a choice at every stage */
+const TRES={dmg:{n:'Arsenal royal',d:'Dégâts de la troupe et des tours en défense',p:5},stn:{n:'Carrières royales',d:'Pierre produite par les carrières',p:4},arm:{n:'Écuries royales',d:'Vie et dégâts des troupes d\'attaque',p:4}};
+const trL=k=>((S.tres||{})[k]|0),trB=k=>1+TRES[k].p/100*trL(k),trCost=k=>Math.ceil(goldOf(Math.max(1,S.maxZone))*goldMult()*60*1.55**trL(k)),TRMAX=60;
 const bUnlock=t=>{for(let h=1;h<=15;h++)if(bMax(t,h)>0)return h;return 16};
 /* village prices follow the adventure economy, so upgrades always cost a few minutes of play */
 /* village prices are fixed: they depend only on the building and the level you buy, never on how far you went in the adventure
@@ -1991,7 +2007,7 @@ const busyB=()=>S.vil.b.filter(b=>b.bt).length;
 const fmtT=x=>{x=Math.max(0,Math.ceil(x));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s2=x%60;return h?`${h} h ${String(m).padStart(2,'0')}`:m?`${m} min ${String(s2).padStart(2,'0')}`:`${s2} s`};
 const skipCost=b=>Math.max(2,Math.ceil((b.bt-Date.now())/120000));
 const mineCap=l=>mineRate(l)*3600*(2+sumL('store'));
-const mineRate=l=>l*1.3**(l-1)*450/3600*(wevOn('mine')?1.5:1)*(1+.1*sumL('windmill')+.08*sumL('watermill'))*(1+.5*deckB('v'))*setB('v',1.25);
+const mineRate=l=>l*1.3**(l-1)*450/3600*trB('stn')*(wevOn('mine')?1.5:1)*(1+.1*sumL('windmill')+.08*sumL('watermill'))*(1+.5*deckB('v'))*setB('v',1.25);
 const vWallMax=()=>Math.round((100+25*hallL()+20*sumL('wall'))*(1+.1*sumL('church')));
 const vSoldiers=()=>3+2*sumL('barracks')+sumL('home')+sumL('tavern');
 const vForge=()=>1+.15*sumL('forge');
@@ -2128,7 +2144,7 @@ const SKINS={xmas:{n:'Noël ❄',d:'Pack exclusif de Noël 2026'},hiver:{n:'Givr
 const skinOk=b=>b.t!=='wall'&&!isDeco(b.t)&&b.t!=='trap';
 function skinParts(b){if(b.sk==='hiver'&&skinOk(b)&&!b.bt)return [['q_bush_snow',0,.62,.55,.32]];if(b.sk!=='xmas'||!skinOk(b)||b.bt)return [];return b.t==='hall'?[['q_xmas_tree',0,-.75,.55,.45],['q_snowman',0,.78,.5,.3]]:[['q_xmas_tree',0,.62,.55,.32]]}
 function skinGrant(){if(!isXmas()||CLOCKBAD)return;if(!$('title').classList.contains('off'))return;if(!S.skins)S.skins={};if(S.skins.xmas)return;S.skins.xmas=Date.now();dirty=true;
-  setTimeout(()=>{if(!$('modal').classList.contains('on'))showModal(`<h2>Pack de Noël débloqué !</h2><p>Parce que tu joues pendant les fêtes, tu gagnes une apparence de Noël pour tes bâtiments : givre et petit sapin. Elle ne pourra plus être obtenue après le 6 janvier.<br><br>Touche un bâtiment du village, puis « Apparence ».</p><button class="big" data-close>Super !</button>`)},2500)}
+  setTimeout(()=>{if(!$('modal').classList.contains('on'))helpModal(`<h2>Pack de Noël débloqué !</h2><p>Parce que tu joues pendant les fêtes, tu gagnes une apparence de Noël pour tes bâtiments : givre et petit sapin. Elle ne pourra plus être obtenue après le 6 janvier.<br><br>Touche un bâtiment du village, puis « Apparence ».</p><button class="big" data-close>Super !</button>`)},2500)}
 function bParts(b){const p=bParts0(b).concat(skinParts(b)).concat(b.dmg&&!WAR?[['dg_rubble',0,.38,.3,.55],['dg_rubble',2,-.36,-.22,.45]]:[]);return WAR&&!WAR.o.td?p.map(x=>REDB.has(x[0])?[x[0].replace('_blue','_red')].concat(x.slice(1)):x):p}
 function bParts0(b){
   if(TDX[b.t])return TDX[b.t];
@@ -2357,15 +2373,18 @@ const BGDEF=[
   {g:[.25,.45,.6],flat:0x1f5a73,t:[.55,.85,1.25],pool:[['rock_single_A',4],['rock_single_C',4],['hw_tree_dead_small',2],['hw_skull_candle',1]],far:['mountain_B_grass'],n:16,last:1},
   {g:[.22,.16,.3],flat:0x2a1d3a,t:[.6,.5,.75],pool:[['hw_gravestone',3],['hw_tree_dead_large',3],['hw_lantern_standing',2],['hw_crypt',1],['hw_fence',2]],far:['hw_crypt','mountain_B_grass'],n:20,last:1},
   {g:[.95,.88,1],flat:0xf0e2ff,t:[1.2,1.12,1.4],pool:[['tree_single_A',3],['trees_A_small',3],['rock_single_C',2],['building_tower_A_blue',1]],far:['mountain_A_grass_trees','hills_A_trees'],n:20,last:1},
+  {g:[.45,.62,.36],pool:[['qn_willow_1',3],['qn_willow_2',2],['qn_lilypad',3],['waterplant_A',3],['hw_tree_dead_medium',2],['qn_bush_1',2],['qn_treestump_moss',1]],far:['hills_A_trees','mountain_A_grass_trees'],n:24,last:1},
+  {g:[.85,.6,.36],flat:0xc98a4e,t:[1.1,.8,.6],pool:[['qn_palmtree_1',3],['qn_palmtree_2',2],['qn_plant_1',3],['qn_plant_3',2],['rock_single_A',2],['rock_single_C',2],['qn_bushberries_1',1]],far:['mountain_B_grass','hills_A_trees'],n:22,last:1},
 ];
 function bakeBackdrops(){
   if(bgP)return bgP;
   bgP=(async()=>{
-    let out=await cget('bg');if(!out){
+    /* only the regions missing from the saved pictures are drawn (1.11 added two) */
+    let out=await cget('bg');const miss=out?[...BIOMES.keys()].filter(i=>!out[i]):null;if(!out||miss.length){if(out&&miss.length){tstep('bg');BGI=out;applyBiome()}
     await three();const T=G3.T,W=720,H=760;
     const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H);R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
-    out=[];
-    for(let bi=0;bi<BIOMES.length;bi++){
+    out=out||[];
+    for(const bi of (miss||[...BIOMES.keys()])){
       const B=BIOMES[bi],D2=BGDEF[bi],sc=new T.Scene(),sky=new T.Color(B.sky);sc.background=sky;sc.fog=new T.Fog(sky,16,40);
       sc.add(new T.HemisphereLight(0xe4f0ff,0x4a4030,bi===4||bi===6?.5:.7));const sun=new T.DirectionalLight(bi===5?0xffb080:0xfff0d8,bi===4?.6:1);sun.position.set(-8,14,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:60});sc.add(sun);
       const rr=rng(bi*131+5),tint=(o,c)=>{if(!c)return;o.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.color.setRGB(m.material.color.r*c[0],m.material.color.g*c[1],m.material.color.b*c[2])}})};
@@ -3434,7 +3453,7 @@ function armyGet(){let a=S.army&&typeof S.army==='object'?{...S.army}:null;for(c
   if(!a||!armyUsed(a)){const cap=armyCap();a={pk:Math.ceil(cap*.4),pr:Math.floor(cap*.2),pb:0,pm:0};if(TRP.pb.need())a.pb=Math.floor(cap*.1);if(TRP.pm.need())a.pm=Math.floor(cap*.1)}
   while(armyUsed(a)>armyCap()){const k=Object.keys(a).filter(x=>a[x]>0).sort((x,y)=>TRP[y].pl-TRP[x].pl)[0];if(!k)break;a[k]--}return a}
 function myArmy(){
-  const a=armyGet(),F=1.35**(hallL()-1)*(1+.12*sumL('forge'))*(1+deckB('a')),tys=[];
+  const a=armyGet(),F=1.35**(hallL()-1)*(1+.12*sumL('forge'))*(1+deckB('a'))*trB('arm'),tys=[];
   for(const k of ['pk','pb','pr','pm','pz','pf'])for(let i=0;i<(a[k]||0);i++)tys.push(k);
   return {tys,F,a};
 }
@@ -3445,14 +3464,14 @@ function warImport(o){
 }
 function warStart(o){
   if(!o||RS||!V3)return;setTimeout(()=>sfx(o.story!==undefined?'mstory':'matk'),300);
-  const army=myArmy();WAR={o,saved:S.vil,foe:String(o.n).slice(0,16)};
+  const army=o.dj?djArmy():myArmy();WAR={o,saved:S.vil,foe:String(o.n).slice(0,16)};
   S.vil={b:o.b.filter(x=>Array.isArray(x)&&x.length>=4&&x.slice(0,4).every(Number.isFinite)).map(([ti,q,r,l])=>({t:BWIRE[ti]||'home',q,r,l:Math.max(1,Math.min(LVMAX,l|0))})),hex:1,ex:Math.min(EXMAX,o.ex||0),pc:Array.isArray(o.pc)?o.pc.slice(0,200):[],raid:WAR.saved.raid};
   vSheet='';vSel=-1;vMode=null;vGrid();vBuildBg();syncV3();
   const bl=S.vil.b.map(b=>({b,t:b.t,q:b.q,r:b.r,l:b.l,hp:bHp(b),max:bHp(b),cd:Math.random(),dead:false}));
   const hb=bl.find(x=>x.t==='hall'),[hx0,hz0]=hb?hx(hb.q,hb.r):[0,0],H=o.h||1,hdps=6.5*1.45**(H-1)*(1+.02*((o.l||1)-1))*(1+.2*(o.st||0)),hhp=160*1.5**(H-1)*(1+.02*((o.l||1)-1));
-  const en=army.tys.map(ty=>{const E=ETY[ty],lv=tLvl(ty),lm=1+.25*(lv-1),hp=60*army.F*E.hp*lm;return{ty,lv,wallM:ty==='pz'?5+3*(lv-1):null,pref:(TRP[ty]&&TRP[ty].pref)||'',q:0,r:0,x:0,z:0,hp,max:hp,dps:7*army.F*E.dps*lm,sp:E.sp,t0:Infinity,on:false,dead:false}});
-  {const hp=heroRaidHp()*1.2,dp=heroRaidDps()*.9;en.push({ty:'lumi',hero:1,q:0,r:0,x:0,z:0,hp,max:hp,dps:dp,sp:ETY.lumi.sp,t0:Infinity,on:false,dead:false})}
-  RS={L:0,war:true,scout:true,cards:cdeckGet(),cused:{},nrg:NRG0,hand:[],pile:[],F:army.F,mode:'troops',used:{},buffT:0,frz:0,foe:WAR.foe,heroForm:o.f,en,bl,t:0,T:120,shots:[],live:true,over:false,field:null,stolen:0,res:null,
+  const en=army.tys.map(ty=>{const E=ETY[ty],lv=o.dj?5:tLvl(ty),lm=1+.25*(lv-1),hp=60*army.F*E.hp*lm;return{ty,lv,wallM:ty==='pz'?5+3*(lv-1):null,pref:(TRP[ty]&&TRP[ty].pref)||'',q:0,r:0,x:0,z:0,hp,max:hp,dps:7*army.F*E.dps*lm,sp:E.sp,t0:Infinity,on:false,dead:false}});
+  if(!o.dj){const hp=heroRaidHp()*1.2,dp=heroRaidDps()*.9;en.push({ty:'lumi',hero:1,q:0,r:0,x:0,z:0,hp,max:hp,dps:dp,sp:ETY.lumi.sp,t0:Infinity,on:false,dead:false})}
+  RS={L:0,war:true,scout:true,cards:o.dj?[]:cdeckGet(),cused:{},nrg:NRG0,hand:[],pile:[],F:army.F,mode:'troops',used:{},buffT:0,frz:0,foe:WAR.foe,heroForm:o.f,en,bl,t:0,T:120,shots:[],live:true,over:false,field:null,stolen:0,res:null,
     hero:{x:hx0+.9,z:hz0+.9,hp:hhp,max:hhp,dps:hdps,cd:0,dead:false,resp:0,tg:null,focus:null,hx0,hz0:hz0+.9,ry:0,kills:0}};
   {const n=RS.cards.length,o=[...Array(n).keys()];for(let k=n-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[o[k],o[j]]=[o[j],o[k]]}RS.hand=o.slice(0,3);RS.pile=o.slice(3)}
   $('vill').classList.add('raid');sfx('boss');vib(60);heroVisLoad();warUI();
@@ -3589,6 +3608,21 @@ function storyHtml(){const st=stGet();let h=`<div class="vs-h"><div><h3>Mode his
     return `<button class="stn ${o?'':'off'} ${bs?'done':''} ${k===4?'boss':''}" data-story="${i}" ${o?'':'disabled'}><b>${k===4?'Boss · ':''}${n}</b><small>Château ${H} · ${'★'.repeat(bs)}${'☆'.repeat(3-bs)}</small></button>`}).join('')}</div></div>`});
   return h}
 function storyAttack(i){if(!stOpen(i)||RS)return;if(!V3){vToast('Le village se charge encore…');return}vSheet='';warStart(storyVillage(i))}
+/* daily challenge (1.11): the same village and the same army for everybody today; 3 tries; the best score is sent with the stats
+   (no server change) and ranked in the "Défi du jour" tab. Score: stars ×1000 + destruction ×10 + seconds left */
+const DJT=3,djDay=()=>dayKey();
+function djGet(){if(!S.dj||S.dj.d!==djDay())S.dj={d:djDay(),best:0,n:0};return S.dj}
+function djSeed(){let h=0;for(const c of djDay())h=(h*31+c.charCodeAt(0))>>>0;return h}
+function djVillage(){const i=12+djSeed()%22,o=storyVillage(i);delete o.story;return Object.assign(o,{n:'Défi du jour',dj:1})}
+function djArmy(){const sd=djSeed(),a={pk:14+sd%7,pr:6+(sd>>3)%6,pb:4+(sd>>6)%5,pm:(sd>>9)%4},tys=[];for(const k of ['pk','pb','pr','pm'])for(let i=0;i<(a[k]||0);i++)tys.push(k);return {tys,F:1.35**8,a}}
+function djHtml(){const g=djGet();return `<div class="djbox"><div><b>Défi du jour</b><small>Même village et même armée pour tous · ${Math.max(0,DJT-g.n)} essai${DJT-g.n>1?'s':''} restant${DJT-g.n>1?'s':''}${g.best?` · ton record : ${g.best}`:''}</small></div><button class="claim" data-djgo ${g.n>=DJT?'disabled':''}>Jouer</button></div>`}
+function djStart(){const g=djGet();if(g.n>=DJT){vToast('Plus d\'essai aujourd\'hui : reviens demain');return}if(RS||!V3){vToast('Le village se charge encore…');return}g.n++;dirty=true;vSheet='';warStart(djVillage())}
+function djEnd(R){warRanges(false);const cnt=R.bl.filter(x=>x.t!=='wall'),dest=cnt.filter(x=>x.dead).length,pct=Math.round(dest/Math.max(1,cnt.length)*100),hall=R.bl.find(x=>x.t==='hall');
+  const stars=(hall&&hall.dead?1:0)+(pct>=50?1:0)+(pct>=100?1:0),score=stars*1000+pct*10+Math.max(0,Math.round(R.T-R.t)),g=djGet(),rec=score>g.best;if(rec)g.best=score;
+  endFx(stars>=1,rec?'Nouveau record du jour !':'Défi terminé',stars);
+  setTimeout(()=>{raidCleanVis();S.vil=WAR.saved;WAR=null;RS=null;vGrid();vBuildBg();syncV3();save();vSheet='';vRender();if(S.acct)onlUpload(true).catch(()=>{});
+    const sv=[0,1,2].map(k=>`<span class="rs ${k<stars?'on':''}">★</span>`).join('');
+    showModal(`<h2>Défi du jour</h2><div class="rstars">${sv}</div><p><b>${pct} %</b> détruit · score <b>${score}</b>${rec?' (record !)':''}</p><p class="note">Meilleur score aujourd'hui : ${g.best} · essais restants : ${Math.max(0,DJT-g.n)}. Compare-toi dans Amis &gt; Classement &gt; Défi du jour.</p><button class="big" data-close>D'accord</button>`)},1400)}
 function storyEnd(R){warRanges(false);
   const o=WAR.o,i=o.story,st=stGet(),cnt=R.bl.filter(x=>x.t!=='wall'),dest=cnt.filter(x=>x.dead).length,pct=Math.round(dest/Math.max(1,cnt.length)*100),hall=R.bl.find(x=>x.t==='hall');
   const stars=(hall&&hall.dead?1:0)+(pct>=50?1:0)+(pct>=100?1:0),old=st.best[i]||0,nw=Math.max(0,stars-old);if(stars>=1){wfAdd(2);wkAdd('a',1)}
@@ -3601,10 +3635,10 @@ function storyEnd(R){warRanges(false);
   endFx(stars>=1,stars?(old?'Village repris !':'Village libéré !'):'Attaque repoussée…',stars);
   setTimeout(()=>{raidCleanVis();S.vil=WAR.saved;WAR=null;RS=null;vGrid();vBuildBg();syncV3();save();vSheet='story';vRender();
     const sv=[0,1,2].map(k=>`<span class="rs ${k<stars?'on':''}">★</span>`).join(''),next=i+1<STN&&stars&&!old?storyName(i+1):'';
-    showModal(`<h2>${stars?(old?'Village repris !':'Village libéré !'):'Attaque repoussée…'}</h2><div class="rstars">${sv}</div><p><b>${o.n}</b> : <b>${pct} %</b> détruit.</p>
+    showModal(`<h2>${stars?(old?'Village repris !':'Village libéré !'):'Attaque repoussée…'}</h2><div class="rstars">${sv}</div><p><b>${o.n}</b> : <b>${pct} %</b> détruit.</p>${cuHtml(R)}
       <div class="chips" style="justify-content:center;margin:8px 0">${stn?`<span>${STONE}+${fmt(stn)}</span>`:''}${strs?`<span>${STAR}+${strs}</span>`:''}${pk?`<span>${pk}</span>`:''}</div>
       ${fin?`<h3 style="margin:10px 0 4px">L'Étoile brille de nouveau !</h3><p class="plx">Le Roi-Liche est tombé. Sa citadelle s'effondre et, au-dessus du royaume, l'Étoile se rallume. Lumi rentre au village, acclamé par tous… mais au loin, d'autres éclats brillent encore.</p><div class="chips" style="justify-content:center;margin:8px 0"><span>${mpk(1)}3 paquets épiques</span><span>${STAR}+100</span></div>`:''}${next?`<p class="note">Nouveau village à libérer : <b>${next}</b>.</p>`:stars<3?`<p class="note">Reviens avec une armée plus forte pour gagner ${3-stars} étoile${3-stars>1?'s':''} de plus.</p>`:''}<button class="big" data-close>D'accord</button>`)},1400)}
-function warEnd(R){if(WAR&&WAR.o.story!==undefined){storyEnd(R);return}warRanges(false);
+function warEnd(R){if(WAR&&WAR.o.dj){djEnd(R);return}if(WAR&&WAR.o.story!==undefined){storyEnd(R);return}warRanges(false);
   const online=!!(WAR&&WAR.o.onlineId);
   const cnt=R.bl.filter(x=>x.t!=='wall'),dest=cnt.filter(x=>x.dead).length,pct=Math.round(dest/Math.max(1,cnt.length)*100),hall=R.bl.find(x=>x.t==='hall');
   const stars=(hall&&hall.dead?1:0)+(pct>=50?1:0)+(pct>=100?1:0),n=WAR.foe;if(stars>=1){wfAdd(2);wkAdd('a',1)}try{lvAtkEnd(R,stars,pct)}catch(e){}
@@ -3618,7 +3652,7 @@ function warEnd(R){if(WAR&&WAR.o.story!==undefined){storyEnd(R);return}warRanges
   endFx(stars>=1,stars>=1?'Victoire !':'Défaite…',stars);
   setTimeout(()=>{raidCleanVis();S.vil=WAR.saved;WAR=null;RS=null;vGrid();vBuildBg();syncV3();save();vRender();
     const sv=[0,1,2].map(i=>`<span class="rs ${i<stars?'on':''}">★</span>`).join('');
-    showModal(`<h2>${stars?'Attaque réussie !':'Attaque repoussée…'}</h2><div class="rstars">${sv}</div><p>Village de <b>${n}</b> : <b>${pct} %</b> détruit.</p>
+    showModal(`<h2>${stars?'Attaque réussie !':'Attaque repoussée…'}</h2><div class="rstars">${sv}</div><p>Village de <b>${n}</b> : <b>${pct} %</b> détruit.</p>${cuHtml(R)}
       <div class="chips" style="justify-content:center;margin:8px 0">${stn?`<span>${STONE}+${fmt(stn)}</span>`:''}<span>${STAR}+${stars*2}</span><span>+${20*stars} poussière</span></div>
       ${online?`<p class="note">Ton attaque est enregistrée : ${n} la verra en ouvrant le jeu et pourra riposter.</p>`:`${warMatch(n)}<p class="note">Envoie maintenant ton code à ${n} (bouton « Partager mon village ») : il pourra t'attaquer à son tour, et le jeu comparera vos résultats.</p>`}<button class="big" data-close>D'accord</button>`)},1400);
 }
@@ -3636,7 +3670,7 @@ function wkBoss(){if(!S.wkb||S.wkb.w!==weekId())S.wkb={w:weekId(),n:0};S.wkb.n++
 /* weekly counters, sent with the stats: they feed the clan quests and the weekly infinite ranking (no server change needed) */
 function wkc(){if(!S.wkc||S.wkc.w!==weekId())S.wkc={w:weekId(),d:0,r:0,i:0,a:0};return S.wkc}
 function wkAdd(k,n,max){const c=wkc();c[k]=max?Math.max(c[k]||0,n):(c[k]||0)+n;dirty=true}
-const myStats=()=>{const c=wkc();return {z:S.stats.zmax||S.maxZone,d:S.def.cleared||0,inf:(S.def.rec&&S.def.rec.inf)||0,lvl:S.lvl,w:weekId(),wb:S.wkb&&S.wkb.w===weekId()?S.wkb.n:0,wd:c.d,wr:c.r,wi:c.i,wa:c.a}};
+const myStats=()=>{const c=wkc(),dj=S.dj&&S.dj.d===dayKey()?S.dj.best:0;return {dj,dd:dayKey(),z:S.stats.zmax||S.maxZone,d:S.def.cleared||0,inf:(S.def.rec&&S.def.rec.inf)||0,lvl:S.lvl,w:weekId(),wb:S.wkb&&S.wkb.w===weekId()?S.wkb.n:0,wd:c.d,wr:c.r,wi:c.i,wa:c.a}};
 /* clan quests: one more goal each week, after the 300 bosses */
 const CQ=[{k:'wd',n:'défenses gagnées',g:60},{k:'wr',n:'raids de squelettes repoussés',g:25},{k:'wi',n:'paliers en mode infini (meilleur de chacun)',g:40},{k:'wa',n:'attaques gagnées (histoire et en ligne)',g:30}];
 const cqNow=()=>CQ[((weekId()%CQ.length)+CQ.length)%CQ.length];
@@ -3717,20 +3751,21 @@ function notifPlan(){NTF.forEach(clearTimeout);NTF=[];if(!S.opt.notif||!('Notifi
   if(S.vil){const t=S.vil.b.filter(b=>b.t==='mine'&&!b.bt&&!b.dmg&&b.l>0).map(b=>Math.max(0,(mineCap(b.l)-(b.st||0))/mineRate(b.l)*1000)).sort((a,b)=>a-b)[0];if(t>60000)at(t,'Carrière pleine','Une de tes carrières est pleine : récolte la pierre avant qu\'elle ne s\'arrête.')}
   if(S.shield&&S.shield>now)at(S.shield-now,'Bouclier terminé','Ton village n\'est plus protégé : les attaques peuvent de nouveau te faire perdre de la pierre.');
   if(S.dch&&S.dch.last===dayKey())at(new Date(new Date().setHours(24,0,10,0))-now,'Coffre du jour','Ton coffre du jour est prêt : garde ta série !');
+  if(S.exp&&S.exp.t1>now)at(S.exp.t1-now,'Expédition terminée','Tes compagnons sont rentrés avec leur butin.');
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)notifPlan();else{NTF.forEach(clearTimeout);NTF=[]}});
 function lbHtml(){
   if(!ONL.v15)return '';const k=ONL.lb,ws=Date.now()-((Date.now()/864e5+3)%7)*864e5,ps=ONL.players||[];
-  const val=p=>k==='i'?((p.stats||{}).w===weekId()?(p.stats.wi||0):0):k==='w'?(ONL.atk||[]).filter(a=>a.attacker===p.id&&Date.parse(a.created_at)>=ws).reduce((t,a)=>t+a.stars,0):k==='d'?((p.stats||{}).d||0):((p.stats||{}).z||0);
+  const val=p=>k==='j'?((p.stats||{}).dd===dayKey()?(p.stats.dj||0):0):k==='i'?((p.stats||{}).w===weekId()?(p.stats.wi||0):0):k==='w'?(ONL.atk||[]).filter(a=>a.attacker===p.id&&Date.parse(a.created_at)>=ws).reduce((t,a)=>t+a.stars,0):k==='d'?((p.stats||{}).d||0):((p.stats||{}).z||0);
   const rows=ps.map(p=>({p,v:val(p)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,10);
-  return `<h4 style="margin:10px 0 4px">Classement</h4><div class="seg lbseg">${[['z','Zone max'],['d','Défense'],['i','Infini (semaine)'],['w','Étoiles de guerre (semaine)']].map(([q,n])=>`<button class="${k===q?'on':''}" data-olb="${q}">${n}</button>`).join('')}</div>
+  return `<h4 style="margin:10px 0 4px">Classement</h4><div class="seg lbseg">${[['z','Zone max'],['d','Défense'],['j','Défi du jour'],['i','Infini (semaine)'],['w','Étoiles de guerre (semaine)']].map(([q,n])=>`<button class="${k===q?'on':''}" data-olb="${q}">${n}</button>`).join('')}</div>
     ${rows.length?rows.map((x,i)=>`<div class="wrow ${x.p.id===S.acct.id?'me':''}"><b>${i+1}. ${x.p.name.replace(/</g,'')}</b><span>${x.v}</span></div>`).join(''):'<p class="note">Pas encore de scores ici.</p>'}`;
 }
 function clanHtml(){
   if(!ONL.v15)return '<p class="note">Classement, cadeaux et clans arrivent dès que le serveur est mis à jour.</p>';
   const me=(ONL.players||[]).find(p=>p.id===S.acct.id),cid=me&&me.clan,ps=ONL.players||[];
   if(cid){const c=ONL.clans.find(x=>x.id===cid)||{name:'Mon clan'},mem=ps.filter(p=>p.clan===cid),tot=mem.reduce((t,p)=>t+((p.stats||{}).w===weekId()?(p.stats.wb||0):0),0),goal=300,done=tot>=goal,got=S.clanW===weekId();
-    return `<h4 style="margin:10px 0 4px">Clan ${c.name.replace(/</g,'')}</h4><p class="note" style="margin:0 0 4px">${mem.map(p=>p.name.replace(/</g,'')).join(', ')}</p>
+    return `<h4 style="margin:10px 0 4px">Clan ${c.name.replace(/</g,'')}</h4><p class="note" style="margin:0 0 4px">${mem.map(p=>{const on=Date.now()-Date.parse(p.updated_at||0)<6e5;return `${on?'<i class="ondot" title="en ligne"></i>':''}${p.name.replace(/</g,'')}`}).join(', ')}</p>${lcHtml()}
       <div class="mis ${done&&!got?'done':''}"><h3>Objectif de la semaine : ${goal} boss ensemble</h3><div class="bar"><i style="width:${Math.min(100,tot/goal*100)}%"></i></div>
       <div class="ft"><span>${tot} / ${goal}</span>${done&&!got?'<button class="claim" data-oclanw>Récupérer (paquet épique)</button>':got?'<span>Récompense prise</span>':''}</div></div>
       ${(()=>{const q=cqNow(),t2=mem.reduce((t,p)=>t+((p.stats||{}).w===weekId()?(p.stats[q.k]||0):0),0),g2=q.g*Math.max(1,Math.ceil(mem.length/3)),d2=t2>=g2,got2=S.clanQ===weekId();return `<div class="mis ${d2&&!got2?'done':''}"><h3>Quête de clan : ${g2} ${q.n}</h3><div class="bar"><i style="width:${Math.min(100,t2/g2*100)}%"></i></div><div class="ft"><span>${t2} / ${g2}</span>${d2&&!got2?'<button class="claim" data-oclanq>Récupérer (pierre + étoiles)</button>':got2?'<span>Récompense prise</span>':''}</div></div>`})()}
@@ -3796,6 +3831,8 @@ function cdEff(c){const L=CFAM[c.cat]||['rage'];let h=0;for(const ch of String(c
 const CDECK=5,NRG0=4,NRGMAX=10,NRGS=.5;
 /* kept for the older screens that name a card by its family */
 const CDK=Object.fromEntries(Object.entries(CFAM).map(([k,L])=>[k,[CEF[L[0]].n,CEF[L[0]].d]]));
+/* attack summary: which cards were played */
+function cuHtml(R){const u=R&&R.cu;if(!u||!Object.keys(u).length)return (R&&R.cards&&R.cards.length)?'<p class="note">Aucune carte jouée : pense à ton énergie ⚡.</p>':'';return `<p class="note">Cartes jouées : ${Object.entries(u).map(([n,k])=>n+(k>1?' ×'+k:'')).join(' · ')}</p>`}
 function cdeckGet(){return (Array.isArray(S.cdeck)?S.cdeck:[]).filter(id=>CBYID[id]&&cCount(id)).slice(0,CDECK)}
 function cdeckHtml(){const d=cdeckGet(),own=CARDS.filter(c=>cCount(c.id)&&!c.ev).sort((a,b)=>deckPct(b)-deckPct(a)).slice(0,30);
   const fx=[...new Set(d.map(id=>cdEff(CBYID[id])))];
@@ -3819,7 +3856,7 @@ function cdPlay(i,x,z){const R=RS;if(!R||R.over||R.scout)return;const c=CBYID[R.
   else if(k==='bombe'){const d=R.F*200*(1+p);for(const b of R.bl){if(b.dead)continue;const [bx,bz]=hx(b.q,b.r);if(inZ(bx,bz))raidDmgBld(R,b,b.t==='wall'?Math.max(d,b.max*.6):d)}raidPuff(x,z,0xff7a2e,SPR3);sfx('boom');shakeV();R.field=null}
   else if(k==='belier'){let n=0;for(const b of R.bl){if(b.dead||b.t!=='wall')continue;const [bx,bz]=hx(b.q,b.r);if(inZ(bx,bz)){raidDmgBld(R,b,b.max*2);n++}}raidPuff(x,z,0x9a7a5a,SPR3);sfx('boom');shakeV();R.field=null;if(!n)vToast('Aucun rempart dans la zone')}
   else if(k==='sort'){const sk=c.k;R.used[sk]=0;R.mode='sp:'+sk;warTap(x,z)}
-  R.nrg-=E.c;R.hand=R.hand.filter(h=>h!==i);R.pile.push(i);R.hand.push(R.pile.shift());R.cplay=(R.cplay||0)+1;
+  R.cu=R.cu||{};R.cu[E.n]=(R.cu[E.n]||0)+1;R.nrg-=E.c;R.hand=R.hand.filter(h=>h!==i);R.pile.push(i);R.hand.push(R.pile.shift());R.cplay=(R.cplay||0)+1;
   R.mode='troops';sfx('relic');vib(30);vToast(E.n+' !');warUI()}
 /* friends tab: a home page (online attack button, friends / clan / ranking), and the attack in 3 steps: troops, cards, search */
 let warV='home',warTab='f',frQ='';
@@ -3843,7 +3880,7 @@ function warHtml(){
   const ps=ONL.players||[],me=ps.find(p=>p.id===S.acct.id),fr=frGet(),clanOf=p=>p&&p.clan&&(ONL.clans.find(c=>c.id===p.clan)||{}).name;
   const rev=(ONL.atk||[]).filter(a=>a.defender===S.acct.id).slice(0,3);
   let h=hd('Amis')+`<div class="drow wme"><span>Connecté : <b>${esc(S.acct.name)}</b>${me?` · puissance ${me.power}`:''}</span><button class="vb2" data-orefresh ${ONL.loading?'disabled':''}>${ONL.loading?'<span class="spin"></span>…':'Actualiser'}</button></div>
-    ${ONL.err?`<p class="note">Connexion impossible pour l'instant (${esc(ONL.err)}).</p>`:''}
+    ${ONL.err?`<p class="note">Connexion impossible pour l'instant (${esc(ONL.err)}).</p>`:''}${djHtml()}
     <button class="big watk" data-wv="t"><b>Attaque en ligne</b><small>Prépare tes troupes, choisis tes cartes, puis trouve un adversaire</small></button>
     ${(S.dhist&&S.dhist.length)?dlogHtml(3):rev.map(a=>`<div class="wrow"><span>${esc(pName(a.attacker))} t'a attaqué : ${a.stars}★ ${a.pct} %</span><button class="claim" data-oatk="${a.attacker}">Revanche</button></div>`).join('')}
     <div class="seg wtabs">${[['f',`Amis (${fr.length})`],['c','Clan'],['l','Classement']].map(([k,n])=>`<button class="${warTab===k?'on':''}" data-wtab="${k}">${n}</button>`).join('')}</div>`;
@@ -4084,6 +4121,7 @@ function planApply(i){const P=S.vil.plans&&S.vil.plans[i];if(!P)return;const key
 function plansHtml(){const L=S.vil.plans||[];return `<div class="vs-h"><div><h3>Plans du village</h3><span class="lv">${PLANN} dispositions</span></div><button class="vx" data-vclose aria-label="Fermer">✕</button></div>
   <p class="note">Enregistre la place de tous tes bâtiments, essaie autre chose, puis reviens à ton plan en un geste. Gratuit.</p>
   ${[...Array(PLANN)].map((_,i)=>{const p=L[i];return `<div class="plrow"><div><b>Plan ${i+1}</b><small>${p?`${agoTxt(p.t)} · ${Object.keys(p.pos).length} bâtiments`:'Vide'}</small></div><button class="vb2" data-plsave="${i}">${p?'Remplacer':'Enregistrer'}</button>${p?`<button class="buy" data-plgo="${i}"><span>Appliquer</span></button>`:''}</div>`}).join('')}`}
+function tresHtml(){return `<div class="tres"><b>Trésor du roi</b><small>Dépense ton or contre des bonus permanents.</small>${Object.entries(TRES).map(([k,T])=>{const l=trL(k),c=trCost(k);return `<div class="plrow"><div><b>${T.n} · niv ${l}</b><small>${T.d} : +${T.p*l} %${l<TRMAX?` → +${T.p*(l+1)} %`:''}</small></div>${l<TRMAX?`<button class="buy" data-tres="${k}" ${S.gold<c?'disabled':''}><span>${COIN}${fmt(c)}</span></button>`:'<span class="ok">Max</span>'}</div>`}).join('')}</div>`}
 let vShopTab='b';
 /* the six edges of the selected wall, placed as they look from the village camera: tap one to put or take away its fence */
 function wallLinkHtml(b){const E=wallEdges(b);
@@ -4136,7 +4174,7 @@ function vSheetRender(){
       return `<button class="sh ${lock||full2?'off':''}" data-vbuy="${t}" ${lock||full2||S.stone<c?'disabled':''}>${V3&&V3.thumbs[t]?`<img src="${V3.thumbs[t]}" alt="">`:icon(B.i,'#ffc93c')}<b>${B.n}</b><small>${lock?`Château niv ${bUnlock(t)}`:`${n} / ${mx}${!isDeco(t)&&t!=='wall'?' · ⏱ '+fmtT(bTime(t,1)):' · immédiat'}`}</small><span>${STONE}${fmt(c)}</span></button>`}).join('')+`</div><p class="note">Améliore le Château de Lumi pour construire plus de bâtiments et monter leur niveau.</p>${lvlLegend()}`;
   }else if(vSheet==='arm'){
     const w=eqW(),owned=WEAP.filter(x=>wLvl(x.k)).length;
-    h=`<div class="vs-h"><h3>Armurerie</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div><p class="note" style="margin-bottom:8px">${owned} / ${WEAP.length} armes. L'arme équipée renforce tes coups dans l'aventure et arme ta troupe en défense. Les caisses des défenses en donnent de nouvelles.</p>
+    h=`<div class="vs-h"><h3>Armurerie</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div>${tresHtml()}<p class="note" style="margin-bottom:8px">${owned} / ${WEAP.length} armes. L'arme équipée renforce tes coups dans l'aventure et arme ta troupe en défense. Les caisses des défenses en donnent de nouvelles.</p>
     <div class="row"><div class="ic" style="background:${RAR[w.r].c}">${weaponImg(w)}</div><div class="tx"><b>${w.n}</b><span class="lv">niv ${Math.max(1,wLvl(w.k))}/10</span><small>Aventure : coups +${Math.round(eqTap()*100)} %. Défense : ${fmt(wDmg(w))} dégâts, ${w.rate} tirs/s, ${PATN[w.pat]}.</small></div></div>
     <div class="arm">${WEAP.map(x=>{const l=wLvl(x.k),on=x.k===w.k;return `<button class="wp ${on?'on':''} ${l?'':'lock'}" data-weq="${x.k}" style="--rc:${RAR[x.r].c}">${weaponImg(x,!l)}<b>${l?x.n:'???'}</b><small>${RAR[x.r].n}${l?` · niv ${l}`:''}</small>${on?'<i>Équipée</i>':''}</button>`}).join('')}</div>`;
   }
@@ -4152,7 +4190,7 @@ let vilJ=0;function openVillage(){
   if(V3&&S.opt&&S.opt.lite&&!V3.q.eco)v3Eco(true);
   try{wevShow()}catch(e){}try{wfIntro()}catch(e){}
   S.tutV=1;amb(true);vTick();setTimeout(preDef,3000);vSel=-1;vMode=null;vSheet='';$('vill').classList.add('on');sfx('ui');
-  if(!S.stoneTip){S.stoneTip=1;setTimeout(()=>{if(!$('modal').classList.contains('on'))showModal(`<h2>La pierre</h2><p>Le village a sa propre monnaie : la <b>pierre</b> ${STONE}. Elle paie les bâtiments, les remparts, le laboratoire et les parcelles, et elle n'est pas perdue à la Renaissance.</p><p class="note" style="text-align:left">Pour en gagner : récolte tes <b>carrières</b>, défends le village, repousse les raids et attaque d'autres villages. Tu peux aussi échanger un peu d'or chaque jour (menu Construire).</p><button class="big" data-close>Compris</button>`)},900)}
+  if(!S.stoneTip){S.stoneTip=1;setTimeout(()=>{helpModal(`<h2>La pierre</h2><p>Le village a sa propre monnaie : la <b>pierre</b> ${STONE}. Elle paie les bâtiments, les remparts, le laboratoire et les parcelles, et elle n'est pas perdue à la Renaissance.</p><p class="note" style="text-align:left">Pour en gagner : récolte tes <b>carrières</b>, défends le village, repousse les raids et attaque d'autres villages. Tu peux aussi échanger un peu d'or chaque jour (menu Construire).</p><button class="big" data-close>Compris</button>`)},900)}
   initV3().then(()=>{if(V3&&$('vill').classList.contains('on')){V3.renderer.setAnimationLoop(v3Frame);vRender()}});vRender();
 }
 function closeVillage(){if(raidLive()){vToast(RS&&RS.war?'Termine ton attaque d\'abord !':'Impossible de partir pendant un raid !');sfx('miss');return}amb(false);$('vill').classList.remove('on');if(V3)V3.renderer.setAnimationLoop(null)}
@@ -4169,6 +4207,7 @@ $('vill').addEventListener('click',ev=>{
   if(b.dataset.vclose!==undefined){vSheet='';vSel=-1;if(vMode&&vMode.k==='wall')vMode=null}
   else if(b.id==='vadv'){closeVillage();sfx('ui');full=true;return}
   else if(b.id==='vshop'){vSheet=vSheet==='shop'?'':'shop';vSel=-1;vMode=null;sfx('ui')}
+  else if(b.dataset.tres){const k=b.dataset.tres,c=trCost(k);if(trL(k)>=TRMAX||S.gold<c){sfx('miss');return}S.gold-=c;if(!S.tres)S.tres={};S.tres[k]=trL(k)+1;dirty=true;sfx('relic');vib(20);vToast(TRES[k].n+' niveau '+trL(k))}
   else if(b.id==='varm'){vSheet=vSheet==='arm'?'':'arm';vSel=-1;vMode=null;sfx('ui')}
   else if(b.id==='vdef'){vSheet='';vMode=null;startDef();return}
   else if(b.id==='vcancel'){vMode=null}
@@ -4241,6 +4280,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.dataset.skinall!==undefined){const k=b.dataset.skinall;if(k&&!(S.skins&&S.skins[k]))return;for(const x of S.vil.b)if(skinOk(x)){if(k)x.sk=k;else delete x.sk}vToast(k?'Tout le village passe en '+SKINS[k].n:'Apparence normale partout');sfx('build')}
   else if(b.dataset.wedauto!==undefined){const x=S.vil.b[vSel];if(x){delete x.ed;sfx('ui')}}
   else if(b.dataset.vspec!==undefined){const x=S.vil.b[vSel],k=+b.dataset.vspec;if(x&&VSPEC[x.t]&&x.l>=SPECL&&x.sp!==k){const c=x.sp==null?0:specCost(x);if(S.stone<c){vToast('Pas assez de pierre');return}S.stone-=c;x.sp=k;dirty=true;save();sfx('relic');vib(20);vToast('Spécialité : '+VSPEC[x.t][k].n)}}
+  else if(b.dataset.djgo!==undefined){djStart();return}
   else if(b.dataset.vplans!==undefined){vSheet='plans';vSel=-1;vMode=null;sfx('page')}
   else if(b.dataset.plsave!==undefined){planSave(+b.dataset.plsave)}
   else if(b.dataset.plgo!==undefined){planApply(+b.dataset.plgo)}
@@ -4252,7 +4292,7 @@ $('vill').addEventListener('click',ev=>{
   dirty=true;vRender();
 });
 function villageSVG(){
-  const bi0=Math.floor((S.def.lvl-1)/3)%BIOMES.length,b=BIOMES[bi0];
+  const bi0=Math.floor((S.def.lvl-1)/3)%DEFB,b=BIOMES[bi0];
   if(BGI&&BGI[bi0])return `<img src="${BGI[bi0]}" alt="" style="display:block;width:100%;height:130px;object-fit:cover;object-position:50% 70%">`;
   return '';
 }
@@ -4352,10 +4392,10 @@ function defEvents(t0){
 }
 /* prepares the next wave's terrain while the player is in the village, so "Préparation du terrain" is rarely seen */
 function preDef(){if(D||!$('vill').classList.contains('on'))return;const d=$('def');d.style.visibility='hidden';d.classList.add('on');const r=dcv.getBoundingClientRect();d.classList.remove('on');d.style.visibility='';
-  if(r.width<50||r.height<50)return;const L=S.def.lvl,bi=Math.floor((L-1)/3)%BIOMES.length,v=(L-1)%3;if(!RBC[roadKey(bi,v,r.width,r.height)])bakeRoad(bi,r.width,r.height,v).catch(()=>{});bakeSprites()}
+  if(r.width<50||r.height<50)return;const L=S.def.lvl,bi=Math.floor((L-1)/3)%DEFB,v=(L-1)%3;if(!RBC[roadKey(bi,v,r.width,r.height)])bakeRoad(bi,r.width,r.height,v).catch(()=>{});bakeSprites()}
 async function startDef(opt={}){
   unlockAudio();
-  {const L=opt.inf?infL():S.def.lvl,bi=Math.floor((L-1)/3)%BIOMES.length,v=(L-1)%3;$('def').classList.add('on');const r=dcv.getBoundingClientRect();const key=roadKey(bi,v,r.width,r.height);
+  {const L=opt.inf?infL():S.def.lvl,bi=Math.floor((L-1)/3)%DEFB,v=(L-1)%3;$('def').classList.add('on');const r=dcv.getBoundingClientRect();const key=roadKey(bi,v,r.width,r.height);
     if(!RBC[key]){$('dtitle').textContent='Préparation du terrain…';await Promise.race([bakeRoad(bi,r.width,r.height,v).catch(e=>console.error(e)),new Promise(x=>setTimeout(x,12000))])}}
   if(!SPR){$('def').classList.add('on');$('dtitle').textContent='Préparation des troupes…';const c=dx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,dcv.width,dcv.height);
     await Promise.race([bakeSprites(),new Promise(r=>setTimeout(r,12000))])}
@@ -4370,10 +4410,12 @@ function infAdapt(){
   D.bmul*=tb<3?2.4:tb<6?1.7:tb<10?1.25:tb>22?.85:1;
   D.wdm=1+.12*D.seg;D.bvis=0;D.crP=0;D.nl=0;D.n0=D.n;D.wl0=Math.min(D.wallMax,D.wall+D.wallMax*.2);
 }
+/* the defense roads keep the first ten regions */
+const DEFB=10;
 const INFU=30,infL=()=>Math.max(10,S.def.cleared-10);
 function startDefRun(opt={}){
   setTimeout(()=>sfx('mdef'),200);
-  const L=opt.inf?infL():S.def.lvl,bi=Math.floor((L-1)/3)%BIOMES.length,b=BIOMES[bi];
+  const L=opt.inf?infL():S.def.lvl,bi=Math.floor((L-1)/3)%DEFB,b=BIOMES[bi];
   D={L,bi,b,t:0,n:vSoldiers(),u:0,wall:vWallMax(),en:[],gates:[],crates:[],barrels:[],spikes:[],cages:[],shots:[],bul:[],proj:[],fx:[],txt:[],ev:[],
     bD:1,bR:1,multi:0,pierce:0,boom:0,shield:0,slow:0,acc:0,boss:null,over:false,paused:false,loot:[],perks:[],kills:0,scroll:0,eh:4.6*1.32**(L-1),
     units:[],traps:levels('trap').slice(0,4),hcd:1,hcdT:0,frz:0,mod:null,banner:2.6,v:(L-1)%3,inf:!!opt.inf,seg:1,bD0:1,bmul:1,wdm:1,bvis:0,nl:0};
@@ -4388,10 +4430,12 @@ function startDefRun(opt={}){
   tw('frost',4).forEach(({l,P})=>D.units.push({k:'frost',l,P,cd:Math.random()}));
   tw('ballista',3).forEach(({l,P},ci)=>D.units.push({k:'ballista',l,P,ci,cd:1+Math.random()}));
   tw('storm',3).forEach(({l,P})=>D.units.push({k:'storm',l,P,cd:Math.random()}));
-  D.bolts=[];
+  D.bolts=[];if(D.units.length&&!S.tuto?.surch){S.tuto=S.tuto||{};S.tuto.surch=1;dirty=true;setTimeout(()=>{if(D)dTxt('Touche une tour : elle tire 3 fois plus vite pendant 5 s !',D.W/2,D.H*.45,'#ffc93c',16)},3500)}
   if(L>=3&&Math.random()<.6)D.mod=pick(MODS);
   /* a village far stronger than its wave killed every monster the moment it showed up: nothing to see, nothing to do.
      As in the adventure, monsters then get a little more life (5 % of a second of all the village's fire: up to 15 come each second) */
+  /* normal waves follow the results: an easy win makes the next ones tougher, a defeat easier (between ×0.4 and ×30) */
+  if(!opt.inf){D.adj=Math.max(.4,Math.min(30,S.def.adj||1));D.eh*=D.adj}
   {const fl=(dpsTotal()+towerDps())*.05;if(fl>D.eh){D.ehAdapt=fl/D.eh;D.eh=fl}}
   const T=28+Math.min(L,25)*1.1;D.T=T;
   D.we=isWE();defEvents(0);
@@ -4408,7 +4452,12 @@ function startDefRun(opt={}){
   dLast=performance.now();requestAnimationFrame(dLoop);
 }
 let dLast=0,drag=null;
-dcv.addEventListener('pointerdown',e=>{if(!D)return;drag={x:e.clientX,y:e.clientY,u:D.u,ay:D.ay};try{dcv.setPointerCapture(e.pointerId)}catch(_){}});
+/* touching a tower overcharges it: it shoots 3 times faster for 5 s, then rests 20 s */
+function dTowerTap(e){const r=dcv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=34;
+  for(const u of D.units){const uy=u.k==='cata'||u.k==='ballista'?u.y:u.y-18,d=Math.hypot(u.x-x,uy-y);if(d<bd){bd=d;best=u}}if(!best)return false;
+  if(best.bcd>D.t){dTxt('Recharge : '+Math.ceil(best.bcd-D.t)+' s',best.x,best.y-50,'#9aa5b1',14);return true}
+  best.boost=D.t+5;best.bcd=D.t+20;best.cd=0;dTxt('Surcharge !',best.x,best.y-50,'#ffc93c',17);sfx('skill');vib(15);return true}
+dcv.addEventListener('pointerdown',e=>{if(!D)return;if(!D.paused&&!D.over&&dTowerTap(e)){drag=null;return}drag={x:e.clientX,y:e.clientY,u:D.u,ay:D.ay};try{dcv.setPointerCapture(e.pointerId)}catch(_){}});
 dcv.addEventListener('pointermove',e=>{if(!D||!drag)return;D.u=Math.max(-.85,Math.min(.85,drag.u+(e.clientX-drag.x)*1.3/hw(D.ay)));D.ay=Math.max(D.ayMin,Math.min(D.ayMax,drag.ay+(e.clientY-drag.y)*1.1))});
 const endDrag=()=>{drag=null};dcv.addEventListener('pointerup',endDrag);dcv.addEventListener('pointercancel',endDrag);
 document.addEventListener('keydown',e=>{if(!D||D.over||D.paused)return;if(e.key==='ArrowLeft')D.u=Math.max(-.85,D.u-.15);if(e.key==='ArrowRight')D.u=Math.min(.85,D.u+.15);if(e.key==='ArrowUp')D.ay=Math.max(D.ayMin,D.ay-30);if(e.key==='ArrowDown')D.ay=Math.min(D.ayMax,D.ay+30);if(e.key===' ')heroSkill()});
@@ -4417,8 +4466,9 @@ $('dspd').onclick=e=>{e.stopPropagation();spdToggle()};$('vspd').onclick=e=>{e.s
 $('dsk').addEventListener('pointerdown',e=>e.stopPropagation());
 $('dsk').onclick=()=>heroSkill();
 /* messages that pop at the same place stack instead of being drawn on top of each other */
-function dTxt(t,x,y,c,s=20){for(let k=0;k<6;k++){const o=D.txt.find(o=>Math.abs(o.x-x)<140&&Math.abs(o.y-y)<(o.s+s)*.55);if(!o)break;y=o.y+(o.s+s)*.6}D.txt.push({t,x,y,c,s,l:1})}
-function dPuff(x,y,c,n=6,sp=1){for(let i=0;i<n;i++)D.fx.push({x,y,vx:rnd(-90,90)*sp,vy:rnd(-140,-20)*sp,c,l:.55,r:rnd(2,4.5)*sp})}
+/* the same text again near by ("Taupe !" twice): one text with ×2 instead of a stack; in reduced effects, only the big texts */
+function dTxt(t,x,y,c,s=20){{const o=D.txt.find(o=>o.t===t&&o.l>.3&&Math.abs(o.x-x)<170&&Math.abs(o.y-y)<140);if(o){o.n=(o.n||1)+1;o.l=1;return}}if(S.opt.lowfx&&s<19&&D.txt.length>4)return;for(let k=0;k<6;k++){const o=D.txt.find(o=>Math.abs(o.x-x)<140&&Math.abs(o.y-y)<(o.s+s)*.55);if(!o)break;y=o.y+(o.s+s)*.6}D.txt.push({t,x,y,c,s,l:1})}
+function dPuff(x,y,c,n=6,sp=1){if(S.opt.lowfx){n=Math.ceil(n/3);if(D.fx.length>60)return}for(let i=0;i<n;i++)D.fx.push({x,y,vx:rnd(-90,90)*sp,vy:rnd(-140,-20)*sp,c,l:.55,r:rnd(2,4.5)*sp})}
 function lose(n){const a=Math.min(D.shield,n);D.shield-=a;n-=a;if(a)dTxt('Bouclier !',sx(D.u,D.ay),D.ay-80,'#7cc8ff',16);D.nl=(D.nl||0)+Math.min(D.n,n);D.n=Math.max(0,D.n-n);return n}
 function spawnEnemy(sp,u,y,type,hpm=1){
   const T=ETYPE[type],hp=D.eh*T.hp*hpm;
@@ -4451,7 +4501,7 @@ function dEvent(e){
   if(e.k==='archer'&&D.en.filter(x=>x.type==='archer').length<2){const a=spawnEnemy(pick(b.mons),rnd(-.7,.7),-30,'archer');a.cd=1.5}
   if(e.k==='boss'){const sp=b.boss[D.L%2];let hp=Math.max(D.eh*60,dpsTotal()*11*(1+.15*D.units.length));D.en=D.en.filter(x=>x.type!=='boss');const kind=BOSSK[(D.L+(D.seg||0))%BOSSK.length];if(D.inf)hp*=D.bmul;D.boss={sp,u:0,y:-60,type:'boss',ph:0,hp,max:hp,pw:999,r:56,v:24+D.L*.5,col:SPEC[sp].col,sh:0,phase:0,kind:kind.k,tu:0};D.en.push(D.boss);sfx('boss');vib(40);dTxt('BOSS !',D.W/2,D.H*.33,'#ff4d6d',40);dTxt(kind.n,D.W/2,D.H*.33+34,'#ffc93c',22)}
 }
-const dPow=()=>(1+cBonus('w'))*(1+deckB('w'))*setB('w',1.5)*vForge()*(1+.3*stage())*(1+.02*(S.lvl-1))*D.bD;
+const dPow=()=>trB('dmg')*(1+cBonus('w'))*(1+deckB('w'))*setB('w',1.5)*vForge()*(1+.3*stage())*(1+.02*(S.lvl-1))*D.bD;
 const DEFK=.55;
 const dpsTotal=()=>{const w=eqW();return wDmg(w)*w.rate*(D.n+3)*dPow()*DEFK};
 function fire(){
@@ -4502,9 +4552,9 @@ function dmgEnemy(e,d){
   if(e.hp<=0)dKill(e);
 }
 /* the screen shakes only for what really matters (wall hit, boss, trunk), at most once a second and gently */
-function dShake(t){if(D.t-(D.shT||-9)<1)return;D.shT=D.t;D.shake=Math.min(.25,t)}
+function dShake(t){if(S.opt.lowfx)return;if(D.t-(D.shT||-9)<1)return;D.shT=D.t;D.shake=Math.min(.25,t)}
 function explode(x,y,R,d){
-  dPuff(x,y,'#ff9f1c',22,2.2);dPuff(x,y,'#ffd23f',12,1.6);if(DUSTIMG&&D.fx.length<120)for(let k=0;k<2;k++)D.fx.push({x:x+rnd(-R*.3,R*.3),y:y+rnd(-R*.2,R*.2),vx:rnd(-30,30),vy:rnd(-50,-10),l:.45,r:R*rnd(.4,.6),img:1});D.ring={x,y,R,l:.35};sfx('boom');
+  dPuff(x,y,'#ff9f1c',22,2.2);dPuff(x,y,'#ffd23f',12,1.6);if(DUSTIMG&&D.fx.length<120&&!S.opt.lowfx)for(let k=0;k<2;k++)D.fx.push({x:x+rnd(-R*.3,R*.3),y:y+rnd(-R*.2,R*.2),vx:rnd(-30,30),vy:rnd(-50,-10),l:.45,r:R*rnd(.4,.6),img:1});D.ring={x,y,R,l:.35};sfx('boom');
   for(const e of D.en){if(e.dead||e.burrow)continue;const ex=sx(e.u,e.y),ey=e.y-e.r*sc(e.y);if((ex-x)**2+(ey-y)**2<R*R)dmgEnemy(e,e===D.boss?d*.3:d)}
 }
 const PKB={gift:['Cadeau de Noël !','locked-chest','#ff4d6d'],double:['Double tir !','ninja-star','#ffc93c'],gel:['Gel !','ice-bolt','#7cc8ff'],bombe:['Bombe !','burning-meteor','#ff7a3c'],repar:['Réparation !','stone-tower','#9be26b']};
@@ -4556,7 +4606,7 @@ function dUpdate(dt){
   D.wind=D.wx==='sable'?Math.sin(D.t*.45)*.55:0;
   let guard=0;while(D.acc>=1&&guard++<60){D.acc--;fire()}
   if(D.acc>60)D.acc=0;
-  for(const u of D.units){u.cd-=dt;if(u.cd<=0){const rate=(u.k==='archer'?1.2:u.k==='mage'?.6:u.k==='frost'?.7:u.k==='ballista'?.35:u.k==='storm'?.5:.28)/(((u.P&&u.P.m)||{}).cd||1);u.cd=unitFire(u)?1/rate:.3}}
+  for(const u of D.units){u.cd-=dt;if(u.cd<=0){const rate=(u.k==='archer'?1.2:u.k==='mage'?.6:u.k==='frost'?.7:u.k==='ballista'?.35:u.k==='storm'?.5:.28)/(((u.P&&u.P.m)||{}).cd||1)*(u.boost>D.t?3:1);u.cd=unitFire(u)?1/rate:.3}}
   for(const p of D.proj){p.t+=dt;if(p.tg&&!p.tg.dead&&p.k!=='cata'){p.tx=sx(p.tg.u,p.tg.y);p.ty=p.tg.y-p.tg.r}
     if(p.t>=p.T){p.dead=1;if(p.k==='archer'){if(p.tg&&!p.tg.dead)dmgEnemy(p.tg,p.d)}
       else{const pm=(p.P&&p.P.m)||{},ps=(p.P&&p.P.s)||{},near=(R,f)=>{for(const e of D.en){if(e.dead||e.burrow)continue;if(Math.hypot(sx(e.u,e.y)-p.tx,e.y-e.r*sc(e.y)-p.ty)<R)f(e)}};
@@ -4857,6 +4907,7 @@ function dDraw(){
     if(e===D.boss)otext(fmt(Math.max(0,e.hp)),x,e.y-z-10*s,Math.round(28*s),'#fff',6);
     else if(e.hp<e.max){c.fillStyle='#24122e';c.fillRect(x-r-1,e.y-z-5-lift,r*2+2,6);c.fillStyle='#ef3b4a';c.fillRect(x-r,e.y-z-4-lift,r*2*Math.max(0,e.hp/e.max),4)}}
   c.globalAlpha=1;
+  for(const u of D.units){if(u.boost>D.t){const uy=u.k==='cata'||u.k==='ballista'?u.y:u.y-18;c.strokeStyle='#ffc93c';c.lineWidth=3;c.beginPath();c.arc(u.x,uy,22+Math.sin(D.t*12)*3,0,7);c.stroke()}}
   for(const s of D.shots){const k=s.t/s.T,x=s.x+(s.tx-s.x)*k,y=s.y+(s.ty-s.y)*k-Math.sin(k*Math.PI)*60;
     if(!(SPR&&drawSpr(c,'p_bomb',0,x,y+9,20))){c.fillStyle='#24122e';c.beginPath();c.arc(x,y,6,0,7);c.fill();c.fillStyle='#ef3b4a';c.beginPath();c.arc(x,y,4,0,7);c.fill()}
     c.strokeStyle='#ef3b4a88';c.lineWidth=2;c.beginPath();c.ellipse(s.tx,s.ty,14,5,0,0,7);c.stroke()}
@@ -4902,7 +4953,7 @@ function dDraw(){
   atmoFront(c);
   for(const p of D.fx){c.globalAlpha=Math.max(0,p.l*1.8);if(p.img){const z=p.r*(1.7-p.l);c.drawImage(DUSTIMG,p.x-z/2,p.y-z/2,z,z);continue}c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}
   c.globalAlpha=1;
-  for(const t of D.txt){c.globalAlpha=Math.min(1,t.l*2);otext(t.t,t.x,t.y,t.s,t.c,4)}
+  for(const t of D.txt){c.globalAlpha=Math.min(1,t.l*2);otext(t.n>1?t.t+' ×'+t.n:t.t,t.x,t.y,t.s,t.c,4)}
   c.globalAlpha=1;
   if(D.combo>=5&&D.t-D.lastK<1.6)otext('Combo ×'+D.combo,W-66,26,Math.round(18+Math.min(8,D.combo/10)),D.combo>=25?'#ffc93c':'#fff',4);
   {const st=[];if(D.t<D.dbl)st.push(['Double tir','#ffc93c']);if(D.t<D.gel)st.push(['Gel','#7cc8ff']);st.forEach(([t2,col],i)=>otext(t2,66,26+i*24,16,col,4))}
@@ -4930,13 +4981,14 @@ window.addEventListener('resize',()=>{if(D)dGeo()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-dinf]')){$('modal').classList.remove('on');startDef({inf:1})}});
 function endDef(win){
   if(!D||D.over)return;D.over=true;
-  {const W0=D.W,H0=D.H;setTimeout(()=>{const n=S.def.lvl;bakeRoad(Math.floor((n-1)/3)%BIOMES.length,W0,H0,(n-1)%3).catch(()=>{})},2500)}
+  {const W0=D.W,H0=D.H;setTimeout(()=>{const n=S.def.lvl;bakeRoad(Math.floor((n-1)/3)%DEFB,W0,H0,(n-1)%3).catch(()=>{})},2500)}
   const L=D.L,base=goldOf(Math.max(1,S.maxZone))*goldMult();
   const rec=S.def.rec||(S.def.rec={k:0,c:0,inf:0}),nk=D.kills>rec.k,nc=(D.bestC||0)>rec.c,ni=D.inf&&D.seg-1>rec.inf;rec.k=Math.max(rec.k,D.kills);rec.c=Math.max(rec.c,D.bestC||0);if(D.inf)rec.inf=Math.max(rec.inf,D.seg-1);
   const recTxt=[nk?`monstres vaincus (${D.kills})`:'',nc?`combo (×${D.bestC})`:'',ni?`mode infini (palier ${D.seg-1})`:''].filter(Boolean);
   if(D.inf){wfAdd(Math.min(10,D.seg-1));wkAdd('i',D.seg-1,1)}else if(win){wfAdd(3);wkAdd('d',1)}
+  if(!D.inf){const a=S.def.adj||1,lost=1-D.wall/Math.max(1,D.wallMax);S.def.adj=Math.max(.4,Math.min(30,win?(lost<.05?a*1.15:lost>.5?a*.95:a):a*.8))}
   if(D.inf)win=false;
-  const g=Math.ceil(base*(12+L*2)*(D.inf?Math.max(.25,(D.seg-1)*.8):win?1:.25)*(D.we?2:1)*(1+Math.min(D.bestC||0,100)/200)*(D.v===2?1.25:1));
+  const g=Math.ceil(base*(12+L*2)*Math.sqrt(Math.max(1,D.adj||1))*(D.inf?Math.max(.25,(D.seg-1)*.8):win?1:.25)*(D.we?2:1)*(1+Math.min(D.bestC||0,100)/200)*(D.v===2?1.25:1));
   S.gold+=g;S.stats.earned+=g;
   /* stone for the village: the main source besides the quarries */
   const stn=Math.round((D.inf?20*Math.max(1,D.seg-1):win?40+12*L:10+3*L)*(D.we?2:1));S.stone=(S.stone||0)+stn;
@@ -5225,7 +5277,7 @@ const WEV=[
 const wev=()=>WEV[((weekId()%WEV.length)+WEV.length)%WEV.length];
 const wevOn=k=>wev().k===k;
 function wevShow(){if(S.wevSeen===weekId())return;S.wevSeen=weekId();dirty=true;const e=wev();
-  setTimeout(()=>{if($('modal').classList.contains('on')||RS)return;showModal(`<h2>${e.n}</h2><p>${e.d}</p><p class="note">Toute la semaine, jusqu'à lundi. Un nouvel événement arrive chaque semaine.</p><button class="big" data-close>Super !</button>`)},900)}
+  setTimeout(()=>{helpModal(`<h2>${e.n}</h2><p>${e.d}</p><p class="note">Toute la semaine, jusqu'à lundi. Un nouvel événement arrive chaque semaine.</p><button class="big" data-close>Super !</button>`)},900)}
 
 /* ---------- winter festival (7 January to the end of February): snowflakes won in defenses, raids and attacks
    unlock three rewards, the last one the "Givre" look for the buildings; the snowy decorations stay buildable ---------- */
@@ -5238,9 +5290,13 @@ function wfShow(){const w=wfGet(),mx=WFG[WFG.length-1].n;
   <div class="wfbar"><i style="width:${Math.min(100,100*w.f/mx)}%"></i><span>${w.f} / ${mx}</span></div>
   ${WFG.map((g,i)=>`<div class="plrow"><div><b>${g.n} flocons</b><small>${g.t()}</small></div>${w.got[i]?'<span class="ok">Reçu ✓</span>':`<button class="buy" data-wfg="${i}" ${w.f<g.n?'disabled':''}><span>Récupérer</span></button>`}</div>`).join('')}
   <button class="big" data-close style="margin-top:8px">Fermer</button>`)}
-function wfIntro(){if(!isWinter())return;const w=wfGet();if(w.seen)return;w.seen=1;dirty=true;setTimeout(()=>{if($('modal').classList.contains('on')||RS)return;wfShow()},1600)}
+function wfIntro(){if(!isWinter())return;const w=wfGet();if(w.seen)return;w.seen=1;dirty=true;setTimeout(()=>{if(playBusy()||$('modal').classList.contains('on')){w.seen=0;dirty=true;return}wfShow()},1600)}
 $('mbox').addEventListener('click',e=>{const b=e.target.closest('[data-wfg]');if(!b)return;const i=+b.dataset.wfg,w=wfGet(),g=WFG[i];if(!g||w.got[i]||w.f<g.n)return;w.got[i]=1;g.f();save();sfx('relic');vib(30);toast('Récompense : '+g.t(),'');wfShow()});
 /* ---------- help: a short guide the first time you meet a mode, and "Que faire maintenant ?" in the village ---------- */
+/* help windows that have nothing to do with the game in progress wait until it is over (defense, attack, raid, towers,
+   dungeon, pack opening, live attack) and until no other window is open */
+const playBusy=()=>{try{return !!(RS||D||CH||$('open').classList.contains('on'))}catch(e){return false}};
+function helpModal(html){if(playBusy()||$('modal').classList.contains('on')){setTimeout(()=>helpModal(html),2500);return}showModal(html)}
 function tutoOnce(k,title,lines){if(!S.tuto||typeof S.tuto!=='object')S.tuto={};if(S.tuto[k])return;S.tuto[k]=1;dirty=true;
   setTimeout(()=>showModal(`<h2>${title}</h2><p class="note" style="text-align:left">${lines.map(l=>'• '+l).join('<br>')}</p><button class="big" data-close>Compris !</button>`),350)}
 const TUTO={
@@ -5400,6 +5456,10 @@ requestAnimationFrame(loop);
   /* a building's sheet or a mode button keeps the bars where they are; opening the village starts in full screen */
   /* only when the class is really there: removing a missing class still rewrites the attribute, and the observer would call itself forever */
   new MutationObserver(()=>{if(!V.classList.contains('on')&&V.classList.contains('vbars'))V.classList.remove('vbars')}).observe(V,{attributes:true,attributeFilter:['class']});}
+
+/* images per second (Settings > Affichage): to see where the phone struggles */
+{let n=0,t0=performance.now();const el=document.createElement('div');el.id='fpsc';document.body.appendChild(el);
+  const f=now=>{n++;if(now-t0>=1000){const v=Math.round(n*1000/(now-t0));n=0;t0=now;const on=!!(S&&S.opt&&S.opt.fps);el.style.display=on?'block':'none';if(on)el.textContent=v+' i/s'+(v<25?' ⚠':'')}requestAnimationFrame(f)};requestAnimationFrame(f)}
 /* ---------- live attacks (1.10): the attacker sends the fight about 3 times a second on a Supabase Realtime channel named after
    the defender (no database change needed); a defender who has the game open is told and can watch it in his own village.
    Only positions are sent: the result still comes from the attack recorded on the server ---------- */
@@ -5417,25 +5477,39 @@ function lvLeave(t){if(!t||!LV.cb[t])return;delete LV.cb[t];if(LV.open)lvSend({t
 function lvCast(t,ev,p){if(t)lvSend({topic:t,event:'broadcast',payload:{type:'broadcast',event:ev,payload:p}})}
 
 /* attacker: start, frames, end */
-function lvAtkStart(R){if(!WAR||!WAR.o||!WAR.o.onlineId||!S.acct)return;R.lvT=lvJoin(WAR.o.onlineId);R.lvF=0;lvCast(R.lvT,'start',{n:String(S.acct.name||S.pname||'Un joueur').slice(0,16),id:S.acct.id})}
+function lvAtkStart(R){if(!WAR||!WAR.o||!WAR.o.onlineId||!S.acct)return;const nm=String(S.acct.name||S.pname||'Un joueur').slice(0,16);R.lvT=lvJoin(WAR.o.onlineId);R.lvF=0;lvCast(R.lvT,'start',{n:nm,id:S.acct.id});
+  const c=myClan();if(c){R.lvC=lvJoin('c'+c);R.lvCF=0;lvCast(R.lvC,'start',{id:S.acct.id,n:nm,foe:String(WAR.foe||'').slice(0,16)})}}
 function lvAtkFrame(R,dt){if(!R.lvT||R.scout||R.over)return;R.lvF+=dt;if(R.lvF<.3)return;R.lvF=0;let k=0;
   const q=v=>Math.round(v*100)/100,cnt=R.bl.filter(x=>x.t!=='wall');
   const e=R.en.filter(x=>x.on&&!x.dead).map(x=>{if(!x.lid)x.lid=++k+R.en.indexOf(x)*1000;return [x.lid,q(x.x),q(x.z),Math.max(0,LVTY.indexOf(x.hero?'lumi':x.ty)),Math.round(100*x.hp/x.max),x.atk||x.fightH||x.shooting?1:0]});
   const b=R.bl.filter(x=>x.hp<x.max||x.dead).map(x=>[x.q,x.r,x.t==='wall'?1:0,x.dead?0:Math.max(1,Math.round(100*x.hp/x.max))]);
-  lvCast(R.lvT,'f',{e,b,pc:Math.round(cnt.filter(x=>x.dead).length/Math.max(1,cnt.length)*100)})}
-function lvAtkEnd(R,stars,pct){if(!R||!R.lvT)return;const t=R.lvT;lvCast(t,'end',{stars,pct});R.lvT=null;setTimeout(()=>lvLeave(t),1500)}
+  const pc=Math.round(cnt.filter(x=>x.dead).length/Math.max(1,cnt.length)*100);lvCast(R.lvT,'f',{e,b,pc});
+  if(R.lvC){R.lvCF=(R.lvCF||0)+1;if(R.lvCF%3===0)lvCast(R.lvC,'p',{id:S.acct.id,pc})}}
+function lvAtkEnd(R,stars,pct){if(!R||!R.lvT)return;const t=R.lvT;lvCast(t,'end',{stars,pct});R.lvT=null;setTimeout(()=>lvLeave(t),1500);
+  if(R.lvC){const c=R.lvC;lvCast(c,'end',{id:S.acct.id,stars,pct});R.lvC=null;setTimeout(()=>lvLeave(c),1500)}}
+
+/* clan: the members' attacks are followed live (who attacks whom, how far), and who is online */
+const LC={sub:null,live:{}};
+function myClan(){try{const me=(ONL.players||[]).find(p=>S.acct&&p.id===S.acct.id);return me&&me.clan||null}catch(e){return null}}
+function lvClanSub(){const c=myClan();if(!c||LC.sub===c)return;if(LC.sub)lvLeave('realtime:atk-c'+LC.sub);LC.sub=c;LC.live={};lvJoin('c'+c,(ev,p)=>{if(!p||!p.id||(S.acct&&p.id===S.acct.id))return;const id=String(p.id).slice(0,64);
+  if(ev==='start'){LC.live[id]={n:String(p.n||'?').replace(/</g,'').slice(0,16),foe:String(p.foe||'?').replace(/</g,'').slice(0,16),pc:0,t:Date.now()};toast(`⚔ ${LC.live[id].n} (ton clan) attaque ${LC.live[id].foe} en direct`,'')}
+  else if(ev==='p'&&LC.live[id]){LC.live[id].pc=p.pc|0;LC.live[id].t=Date.now()}
+  else if(ev==='end'&&LC.live[id]){const x=LC.live[id];toast(`${x.n} a fini contre ${x.foe} : ${p.pct|0} %`,'');delete LC.live[id]}
+  if(typeof vSheet!=='undefined'&&vSheet==='war')vRender()})}
+function lcHtml(){const now=Date.now(),L=Object.values(LC.live).filter(x=>now-x.t<30000);if(!L.length)return '';return `<div class="lcl">${L.map(x=>`<div><b>⚔ ${esc(x.n)} attaque ${esc(x.foe)}</b><span>${x.pc} %</span></div>`).join('')}</div>`}
 
 /* defender: told when someone attacks, can watch */
 const LS={on:false,n:'',f:null,last:0,watch:false};
-function lvMine(){if(!S.acct||!S.acct.id||LS.sub===S.acct.id)return;LS.sub=S.acct.id;lvJoin(S.acct.id,lvOnAtk)}
+function lvMine(){try{lvClanSub()}catch(e){}if(!S.acct||!S.acct.id||LS.sub===S.acct.id)return;LS.sub=S.acct.id;lvJoin(S.acct.id,lvOnAtk)}
 function lvOnAtk(ev,p){
-  if(ev==='start'){LS.on=true;LS.n=String(p.n||'Un joueur').replace(/</g,'').slice(0,16);LS.f=null;LS.last=Date.now();lvBanner();sfx('boss');vib(80);return}
+  if(ev==='start'){LS.on=true;LS.rev=null;LS.id=typeof p.id==='string'?p.id.slice(0,64):null;LS.n=String(p.n||'Un joueur').replace(/</g,'').slice(0,16);LS.f=null;LS.last=Date.now();lvBanner();sfx('boss');vib(80);return}
   if(!LS.on)return;LS.last=Date.now();
   if(ev==='f'){LS.f=p;if(LS.watch)lvApply(p);lvBanner();return}
-  if(ev==='end'){LS.on=false;const st=Math.max(0,Math.min(3,p.stars|0));toast(`${LS.n} a fini son attaque : ${'★'.repeat(st)}${'☆'.repeat(3-st)} · ${p.pct|0} %`,'');lvBanner();if(LS.watch)setTimeout(lvStop,2500)}}
+  if(ev==='end'){LS.on=false;const st=Math.max(0,Math.min(3,p.stars|0));toast(`${LS.n} a fini son attaque : ${'★'.repeat(st)}${'☆'.repeat(3-st)} · ${p.pct|0} %`,'');if(LS.id){LS.rev={id:LS.id,n:LS.n,t:Date.now()};setTimeout(()=>{if(LS.rev&&Date.now()-LS.rev.t>=59000){LS.rev=null;lvBanner()}},60000)}lvBanner();if(LS.watch)setTimeout(lvStop,2500)}}
 setInterval(()=>{if(LS.on&&Date.now()-LS.last>20000){LS.on=false;lvBanner();if(LS.watch)lvStop()}},5000);
-function lvBanner(){let b=$('lvban');if(!LS.on&&!LS.watch){if(b)b.remove();return}
-  if(!b){b=document.createElement('button');b.id='lvban';document.body.appendChild(b);b.onclick=()=>{if(LS.watch)lvStop();else lvWatch()}}
+function lvBanner(){let b=$('lvban');if(!LS.on&&!LS.watch&&!LS.rev){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.id='lvban';document.body.appendChild(b);b.onclick=()=>{if(LS.watch)lvStop();else if(LS.on)lvWatch();else if(LS.rev)lvRevenge()}}
+  if(!LS.on&&!LS.watch&&LS.rev){b.classList.remove('w');b.innerHTML=`<b>⚔ Revanche contre ${esc(LS.rev.n)} !</b><small>Attaquer son village maintenant</small>`;return}
   b.classList.toggle('w',LS.watch);const pc=LS.f?LS.f.pc|0:0;b.innerHTML=LS.watch?`<b>⚔ ${esc(LS.n)} · ${pc} %</b><small>Arrêter de regarder</small>`:`<b>⚔ ${esc(LS.n)} t'attaque en direct !</b><small>${pc} % détruit · Regarder</small>`}
 function lvWatch(){if(LS.watch||!LS.on)return;if(RS||D){toast('Termine d\'abord ta partie pour regarder','');return}
   if(!$('vill').classList.contains('on'))openVillage();const go=()=>{if(!LS.on)return;if(!V3||V3.lost){setTimeout(go,400);return}if(RS)return;
@@ -5450,8 +5524,39 @@ function lvApply(p){const R=RS;if(!R||!R.spect)return;const seen=new Set(),by=ne
     if(pc<=0){a.hp=0;a.dead=true;raidDestroyVis(a)}else if(nh<a.hp-.001){a.hp=nh;raidHitBld(a)}}
   R.en=R.en.filter(e=>!e.dead||e.vis)}
 function lvStep(R,dt){R.t+=dt;for(const e of R.en){if(e.dead)continue;const dx=e.tx-e.x,dz=e.tz-e.z,d=Math.hypot(dx,dz);e.moving=d>.02;if(d>.02){e.ry=Math.atan2(dx,dz);const k=Math.min(1,dt*7);e.x+=dx*k;e.z+=dz*k}}}
+/* revenge in one touch, right after the attack */
+function lvRevenge(){const r=LS.rev;if(!r)return;if(RS||D){toast('Termine d\'abord ta partie','');return}LS.rev=null;lvBanner();if(!$('vill').classList.contains('on'))openVillage();const go=()=>{if(!V3){setTimeout(go,400);return}onlAttack(r.id)};go()}
 function lvStop(){if(!LS.watch)return;LS.watch=false;const R=RS;if(R&&R.spect){raidCleanVis();RS=null;$('vill').classList.remove('raid','lvw');setH($('vraidhud'),'');
   if(V3)for(const g of V3.groups.values())if(g.userData.ruin){delete g.userData.ruin;g.scale.set(1,1,1);g.rotation.z=0}vRender()}lvBanner()}
 /* back in the game: the phone may have closed the connection in the background; reconnecting joins the channels again */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&S.acct){if(!LV.open)lvConn();lvMine()}});
+/* ---------- expeditions (1.11): Lumi's companions leave on an expedition while you play or are away.
+   Three destinations a day; a safe route always brings its reward, a risky one brings more but can go wrong
+   (decided when they leave, so closing the game changes nothing) ---------- */
+const EXPD=[
+  {n:'Ruines de la Prairie',d:'De vieilles pierres taillées à rapporter au village.',k:'stone'},
+  {n:'Grottes de cristal',d:'Des essences brillent au fond des grottes.',k:'ess'},
+  {n:'Camp des marchands',d:'Les marchands paient bien les escortes.',k:'gold'},
+  {n:'Tour oubliée',d:'Un grimoire de cartes dort en haut de la tour.',k:'pack'},
+  {n:'Lac des étoiles',d:'Les étoiles tombent dans ce lac la nuit.',k:'stars'},
+  {n:'Marais sauvage',d:'Les bêtes du portail gardent des trésors.',k:'stone'}];
+const EXPT=[[30,'30 min'],[120,'2 h'],[360,'6 h']];
+function expDay(){const d=dayKey();let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;const o=[...EXPD.keys()];for(let i=o.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[o[i],o[j]]=[o[j],o[i]]}return o.slice(0,3).map((di,i)=>({di,ti:i}))}
+const expOpen=()=>(S.comp||[]).filter(l=>l>0).length>=1;
+function expRew(di,ti,risk,ok){const E=EXPD[di],m=EXPT[ti][0]/30,ncomp=(S.comp||[]).filter(l=>l>0).length,f=m*(1+ncomp*.04)*(risk?(ok?2.2:.3):1),hl=typeof hallL==='function'?hallL():1;
+  return E.k==='stone'?{stone:Math.round(60*hl**1.5*f)}:E.k==='ess'?{ess:Math.max(1,Math.round(3*f))}:E.k==='gold'?{gold:Math.ceil(goldOf(Math.max(1,S.maxZone))*goldMult()*8*f)}:E.k==='pack'?{packs:Math.max(1,Math.round(f/4)),stone:Math.round(15*hl*f)}:{stars:Math.max(1,Math.round(2*f))}}
+function expTxt(r){return [r.stone?fmt(r.stone)+' pierres':'',r.ess?r.ess+' essences':'',r.gold?fmt(r.gold)+' or':'',r.packs?r.packs+' paquet'+(r.packs>1?'s':''):'',r.stars?r.stars+' étoiles':''].filter(Boolean).join(' · ')}
+function expHtml(){if(!expOpen())return '';const x=S.exp,now=Date.now();
+  if(x){const E=EXPD[x.di],left=x.t1-now;return `<div class="expb"><div class="eh"><b>Expédition : ${E.n}</b><small>${x.risk?'Route risquée':'Route sûre'} · ${left>0?'retour dans '+fmtT(left/1000):'tes compagnons sont rentrés !'}</small></div>${left>0?`<div class="bar"><i style="width:${Math.round(100*(1-left/(x.t1-x.t0)))}%"></i></div>`:'<button class="claim" data-expok>Voir le butin</button>'}</div>`}
+  const g=S.expD===dayKey()?S.expN|0:0;if(g>=3)return `<div class="expb"><div class="eh"><b>Expéditions</b><small>Tes compagnons se reposent : 3 expéditions par jour, reviens demain.</small></div></div>`;
+  return `<div class="expb"><div class="eh"><b>Expéditions du jour (${3-g} restante${3-g>1?'s':''})</b><small>Tes compagnons partent explorer, même quand tu ne joues pas. Plus tu as de compagnons, plus ils rapportent.</small></div>
+  ${expDay().map(({di,ti})=>{const E=EXPD[di];return `<div class="expr"><div><b>${E.n} · ${EXPT[ti][1]}</b><small>${E.d}<br>Sûre : ${expTxt(expRew(di,ti,0,1))}<br>Risquée (6 chances sur 10) : ${expTxt(expRew(di,ti,1,1))}</small></div><div class="exbtn"><button class="vb2" data-expgo="${di}:${ti}:0">Sûre</button><button class="vb2 risk" data-expgo="${di}:${ti}:1">Risquée</button></div></div>`}).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-expgo],[data-expok]');if(!b)return;
+  if(b.dataset.expgo){if(S.exp)return;const [di,ti,r]=b.dataset.expgo.split(':').map(Number);if(!EXPD[di]||!EXPT[ti])return;if(S.expD!==dayKey()){S.expD=dayKey();S.expN=0}if(S.expN>=3)return;S.expN++;
+    const now=Date.now();S.exp={di,ti,risk:r?1:0,ok:r?Math.random()<.6:true,t0:now,t1:now+EXPT[ti][0]*60000};dirty=true;save();sfx('march');toast('Tes compagnons partent en expédition !','');renderPanel();try{notifPlan()}catch(x){}return}
+  if(b.dataset.expok!==undefined){const x=S.exp;if(!x||Date.now()<x.t1)return;const r=expRew(x.di,x.ti,x.risk,x.ok);S.exp=null;
+    if(r.stone)S.stone=(S.stone||0)+r.stone;if(r.gold){S.gold+=r.gold;S.stats.earned+=r.gold}if(r.stars)S.stars+=r.stars;if(r.packs)S.packs=(S.packs||0)+r.packs;
+    if(r.ess){const el=biome(S.maxZone).el;S.ess[el]=(S.ess[el]||0)+r.ess}dirty=true;save();sfx(x.risk&&!x.ok?'fail':'relic');
+    showModal(`<h2>${x.risk?(x.ok?'Expédition réussie !':'Expédition difficile…'):'Retour d\'expédition'}</h2><p>${x.risk&&!x.ok?'La route risquée a mal tourné : tes compagnons rapportent quand même un peu.':'Tes compagnons rentrent de : <b>'+EXPD[x.di].n+'</b>.'}</p><p><b>${expTxt(r)}</b></p><button class="big" data-close>Super !</button>`);renderPanel()}});
+setInterval(()=>{if(S&&S.exp&&typeof tabNow!=='undefined'&&tabNow==='comp')renderPanel()},30000);
 }

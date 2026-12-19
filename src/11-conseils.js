@@ -1,4 +1,8 @@
 /* ---------- help: a short guide the first time you meet a mode, and "Que faire maintenant ?" in the village ---------- */
+/* help windows that have nothing to do with the game in progress wait until it is over (defense, attack, raid, towers,
+   dungeon, pack opening, live attack) and until no other window is open */
+const playBusy=()=>{try{return !!(RS||D||CH||$('open').classList.contains('on'))}catch(e){return false}};
+function helpModal(html){if(playBusy()||$('modal').classList.contains('on')){setTimeout(()=>helpModal(html),2500);return}showModal(html)}
 function tutoOnce(k,title,lines){if(!S.tuto||typeof S.tuto!=='object')S.tuto={};if(S.tuto[k])return;S.tuto[k]=1;dirty=true;
   setTimeout(()=>showModal(`<h2>${title}</h2><p class="note" style="text-align:left">${lines.map(l=>'• '+l).join('<br>')}</p><button class="big" data-close>Compris !</button>`),350)}
 const TUTO={

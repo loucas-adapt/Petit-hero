@@ -93,10 +93,10 @@ function defEvents(t0){
 }
 /* prepares the next wave's terrain while the player is in the village, so "Préparation du terrain" is rarely seen */
 function preDef(){if(D||!$('vill').classList.contains('on'))return;const d=$('def');d.style.visibility='hidden';d.classList.add('on');const r=dcv.getBoundingClientRect();d.classList.remove('on');d.style.visibility='';
-  if(r.width<50||r.height<50)return;const L=S.def.lvl,bi=Math.floor((L-1)/3)%BIOMES.length,v=(L-1)%3;if(!RBC[roadKey(bi,v,r.width,r.height)])bakeRoad(bi,r.width,r.height,v).catch(()=>{});bakeSprites()}
+  if(r.width<50||r.height<50)return;const L=S.def.lvl,bi=Math.floor((L-1)/3)%DEFB,v=(L-1)%3;if(!RBC[roadKey(bi,v,r.width,r.height)])bakeRoad(bi,r.width,r.height,v).catch(()=>{});bakeSprites()}
 async function startDef(opt={}){
   unlockAudio();
-  {const L=opt.inf?infL():S.def.lvl,bi=Math.floor((L-1)/3)%BIOMES.length,v=(L-1)%3;$('def').classList.add('on');const r=dcv.getBoundingClientRect();const key=roadKey(bi,v,r.width,r.height);
+  {const L=opt.inf?infL():S.def.lvl,bi=Math.floor((L-1)/3)%DEFB,v=(L-1)%3;$('def').classList.add('on');const r=dcv.getBoundingClientRect();const key=roadKey(bi,v,r.width,r.height);
     if(!RBC[key]){$('dtitle').textContent='Préparation du terrain…';await Promise.race([bakeRoad(bi,r.width,r.height,v).catch(e=>console.error(e)),new Promise(x=>setTimeout(x,12000))])}}
   if(!SPR){$('def').classList.add('on');$('dtitle').textContent='Préparation des troupes…';const c=dx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,dcv.width,dcv.height);
     await Promise.race([bakeSprites(),new Promise(r=>setTimeout(r,12000))])}
@@ -111,10 +111,12 @@ function infAdapt(){
   D.bmul*=tb<3?2.4:tb<6?1.7:tb<10?1.25:tb>22?.85:1;
   D.wdm=1+.12*D.seg;D.bvis=0;D.crP=0;D.nl=0;D.n0=D.n;D.wl0=Math.min(D.wallMax,D.wall+D.wallMax*.2);
 }
+/* the defense roads keep the first ten regions */
+const DEFB=10;
 const INFU=30,infL=()=>Math.max(10,S.def.cleared-10);
 function startDefRun(opt={}){
   setTimeout(()=>sfx('mdef'),200);
-  const L=opt.inf?infL():S.def.lvl,bi=Math.floor((L-1)/3)%BIOMES.length,b=BIOMES[bi];
+  const L=opt.inf?infL():S.def.lvl,bi=Math.floor((L-1)/3)%DEFB,b=BIOMES[bi];
   D={L,bi,b,t:0,n:vSoldiers(),u:0,wall:vWallMax(),en:[],gates:[],crates:[],barrels:[],spikes:[],cages:[],shots:[],bul:[],proj:[],fx:[],txt:[],ev:[],
     bD:1,bR:1,multi:0,pierce:0,boom:0,shield:0,slow:0,acc:0,boss:null,over:false,paused:false,loot:[],perks:[],kills:0,scroll:0,eh:4.6*1.32**(L-1),
     units:[],traps:levels('trap').slice(0,4),hcd:1,hcdT:0,frz:0,mod:null,banner:2.6,v:(L-1)%3,inf:!!opt.inf,seg:1,bD0:1,bmul:1,wdm:1,bvis:0,nl:0};
@@ -129,10 +131,12 @@ function startDefRun(opt={}){
   tw('frost',4).forEach(({l,P})=>D.units.push({k:'frost',l,P,cd:Math.random()}));
   tw('ballista',3).forEach(({l,P},ci)=>D.units.push({k:'ballista',l,P,ci,cd:1+Math.random()}));
   tw('storm',3).forEach(({l,P})=>D.units.push({k:'storm',l,P,cd:Math.random()}));
-  D.bolts=[];
+  D.bolts=[];if(D.units.length&&!S.tuto?.surch){S.tuto=S.tuto||{};S.tuto.surch=1;dirty=true;setTimeout(()=>{if(D)dTxt('Touche une tour : elle tire 3 fois plus vite pendant 5 s !',D.W/2,D.H*.45,'#ffc93c',16)},3500)}
   if(L>=3&&Math.random()<.6)D.mod=pick(MODS);
   /* a village far stronger than its wave killed every monster the moment it showed up: nothing to see, nothing to do.
      As in the adventure, monsters then get a little more life (5 % of a second of all the village's fire: up to 15 come each second) */
+  /* normal waves follow the results: an easy win makes the next ones tougher, a defeat easier (between ×0.4 and ×30) */
+  if(!opt.inf){D.adj=Math.max(.4,Math.min(30,S.def.adj||1));D.eh*=D.adj}
   {const fl=(dpsTotal()+towerDps())*.05;if(fl>D.eh){D.ehAdapt=fl/D.eh;D.eh=fl}}
   const T=28+Math.min(L,25)*1.1;D.T=T;
   D.we=isWE();defEvents(0);
@@ -149,7 +153,12 @@ function startDefRun(opt={}){
   dLast=performance.now();requestAnimationFrame(dLoop);
 }
 let dLast=0,drag=null;
-dcv.addEventListener('pointerdown',e=>{if(!D)return;drag={x:e.clientX,y:e.clientY,u:D.u,ay:D.ay};try{dcv.setPointerCapture(e.pointerId)}catch(_){}});
+/* touching a tower overcharges it: it shoots 3 times faster for 5 s, then rests 20 s */
+function dTowerTap(e){const r=dcv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=34;
+  for(const u of D.units){const uy=u.k==='cata'||u.k==='ballista'?u.y:u.y-18,d=Math.hypot(u.x-x,uy-y);if(d<bd){bd=d;best=u}}if(!best)return false;
+  if(best.bcd>D.t){dTxt('Recharge : '+Math.ceil(best.bcd-D.t)+' s',best.x,best.y-50,'#9aa5b1',14);return true}
+  best.boost=D.t+5;best.bcd=D.t+20;best.cd=0;dTxt('Surcharge !',best.x,best.y-50,'#ffc93c',17);sfx('skill');vib(15);return true}
+dcv.addEventListener('pointerdown',e=>{if(!D)return;if(!D.paused&&!D.over&&dTowerTap(e)){drag=null;return}drag={x:e.clientX,y:e.clientY,u:D.u,ay:D.ay};try{dcv.setPointerCapture(e.pointerId)}catch(_){}});
 dcv.addEventListener('pointermove',e=>{if(!D||!drag)return;D.u=Math.max(-.85,Math.min(.85,drag.u+(e.clientX-drag.x)*1.3/hw(D.ay)));D.ay=Math.max(D.ayMin,Math.min(D.ayMax,drag.ay+(e.clientY-drag.y)*1.1))});
 const endDrag=()=>{drag=null};dcv.addEventListener('pointerup',endDrag);dcv.addEventListener('pointercancel',endDrag);
 document.addEventListener('keydown',e=>{if(!D||D.over||D.paused)return;if(e.key==='ArrowLeft')D.u=Math.max(-.85,D.u-.15);if(e.key==='ArrowRight')D.u=Math.min(.85,D.u+.15);if(e.key==='ArrowUp')D.ay=Math.max(D.ayMin,D.ay-30);if(e.key==='ArrowDown')D.ay=Math.min(D.ayMax,D.ay+30);if(e.key===' ')heroSkill()});
@@ -158,8 +167,9 @@ $('dspd').onclick=e=>{e.stopPropagation();spdToggle()};$('vspd').onclick=e=>{e.s
 $('dsk').addEventListener('pointerdown',e=>e.stopPropagation());
 $('dsk').onclick=()=>heroSkill();
 /* messages that pop at the same place stack instead of being drawn on top of each other */
-function dTxt(t,x,y,c,s=20){for(let k=0;k<6;k++){const o=D.txt.find(o=>Math.abs(o.x-x)<140&&Math.abs(o.y-y)<(o.s+s)*.55);if(!o)break;y=o.y+(o.s+s)*.6}D.txt.push({t,x,y,c,s,l:1})}
-function dPuff(x,y,c,n=6,sp=1){for(let i=0;i<n;i++)D.fx.push({x,y,vx:rnd(-90,90)*sp,vy:rnd(-140,-20)*sp,c,l:.55,r:rnd(2,4.5)*sp})}
+/* the same text again near by ("Taupe !" twice): one text with ×2 instead of a stack; in reduced effects, only the big texts */
+function dTxt(t,x,y,c,s=20){{const o=D.txt.find(o=>o.t===t&&o.l>.3&&Math.abs(o.x-x)<170&&Math.abs(o.y-y)<140);if(o){o.n=(o.n||1)+1;o.l=1;return}}if(S.opt.lowfx&&s<19&&D.txt.length>4)return;for(let k=0;k<6;k++){const o=D.txt.find(o=>Math.abs(o.x-x)<140&&Math.abs(o.y-y)<(o.s+s)*.55);if(!o)break;y=o.y+(o.s+s)*.6}D.txt.push({t,x,y,c,s,l:1})}
+function dPuff(x,y,c,n=6,sp=1){if(S.opt.lowfx){n=Math.ceil(n/3);if(D.fx.length>60)return}for(let i=0;i<n;i++)D.fx.push({x,y,vx:rnd(-90,90)*sp,vy:rnd(-140,-20)*sp,c,l:.55,r:rnd(2,4.5)*sp})}
 function lose(n){const a=Math.min(D.shield,n);D.shield-=a;n-=a;if(a)dTxt('Bouclier !',sx(D.u,D.ay),D.ay-80,'#7cc8ff',16);D.nl=(D.nl||0)+Math.min(D.n,n);D.n=Math.max(0,D.n-n);return n}
 function spawnEnemy(sp,u,y,type,hpm=1){
   const T=ETYPE[type],hp=D.eh*T.hp*hpm;
@@ -192,7 +202,7 @@ function dEvent(e){
   if(e.k==='archer'&&D.en.filter(x=>x.type==='archer').length<2){const a=spawnEnemy(pick(b.mons),rnd(-.7,.7),-30,'archer');a.cd=1.5}
   if(e.k==='boss'){const sp=b.boss[D.L%2];let hp=Math.max(D.eh*60,dpsTotal()*11*(1+.15*D.units.length));D.en=D.en.filter(x=>x.type!=='boss');const kind=BOSSK[(D.L+(D.seg||0))%BOSSK.length];if(D.inf)hp*=D.bmul;D.boss={sp,u:0,y:-60,type:'boss',ph:0,hp,max:hp,pw:999,r:56,v:24+D.L*.5,col:SPEC[sp].col,sh:0,phase:0,kind:kind.k,tu:0};D.en.push(D.boss);sfx('boss');vib(40);dTxt('BOSS !',D.W/2,D.H*.33,'#ff4d6d',40);dTxt(kind.n,D.W/2,D.H*.33+34,'#ffc93c',22)}
 }
-const dPow=()=>(1+cBonus('w'))*(1+deckB('w'))*setB('w',1.5)*vForge()*(1+.3*stage())*(1+.02*(S.lvl-1))*D.bD;
+const dPow=()=>trB('dmg')*(1+cBonus('w'))*(1+deckB('w'))*setB('w',1.5)*vForge()*(1+.3*stage())*(1+.02*(S.lvl-1))*D.bD;
 const DEFK=.55;
 const dpsTotal=()=>{const w=eqW();return wDmg(w)*w.rate*(D.n+3)*dPow()*DEFK};
 function fire(){
@@ -243,9 +253,9 @@ function dmgEnemy(e,d){
   if(e.hp<=0)dKill(e);
 }
 /* the screen shakes only for what really matters (wall hit, boss, trunk), at most once a second and gently */
-function dShake(t){if(D.t-(D.shT||-9)<1)return;D.shT=D.t;D.shake=Math.min(.25,t)}
+function dShake(t){if(S.opt.lowfx)return;if(D.t-(D.shT||-9)<1)return;D.shT=D.t;D.shake=Math.min(.25,t)}
 function explode(x,y,R,d){
-  dPuff(x,y,'#ff9f1c',22,2.2);dPuff(x,y,'#ffd23f',12,1.6);if(DUSTIMG&&D.fx.length<120)for(let k=0;k<2;k++)D.fx.push({x:x+rnd(-R*.3,R*.3),y:y+rnd(-R*.2,R*.2),vx:rnd(-30,30),vy:rnd(-50,-10),l:.45,r:R*rnd(.4,.6),img:1});D.ring={x,y,R,l:.35};sfx('boom');
+  dPuff(x,y,'#ff9f1c',22,2.2);dPuff(x,y,'#ffd23f',12,1.6);if(DUSTIMG&&D.fx.length<120&&!S.opt.lowfx)for(let k=0;k<2;k++)D.fx.push({x:x+rnd(-R*.3,R*.3),y:y+rnd(-R*.2,R*.2),vx:rnd(-30,30),vy:rnd(-50,-10),l:.45,r:R*rnd(.4,.6),img:1});D.ring={x,y,R,l:.35};sfx('boom');
   for(const e of D.en){if(e.dead||e.burrow)continue;const ex=sx(e.u,e.y),ey=e.y-e.r*sc(e.y);if((ex-x)**2+(ey-y)**2<R*R)dmgEnemy(e,e===D.boss?d*.3:d)}
 }
 const PKB={gift:['Cadeau de Noël !','locked-chest','#ff4d6d'],double:['Double tir !','ninja-star','#ffc93c'],gel:['Gel !','ice-bolt','#7cc8ff'],bombe:['Bombe !','burning-meteor','#ff7a3c'],repar:['Réparation !','stone-tower','#9be26b']};
@@ -297,7 +307,7 @@ function dUpdate(dt){
   D.wind=D.wx==='sable'?Math.sin(D.t*.45)*.55:0;
   let guard=0;while(D.acc>=1&&guard++<60){D.acc--;fire()}
   if(D.acc>60)D.acc=0;
-  for(const u of D.units){u.cd-=dt;if(u.cd<=0){const rate=(u.k==='archer'?1.2:u.k==='mage'?.6:u.k==='frost'?.7:u.k==='ballista'?.35:u.k==='storm'?.5:.28)/(((u.P&&u.P.m)||{}).cd||1);u.cd=unitFire(u)?1/rate:.3}}
+  for(const u of D.units){u.cd-=dt;if(u.cd<=0){const rate=(u.k==='archer'?1.2:u.k==='mage'?.6:u.k==='frost'?.7:u.k==='ballista'?.35:u.k==='storm'?.5:.28)/(((u.P&&u.P.m)||{}).cd||1)*(u.boost>D.t?3:1);u.cd=unitFire(u)?1/rate:.3}}
   for(const p of D.proj){p.t+=dt;if(p.tg&&!p.tg.dead&&p.k!=='cata'){p.tx=sx(p.tg.u,p.tg.y);p.ty=p.tg.y-p.tg.r}
     if(p.t>=p.T){p.dead=1;if(p.k==='archer'){if(p.tg&&!p.tg.dead)dmgEnemy(p.tg,p.d)}
       else{const pm=(p.P&&p.P.m)||{},ps=(p.P&&p.P.s)||{},near=(R,f)=>{for(const e of D.en){if(e.dead||e.burrow)continue;if(Math.hypot(sx(e.u,e.y)-p.tx,e.y-e.r*sc(e.y)-p.ty)<R)f(e)}};
@@ -598,6 +608,7 @@ function dDraw(){
     if(e===D.boss)otext(fmt(Math.max(0,e.hp)),x,e.y-z-10*s,Math.round(28*s),'#fff',6);
     else if(e.hp<e.max){c.fillStyle='#24122e';c.fillRect(x-r-1,e.y-z-5-lift,r*2+2,6);c.fillStyle='#ef3b4a';c.fillRect(x-r,e.y-z-4-lift,r*2*Math.max(0,e.hp/e.max),4)}}
   c.globalAlpha=1;
+  for(const u of D.units){if(u.boost>D.t){const uy=u.k==='cata'||u.k==='ballista'?u.y:u.y-18;c.strokeStyle='#ffc93c';c.lineWidth=3;c.beginPath();c.arc(u.x,uy,22+Math.sin(D.t*12)*3,0,7);c.stroke()}}
   for(const s of D.shots){const k=s.t/s.T,x=s.x+(s.tx-s.x)*k,y=s.y+(s.ty-s.y)*k-Math.sin(k*Math.PI)*60;
     if(!(SPR&&drawSpr(c,'p_bomb',0,x,y+9,20))){c.fillStyle='#24122e';c.beginPath();c.arc(x,y,6,0,7);c.fill();c.fillStyle='#ef3b4a';c.beginPath();c.arc(x,y,4,0,7);c.fill()}
     c.strokeStyle='#ef3b4a88';c.lineWidth=2;c.beginPath();c.ellipse(s.tx,s.ty,14,5,0,0,7);c.stroke()}
@@ -643,7 +654,7 @@ function dDraw(){
   atmoFront(c);
   for(const p of D.fx){c.globalAlpha=Math.max(0,p.l*1.8);if(p.img){const z=p.r*(1.7-p.l);c.drawImage(DUSTIMG,p.x-z/2,p.y-z/2,z,z);continue}c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}
   c.globalAlpha=1;
-  for(const t of D.txt){c.globalAlpha=Math.min(1,t.l*2);otext(t.t,t.x,t.y,t.s,t.c,4)}
+  for(const t of D.txt){c.globalAlpha=Math.min(1,t.l*2);otext(t.n>1?t.t+' ×'+t.n:t.t,t.x,t.y,t.s,t.c,4)}
   c.globalAlpha=1;
   if(D.combo>=5&&D.t-D.lastK<1.6)otext('Combo ×'+D.combo,W-66,26,Math.round(18+Math.min(8,D.combo/10)),D.combo>=25?'#ffc93c':'#fff',4);
   {const st=[];if(D.t<D.dbl)st.push(['Double tir','#ffc93c']);if(D.t<D.gel)st.push(['Gel','#7cc8ff']);st.forEach(([t2,col],i)=>otext(t2,66,26+i*24,16,col,4))}
@@ -671,13 +682,14 @@ window.addEventListener('resize',()=>{if(D)dGeo()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-dinf]')){$('modal').classList.remove('on');startDef({inf:1})}});
 function endDef(win){
   if(!D||D.over)return;D.over=true;
-  {const W0=D.W,H0=D.H;setTimeout(()=>{const n=S.def.lvl;bakeRoad(Math.floor((n-1)/3)%BIOMES.length,W0,H0,(n-1)%3).catch(()=>{})},2500)}
+  {const W0=D.W,H0=D.H;setTimeout(()=>{const n=S.def.lvl;bakeRoad(Math.floor((n-1)/3)%DEFB,W0,H0,(n-1)%3).catch(()=>{})},2500)}
   const L=D.L,base=goldOf(Math.max(1,S.maxZone))*goldMult();
   const rec=S.def.rec||(S.def.rec={k:0,c:0,inf:0}),nk=D.kills>rec.k,nc=(D.bestC||0)>rec.c,ni=D.inf&&D.seg-1>rec.inf;rec.k=Math.max(rec.k,D.kills);rec.c=Math.max(rec.c,D.bestC||0);if(D.inf)rec.inf=Math.max(rec.inf,D.seg-1);
   const recTxt=[nk?`monstres vaincus (${D.kills})`:'',nc?`combo (×${D.bestC})`:'',ni?`mode infini (palier ${D.seg-1})`:''].filter(Boolean);
   if(D.inf){wfAdd(Math.min(10,D.seg-1));wkAdd('i',D.seg-1,1)}else if(win){wfAdd(3);wkAdd('d',1)}
+  if(!D.inf){const a=S.def.adj||1,lost=1-D.wall/Math.max(1,D.wallMax);S.def.adj=Math.max(.4,Math.min(30,win?(lost<.05?a*1.15:lost>.5?a*.95:a):a*.8))}
   if(D.inf)win=false;
-  const g=Math.ceil(base*(12+L*2)*(D.inf?Math.max(.25,(D.seg-1)*.8):win?1:.25)*(D.we?2:1)*(1+Math.min(D.bestC||0,100)/200)*(D.v===2?1.25:1));
+  const g=Math.ceil(base*(12+L*2)*Math.sqrt(Math.max(1,D.adj||1))*(D.inf?Math.max(.25,(D.seg-1)*.8):win?1:.25)*(D.we?2:1)*(1+Math.min(D.bestC||0,100)/200)*(D.v===2?1.25:1));
   S.gold+=g;S.stats.earned+=g;
   /* stone for the village: the main source besides the quarries */
   const stn=Math.round((D.inf?20*Math.max(1,D.seg-1):win?40+12*L:10+3*L)*(D.we?2:1));S.stone=(S.stone||0)+stn;
