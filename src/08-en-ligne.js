@@ -167,7 +167,7 @@ function storyEnd(R){warRanges(false);
   if(!old&&stars&&i%5===4){if(i>=10){S.epacks=(S.epacks||0)+1;pk='Paquet épique'}else{S.packs=(S.packs||0)+1;pk='Paquet de cartes'}}
   const fin=!old&&stars&&i===STN-1;if(fin){S.epacks=(S.epacks||0)+3;S.stars+=100;st.done=Date.now()}
   S.stone=(S.stone||0)+stn;S.stars+=strs;
-  sfx(stars>=2?'evolve':stars?'claim':'fail');vib(80);
+  endFx(stars>=1,stars?(old?'Village repris !':'Village libéré !'):'Attaque repoussée…',stars);
   setTimeout(()=>{raidCleanVis();S.vil=WAR.saved;WAR=null;RS=null;vGrid();vBuildBg();syncV3();save();vSheet='story';vRender();
     const sv=[0,1,2].map(k=>`<span class="rs ${k<stars?'on':''}">★</span>`).join(''),next=i+1<STN&&stars&&!old?storyName(i+1):'';
     showModal(`<h2>${stars?(old?'Village repris !':'Village libéré !'):'Attaque repoussée…'}</h2><div class="rstars">${sv}</div><p><b>${o.n}</b> : <b>${pct} %</b> détruit.</p>
@@ -184,7 +184,7 @@ function warEnd(R){if(WAR&&WAR.o.story!==undefined){storyEnd(R);return}warRanges
     /* the stricter check (army size against the saved castle, fight length, daily limit) once the server has v2.0; the older one otherwise */
     sbRpc('record_attack2',Object.assign({p_army:armyUsed(armyGet()),p_secs:Math.round(R.t||0)},base)).catch(e=>{if(/record_attack2|function|schema|not find|404/i.test(String(e.message)))return sbRpc('record_attack',base);throw e})
       .then(()=>onlRefresh(true)).catch(e=>vToast('Résultat non envoyé : '+e.message))}
-  sfx(stars>=2?'evolve':stars?'claim':'fail');vib(80);
+  endFx(stars>=1,stars>=1?'Victoire !':'Défaite…',stars);
   setTimeout(()=>{raidCleanVis();S.vil=WAR.saved;WAR=null;RS=null;vGrid();vBuildBg();syncV3();save();vRender();
     const sv=[0,1,2].map(i=>`<span class="rs ${i<stars?'on':''}">★</span>`).join('');
     showModal(`<h2>${stars?'Attaque réussie !':'Attaque repoussée…'}</h2><div class="rstars">${sv}</div><p>Village de <b>${n}</b> : <b>${pct} %</b> détruit.</p>

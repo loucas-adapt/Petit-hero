@@ -997,3 +997,13 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 .gdl{display:flex;flex-direction:column;gap:4px;text-align:left;max-height:34vh;overflow:auto}.gdr{background:var(--parchl);border:2px solid var(--ink);border-radius:9px;padding:5px 8px}.gdr b{font-family:'Luckiest Guy';font-weight:400;letter-spacing:.02em}.gdr small{display:block;font-weight:700;font-size:11.5px}.gdr i{color:#2f7a3a;font-style:normal}
 .vcancelb{margin-top:6px;min-height:40px;font-size:13px}
 .bigtxt #mbox{max-height:calc(90dvh / 1.14)}@media (max-height:500px){.bigtxt #mbox{max-height:calc(96dvh / 1.14)}}.bigtxt #vsheet{max-height:calc(48% / 1.14)}
+/* end of fight banner */
+#endfx{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;background:radial-gradient(circle,#24122e99,#24122ecc 70%);animation:effin .25s ease-out both}
+#endfx.out{animation:efout .35s ease-in forwards}
+#endfx .efr{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(#ffd23f33 0 10deg,transparent 10deg 20deg);border-radius:50%;animation:bspin 8s linear infinite;-webkit-mask:radial-gradient(circle,#000 0,#000 25%,transparent 60%);mask:radial-gradient(circle,#000 0,#000 25%,transparent 60%)}
+#endfx.lose .efr{display:none}#endfx.lose{background:radial-gradient(circle,#3a0d1599,#1a0610dd 70%)}
+#endfx .eft{position:relative;font:400 clamp(40px,12vw,72px)/1 'Luckiest Guy',sans-serif;color:#ffd23f;text-shadow:0 5px 0 #24122e,4px 0 0 #24122e,-4px 0 0 #24122e,0 -4px 0 #24122e;animation:efpop .55s cubic-bezier(.3,1.6,.5,1) both;text-align:center;padding:0 12px}
+#endfx.lose .eft{color:#ff8a8a;animation:efdrop .6s cubic-bezier(.3,1.4,.5,1) both}
+#endfx .efs{position:relative;display:flex;gap:10px}#endfx .efs span{font-size:58px;color:#24122e66;text-shadow:0 4px 0 #24122e;animation:efpop .45s var(--d) cubic-bezier(.3,1.8,.5,1) both}#endfx .efs span.on{color:#ffd23f}
+@keyframes effin{from{opacity:0}}@keyframes efout{to{opacity:0}}
+@keyframes efpop{from{transform:scale(.2) rotate(-8deg);opacity:0}}@keyframes efdrop{from{transform:translateY(-60px);opacity:0}}

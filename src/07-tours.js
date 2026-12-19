@@ -108,7 +108,7 @@ function tdSoldiers(R,dt){if(!R.sol)R.sol=[];
     const t=s.tg;if(t&&(t.dead||!t.on||Math.hypot(t.x-s.rx,t.z-s.rz)>2.4)){if(t.blk===s)t.blk=null;s.tg=null}
     if(!s.tg){let b=null,bd=1.9;for(const e of R.en){if(!e.on||e.dead||e.blk||ETY[e.ty].fly||tdGhost(e,R))continue;const d=Math.hypot(e.x-s.rx,e.z-s.rz);if(d<bd){bd=d;b=e}}if(b){s.tg=b;b.blk=s}}
     const g=s.tg,tx=g?g.x:s.rx,tz=g?g.z:s.rz,dx=tx-s.x,dz=tz-s.z,d=Math.hypot(dx,dz);
-    if(g&&d<.5){s.atk=true;s.ry=Math.atan2(dx,dz);s.cd-=dt;if(s.cd<=0){s.cd=1;raidHitEnemy(g,s.dmg,'p')}}
+    if(g&&d<.5){s.atk=true;s.ry=Math.atan2(dx,dz);s.cd-=dt;if(s.cd<=0){s.cd=1;raidHitEnemy(g,s.dmg,'p');if(R.live&&Math.random()<.2)sfx('sword')}}
     else{s.atk=false;if(d>.05){const st=Math.min(d,2.4*dt);s.x+=dx/d*st;s.z+=dz/d*st;s.ry=Math.atan2(dx,dz)}if(!g&&s.hp<s.max)s.hp=Math.min(s.max,s.hp+s.max*.06*(s.reg||1)*dt)}}
   R.sol=R.sol.filter(s=>!s.dead||s.vis)}
 /* Lumi walks where you send him, holds the road and fights; he grows stronger with the waves */
@@ -122,10 +122,10 @@ function tdHero(R,dt){const H=R.hero;if(!H)return;
   else{H.atk=false;if(d>.05){const st=Math.min(d,(H.go?3.2:2.6)*dt);H.x+=dx/d*st;H.z+=dz/d*st;H.ry=Math.atan2(dx,dz)}else H.go=false;if(!g&&H.hp<H.max)H.hp=Math.min(H.max,H.hp+H.max*.04*dt)}}
 function tdAllyDown(R,sd){if(sd.hero){sd.dead=true;sd.rsp=R.t+8;if(sd.tg&&sd.tg.blk===sd)sd.tg.blk=null;sd.tg=null;if(R.live)heroVisDown()}else{sd.rsp=R.t+10;tdSolKill(sd)}}
 function tdCast(R,k,q,r){const [x,z]=hx(q,r),w=Math.max(1,R.wave);R.cds=R.cds||{};
-  if(k==='met'){const dm=70*1.165**(w-1)*tdHall();for(let i=0;i<3;i++){const ox=(i-1)*.7,oz=(i%2)*.5-.25;setTimeout(()=>{if(RS!==R||R.over)return;for(const e of R.en)if(e.on&&!e.dead&&Math.hypot(e.x-x-ox,e.z-z-oz)<1.5)raidHitEnemy(e,dm,'m');if(R.live){raidPuff(x+ox,z+oz,0xff7a2e,1.6);sfx('boom');shakeV()}},i*350)}
+  if(k==='met'){if(R.live)sfx('meteor');const dm=70*1.165**(w-1)*tdHall();for(let i=0;i<3;i++){const ox=(i-1)*.7,oz=(i%2)*.5-.25;setTimeout(()=>{if(RS!==R||R.over)return;for(const e of R.en)if(e.on&&!e.dead&&Math.hypot(e.x-x-ox,e.z-z-oz)<1.5)raidHitEnemy(e,dm,'m');if(R.live){raidPuff(x+ox,z+oz,0xff7a2e,1.6);sfx('boom');shakeV()}},i*350)}
     if(R.live)for(let i=0;i<3;i++)raidBoltVis(x-3+i,z-4,x+(i-1)*.7,z+(i%2)*.5-.25,0xff8a2e)}
   else{const p=R.pall.reduce((b,h)=>{const [px,pz]=hx(...h),d=Math.hypot(px-x,pz-z);return d<b[0]?[d,px,pz]:b},[1e9,x,z]);const l=Math.min(5,1+Math.floor(w/6));
-    for(let i=0;i<2;i++){const sd=tdSoldier(p[1],p[2],l,i?.25:-.25,0,[p[1]+(i?.6:-.6),p[2]+.8]);sd.exp=R.t+15}if(R.live)sfx('build')}
+    for(let i=0;i<2;i++){const sd=tdSoldier(p[1],p[2],l,i?.25:-.25,0,[p[1]+(i?.6:-.6),p[2]+.8]);sd.exp=R.t+15}if(R.live)sfx('march')}
   R.cds[k]=R.t+TDSP[k].cd;R.spell=null;tdUI()}
 function tdStep(dt){const R=RS;if(R.over)return;R.t+=dt;
   const bans=R.en.filter(e=>e.on&&!e.dead&&ETY[e.ty].aura);R.hT=(R.hT||0)+dt;const healNow=R.hT>=1;if(healNow)R.hT=0;
@@ -186,7 +186,7 @@ function tdRingUpd(R){const x=R.sel&&R.bl.find(y=>y.q===R.sel[0]&&y.r===R.sel[1]
   tdRing(R,null)}
 /* the towers bar: one row of labelled groups that scrolls sideways; the description sits in a bubble above it */
 /* the guide of the towers mode: who resists what, and which tower to use against whom */
-function tdGuide(){const tag=k=>{const E=ETY[k],t=[];if(E.fly)t.push('vole (les soldats ne le bloquent pas)');if(E.arm&&E.arm<1)t.push(`armure −${Math.round((1-E.arm)*100)} % aux tirs physiques`);if(E.mr&&E.mr<1)t.push(`résiste à la magie −${Math.round((1-E.mr)*100)} %`);if(E.immune)t.push('insensible au givre et au feu');if(E.ghost)t.push('intouchable par moments');if(E.heal)t.push('soigne les autres');if(E.split)t.push('se brise en sbires');if(E.aura)t.push('accélère les autres');if(E.rage)t.push('plus rapide blessé');return t.join(' · ')};
+function tdGuide(){sfx('page');const tag=k=>{const E=ETY[k],t=[];if(E.fly)t.push('vole (les soldats ne le bloquent pas)');if(E.arm&&E.arm<1)t.push(`armure −${Math.round((1-E.arm)*100)} % aux tirs physiques`);if(E.mr&&E.mr<1)t.push(`résiste à la magie −${Math.round((1-E.mr)*100)} %`);if(E.immune)t.push('insensible au givre et au feu');if(E.ghost)t.push('intouchable par moments');if(E.heal)t.push('soigne les autres');if(E.split)t.push('se brise en sbires');if(E.aura)t.push('accélère les autres');if(E.rage)t.push('plus rapide blessé');return t.join(' · ')};
   const best={shield:'Mage, Éclair, Perce-armure',brute:'Mage, Éclair, Perce-armure',boss:'Mage, Éclair, Perce-armure',spectre:'Archers, Catapulte, Baliste, soldats',mag:'Archers, Catapulte, soldats',heal:'Baliste (vise le plus solide), Archers',fly:'Archers, Mage, Éclair (pas les soldats)',frost:'Archers, Baliste (le givre ne le ralentit pas)',fury:'Givre, soldats',split:'Mage, Catapulte (zone)',banner:'Baliste, Éclair'};
   const ens=['min','rog','war','fly','mag','bomb','heal','shield','brute'].concat(TDTYPES.filter(k=>k!=='heal'),['boss']).filter((k,i,a)=>ETY[k]&&a.indexOf(k)===i);
   showModal(`<h2>Guide des Tours</h2><h4 style="margin:6px 0 4px">Les squelettes</h4><div class="gdl">${ens.map(k=>{const E=ETY[k];return `<div class="gdr"><b>${E.n}</b><small>${E.d||''}${tag(k)?'<br>'+tag(k):''}${best[k]?`<br><i>Contre lui : ${best[k]}</i>`:''}</small></div>`}).join('')}</div>
@@ -208,7 +208,7 @@ function tdUI(){const R=RS;if(!R||!R.td)return;tdRingUpd(R);$('warui').classList
 $('warui').addEventListener('click',e=>{const b=e.target.closest('[data-td]');if(!b||!RS||!RS.td)return;const v=b.dataset.td;if(v==='guide'){tdGuide();return}
   if(v==='auto'){RS.auto=!RS.auto;tdGet().auto=RS.auto;RS.autoT=0;sfx('ui')}
   else if(v==='go'&&RS.next)tdCall(RS);else if(v.startsWith('sp:')){const k=v.slice(3);if(((RS.cds||{})[k]||0)>RS.t){sfx('miss');return}RS.spell=RS.spell===k?null:k;RS.sel=null;V3.selMesh.visible=false;sfx('ui');if(RS.spell)vToast(TDSP[k].d)}else if(v.startsWith('b:')){const t=v.slice(2);if(RS.prev===t){RS.prev=null;tdBuild(t)}else{RS.prev=t;sfx('ui')}}else if(v==='u')tdUp();else if(v==='sp0'||v==='sp1')tdUp(+v[2]);else if(v==='rally'){const x=RS.sel&&RS.bl.find(y=>y.q===RS.sel[0]&&y.r===RS.sel[1]&&y.t==='tdcas');RS.rally=RS.rally?null:x||null;if(RS.rally)vToast('Touche une case du chemin proche de la caserne')}else if(v==='hero'){if(RS.hero&&!RS.hero.dead){RS.hmove=!RS.hmove;RS.spell=null;RS.sel=null;V3.selMesh.visible=false;if(RS.hmove)vToast('Touche le terrain : Lumi y va')}}else if(v==='s')tdSell();else if(v==='quit')tdEnd();else if(v==='adv')tdEnd(true);tdUI()});
-function tdEnd(toAdv){const R=RS;if(!R||R.over)return;const quit=R.lives>0;if(quit)tdSnap(R);else delete tdGet().run;R.over=true;const td=tdGet(),held=Math.max(0,R.wave-(R.next?0:1)),E=R.earned;sfx(quit?'ui':'fail');vib(quit?10:80);save();
+function tdEnd(toAdv){const R=RS;if(!R||R.over)return;const quit=R.lives>0;if(quit)tdSnap(R);else{delete tdGet().run;if(R.live)endFx(false,'Le château est tombé…')}R.over=true;const td=tdGet(),held=Math.max(0,R.wave-(R.next?0:1)),E=R.earned;sfx(quit?'ui':'fail');vib(quit?10:80);save();
   setTimeout(()=>{raidCleanVis();if(V3.tdg){freeObj(V3.tdg);V3.tdg=null}V3.selMesh.visible=false;S.vil=WAR.saved;WAR=null;RS=null;vGrid();vBuildBg();syncV3();save();vRender();if(toAdv)closeVillage();
     const rn=td.run;showModal(`<h2>${quit?'Partie sauvegardée':held>=R.from?'Belle défense !':'Le château est tombé…'}</h2><p>${quit&&rn?`Tes ${rn.tw.length} tour${rn.tw.length>1?'s':''}, ton or et tes ${rn.lives} vies sont gardés : tu reprendras à la <b>vague ${rn.wave+1}</b>.`:`Tu as tenu jusqu'à la <b>vague ${held}</b>.`} Record : vague ${td.best}.</p>
       <div class="chips" style="justify-content:center;margin:8px 0">${E.stn?`<span>${STONE}+${fmt(E.stn)}</span>`:''}${E.st?`<span>${STAR}+${E.st}</span>`:''}${E.pk?`<span>${E.pk} paquet${E.pk>1?'s':''}</span>`:''}</div>
@@ -231,6 +231,6 @@ function raidEnd(){
   RR.next=Date.now()+raidGap();delete RR.warn;
   R.res={L,stars,won,gold,stn,st,pack,epic,king:R.king,lost,dmgN:R.dmgN||0,dest,hk:R.hero?R.hero.kills:0,tot:cnt.length,kills:R.en.filter(e=>e.dead).length,n:R.en.length};
   save();dirty=true;full=true;
-  if(R.live){sfx(stars>=2?'evolve':'fail');vib(60);setTimeout(()=>{raidCleanVis();raidReport(R.res);RS=null;vRender()},1400)}
+  if(R.live){endFx(stars>=2,stars>=2?'Raid repoussé !':'Le château est tombé…',stars>=2?stars:null);setTimeout(()=>{raidCleanVis();raidReport(R.res);RS=null;vRender()},1400)}
   else{RS=null;RR.report=R.res}
 }

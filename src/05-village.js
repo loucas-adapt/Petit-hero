@@ -765,13 +765,19 @@ function drawSpr(c,k,f,x,yBottom,h,flip){
 /* villagers walking around the 3D village */
 async function spawnVillagers(){
   const T=G3.T;V3.vill=[];
-  for(const n of ['Knight','Rogue']){
+  /* four villagers and two animals (Quaternius alpaca and shiba) wander between the houses */
+  for(const n of ['Knight','Rogue','Mage','Barbarian']){
     const g=await loadChar(n);g.scene.scale.setScalar(.3);g.scene.traverse(o=>{o.castShadow=false});
     const mx=new T.AnimationMixer(g.scene),acts={};for(const a of g.animations)acts[a.name]=mx.clipAction(a);
     const free=HEXES.filter(h=>hexFree(...h));const [q,r]=pick(free.length?free:HEXES);const [x,z]=hx(q,r);
     g.scene.position.set(x+rnd(-.3,.3),0,z+rnd(-.3,.3));V3.scene.add(g.scene);
     const v={o:g.scene,mx,acts,cur:null,q,r,tgt:null,wait:rnd(.5,3)};vAct(v,'Idle');V3.vill.push(v);
   }
+  for(const n of ['q_alpaca','q_shiba']){try{
+    const g=await loadGLB(n),o=g.scene,sz=new T.Box3().setFromObject(o).getSize(new T.Vector3());o.scale.setScalar(.32/Math.max(.01,sz.y));o.traverse(m=>{m.castShadow=false});
+    const mx=new T.AnimationMixer(o),acts={};for(const a of g.animations)acts[a.name]=mx.clipAction(a);if(acts.Walk)acts.Walking_A=acts.Walk;
+    const free=HEXES.filter(h=>hexFree(...h));const [q,r]=pick(free.length?free:HEXES);const [x,z]=hx(q,r);o.position.set(x+rnd(-.3,.3),0,z+rnd(-.3,.3));V3.scene.add(o);
+    const v={o,mx,acts,cur:null,q,r,tgt:null,wait:rnd(.5,3),pet:1};vAct(v,'Idle');V3.vill.push(v)}catch(e){}}
 }
 function vAct(v,n){const a=v.acts[n]||v.acts.Idle;if(!a||v.cur===a)return;a.reset().fadeIn(.25).play();if(v.cur)v.cur.fadeOut(.25);v.cur=a}
 /* workers: one villager per working building, doing that building's job */
