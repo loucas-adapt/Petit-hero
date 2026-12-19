@@ -66,4 +66,5 @@ requestAnimationFrame(loop);
     if(dy<-40&&!V.classList.contains('vbars')){set(true);sy=null}else if(dy>40&&V.classList.contains('vbars')&&fromBar){set(false);sy=null}},true);
   V.addEventListener('pointerup',()=>{sy=null},true);
   /* a building's sheet or a mode button keeps the bars where they are; opening the village starts in full screen */
-  new MutationObserver(()=>{if(!V.classList.contains('on'))V.classList.remove('vbars')}).observe(V,{attributes:true,attributeFilter:['class']});}
+  /* only when the class is really there: removing a missing class still rewrites the attribute, and the observer would call itself forever */
+  new MutationObserver(()=>{if(!V.classList.contains('on')&&V.classList.contains('vbars'))V.classList.remove('vbars')}).observe(V,{attributes:true,attributeFilter:['class']});}

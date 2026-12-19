@@ -227,5 +227,17 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     const snd=await p.evaluate(()=>fetch('kk/sfx.json').then(r=>r.json()).then(j=>['jvil','jdef','jstory','jtd','jatk'].every(k=>j[k]&&j[k].startsWith('data:audio/mpeg'))));check('Jingles des modes présents (MP3, lisibles sur iPhone)',snd);
     await ctx.close()}
   {const browser2=browser;const ctx=await browser2.newContext({viewport:{width:844,height:390}});await ctx.close()}
+  {const {p,ctx}=await game(base({}));
+    /* leaving the village for each mode, and turning the phone, must never freeze the game */
+    const alive=async()=>Promise.race([p.evaluate(()=>1).then(()=>true).catch(()=>false),new Promise(r=>setTimeout(()=>r(false),5000))]);
+    const res=[];
+    for(const id of ['vadv','vdef','vtdb','vstb','vdgb','vptb','vwarb','vshop']){
+      await p.evaluate(()=>{document.querySelectorAll('[data-close]').forEach(b=>b.click());if(!document.getElementById('vill').classList.contains('on'))document.querySelector('#tabs [data-t=vil]').click()});await p.waitForTimeout(1500);
+      p.evaluate(i=>{const b=document.getElementById(i);if(b)b.click()},id).catch(()=>{});await p.waitForTimeout(800);res.push(id+':'+(await alive()));
+      await p.evaluate(()=>{try{if(typeof D!=='undefined'&&D)D.over=true}catch(e){}document.querySelectorAll('[data-close],#dquit,#tdquit').forEach(b=>b.click())}).catch(()=>{});await p.waitForTimeout(600)}
+    await p.evaluate(()=>{document.querySelectorAll('[data-close]').forEach(b=>b.click());if(!document.getElementById('vill').classList.contains('on'))document.querySelector('#tabs [data-t=vil]').click()});await p.waitForTimeout(1500);
+    for(const [w,h] of [[844,390],[390,780],[844,390]]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(800);res.push(w+'x'+h+':'+(await alive()))}
+    await p.click('#vbarsb').catch(()=>{});await p.waitForTimeout(400);await p.evaluate(()=>document.getElementById('vadv').click()).catch(()=>{});await p.waitForTimeout(800);res.push('paysage-sortie:'+(await alive()));
+    check('Quitter le village vers chaque mode et tourner le téléphone ne bloque jamais le jeu',res.every(x=>x.endsWith('true'))&&!p.errs.length,res.concat(p.errs.slice(0,2)));await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();
