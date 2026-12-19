@@ -140,7 +140,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
   {const {p,ctx}=await game(base({}));const r=await p.evaluate(()=>__t.inv());
     check('Inventaire : fenêtre plein écran, 15 boucliers et 15 sorts, équiper un sort depuis sa fiche',r[0]===15&&r[1]&&r[2]==='foudre'&&r[3]===15&&r[4]===15&&!r[5],r);await ctx.close()}
   {const {p,ctx}=await game(base({}));const r=await p.evaluate(()=>__t.story());
-    check('Mode histoire : 30 villages valides (pas de bâtiments superposés, tout dans le terrain), qui s\'ouvrent l\'un après l\'autre, du château 1 au château 15',r[0]===30&&r[1]===0&&r[2]&&!r[3]&&r[4]&&r[5]===1&&r[6]===15,r);await ctx.close()}
+    check('Mode histoire : 40 villages valides (pas de bâtiments superposés, tout dans le terrain), qui s\'ouvrent l\'un après l\'autre, du château 1 au château 15',r[0]===40&&r[1]===0&&r[2]&&!r[3]&&r[4]&&r[5]===1&&r[6]===15,r);await ctx.close()}
   {const {p,ctx}=await game(base({vil:{hex:1,b:[{t:'hall',q:0,r:0,l:5}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0}}}));
     const r=await p.evaluate(()=>__t.wundo());
     check('Remparts : « Annuler la dernière pose » retire la ligne posée et rend tout l\'or ; un rempart ne vaut jamais plus de 4 cases de détour pour les troupes',r[0]>=2&&r[1]===r[0]&&r[2]===0&&r[3]===0&&r[4]<=4,r);await ctx.close()}
