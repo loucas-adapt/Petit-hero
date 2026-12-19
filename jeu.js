@@ -4668,7 +4668,7 @@ function dDraw(){
   c.restore();
   $('dwallf').style.width=Math.max(0,D.wall/D.wallMax*100)+'%';$('dwallt').textContent=Math.max(0,Math.ceil(D.wall))+' / '+D.wallMax;
   $('dprog').style.width=Math.min(100,D.t/D.T*100)+'%';
-  $('dboost').textContent=(D.wx?WXN[D.wx]+' · ':'')+(D.mod?D.mod.n+' · ':'')+(D.perks.length?'Bonus : '+D.perks.join(' · '):'Casse les caisses pour choisir des bonus');
+  $('dboost').textContent=(D.wx?WXN[D.wx]+' · ':'')+(D.mod?D.mod.n+' · ':'')+(D.perks.length?'Bonus : '+(()=>{/* the same bonus taken many times is shown once with its count (the infinite mode piled up dozens of words over the field) */const c={};for(const p of D.perks)c[p]=(c[p]||0)+1;return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([n,k])=>k>1?n+' ×'+k:n).join(' · ')})():'Casse les caisses pour choisir des bonus');
   const rem=D.hcdT-D.t,hs=heroSk();$('dsk').querySelector('.cd').style.setProperty('--p',rem>0?Math.min(100,rem/(hs.cd*D.hcd)*100)+'%':'0%');$('dsk').classList.toggle('ready',rem<=0);
 }
 function dLoop(now){

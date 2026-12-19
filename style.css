@@ -1007,3 +1007,4 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 #endfx .efs{position:relative;display:flex;gap:10px}#endfx .efs span{font-size:58px;color:#24122e66;text-shadow:0 4px 0 #24122e;animation:efpop .45s var(--d) cubic-bezier(.3,1.8,.5,1) both}#endfx .efs span.on{color:#ffd23f}
 @keyframes effin{from{opacity:0}}@keyframes efout{to{opacity:0}}
 @keyframes efpop{from{transform:scale(.2) rotate(-8deg);opacity:0}}@keyframes efdrop{from{transform:translateY(-60px);opacity:0}}
+#dboost{display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
