@@ -275,6 +275,11 @@ function notifPlan(){NTF.forEach(clearTimeout);NTF=[];if(!S.opt.notif||!('Notifi
   S.vil&&S.vil.b.filter(b=>b.bt).forEach(b=>at(b.bt-now,'Construction terminée',`${BLD[b.t].n} niveau ${b.nl} est prêt !`));
   const R=S.vil&&S.vil.raid;if(R&&R.next)at(R.next-now,'Les squelettes attaquent !','Un raid arrive sur ton village.');
   if(isXmas())at(new Date(new Date().setHours(24,0,5,0))-now,'Calendrier de l\'Avent','Une nouvelle case t\'attend.');
+  if(S.labR&&S.labR.end)at(S.labR.end-now,'Recherche terminée',`${TRP[S.labR.k]?TRP[S.labR.k].n:'Ta troupe'} passe au niveau ${S.labR.to} !`);
+  /* the first quarry to fill up, the end of the shield, and the next daily chest */
+  if(S.vil){const t=S.vil.b.filter(b=>b.t==='mine'&&!b.bt&&!b.dmg&&b.l>0).map(b=>Math.max(0,(mineCap(b.l)-(b.st||0))/mineRate(b.l)*1000)).sort((a,b)=>a-b)[0];if(t>60000)at(t,'Carrière pleine','Une de tes carrières est pleine : récolte la pierre avant qu\'elle ne s\'arrête.')}
+  if(S.shield&&S.shield>now)at(S.shield-now,'Bouclier terminé','Ton village n\'est plus protégé : les attaques peuvent de nouveau te faire perdre de la pierre.');
+  if(S.dch&&S.dch.last===dayKey())at(new Date(new Date().setHours(24,0,10,0))-now,'Coffre du jour','Ton coffre du jour est prêt : garde ta série !');
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)notifPlan();else{NTF.forEach(clearTimeout);NTF=[]}});
 function lbHtml(){
@@ -607,7 +612,7 @@ function vSheetRender(){
     <div class="chips" style="margin:8px 0"><span class="ok">${B.eff(b.l)}</span>${canUp?`<span>Niveau ${b.l+1} : ${B.eff(b.l+1)}</span>`:''}</div>
     ${canUp&&b.t!=='wall'&&!isDeco(b.t)?`<p class="uptime">⏱ Amélioration vers le niveau ${b.l+1} : <b>${fmtT(bTime(b.t,b.l+1))}</b> · occupe 1 ouvrier (${maxB()-busyB()}/${maxB()} libres)</p>`:''}
     ${b.t==='mine'?`<p class="note">En stock : ${fmt(b.st||0)} pierres (max ${fmt(mineCap(b.l))})</p>`:''}${b.t==='well'?`<p class="note">En stock : ${Math.floor(b.st||0)} essence${(b.st||0)>=2?'s':''} (max ${3*b.l})</p>`:''}
-    ${b.bt?`<div class="cons"><b>En construction vers le niveau ${b.nl} · <span class="vtm2" data-i="${vSel}">${fmtT((b.bt-Date.now())/1000)}</span></b><div class="bar"><i style="width:${Math.round(100*(1-(b.bt-Date.now())/1000/bTime(b.t,b.nl)))}%"></i></div><button class="buy" data-vskip ${S.stars<skipCost(b)?'disabled':''}><small>Terminer maintenant</small><span>${STAR}${skipCost(b)}</span></button></div>`:''}
+    ${b.bt?`<div class="cons"><b>En construction vers le niveau ${b.nl} · <span class="vtm2" data-i="${vSel}">${fmtT((b.bt-Date.now())/1000)}</span></b><div class="bar"><i style="width:${Math.round(100*(1-(b.bt-Date.now())/1000/bTime(b.t,b.nl)))}%"></i></div><button class="buy" data-vskip ${S.stars<skipCost(b)?'disabled':''}><small>Terminer maintenant</small><span>${STAR}${skipCost(b)}</span></button><button class="vb2 vcancelb" data-vcanc>Annuler · rendre <span class="cost">${STONE}${fmt(bCost(b.t,b.nl))}</span></button></div>`:''}
     <div class="vbtns">${(b.t==='mine'||b.t==='well')?`<button class="buy" data-vcol><span>Récolter</span></button>`:''}
     ${hw.length&&!b.bt&&b.l<cap?`<div class="hwait"><b>Améliore d'abord les autres bâtiments (${hw.length})</b><small>Ils doivent être au niveau maximum du château (${hallL()}) : ${[...new Set(hw.map(x=>BLD[x.t].n))].slice(0,6).join(', ')}${hw.length>6?'…':''}</small><button class="vb2" data-vnext>Voir le suivant</button></div>`:''}
     ${canUp?`<button class="buy" data-vup data-c="${c}"><small>Améliorer${b.t!=='wall'?' · '+fmtT(bTime(b.t,b.l+1)):''}</small><span>${STONE}${fmt(c)}</span></button>`:!isDeco(b.t)&&!b.bt?`<button class="buy" disabled>${b.l>=cap?`<small>${b.t==='hall'?'Niveau max':'Améliore le Château'}</small><span>niv ${cap} max</span>`:hw.length?`<small>Château niveau ${b.l+1}</small><span>${STONE}${fmt(c)}</span>`:`<small>Améliorer</small><span>${STONE}${fmt(c)}</span>`}</button>`:''}
@@ -730,6 +735,8 @@ $('vill').addEventListener('click',ev=>{
   else if(b.id==='vraidb'){vSheet=vSheet==='raid'?'':'raid';vSel=-1;vMode=null;sfx('ui')}
   else if(b.dataset.vraidgo!==undefined){if(!raidLive()){vSheet='';raidStart(true)}}
   else if(b.dataset.vup!==undefined){const x=S.vil.b[vSel],c=bCost(x.t,x.l+1);if(x.dmg){vToast('Répare d\'abord ce bâtiment');sfx('miss');return}if(x.bt||S.stone<c||x.l>=bCap(x.t)||(x.t==='hall'&&hallWait().length))return;if(x.t==='wall'){S.stone-=c;x.sp=(x.sp||0)+c;x.l++;sfx('build');vib(15)}else if(busyB()>=maxB()){vToast('Tes ouvriers sont tous occupés : attends la fin d\'un chantier');sfx('miss')}else{S.stone-=c;x.sp=(x.sp||0)+c;x.nl=x.l+1;x.bt=Date.now()+bTime(x.t,x.nl)*1000;S.stats.buys++;S.stats.builds=(S.stats.builds||0)+1;sfx('build');vib(20);vToast(`Construction lancée : ${fmtT(bTime(x.t,x.nl))}`)}}
+  else if(b.dataset.vcanc!==undefined){const x=S.vil.b[vSel];if(!x||!x.bt)return;const c=bCost(x.t,x.nl);S.stone=(S.stone||0)+c;x.sp=Math.max(0,(x.sp||0)-c);
+    if(!x.l){S.vil.b.splice(vSel,1);vSel=-1;vSheet=''}else{delete x.bt;delete x.nl}try{if(V3)syncWorkers()}catch(e){}sfx('miss');vToast(`Chantier annulé : +${fmt(c)} pierres`)}
   else if(b.dataset.vskip!==undefined){const x=S.vil.b[vSel];if(!x||!x.bt)return;const k=skipCost(x);if(S.stars<k)return;S.stars-=k;x.bt=Date.now();vTick();sfx('evolve')}
   else if(b.dataset.vstab){vShopTab=b.dataset.vstab;sfx('ui');vSheetRender();return}
   else if(b.dataset.wed!==undefined){const x=S.vil.b[vSel];if(x&&x.t==='wall'){wallEdgeToggle(x,+b.dataset.wed);sfx('build');vib(8)}}
