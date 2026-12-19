@@ -4,6 +4,7 @@ const raidLive=()=>!!(RS&&RS.live&&!RS.over);
 function raidState(){if(!S.vil)return null;if(!S.vil.raid)S.vil.raid={lvl:1,next:Date.now()+20*60e3,wins:0,losses:0};return S.vil.raid}
 const raidGap=()=>rnd(3,5)*3600e3;
 const TOW={archer:{rg:3.2,dmg:7,cd:.9,spl:0,c:0xffe08a,sz:.12},mage:{rg:2.8,dmg:15,cd:1.7,spl:1.1,c:0xff7a2e,sz:.2},cata:{rg:4.8,min:1.2,dmg:40,cd:3.6,spl:1.6,c:0x7a6a5a,sz:.3,arc:1},hall:{rg:2.6,dmg:5,cd:1,spl:0,c:0xbfe8ff,sz:.12},trap:{rg:1.6,dmg:9,cd:1,spl:1,c:0xdfe6ee,sz:.1},barracks:{rg:2,dmg:6,cd:1,spl:0,c:0xff5d73,sz:.1},
+  frost:{rg:2.8,dmg:4,cd:1.2,spl:1.2,c:0x9fe6ff,sz:.16,slow:1,slowK:.5},ballista:{rg:5,dmg:55,cd:3,spl:0,c:0xd9c27a,sz:.1,strong:1},storm:{rg:3,dmg:11,cd:1.8,spl:0,c:0xfff36b,sz:.15,chain:1},
   tdgivre:{rg:2.8,dmg:3,cd:1,spl:1.2,c:0x9fe6ff,sz:.16,slow:.45},tdfeu:{rg:2.6,dmg:4,cd:.8,spl:0,c:0xff8a2e,sz:.14,burn:7},tdbal:{rg:5.6,dmg:60,cd:2.8,spl:0,c:0xd9c27a,sz:.1,strong:1},tdecl:{rg:3,dmg:18,cd:1.6,spl:0,c:0xfff36b,sz:.15,chain:3}};
 const ETY={
   min:{n:'Sbire',d:'Le soldat de base',u:1,wt:40,m:'Skeleton_Minion',w:'Walking_D_Skeletons',hp:1,sp:.75,dps:1,wall:1,sc:.48},
@@ -119,7 +120,7 @@ function raidStep(dt){
     if(H&&!H.dead&&Math.hypot(e.x-H.x,e.z-H.z)<1){e.hcd=(e.hcd||0)-dt;e.ry=Math.atan2(H.x-e.x,H.z-e.z);e.fightH=true;if(e.hcd<=0){e.hcd=1;if(E.bomb){raidDmgHero(R,e.dps*E.bomb*.5);e.dead=true;if(R.live)raidBoomVis(e)}else raidDmgHero(R,e.dps)}continue}
     e.fightH=false;
     if(e.atk){if(e.atk.dead){e.atk=null;continue}e.cd=(e.cd||0)-dt;if(e.cd<=0){e.cd=1;const a=e.atk;let d=e.dps*(a.t==='wall'?(e.wallM||E.wall):1)*(R.war&&(R.buffT>R.t||e.bufT>R.t)?2:1);if(E.spl){const [ax,az]=hx(a.q,a.r);for(const o of R.bl){if(o===a||o.dead)continue;const [ox,oz]=hx(o.q,o.r);if(Math.hypot(ox-ax,oz-az)<E.spl)raidDmgBld(R,o,e.dps*.6*(o.t==='wall'?(e.wallM||E.wall):1))}if(R.live)raidPuff(ax,az,0xff9a3c,.9)}if(E.bomb){d=e.dps*E.bomb*(a.t==='wall'?1.5:1);e.dead=true;if(R.live)raidBoomVis(e)}if(raidDmgBld(R,a,d))return}continue}
-    if(e.dest){const [x,z]=hx(...e.dest),dx=x-e.x,dz=z-e.z,d=Math.hypot(dx,dz),st=e.sp*2*dt;e.ry=Math.atan2(dx,dz);if(d<=st){e.x=x;e.z=z;e.q=e.dest[0];e.r=e.dest[1];e.dest=null}else{e.x+=dx/d*st;e.z+=dz/d*st}continue}
+    if(e.dest){const [x,z]=hx(...e.dest),dx=x-e.x,dz=z-e.z,d=Math.hypot(dx,dz),st=e.sp*2*dt*(e.slowT>R.t?e.slowK||.5:1);e.ry=Math.atan2(dx,dz);if(d<=st){e.x=x;e.z=z;e.q=e.dest[0];e.r=e.dest[1];e.dest=null}else{e.x+=dx/d*st;e.z+=dz/d*st}continue}
     if(!R.field)raidField();
     const here=R.bl.find(x=>!x.dead&&x.t!=='wall'&&x.q===e.q&&x.r===e.r);if(here){e.atk=here;continue}
     const FL=E.fly?((e.pref==='D'&&R.fieldDF)||R.fieldF):(e.jumpT>R.t)?R.fieldF:(e.pref==='D'&&R.fieldD)||(e.pref==='R'&&R.fieldR)||R.field;let best=null,bv=FL.get(hk(e.q,e.r));
@@ -130,12 +131,16 @@ function raidStep(dt){
   }
   for(const x of R.bl){const T=TOW[x.t];if(!T||x.dead||x.l<1||x.b.bt||x.b.dmg||(R.war&&R.frz>R.t)||x.frzT>R.t)continue;x.cd-=dt;if(x.cd>0)continue;
     const [bx,bz]=hx(x.q,x.r);let tg=null,td=Infinity;
-    for(const e of R.en){if(!e.on||e.dead)continue;const d=Math.hypot(e.x-bx,e.z-bz);if(d<=T.rg*2&&d>=(T.min||0)*2&&d<td){td=d;tg=e}}
+    for(const e of R.en){if(!e.on||e.dead)continue;const d=Math.hypot(e.x-bx,e.z-bz),sc2=T.strong?-e.hp:d;if(d<=T.rg*2&&d>=(T.min||0)*2&&sc2<td){td=sc2;tg=e}}
     if(!tg){x.cd=.2;continue}
-    x.cd=T.cd;const sh={x0:bx,z0:bz,tg,tx:tg.x,tz:tg.z,t:0,d:T.arc?.9:.35,dmg:T.dmg*1.5**(x.l-1)*(R.war?1:(1+cBonus('v'))*(1+deckB('v'))*setB('v',1.5)),spl:T.spl*2,T};R.shots.push(sh);if(R.live)raidShotVis(sh,x);
+    x.cd=T.cd;const sh={x0:bx,z0:bz,tg,tx:tg.x,tz:tg.z,t:0,d:T.arc?.9:.35,dmg:T.dmg*1.5**(x.l-1)*(R.war?1:(1+cBonus('v'))*(1+deckB('v'))*setB('v',1.5)),spl:T.spl*2,T,l:x.l};R.shots.push(sh);if(R.live)raidShotVis(sh,x);
   }
   for(const sh of R.shots){sh.t+=dt;if(!sh.tg.dead){sh.tx=sh.tg.x;sh.tz=sh.tg.z}
-    if(sh.t>=sh.d&&!sh.done){sh.done=true;if(sh.spl){for(const e of R.en)if(e.on&&!e.dead&&Math.hypot(e.x-sh.tx,e.z-sh.tz)<=sh.spl)raidHitEnemy(e,sh.dmg)}else raidHitEnemy(sh.tg,sh.dmg);if(R.live)raidLandVis(sh)}}
+    if(sh.t>=sh.d&&!sh.done){sh.done=true;const T=sh.T,hitE=e=>{raidHitEnemy(e,sh.dmg);if(T.slow&&!e.dead){e.slowK=T.slowK;e.slowT=R.t+2+.3*(sh.l||1)}};
+      if(sh.spl){for(const e of R.en)if(e.on&&!e.dead&&Math.hypot(e.x-sh.tx,e.z-sh.tz)<=sh.spl)hitE(e)}else hitE(sh.tg);
+      /* lightning: jumps to the nearest enemies, a bit weaker at each jump */
+      if(T.chain){let from=sh.tg,hit=new Set([sh.tg]),dm=sh.dmg;for(let c=0;c<stormN(sh.l||1);c++){let nb=null,bd=1.6*2;for(const e of R.en){if(!e.on||e.dead||hit.has(e))continue;const d=Math.hypot(e.x-from.x,e.z-from.z);if(d<bd){bd=d;nb=e}}if(!nb)break;hit.add(nb);dm*=.8;raidHitEnemy(nb,dm);if(R.live&&typeof raidBoltVis==='function')raidBoltVis(from.x,from.z,nb.x,nb.z,0xfff36b);from=nb}}
+      if(R.live)raidLandVis(sh)}}
   R.shots=R.shots.filter(s=>!s.done||(s.vis&&s.vt>0));
   if(R.war){const cnt=R.bl.filter(x=>x.t!=='wall');if(!R.en.some(e=>!e.dead&&!(e.hero&&e.t0===Infinity))||cnt.every(x=>x.dead)||R.t>=R.T)raidEnd()}
   else if(R.en.every(e=>e.dead)||R.t>=R.T)raidEnd();

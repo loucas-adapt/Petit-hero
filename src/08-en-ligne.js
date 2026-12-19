@@ -50,12 +50,12 @@ const WSPD={dmg:'Touche une zone : gros dégâts aux bâtiments',buff:'Touche un
 const SPR3=2.6;
 /* scouting: red rings show how far each defense shoots */
 function warRanges(on){if(!V3)return;if(V3.rng){freeObj(V3.rng);V3.rng=null}if(!on||!RS)return;const T=V3.T,g=new T.Group();
-  for(const b of RS.bl){const D=TOW[b.t];if(!D||b.dead||b.t==='hall')continue;const [x,z]=hx(b.q,b.r),m=new T.Mesh(new T.RingGeometry(D.rg-.06,D.rg,48),new T.MeshBasicMaterial({color:b.t==='cata'?0xff9a3c:b.t==='mage'?0xc05bff:0xff4d6d,transparent:true,opacity:.75,side:T.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,.12,z);g.add(m)}
+  for(const b of RS.bl){const D=TOW[b.t];if(!D||b.dead||b.t==='hall')continue;const [x,z]=hx(b.q,b.r),m=new T.Mesh(new T.RingGeometry(D.rg-.06,D.rg,48),new T.MeshBasicMaterial({color:b.t==='cata'?0xff9a3c:b.t==='mage'?0xc05bff:b.t==='frost'?0x8fe3ff:b.t==='ballista'?0xd9c27a:b.t==='storm'?0xffe14a:0xff4d6d,transparent:true,opacity:.75,side:T.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,.12,z);g.add(m)}
   V3.rng=g;V3.scene.add(g)}
 function warUI(){
   const R=RS;if(!R||!R.war){$('warui').classList.remove('on','war');$('vill').classList.remove('warm');return}
   if(R.scout){tutoOnce('atk',...TUTO.atk);const n=t=>R.bl.filter(b=>b.t===t&&!b.dead).length;$('warui').classList.add('on');
-    setH($('warui'),`<div class="wscout"><b>Éclaireur</b><small>${n('archer')} archers · ${n('mage')} mages · ${n('cata')} catapultes · ${n('trap')} pièges · ${n('wall')} remparts</small></div><button data-wm="go" class="on"><b>À l'attaque !</b></button><button data-wm="cancel" class="wcancel"><b>Quitter</b><small>sans attaquer</small></button>`);return}
+    setH($('warui'),`<div class="wscout"><b>Éclaireur</b><small>${n('archer')} archers · ${n('mage')} mages · ${n('cata')} catapultes${n('frost')?` · ${n('frost')} glace`:''}${n('ballista')?` · ${n('ballista')} balistes`:''}${n('storm')?` · ${n('storm')} foudre`:''} · ${n('trap')} pièges · ${n('wall')} remparts</small></div><button data-wm="go" class="on"><b>À l'attaque !</b></button><button data-wm="cancel" class="wcancel"><b>Quitter</b><small>sans attaquer</small></button>`);return}
   const left=R.en.filter(e=>e.t0===Infinity&&!e.hero).length,me=R.en.find(e=>e.hero),sk=mySkills().slice(0,4);
   $('warui').classList.add('on');
   const tys=['pk','pr','pb','pm','pz','pf'].filter(t=>R.en.some(e=>e.ty===t&&!e.hero));
@@ -140,7 +140,7 @@ function storyVillage(i){
   /* defenses and other buildings, the defenses closest to the castle */
   const def=[];const add=(t,n)=>{for(let k=0;k<n;k++)def.push(t)};
   add('mage',i>=4?Math.min(4,1+Math.floor((i-4)/6)):0);add('cata',i>=10?Math.min(3,1+Math.floor((i-10)/7)):0);
-  add('archer',Math.min(8,1+Math.floor(i/3)));add('trap',i>=6?Math.min(4,1+Math.floor((i-6)/6)):0);
+  add('archer',Math.min(8,1+Math.floor(i/3)));add('frost',i>=14?Math.min(3,1+Math.floor((i-14)/8)):0);add('ballista',i>=18?Math.min(2,1+Math.floor((i-18)/10)):0);add('storm',i>=22?Math.min(2,1+Math.floor((i-22)/10)):0);add('trap',i>=6?Math.min(4,1+Math.floor((i-6)/6)):0);
   /* the Lich King's lands: more towers each village */
   if(i>=30){add('mage',2+Math.floor((i-30)/3));add('cata',2+Math.floor((i-30)/4));add('archer',4+Math.floor((i-30)/2));add('trap',2)}
   const fill=shuffle(['home','mine','barracks','market','tavern','forge','windmill','church','well','store','home','mine','camp','lumbermill'].filter(t=>BKEYS.includes(t))).slice(0,Math.min(14,3+Math.floor(i/2)));
@@ -572,13 +572,14 @@ function vBubbles(){
 let vBubSig='';
 $('vbubs').addEventListener('click',e=>{const b=e.target.closest('.vbub');if(!b)return;const x=S.vil.b[+b.dataset.i];if(x&&(x.bt||b.classList.contains('vlab')||b.classList.contains('vup')||b.classList.contains('vrep'))){vSel=+b.dataset.i;vSheet='info';vRender();return}if(x){vCollect(x);vBounce(x);vRender()}});
 async function makeThumbs(){
-  {const ch=await cget('vth7');if(ch&&BKEYS.every(t=>t==='hall'||ch[t])){Object.assign(V3.thumbs,ch);vSheetRender();return}}
+  /* only the buildings missing from the saved pictures are drawn (a new building does not redraw all the others) */
+  let need=BKEYS.filter(t=>t!=='hall');{const ch=await cget('vth7');if(ch){Object.assign(V3.thumbs,ch);need=need.filter(t=>!ch[t]);vSheetRender();if(!need.length)return}}
   const T=V3.T,R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(140,140);R.outputEncoding=T.sRGBEncoding;
   const sc=new T.Scene();sc.add(new T.HemisphereLight(0xdfefff,0x4a5a3a,.75));const l=new T.DirectionalLight(0xfff0d8,1.0);l.position.set(-4,8,6);sc.add(l);
   const cam=new T.PerspectiveCamera(30,1,.1,100);
-  for(const t of BKEYS){if(t==='hall')continue;
+  for(const t of need){
     const g=new T.Group();const parts=bParts({t,q:t==='wall'?0:1,r:t==='wall'?2:0,l:isDeco(t)?1:2});
-    for(const [n,rot,ox,oz,s] of parts){const m=await model(n);if(t==='wall'){if(rot==='tan')m.rotation.y=0;else m.rotation.y=Math.PI/2+(rot==='out-'?-Math.PI/3:rot==='out+'?Math.PI/3:0)}if(ox!==undefined)m.position.set(ox,0,oz);if(BLD[t].deco)m.scale.setScalar(fitScale(m,s||1.2));else if(t==='wall'&&s)m.scale.set(1,s,1);else if(s)m.scale.setScalar(s);g.add(m)}
+    for(const [n,rot,ox,oz,s,tc,py] of parts){const m=await model(n);if(tc!=null)partTint(m,tc);if(t==='wall'){if(rot==='tan')m.rotation.y=0;else m.rotation.y=Math.PI/2+(rot==='out-'?-Math.PI/3:rot==='out+'?Math.PI/3:0)}if(ox!==undefined)m.position.set(ox,py||0,oz);if(BLD[t].deco)m.scale.setScalar(fitScale(m,s||1.2));else if(t==='wall'&&s)m.scale.set(1,s,1);else if(s)m.scale.setScalar(s);g.add(m)}
     const tile=await model('hex_grass');g.add(tile);sc.add(g);
     const box=new T.Box3().setFromObject(g),c=box.getCenter(new T.Vector3()),sz=box.getSize(new T.Vector3()).length();
     cam.position.set(c.x+sz*.55,c.y+sz*.62,c.z+sz*.95);cam.lookAt(c);R.render(sc,cam);V3.thumbs[t]=R.domElement.toDataURL('image/png');sc.remove(g);

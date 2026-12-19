@@ -1,5 +1,9 @@
 /* hooks for the newer tests (inserted into the game's block, like the hooks of run.js) */
 window.__t2={
+  defs:()=>{const b0=S.vil.b,r={};r.unl=[bUnlock('frost'),bUnlock('ballista'),bUnlock('storm')];r.txt=['frost','ballista','storm'].every(t=>BLD[t].eff(2).length>5);
+    S.vil.b=[{t:'hall',q:0,r:0,l:6},{t:'frost',q:2,r:0,l:3},{t:'ballista',q:-2,r:0,l:3},{t:'storm',q:0,r:2,l:3},{t:'frost',q:0,r:-2,l:3}];
+    raidMake(false);let slowed=0,storm=0,ball=0;for(let k=0;k<3000&&RS&&!RS.over;k++){raidStep(.05);if(!RS)break;for(const e of RS.en)if(e.slowT>RS.t)slowed++;for(const sh of RS.shots){if(sh.T===TOW.storm)storm++;if(sh.T===TOW.ballista)ball++}}
+    r.slowed=slowed>0;r.storm=storm>0;r.ball=ball>0;RS=null;S.vil.b=b0;return r},
   upd:b=>{updT=0;return updCheck(b)},
   inf:()=>{const keep=D,mk=o=>Object.assign({wl0:100,wall:100,wallMax:100,nl:0,n0:30,n:30,eh:100,bmul:1,seg:1},o);
     D=mk({bvis:2});infAdapt();const a=[D.eh,D.bmul,D.wdm];D=mk({bvis:20,wall:60});infAdapt();const b=[D.eh,D.bmul];

@@ -214,5 +214,8 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     await p.evaluate(()=>{showModal('<h2>x</h2><button data-close>ok</button>')});await p.evaluate(()=>__t2.upd(true));await p.waitForTimeout(800);const b=await alive();
     await p.evaluate(()=>document.querySelectorAll('[data-close]').forEach(x=>x.click()));await p.evaluate(()=>__t2.upd(true)).catch(()=>{});await p.waitForTimeout(2500);const c=await alive();
     check('Mise à jour : jamais en pleine partie ni avec une fenêtre ouverte, seulement au retour dans le jeu',a&&b&&!c,[a,b,c]);await ctx.close()}
+  {const {p,ctx}=await game(base({}));
+    const r=await p.evaluate(()=>__t2.defs());
+    check('Nouvelles défenses : glace (château 4), baliste (château 5), foudre (château 6), et elles tirent pendant un raid (ralentissement, éclairs, carreaux)',r.unl.join()==='4,5,6'&&r.txt&&r.slowed&&r.storm&&r.ball,r);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();

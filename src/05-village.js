@@ -5,6 +5,9 @@ const BLD={
   archer:{n:'Tour d\'archer',i:'bow-arrow',base:120,m:2.8,d:'Un archer se poste au bord de la route et tire sur les monstres.',eff:l=>`Flèches : ${4+3*l} fois les dégâts de ton arme`},
   mage:{n:'Tour du mage',i:'crystal-wand',base:1500,m:2.8,d:'Un mage au bord de la route lance des boules de feu qui explosent.',eff:l=>`Boule de feu : ${6+4*l} fois les dégâts, en zone`},
   cata:{n:'Tour à catapulte',i:'burning-meteor',base:6000,m:2.8,d:'Tire de gros rochers depuis le village sur les groupes de monstres.',eff:l=>`Rocher : ${20+12*l} fois les dégâts, grande zone`},
+  frost:{n:'Tour de glace',i:'ice-bolt',base:2500,m:2.8,d:'Un cristal de glace gèle la route : les monstres touchés avancent deux fois moins vite.',eff:l=>`Ralentit de 50 % pendant ${(2+.3*l).toFixed(1)} s, en zone`},
+  ballista:{n:'Baliste',i:'crossbow',base:4000,m:2.8,d:'Une énorme arbalète qui vise toujours le monstre le plus solide, et d\'abord les boss.',eff:l=>`Carreau : ${30+15*l} fois les dégâts, sur une seule cible`},
+  storm:{n:'Tour de foudre',i:'lightning-helix',base:8000,m:2.8,d:'Un éclair saute d\'un monstre à l\'autre.',eff:l=>`Éclair : ${8+5*l} fois les dégâts, rebondit sur ${stormN(l)} monstres`},
   barracks:{n:'Caserne',i:'broadsword',base:200,m:2.8,d:'Forme des soldats pour la troupe de Lumi, et ajoute 1 place dans ton armée d\'attaque par niveau.',eff:l=>`+${2*l} soldats au départ · +${l} places d'armée`},
   home:{n:'Maison',i:'village',base:80,m:2.5,d:'Des villageois rejoignent la troupe quand le village est attaqué.',eff:l=>`+${l} soldat${l>1?'s':''} au départ`},
   forge:{n:'Forge',i:'battle-axe',base:300,m:2.8,d:'Aiguise les armes de toute la troupe.',eff:l=>`Dégâts des armes +${15*l} %`},
@@ -46,7 +49,9 @@ const BKEYS=Object.keys(BLD);
 const hallL=()=>{const h=S.vil.b.find(b=>b.t==='hall');return h?h.l:1};
 /* counts per castle level; tables stop at 8, later castle levels keep growing a little */
 const hv=(a,h)=>h<a.length?a[h]:a[a.length-1]+Math.floor((h-a.length+1)/2);
-function bMax(t,h){h=h||hallL();if(BLD[t]&&BLD[t].deco)return BLD[t].xm&&!isXmas()?0:6;return{hall:1,wall:25*h,archer:hv([0,1,2,3,4,5,6,7,8],h),mage:hv([0,0,0,1,1,2,2,3,4],h),cata:hv([0,0,0,0,1,1,2,2,3],h),barracks:1,home:Math.min(8,1+h),forge:h>=2?1:0,mine:hv([0,1,1,2,2,2,3,3,3],h),windmill:h>=2?1:0,well:h>=6?2:h>=3?1:0,tavern:h>=3?1:0,market:h>=3?1:0,church:h>=4?1:0,watermill:h>=4?1:0,archery:h>=5?1:0,camp:hv([0,1,1,2,2,3,3,4,4],h),lab:h>=3?1:0,hut:Math.min(5,hv([0,0,1,1,2,2,2,3,3],h)),store:hv([0,1,1,1,2,2,2,3,3],h),trap:h>=2?Math.min(12,h):0,tree:14}[t]}
+function bMax(t,h){h=h||hallL();if(BLD[t]&&BLD[t].deco)return BLD[t].xm&&!isXmas()?0:6;return{hall:1,wall:25*h,archer:hv([0,1,2,3,4,5,6,7,8],h),mage:hv([0,0,0,1,1,2,2,3,4],h),cata:hv([0,0,0,0,1,1,2,2,3],h),frost:Math.min(4,hv([0,0,0,0,1,1,2,2,3],h)),ballista:Math.min(3,hv([0,0,0,0,0,1,1,2,2],h)),storm:Math.min(3,hv([0,0,0,0,0,0,1,1,2],h)),barracks:1,home:Math.min(8,1+h),forge:h>=2?1:0,mine:hv([0,1,1,2,2,2,3,3,3],h),windmill:h>=2?1:0,well:h>=6?2:h>=3?1:0,tavern:h>=3?1:0,market:h>=3?1:0,church:h>=4?1:0,watermill:h>=4?1:0,archery:h>=5?1:0,camp:hv([0,1,1,2,2,3,3,4,4],h),lab:h>=3?1:0,hut:Math.min(5,hv([0,0,1,1,2,2,2,3,3],h)),store:hv([0,1,1,1,2,2,2,3,3],h),trap:h>=2?Math.min(12,h):0,tree:14}[t]}
+/* the lightning tower bounces on more monsters as it levels up */
+const stormN=l=>2+Math.min(4,Math.ceil(l/2));
 const bUnlock=t=>{for(let h=1;h<=15;h++)if(bMax(t,h)>0)return h;return 16};
 /* village prices follow the adventure economy, so upgrades always cost a few minutes of play */
 /* village prices are fixed: they depend only on the building and the level you buy, never on how far you went in the adventure
@@ -221,6 +226,11 @@ function bParts0(b){
     case 'archer':return [[l>=4?'building_tower_B_blue':'building_tower_A_blue']].concat(l>=2?[['bucket_arrows',0,.62,.35,1]]:[]);
     case 'mage':return [['building_church_blue']];
     case 'cata':return [['building_tower_catapult_blue']];
+    /* the new defenses are made of library models: a tower tinted ice blue or storm purple with a crystal on its roof,
+       and a big crossbow on a wooden platform (part: name, rotation, x, z, size, tint, height) */
+    case 'frost':return [['building_tower_B_blue',0,0,0,1,[.75,.95,1.4]],['q_rock_snow',0,.6,.45,.6],['q_bush_snow',0,-.6,.45,.5],['q_gem',0,0,0,.3,0x8fe3ff,2.1]].concat(l>=4?[['q_pine_snow',0,-.62,-.4,.35]]:[]);
+    case 'ballista':return [['building_stage_A'],['wp_crossbow_2handed',0,0,0,l>=4?1.6:1.35,null,.9]].concat(l>=3?[['wp_arrow_bundle',0,.6,.45,1]]:[]);
+    case 'storm':return [['building_tower_A_blue',0,0,0,1,[1.15,.85,1.45]],['q_gem',0,0,0,.3,0xffe14a,2.1]].concat(l>=3?[['hw_post_lantern',0,.62,.42,.55]]:[]);
     case 'barracks':return [['building_barracks_blue']].concat(l>=3?[['weaponrack',0,.62,.4,.9]]:[]).concat(l>=5?[['target',0,-.6,.45,.9]]:[]);
     case 'home':return [[v%2?'building_home_A_blue':'building_home_B_blue']].concat(l>=3?[['barrel',0,.55,.4,1]]:[]);
     case 'forge':return [['building_blacksmith_blue']];
@@ -359,11 +369,25 @@ const SPRDEF={
   ad_min:['Skeleton_Minion','Idle_Combat',2],ad_war:['Skeleton_Warrior','Idle_Combat',2],ad_rog:['Skeleton_Rogue','Idle_Combat',2],ad_mag:['Skeleton_Mage','Idle_Combat',2],
   so_rog:['Rogue','2H_Ranged_Shooting',1],so_kni:['Knight','Walking_A',1],so_bar:['Barbarian','Walking_A',1],so_mag:['Mage','Spellcasting',1]
 };
-const PROPDEF={p_tree:'tree_single_A',p_trees:'trees_A_small',p_rock:'rock_single_C',p_barrel:'barrel',p_crate:'crate_A_small',p_home:'building_home_A_blue',p_tower:'building_tower_A_blue',p_chest:'dg_chest_gold',p_banB:'dg_banner_blue',p_arrow:'wp_arrow',p_banR:'dg_banner_red',p_spikes:'dg_spikes',p_pillar:'dg_pillar',p_gate:'dg_gate',p_bomb:'wp_smokebomb',p_tower2:'building_tower_B_blue',p_cata:'building_tower_catapult_blue',p_wall:'wall_straight',p_log:'resource_lumber',p_mound:'dg_rubble'};
+const PROPDEF={p_tree:'tree_single_A',p_trees:'trees_A_small',p_rock:'rock_single_C',p_barrel:'barrel',p_crate:'crate_A_small',p_home:'building_home_A_blue',p_tower:'building_tower_A_blue',p_chest:'dg_chest_gold',p_banB:'dg_banner_blue',p_arrow:'wp_arrow',p_banR:'dg_banner_red',p_spikes:'dg_spikes',p_pillar:'dg_pillar',p_gate:'dg_gate',p_bomb:'wp_smokebomb',p_tower2:'building_tower_B_blue',p_cata:'building_tower_catapult_blue',p_frost:{t:'frost',l:2},p_ball:{t:'ballista',l:2},p_storm:{t:'storm',l:2},p_wall:'wall_straight',p_log:'resource_lumber',p_mound:'dg_rubble'};
+/* a prop is one library model, or a whole building (its parts, tints and crystals) */
+async function propModel(n){if(typeof n==='string')return model(n);const T=G3.T,g=new T.Group();
+  for(const [pn,,ox,oz,s,tc,py] of bParts({t:n.t,q:1,r:0,l:n.l})){const m=await model(pn);m.position.set(ox||0,py||0,oz||0);if(s)m.scale.setScalar(s);if(tc!=null)partTint(m,tc);g.add(m)}return g}
+async function bakeProps(out,keys,T,R,sc,FW){const pc=new T.PerspectiveCamera(30,1,.1,60);
+  for(const k of keys){const m=await propModel(PROPDEF[k]);sc.add(m);const box=new T.Box3().setFromObject(m),c=box.getCenter(new T.Vector3()),s=box.getSize(new T.Vector3()).length();
+    R.setSize(FW,FW);pc.aspect=1;pc.updateProjectionMatrix();pc.position.set(c.x,c.y+s*.75,c.z+s*1.55);pc.lookAt(c);R.render(sc,pc);
+    const cv=document.createElement('canvas');cv.width=FW;cv.height=FW;cv.getContext('2d').drawImage(R.domElement,0,0);out[k]={cv,fw:FW,fh:FW,n:1};sc.remove(m)}}
+/* the creatures' pictures are kept in their own cache: they are not saved a second time with these */
+const sprOwn=o=>{const r={};for(const k in o)if(!(CRS&&k in CRS&&CRS[k]===o[k]))r[k]=o[k];return r};
+async function bakePropsMissing(o,keys){await three();const T=G3.T,FW=128,R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.outputEncoding=T.sRGBEncoding;R.setClearColor(0,0);
+  const sc=new T.Scene();sc.add(new T.HemisphereLight(0xeaf4ff,0x55463a,.75));const l=new T.DirectionalLight(0xfff0d8,1.05);l.position.set(-3,6,5);sc.add(l);
+  const add={};await bakeProps(add,keys,T,R,sc,FW);R.dispose();Object.assign(o,add);cset('spr',encMap(sprOwn(o)))}
 function bakeSprites(){
   if(sprP)return sprP;
   sprP=(async()=>{
-    const ch=await cget('spr');if(ch){const o=await decMap(ch);SPR=o;if(CRS)crApply();bestT=0;if(M&&!M.dead)spawnArt();tstep('spr');return o}
+    const ch=await cget('spr');if(ch){const o=await decMap(ch);SPR=o;if(CRS)crApply();bestT=0;if(M&&!M.dead)spawnArt();tstep('spr');
+      /* images added to the game later are made alone, the others come from the cache */
+      const miss=Object.keys(PROPDEF).filter(k=>!o[k]);if(miss.length)setTimeout(()=>bakePropsMissing(o,miss).catch(e=>console.warn(e)),2500);return o}
     await three();const T=G3.T,FW=128,FH=150,NF=8;
     const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(FW,FH);R.outputEncoding=T.sRGBEncoding;R.setClearColor(0,0);
     const sc=new T.Scene();sc.add(new T.HemisphereLight(0xeaf4ff,0x55463a,.75));const l=new T.DirectionalLight(0xfff0d8,1.05);l.position.set(-3,6,5);sc.add(l);
@@ -382,11 +406,7 @@ function bakeSprites(){
       sc.remove(holder);out[k]={cv,fw,fh,n:NF};if(big){const t=document.createElement('canvas');t.width=fw;t.height=fh;t.getContext('2d').drawImage(cv,0,0,fw,fh,0,0,fw,fh);out[k].thumb=t.toDataURL('image/png')}
     }
     const pc=new T.PerspectiveCamera(30,1,.1,60);
-    for(const [k,n] of Object.entries(PROPDEF)){
-      const m=await model(n);sc.add(m);const box=new T.Box3().setFromObject(m),c=box.getCenter(new T.Vector3()),s=box.getSize(new T.Vector3()).length();
-      R.setSize(FW,FW);pc.aspect=1;pc.updateProjectionMatrix();pc.position.set(c.x,c.y+s*.75,c.z+s*1.55);pc.lookAt(c);R.render(sc,pc);
-      const cv=document.createElement('canvas');cv.width=FW;cv.height=FW;cv.getContext('2d').drawImage(R.domElement,0,0);out[k]={cv,fw:FW,fh:FW,n:1};sc.remove(m);
-    }
+    await bakeProps(out,Object.keys(PROPDEF),T,R,sc,FW);
     const FLYDEF={fl_skull:'hw_skull',fl_skullc:'hw_skull_candle',fl_pump:'hw_pumpkin_orange_jackolantern',fl_pumpy:'hw_pumpkin_yellow_jackolantern'};
     for(const [k,n] of Object.entries(FLYDEF)){
       const m=await model(n),g=new T.Group();g.add(m);sc.add(g);const box=new T.Box3().setFromObject(g),c=box.getCenter(new T.Vector3()),sz=box.getSize(new T.Vector3()).length();
@@ -395,7 +415,7 @@ function bakeSprites(){
       for(let f=0;f<NF;f++){const a=f/NF*Math.PI*2;g.rotation.set(Math.sin(a+1)*.12,Math.sin(a)*.5,Math.sin(a+2)*.15);R.render(sc,pc);cx.drawImage(R.domElement,f*FW,0)}
       out[k]={cv,fw:FW,fh:FW,n:NF};sc.remove(g);
     }
-    R.dispose();SPR=out;if(CRS)crApply();cset('spr',encMap(out));tstep('spr');bestT=0;if(M&&!M.dead)spawnArt();return out;
+    R.dispose();SPR=out;if(CRS)crApply();cset('spr',encMap(sprOwn(out)));tstep('spr');bestT=0;if(M&&!M.dead)spawnArt();return out;
   })().catch(e=>{console.error(e);sprP=null;return null});
   return sprP;
 }
@@ -787,7 +807,7 @@ function vAct(v,n){const a=v.acts[n]||v.acts.Idle;if(!a||v.cur===a)return;a.rese
 /* workers: one villager per working building, doing that building's job */
 const WROLE={build:['Knight','1H_Melee_Attack_Chop'],lab:['Mage','Spellcasting'],mine:['Barbarian','2H_Melee_Attack_Chop','hall'],forge:['Knight','1H_Melee_Attack_Chop'],trap:['Barbarian','2H_Melee_Attack_Chop'],
   windmill:['Knight','Cheer','hall'],well:['Mage','Spellcasting','hall'],barracks:['Knight','2H_Melee_Attack_Chop'],archer:['Rogue','2H_Ranged_Shooting'],mage:['Mage','Spellcast_Shoot'],cata:['Barbarian','2H_Melee_Attack_Chop'],home:['Knight','Cheer']};
-const WPRIO=['build','lab','mine','forge','trap','well','windmill','barracks','archer','mage','cata','home'];
+const WPRIO=['build','lab','mine','forge','trap','well','windmill','barracks','archer','mage','cata','frost','ballista','storm','home'];
 function wSpot(b){const ns=NB6.map(([a,c])=>[b.q+a,b.r+c]).filter(([q,r])=>inLand(q,r)&&hexFree(q,r));if(!ns.length)return null;ns.sort((A,B)=>hdist(...A)-hdist(...B));return ns[0]}
 function hexPath(a,b){const k=h=>h[0]+','+h[1],seen=new Map([[k(a),null]]),qu=[a];
   while(qu.length){const c=qu.shift();if(c[0]===b[0]&&c[1]===b[1])break;for(const [x,y] of NB6){const n=[c[0]+x,c[1]+y],kk=k(n);if(seen.has(kk)||!inLand(...n))continue;if(!(hexFree(...n)||(n[0]===b[0]&&n[1]===b[1])))continue;seen.set(kk,c);qu.push(n)}}
@@ -1005,6 +1025,10 @@ function lvlTex(map,lv){
   return tintTex[key]=t;
 }
 function lvlLegend(){return `<div class="lvlleg">${LVLN.slice(1).map((n,i)=>{const c=LVLCOL[i+1];return `<span><i style="background:${c?`hsl(${c[0]},${Math.min(100,60*c[1])}%,${45+c[2]*100}%)`:'hsl(210,60%,45%)'}"></i>${i+1}</span>`}).join('')}<small>Couleur des toits = niveau</small></div>`}
+/* colour of one part of a building: an [r,g,b] factor on its own colours, or one plain colour (the crystals) */
+const ptMat=new Map();
+function partTint(o,tc){o.traverse(m=>{if(!m.isMesh||!m.material)return;const k=m.material.uuid+'|'+tc;
+  if(!ptMat.has(k)){const nm=m.material.clone();nm.userData={keep:1};if(Array.isArray(tc))nm.color.setRGB(nm.color.r*tc[0],nm.color.g*tc[1],nm.color.b*tc[2]);else{nm.color.setHex(tc);if(nm.emissive)nm.emissive.setHex(tc).multiplyScalar(.35)}ptMat.set(k,nm)}m.material=ptMat.get(k)})}
 function tintLvl(o,lv){
   if(!LVLCOL[lv])return;
   o.traverse(m=>{if(!m.isMesh||!m.material||!m.material.map||!m.material.map.image)return;const k=m.material.uuid+'_'+lv;
@@ -1047,11 +1071,11 @@ function syncV3(){
     const g=new T.Group();g.userData.key=k;const [x,z]=hx(b.q,b.r);g.position.set(x,0,z);g.rotation.y=(b.rot||0)*Math.PI/3;V3.groups.set(k,g);V3.bl.add(g);
     const a=Math.atan2(x,z),snap=v=>Math.round(v/(Math.PI/3))*Math.PI/3;
     const pop=!V3.first&&(V3.popKey===k||true);
-    Promise.all(bParts(b).map(async([n,rot,ox,oz,s])=>{const m=await model(n);
+    Promise.all(bParts(b).map(async([n,rot,ox,oz,s,tc,py])=>{const m=await model(n);
       if(typeof rot==='string'&&rot[0]==='e'){const o=NB6[+rot.slice(1)],[nx,nz]=hx(o[0],o[1]);m.rotation.y=Math.atan2(nx,nz)+Math.PI/2}
       else if(rot==='tan')m.rotation.y=snap(a);else if(typeof rot==='string'&&rot.startsWith('out'))m.rotation.y=snap(a+Math.PI/2)+(rot==='out-'?-Math.PI/3:rot==='out+'?Math.PI/3:0);
       else if(b.t!=='wall')m.rotation.y=snap(a+Math.PI)-Math.PI/6*0;
-      if(ox!==undefined)m.position.set(ox,0,oz);if(/^q_(xmas_tree|snowman)$/.test(n))m.scale.setScalar(fitScale(m,s));else if(BLD[b.t]&&BLD[b.t].deco&&!b.bt)m.scale.setScalar(fitScale(m,s||1.2));else if(b.t==='wall'&&s)m.scale.set(1,s,1);else if(s)m.scale.setScalar(s);if(b.t!=='wall'&&!isDeco(b.t)&&!b.bt&&!/^q_(xmas_tree|snowman)$/.test(n))tintLvl(m,b.sk==='xmas'?'x':b.l);g.add(m);v3Static(m);V3.shDirty=true})).then(()=>{if(pop)vPop(g)});
+      if(ox!==undefined)m.position.set(ox,0,oz);if(/^q_(xmas_tree|snowman)$/.test(n))m.scale.setScalar(fitScale(m,s));else if(BLD[b.t]&&BLD[b.t].deco&&!b.bt)m.scale.setScalar(fitScale(m,s||1.2));else if(b.t==='wall'&&s)m.scale.set(1,s,1);else if(s)m.scale.setScalar(s);if(b.t!=='wall'&&!isDeco(b.t)&&!b.bt&&!/^q_(xmas_tree|snowman)$/.test(n))tintLvl(m,b.sk==='xmas'?'x':b.l);if(py)m.position.y=py;if(tc!=null)partTint(m,tc);g.add(m);v3Static(m);V3.shDirty=true})).then(()=>{if(pop)vPop(g)});
   }
   V3.first=false;roadSync().catch(e=>console.error(e));
   V3.ui.children.filter(c=>c.userData.free).forEach(c=>V3.ui.remove(c));
