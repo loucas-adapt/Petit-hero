@@ -47,6 +47,9 @@ const isDeco=t=>t==='tree'||!!(BLD[t]&&BLD[t].deco);
 const decoN=()=>S.vil.b.filter(b=>isDeco(b.t)).length;
 for(const t of ['forge','barracks','archer','mage','cata']){const f=BLD[t].eff;BLD[t].eff=l=>f(l)+` · Aventure : dégâts +${4*l} %`}
 const BKEYS=Object.keys(BLD);
+/* building numbers used to send villages online: the order of the first versions never changes, new buildings go at the end
+   (1.7.4 put the new towers in the middle and shifted every number after them) */
+const BNEW=['frost','ballista','storm'],BWIRE=BKEYS.filter(t=>!BNEW.includes(t)).concat(BNEW);
 const hallL=()=>{const h=S.vil.b.find(b=>b.t==='hall');return h?h.l:1};
 /* counts per castle level; tables stop at 8, later castle levels keep growing a little */
 const hv=(a,h)=>h<a.length?a[h]:a[a.length-1]+Math.floor((h-a.length+1)/2);
@@ -303,8 +306,16 @@ async function loadGLB(name){
   dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,buf.byteLength,true);
   dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);u8.set(js,20);for(let i=js.length;i<jl;i++)u8[20+i]=32;
   dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);u8.set(bin,28+jl);
-  return new Promise((res,rej)=>G3.loader.parse(buf,'kk/',res,rej));
+  /* one texture for one picture: the KayKit buildings all use the same colour sheet (as a file for the blue ones, inside each
+     file for the red ones); without this every model sent its own copy to the graphics memory, and an attack on a big
+     red village could make an iPhone close the game */
+  let tkey=null;if(j.images&&j.images.length===1){const im=j.images[0];if(im.uri&&!/^data:/.test(im.uri))tkey='u:'+im.uri;
+    else if(im.bufferView!=null&&j.bufferViews&&j.bufferViews[im.bufferView]){const bv=j.bufferViews[im.bufferView],o=bv.byteOffset||0,n=bv.byteLength;let h=2166136261;for(let i=0;i<n;i+=Math.max(1,n>>12))h=Math.imul(h^bin[o+i],16777619);tkey='b:'+n+':'+(h>>>0)}}
+  return new Promise((res,rej)=>G3.loader.parse(buf,'kk/',g=>{if(tkey)texShare(g.scene,tkey);res(g)},rej));
 }
+const TEXC={};
+function texShare(root,key){root.traverse(m=>{if(!m.isMesh)return;for(const mt of [].concat(m.material||[])){const t=mt.map;if(!t)continue;
+  if(!TEXC[key]){TEXC[key]=t;t.userData.keep=1;continue}if(t!==TEXC[key]){mt.map=TEXC[key];mt.needsUpdate=true;t.dispose()}}})}
 /* KayKit characters: which props each one holds */
 const CHAR={
   Knight:{show:['1H_Sword','Round_Shield']},Barbarian:{show:['2H_Axe']},Mage:{show:['2H_Staff']},Rogue:{show:['2H_Crossbow']},

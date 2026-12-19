@@ -1,7 +1,7 @@
 /* ---------- village wars between friends (v1.2): attack the friend's village, he attacks yours ---------- */
 let WAR=null;
 function warCode(){
-  const b=S.vil.b.filter(x=>!isDeco(x.t)&&x.l>0).map(x=>[BKEYS.indexOf(x.t),x.q,x.r,x.l]);
+  const b=S.vil.b.filter(x=>!isDeco(x.t)&&x.l>0).map(x=>[BWIRE.indexOf(x.t),x.q,x.r,x.l]);
   return b64e({v:2,n:(S.pname||'Lumi').slice(0,16),b,ex:S.vil.ex||0,pc:S.vil.pc||[],f:curForm(),l:S.lvl,st:stage(),h:hallL(),res:S.warRes||{}});
 }
 function warDecode(t){const o=b64d2(t);if(o&&o.v===2&&Array.isArray(o.b)&&o.b.length&&FORMS[o.f])return o;return null}
@@ -33,14 +33,15 @@ function warImport(o){
 function warStart(o){
   if(!o||RS||!V3)return;setTimeout(()=>sfx(o.story!==undefined?'mstory':'matk'),300);
   const army=myArmy();WAR={o,saved:S.vil,foe:String(o.n).slice(0,16)};
-  S.vil={b:o.b.filter(x=>Array.isArray(x)&&x.length>=4&&x.slice(0,4).every(Number.isFinite)).map(([ti,q,r,l])=>({t:BKEYS[ti]||'home',q,r,l:Math.max(1,Math.min(LVMAX,l|0))})),hex:1,ex:Math.min(EXMAX,o.ex||0),pc:Array.isArray(o.pc)?o.pc.slice(0,200):[],raid:WAR.saved.raid};
+  S.vil={b:o.b.filter(x=>Array.isArray(x)&&x.length>=4&&x.slice(0,4).every(Number.isFinite)).map(([ti,q,r,l])=>({t:BWIRE[ti]||'home',q,r,l:Math.max(1,Math.min(LVMAX,l|0))})),hex:1,ex:Math.min(EXMAX,o.ex||0),pc:Array.isArray(o.pc)?o.pc.slice(0,200):[],raid:WAR.saved.raid};
   vSheet='';vSel=-1;vMode=null;vGrid();vBuildBg();syncV3();
   const bl=S.vil.b.map(b=>({b,t:b.t,q:b.q,r:b.r,l:b.l,hp:bHp(b),max:bHp(b),cd:Math.random(),dead:false}));
   const hb=bl.find(x=>x.t==='hall'),[hx0,hz0]=hb?hx(hb.q,hb.r):[0,0],H=o.h||1,hdps=6.5*1.45**(H-1)*(1+.02*((o.l||1)-1))*(1+.2*(o.st||0)),hhp=160*1.5**(H-1)*(1+.02*((o.l||1)-1));
   const en=army.tys.map(ty=>{const E=ETY[ty],lv=tLvl(ty),lm=1+.25*(lv-1),hp=60*army.F*E.hp*lm;return{ty,lv,wallM:ty==='pz'?5+3*(lv-1):null,pref:(TRP[ty]&&TRP[ty].pref)||'',q:0,r:0,x:0,z:0,hp,max:hp,dps:7*army.F*E.dps*lm,sp:E.sp,t0:Infinity,on:false,dead:false}});
   {const hp=heroRaidHp()*1.2,dp=heroRaidDps()*.9;en.push({ty:'lumi',hero:1,q:0,r:0,x:0,z:0,hp,max:hp,dps:dp,sp:ETY.lumi.sp,t0:Infinity,on:false,dead:false})}
-  RS={L:0,war:true,scout:true,cards:cdeckGet(),cused:{},F:army.F,mode:'troops',used:{},buffT:0,frz:0,foe:WAR.foe,heroForm:o.f,en,bl,t:0,T:120,shots:[],live:true,over:false,field:null,stolen:0,res:null,
+  RS={L:0,war:true,scout:true,cards:cdeckGet(),cused:{},nrg:NRG0,hand:[],pile:[],F:army.F,mode:'troops',used:{},buffT:0,frz:0,foe:WAR.foe,heroForm:o.f,en,bl,t:0,T:120,shots:[],live:true,over:false,field:null,stolen:0,res:null,
     hero:{x:hx0+.9,z:hz0+.9,hp:hhp,max:hhp,dps:hdps,cd:0,dead:false,resp:0,tg:null,focus:null,hx0,hz0:hz0+.9,ry:0,kills:0}};
+  {const n=RS.cards.length,o=[...Array(n).keys()];for(let k=n-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[o[k],o[j]]=[o[j],o[k]]}RS.hand=o.slice(0,3);RS.pile=o.slice(3)}
   $('vill').classList.add('raid');sfx('boss');vib(60);heroVisLoad();warUI();
   warRanges(true);vToast('Éclaireur : observe le village. Les cercles rouges montrent la portée des tours. Prépare ton plan, puis lance l\'attaque.');vRender();
 }
@@ -59,16 +60,18 @@ function warUI(){
     const tys=['pk','pr','pb','pm','pz','pf'].filter(t=>R.en.some(e=>e.ty===t&&!e.hero)),me=R.en.find(e=>e.hero),grp=(t,h)=>h?`<div class="wgrp"><i>${t}</i>${h}</div>`:'';
     const placed=R.en.filter(e=>!e.hero&&e.t0!==Infinity).length,all=R.en.filter(e=>!e.hero).length;
     setH($('warui'),grp(`Placer · ${placed}/${all}`,tys.map(t=>{const k=R.en.filter(e=>e.ty===t&&e.t0===Infinity).length;return `<button data-wm="t:${t}" class="${R.mode==='t:'+t?'on':''} ${k?'':'off'}"><b>${k}</b><small>${TRP[t].n}</small></button>`}).join('')+`<button data-wm="hero" class="${R.mode==='hero'?'on':''} ${me&&me.t0!==Infinity?'off':''}">${heroImg(curForm())}<small>${me&&me.t0!==Infinity?'Placé':'Lumi'}</small></button>`)
-      +`<button data-wm="go" class="on wgo"><b>Lancer l'attaque</b><small>${placed?placed+' troupe'+(placed>1?'s':'')+' prête'+(placed>1?'s':''):'ou place d\'abord tes troupes'}</small></button>${placed||(me&&me.t0!==Infinity)?'<button data-wm="undo" class="wcancel"><b>Retirer</b><small>tout</small></button>':''}<button data-wm="cancel" class="wcancel"><b>Quitter</b><small>sans attaquer</small></button>`);return}
+      +`<button data-wm="go" class="on wgo"><b>Lancer !</b><small>${placed?placed+' prête'+(placed>1?'s':''):'place tes troupes'}</small></button><div class="wcol">${placed||(me&&me.t0!==Infinity)?'<button data-wm="undo"><small>Retirer tout</small></button>':''}<button data-wm="cancel"><small>Quitter</small></button></div>`);return}
   const left=R.en.filter(e=>e.t0===Infinity&&!e.hero).length,me=R.en.find(e=>e.hero),sk=mySkills().slice(0,4);
   $('warui').classList.add('on');
   const tys=['pk','pr','pb','pm','pz','pf'].filter(t=>R.en.some(e=>e.ty===t&&!e.hero));
   /* one row, in labelled groups, that scrolls sideways: the map stays visible */
   $('warui').classList.add('war');$('vill').classList.add('warm');
   const grp=(t,h)=>h?`<div class="wgrp"><i>${t}</i>${h}</div>`:'';
-  setH($('warui'),grp('Troupes',tys.map(t=>{const n=R.en.filter(e=>e.ty===t&&e.t0===Infinity).length;return `<button data-wm="t:${t}" class="${R.mode==='t:'+t?'on':''} ${n?'':'off'}"><b>${n}</b><small>${TRP[t].n}</small></button>`}).join(''))
-  +grp('Lumi',`<button data-wm="hero" class="${R.mode==='hero'?'on':''} ${me&&me.dead?'off':''}">${heroImg(curForm())}<small>${!me||me.t0===Infinity?'Placer':me.dead?'K.O.':'Diriger'}</small></button>`)
-  +grp('Cartes',(R.cards||[]).map((id,i)=>{const c=CBYID[id];return `<button data-wm="cd:${i}" class="wcard r${c.r} ${R.mode==='cd:'+i?'on':''} ${R.cused[i]?'off':''}"><b>${CATN[c.cat]}</b><small>${c.n}</small></button>`}).join(''))
+  /* once every troop is on the field, their buttons give their place to the cards */
+  const anyLeft=R.en.some(e=>!e.hero&&e.t0===Infinity);
+  setH($('warui'),(anyLeft?grp('Troupes',tys.map(t=>{const n=R.en.filter(e=>e.ty===t&&e.t0===Infinity).length;return `<button data-wm="t:${t}" class="${R.mode==='t:'+t?'on':''} ${n?'':'off'}"><b>${n}</b><small>${TRP[t].n}</small></button>`}).join(''))
+  :'')+grp('Lumi',`<button data-wm="hero" class="${R.mode==='hero'?'on':''} ${me&&me.dead?'off':''}">${heroImg(curForm())}<small>${!me||me.t0===Infinity?'Placer':me.dead?'K.O.':'Diriger'}</small></button>`)
+  +grp(`Cartes ⚡${Math.floor(R.nrg)}`,(R.hand||[]).map(i=>{const c=CBYID[R.cards[i]];if(!c)return '';const e=CEF[cdEff(c)];return `<button data-wm="cd:${i}" class="wcard r${c.r} ${R.mode==='cd:'+i?'on':''} ${R.nrg<e.c?'off':''}"><b>⚡${e.c}</b><small>${e.n}</small></button>`}).join('')+(R.cards&&R.cards.length?`<span class="wnrg"><i style="height:${Math.round(100*R.nrg/NRGMAX)}%"></i></span>`:''))
   +grp('Capacités',sk.map(k=>`<button data-wm="sp:${k}" class="${R.mode==='sp:'+k?'on':''} ${R.used[k]?'off':''}">${i3('sk_'+k,icon(SKILLS[k].i,'#ffd23f','#000'))}<small>${SKILLS[k].s}</small></button>`).join('')));
 }
 /* leave before the attack starts: nothing is lost, nothing is recorded */
@@ -76,7 +79,7 @@ function warCancel(){const R=RS;if(!R||!R.war||!R.scout||R.over)return;R.over=tr
 function warMode(m){
   const R=RS;if(!R||!R.war||R.over)return;
   if(m==='cancel'){warCancel();return}
-  if(m.startsWith('cd:')){const i=+m.slice(3),c=CBYID[R.cards[i]];if(!c||R.cused[i])return;if(CDZ[c.cat]){R.mode=m;vToast(CDK[c.cat][0]+' : '+CDK[c.cat][1]);sfx('ui');warUI()}else cdPlay(i,0,0);return}
+  if(m.startsWith('cd:')){const i=+m.slice(3),c=CBYID[R.cards[i]];if(!c||!R.hand.includes(i))return;const e=CEF[cdEff(c)];if(R.nrg<e.c){vToast(`Pas assez d'énergie : ⚡${e.c}`);sfx('miss');return}if(e.z){R.mode=m;vToast(e.n+' : '+e.d);sfx('ui');warUI()}else cdPlay(i,0,0);return}
   if(m.startsWith('t:')){R.mode=m;sfx('ui');warUI();vToast('Touche le bord de l\'île pour envoyer : '+TRP[m.slice(2)].n);return}
   if(m==='undo'){if(!R.scout)return;for(const e of R.en)e.t0=Infinity;warPrepVis();R.mode='troops';sfx('ui');warUI();vToast('Troupes retirées');return}
   if(m==='go'){R.scout=false;warRanges(false);warPrepVis(true);{const t0=['pk','pr','pb','pm','pz','pf'].find(t=>R.en.some(e=>e.ty===t));if(t0)R.mode='t:'+t0}sfx('boss');vToast('Touche l\'eau au bord de l\'île pour envoyer tes troupes, fais entrer Lumi et pose tes sorts !');warUI();return}
@@ -148,7 +151,7 @@ const stOpen=i=>i===0||(stGet().best[i-1]||0)>=1;
 /* each village is drawn the same way every time (seeded), and grows with the stage: castle level, more towers, wall rings */
 function storyVillage(i){
   const R2=rng(7919*(i+1)+13),H=i<30?Math.min(15,1+Math.floor(i*14/29)):15,big=i>=15;
-  const lv=()=>i>=30?H:Math.max(1,Math.min(H,H-1+Math.floor(R2()*2))),K=t=>BKEYS.indexOf(t);
+  const lv=()=>i>=30?H:Math.max(1,Math.min(H,H-1+Math.floor(R2()*2))),K=t=>BWIRE.indexOf(t);
   const ring=r=>{const o=[];for(let q=-r;q<=r;q++)for(let r2=-r;r2<=r;r2++)if(hdist(q,r2)===r)o.push([q,r2]);return o};
   const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(R2()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
   const b=[[K('hall'),0,0,H]];
@@ -224,7 +227,7 @@ const myStats=()=>{const c=wkc();return {z:S.stats.zmax||S.maxZone,d:S.def.clear
 /* clan quests: one more goal each week, after the 300 bosses */
 const CQ=[{k:'wd',n:'défenses gagnées',g:60},{k:'wr',n:'raids de squelettes repoussés',g:25},{k:'wi',n:'paliers en mode infini (meilleur de chacun)',g:40},{k:'wa',n:'attaques gagnées (histoire et en ligne)',g:30}];
 const cqNow=()=>CQ[((weekId()%CQ.length)+CQ.length)%CQ.length];
-function myVillageObj(){const b=S.vil.b.filter(x=>!isDeco(x.t)&&x.l>0).map(x=>[BKEYS.indexOf(x.t),x.q,x.r,x.l]);return{v:2,n:S.acct?S.acct.name:(S.pname||'Lumi'),b,ex:S.vil.ex||0,pc:S.vil.pc||[],f:curForm(),l:S.lvl,st:stage(),h:hallL()}}
+function myVillageObj(){const b=S.vil.b.filter(x=>!isDeco(x.t)&&x.l>0).map(x=>[BWIRE.indexOf(x.t),x.q,x.r,x.l]);return{v:2,n:S.acct?S.acct.name:(S.pname||'Lumi'),b,ex:S.vil.ex||0,pc:S.vil.pc||[],f:curForm(),l:S.lvl,st:stage(),h:hallL()}}
 async function onlRegister(name){
   name=(name||'').trim().slice(0,16);if(name.length<2){vToast('Pseudo trop court (2 lettres minimum)');return}
   const sec=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -356,25 +359,55 @@ function labHtml(){const R=S.labR;tutoOnce('lab',...TUTO.lab);
 function armyHtml(){const a=armyGet(),cap=armyCap(),u=armyUsed(a);
   return `<div class="army"><b>Mon armée d'attaque : ${u} / ${cap} places</b><small>Places : camps d'entraînement (+2 par niveau) et caserne (+1 par niveau), jusqu'à ${armyMax()} places avec ton château niveau ${hallL()}${cap>=armyMax()?' (maximum atteint : améliore le château pour aller plus loin)':''}. Le laboratoire rend chaque troupe plus forte ; les cartes Alliés de ton deck aussi.</small>
   ${Object.entries(TRP).map(([k,T])=>{const lk=T.need&&!T.need();const st=trpSt(k,tLvl(k));return `<div class="arow ${lk?'off':''}"><span><b>${T.n}${lk?'':' · niv '+tLvl(k)}</b> <small>${T.pl} place${T.pl>1?'s':''} · ${lk?'Il faut : '+T.how:`${T.d}<br>${fmt(st.hp)} PV · ${fmt(st.dps)} dégâts/s`}</small></span>${lk?'':`<span class="astep"><button data-arm="${k}:-1">−</button><b>${a[k]||0}</b><button data-arm="${k}:1" ${u+T.pl>cap?'disabled':''}>+</button></span>`}</div>`}).join('')}</div>`}
-/* combat deck: 3 cards chosen before the attack, each played once as a trump card. The effect depends on the card's family, its power on rarity and level */
-const CDK={m:['Furie des monstres','Toutes tes troupes frappent ×2'],h:['Héros galvanisé','Lumi est soigné et frappe ×2'],a:['Renforts','Touche le bord : des chevaliers arrivent'],w:['Pluie de flèches','Touche une zone : dégâts aux bâtiments'],
-  r:['Bouclier sacré','Touche une zone : tes troupes y prennent 2 fois moins de dégâts'],v:['Bombardement','Touche une zone : gros dégâts, remparts compris'],s:['Sort de la carte','Touche une zone : lance le sort de cette capacité'],x:['Pouvoir mythique','Toutes tes troupes ×2, soignées']};
-const CDZ={a:1,w:1,r:1,v:1,s:1};
-function cdeckGet(){return (Array.isArray(S.cdeck)?S.cdeck:[]).filter(id=>CBYID[id]&&cCount(id)).slice(0,3)}
-function cdeckHtml(){const d=cdeckGet(),own=CARDS.filter(c=>cCount(c.id)&&!c.ev).sort((a,b)=>deckPct(b)-deckPct(a)).slice(0,18);
-  return `<div class="army"><b>Deck de combat : ${d.length} / 3</b><small>Chaque carte devient un atout à jouer une fois pendant l'attaque. Plus elle est rare et montée, plus elle est forte.</small>
-  <div class="cdk">${own.map(c=>`<button data-cdk="${c.id}" class="${d.includes(c.id)?'on':''} r${c.r}"><b>${c.n}</b><small>${CDK[c.cat][0]} · ${RARC[c.r].n}</small></button>`).join('')||'<small>Ouvre des paquets de cartes pour remplir ton deck de combat.</small>'}</div></div>`}
-function cdPlay(i,x,z){const R=RS;if(!R||R.over||R.cused[i])return;const c=CBYID[R.cards[i]];if(!c)return;const p=deckPct(c)/100,inZ=(px,pz,rr)=>Math.hypot(px-x,pz-z)<(rr||SPR3);
-  const mine=R.en.filter(e=>e.on&&!e.dead);
-  if(c.cat==='m'){for(const e of mine)e.bufT=R.t+8+6*p}
-  else if(c.cat==='h'){const me=R.en.find(e=>e.hero);if(me&&!me.dead){me.hp=me.max;me.bufT=R.t+10+5*p;raidPuff(me.x,me.z,0xffd23f,1.2)}}
-  else if(c.cat==='x'){for(const e of mine){e.bufT=R.t+12;e.hp=e.max;raidPuff(e.x,e.z,0xff7cf5,.8)}}
-  else if(c.cat==='a'){const p0=warEdge(x,z);if(!p0)return;const [bx,bz]=hx(...p0),n=2+Math.round(3*p),E=ETY.pk;for(let k=0;k<n;k++){const hp=60*R.F*E.hp;R.en.push({ty:'pk',pref:'',q:p0[0],r:p0[1],x:bx,z:bz,hp,max:hp,dps:7*R.F*E.dps,sp:E.sp,t0:R.t+k*.3,on:false,dead:false})}raidPuff(bx,bz,0x7cf5ff,1.5)}
-  else if(c.cat==='w'){const d=R.F*120*(1+p);for(const b of R.bl){if(b.dead||b.t==='wall')continue;const [bx,bz]=hx(b.q,b.r);if(inZ(bx,bz))raidDmgBld(R,b,d)}raidPuff(x,z,0xffe08a,SPR3);shakeV()}
-  else if(c.cat==='v'){const d=R.F*200*(1+p);for(const b of R.bl){if(b.dead)continue;const [bx,bz]=hx(b.q,b.r);if(inZ(bx,bz))raidDmgBld(R,b,b.t==='wall'?Math.max(d,b.max*.6):d)}raidPuff(x,z,0xff7a2e,SPR3);sfx('boom');shakeV();R.field=null}
-  else if(c.cat==='r'){for(const e of mine)if(inZ(e.x,e.z))e.shT=R.t+10+5*p;raidPuff(x,z,0x7cc8ff,SPR3)}
-  else if(c.cat==='s'){R.used['__cd']=0;const k=c.k;R.used[k]=0;R.mode='sp:'+k;warTap(x,z)}
-  R.cused[i]=1;R.mode='troops';sfx('relic');vib(30);vToast('Atout : '+CDK[c.cat][0]);warUI()}
+/* combat cards (1.9): an energy bar fills during the attack; the deck holds 5 cards, 3 of them in hand. A played card costs
+   energy and goes under the deck, the next one comes into the hand. Each card has its own effect (15 kinds), chosen by its family;
+   rarity and level make it stronger, never cheaper: the strategy is to play the right card at the right time */
+const CEF={
+  rage:{n:'Rage',d:'Les troupes dans la zone frappent ×2 pendant 8 s',c:3,z:1},
+  hate:{n:'Hâte',d:'Les troupes dans la zone vont 60 % plus vite pendant 8 s',c:2,z:1},
+  galva:{n:'Héros galvanisé',d:'Lumi est soigné et frappe ×2 pendant 10 s',c:3},
+  saut:{n:'Saut héroïque',d:'Lumi bondit à l\'endroit touché, par-dessus les remparts',c:2,z:1},
+  renf:{n:'Renforts',d:'Des chevaliers arrivent au bord de l\'île touché',c:4,z:1},
+  leurre:{n:'Leurre',d:'Un mannequin attire les tirs des tours pendant 8 s',c:3,z:1},
+  fleches:{n:'Pluie de flèches',d:'Dégâts aux bâtiments de la zone (pas les remparts)',c:3,z:1},
+  perce:{n:'Tir perçant',d:'Énorme dégât sur la tour la plus proche',c:4,z:1},
+  bouclier:{n:'Bouclier',d:'Les troupes dans la zone prennent 2 fois moins de dégâts pendant 10 s',c:3,z:1},
+  soin:{n:'Soin',d:'Soigne de 60 % les troupes dans la zone',c:3,z:1},
+  gel:{n:'Gel',d:'Les tours de la zone ne tirent plus pendant 5 s',c:4,z:1},
+  bombe:{n:'Bombardement',d:'Gros dégâts dans la zone, remparts compris',c:5,z:1},
+  belier:{n:'Bélier',d:'Les remparts de la zone sont détruits',c:3,z:1},
+  sort:{n:'Sort',d:'Lance le sort de cette capacité',c:4,z:1},
+  mythe:{n:'Pouvoir mythique',d:'Toutes tes troupes frappent ×2 et sont soignées',c:7}};
+const CFAM={m:['rage','hate'],h:['galva','saut'],a:['renf','leurre'],w:['fleches','perce'],r:['bouclier','soin','gel'],v:['bombe','belier'],s:['sort'],x:['mythe']};
+function cdEff(c){const L=CFAM[c.cat]||['rage'];let h=0;for(const ch of String(c.id))h=(h*31+ch.charCodeAt(0))>>>0;return L[h%L.length]}
+const CDECK=5,NRG0=4,NRGMAX=10,NRGS=.5;
+/* kept for the older screens that name a card by its family */
+const CDK=Object.fromEntries(Object.entries(CFAM).map(([k,L])=>[k,[CEF[L[0]].n,CEF[L[0]].d]]));
+function cdeckGet(){return (Array.isArray(S.cdeck)?S.cdeck:[]).filter(id=>CBYID[id]&&cCount(id)).slice(0,CDECK)}
+function cdeckHtml(){const d=cdeckGet(),own=CARDS.filter(c=>cCount(c.id)&&!c.ev).sort((a,b)=>deckPct(b)-deckPct(a)).slice(0,30);
+  const fx=[...new Set(d.map(id=>cdEff(CBYID[id])))];
+  return `<div class="army"><b>Deck de combat : ${d.length} / ${CDECK}</b><small>Pendant l'attaque, l'<b>énergie ⚡</b> monte toute seule (${NRG0} au départ, +1 toutes les ${1/NRGS} s, ${NRGMAX} au plus). Tu as 3 cartes en main : une carte jouée coûte de l'énergie, repart sous le deck, et la suivante arrive. Varie les effets : ${fx.length} différent${fx.length>1?'s':''} dans ton deck.</small>
+  <div class="cdk">${own.map(c=>{const e=CEF[cdEff(c)];return `<button data-cdk="${c.id}" class="${d.includes(c.id)?'on':''} r${c.r}"><b>${e.n} ⚡${e.c}</b><small>${c.n} · ${RARC[c.r].n}</small><small class="cdd">${e.d}</small></button>`}).join('')||'<small>Ouvre des paquets de cartes pour remplir ton deck de combat.</small>'}</div></div>`}
+function cdPlay(i,x,z){const R=RS;if(!R||R.over||R.scout)return;const c=CBYID[R.cards[i]];if(!c||!R.hand.includes(i))return;const k=cdEff(c),E=CEF[k];
+  if(R.nrg<E.c){vToast(`Pas assez d'énergie : ⚡${E.c} (tu as ${Math.floor(R.nrg)})`);sfx('miss');return}
+  const p=deckPct(c)/100,inZ=(px,pz,rr)=>Math.hypot(px-x,pz-z)<(rr||SPR3),mine=R.en.filter(e=>e.on&&!e.dead&&!e.decoy),me=R.en.find(e=>e.hero);
+  if(k==='rage'){for(const e of mine)if(inZ(e.x,e.z))e.bufT=R.t+8+4*p;raidPuff(x,z,0xffc93c,SPR3)}
+  else if(k==='hate'){for(const e of mine)if(inZ(e.x,e.z))e.hasteT=R.t+8+4*p;raidPuff(x,z,0x7cf5ff,SPR3)}
+  else if(k==='galva'){if(!me||me.dead||!me.on){vToast('Lumi doit être sur le terrain');return}me.hp=me.max;me.bufT=R.t+10+5*p;raidPuff(me.x,me.z,0xffd23f,1.2)}
+  else if(k==='saut'){if(!me||me.dead||!me.on){vToast('Lumi doit être sur le terrain');return}me.x=x;me.z=z;me.tgtB=null;me.dest=null;raidPuff(x,z,0xffd23f,1.4);sfx('evolve')}
+  else if(k==='mythe'){for(const e of mine){e.bufT=R.t+12;e.hp=e.max;raidPuff(e.x,e.z,0xff7cf5,.8)}}
+  else if(k==='renf'){const p0=warEdge(x,z);if(!p0)return;const [bx,bz]=hx(...p0),n=2+Math.round(3*p),T=ETY.pk;for(let q=0;q<n;q++){const hp=60*R.F*T.hp;R.en.push({ty:'pk',pref:'',q:p0[0],r:p0[1],x:bx,z:bz,hp,max:hp,dps:7*R.F*T.dps,sp:T.sp,t0:R.t+q*.3,on:false,dead:false})}raidPuff(bx,bz,0x7cf5ff,1.5)}
+  else if(k==='leurre'){const hp=60*R.F*(4+4*p);R.en.push({ty:'leurre',decoy:1,end:R.t+8,q:0,r:0,x,z,hp,max:hp,dps:0,sp:0,t0:R.t,on:false,dead:false});raidPuff(x,z,0xffe08a,1.2)}
+  else if(k==='fleches'){const d=R.F*120*(1+p);for(const b of R.bl){if(b.dead||b.t==='wall')continue;const [bx,bz]=hx(b.q,b.r);if(inZ(bx,bz))raidDmgBld(R,b,d)}raidPuff(x,z,0xffe08a,SPR3);shakeV()}
+  else if(k==='perce'){let tg=null,bd=3.2;for(const b of R.bl){if(b.dead||!TOW[b.t]||b.t==='hall')continue;const [bx,bz]=hx(b.q,b.r),d=Math.hypot(bx-x,bz-z);if(d<bd){bd=d;tg=b}}if(!tg){vToast('Aucune tour près de cet endroit');return}const [bx,bz]=hx(tg.q,tg.r);raidDmgBld(R,tg,tg.max*(.5+.3*p));raidPuff(bx,bz,0xd9c27a,1.2);sfx('shot');shakeV()}
+  else if(k==='bouclier'){for(const e of mine)if(inZ(e.x,e.z))e.shT=R.t+10+5*p;raidPuff(x,z,0x7cc8ff,SPR3)}
+  else if(k==='soin'){for(const e of mine)if(inZ(e.x,e.z)){e.hp=Math.min(e.max,e.hp+e.max*(.6+.2*p));raidPuff(e.x,e.z,0x5fd068,.8)}raidPuff(x,z,0x5fd068,SPR3);sfx('claim')}
+  else if(k==='gel'){let n=0;for(const b of R.bl){if(b.dead||!TOW[b.t])continue;const [bx,bz]=hx(b.q,b.r);if(inZ(bx,bz)){b.frzT=R.t+5+2*p;n++}}raidPuff(x,z,0x7cf5ff,SPR3);vToast(n?`${n} tour${n>1?'s':''} gelée${n>1?'s':''}`:'Aucune tour dans la zone')}
+  else if(k==='bombe'){const d=R.F*200*(1+p);for(const b of R.bl){if(b.dead)continue;const [bx,bz]=hx(b.q,b.r);if(inZ(bx,bz))raidDmgBld(R,b,b.t==='wall'?Math.max(d,b.max*.6):d)}raidPuff(x,z,0xff7a2e,SPR3);sfx('boom');shakeV();R.field=null}
+  else if(k==='belier'){let n=0;for(const b of R.bl){if(b.dead||b.t!=='wall')continue;const [bx,bz]=hx(b.q,b.r);if(inZ(bx,bz)){raidDmgBld(R,b,b.max*2);n++}}raidPuff(x,z,0x9a7a5a,SPR3);sfx('boom');shakeV();R.field=null;if(!n)vToast('Aucun rempart dans la zone')}
+  else if(k==='sort'){const sk=c.k;R.used[sk]=0;R.mode='sp:'+sk;warTap(x,z)}
+  R.nrg-=E.c;R.hand=R.hand.filter(h=>h!==i);R.pile.push(i);R.hand.push(R.pile.shift());R.cplay=(R.cplay||0)+1;
+  R.mode='troops';sfx('relic');vib(30);vToast(E.n+' !');warUI()}
 /* friends tab: a home page (online attack button, friends / clan / ranking), and the attack in 3 steps: troops, cards, search */
 let warV='home',warTab='f',frQ='';
 const esc=t=>String(t==null?'':t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
@@ -445,6 +478,7 @@ function raidBoltVis(x0,z0,x1,z1,c){const T=V3.T,m=new T.Mesh(new T.SphereGeomet
 function raidBoomVis(e){sfx('boom');shakeV();raidPuff(e.x,e.z,0xff7a2e,2);if(e.bar)e.bar.remove();if(e.vis){freeObj(e.vis.o);e.vis=null}}
 function raidSpawnVis(e){
   const E=ETY[e.ty];e.vis=null;
+  if(E.stat){model(E.m).then(m=>{if(!RS||RS.over||e.dead){freeObj(m);return}m.scale.setScalar(E.sc);m.position.set(e.x,0,e.z);V3.scene.add(m);e.vis={o:m,stat:1};const bar=document.createElement('div');bar.className='rbar ally';bar.innerHTML='<i></i>';$('vraidui').appendChild(bar);e.bar=bar}).catch(()=>{});return}
   if(E.hero){heroModel(curForm()).then(g=>{if(!RS||RS.over||e.dead){freeObj(g.scene);return}g.scene.traverse(o=>{if(o.isMesh)o.castShadow=true});g.scene.scale.setScalar(E.sc);g.scene.position.set(e.x,0,e.z);V3.scene.add(g.scene);
     const mx=new V3.T.AnimationMixer(g.scene),acts={};for(const a of g.animations)acts[a.name]=mx.clipAction(a);e.vis={o:g.scene,mx,acts,cur:null,w:'Walking_A'};
     const bar=document.createElement('div');bar.className='rbar hero';bar.innerHTML='<i></i>';$('vraidui').appendChild(bar);e.bar=bar}).catch(er=>console.error(er));return}
@@ -495,6 +529,7 @@ function raidFrame(dt){
   R.fp=(R.fp||0)+1;const many=R.en.length>14;let ei=0;
   for(const e of (R.sol&&R.sol.length?R.en.concat(R.sol):R.en)){const vi=e.vis;if(!vi||e.dead)continue;if(e.ally&&e.bar&&!e.barA){e.barA=1;e.bar.classList.add('ally')}if(many&&(ei++ +R.fp)%2){vi.o.position.set(e.x,vi.fly?vi.o.position.y:0,e.z);vi.o.rotation.y=e.ry||0;continue}const dt2=many?dt*2:dt;
     if(vi.fly){if(vi.mx)vi.mx.update(dt2);vi.o.position.set(e.x,1.3+Math.sin(R.t*4+e.t0)*.2,e.z);vi.o.rotation.y=e.ry||0;if(e.bar){place(e.bar,e.x,2.2,e.z);e.bar.firstChild.style.width=Math.max(0,e.hp/e.max*100)+'%'}continue}
+    if(vi.stat){if(e.bar){place(e.bar,e.x,1.6,e.z);e.bar.firstChild.style.width=Math.max(0,e.hp/e.max*100)+'%'}continue}
     vi.mx.update(dt2);
     const want=e.atk||e.fightH||e.shooting?(e.hero?HERO3D[curForm()].atk:(ETY[e.ty].atkA||'Idle_Combat')):(e.hero&&!e.dest&&!e.moving?'Idle':vi.w);const a=vi.acts[want];if(a&&vi.cur!==a){a.reset().fadeIn(.2).play();if(vi.cur)vi.cur.fadeOut(.2);vi.cur=a}
     const lunge=e.atk||e.fightH?Math.max(0,Math.sin(R.t*6))*.25:0;vi.o.position.set(e.x+Math.sin(e.ry||0)*lunge,0,e.z+Math.cos(e.ry||0)*lunge);vi.o.rotation.y=e.ry||0;
@@ -509,7 +544,7 @@ function raidFrame(dt){
     s.vis.position.set(s.x0+(s.tx-s.x0)*k,y0+(0.5-y0)*k+(s.T.arc?Math.sin(k*Math.PI)*3:0),s.z0+(s.tz-s.z0)*k)}
   const left=R.en.filter(e=>!e.dead).length,tl=Math.max(0,Math.ceil(R.T-R.t));
   if(R.td){setH($('vraidhud'),R.over?'':`<b>Tours · vague ${Math.max(1,R.wave)}</b><span>Record ${tdGet().best}</span><span>Vies ${Math.max(0,R.lives)}</span><span>Or ${R.gold}</span>`);return}
-  if(R.war){const cnt=R.bl.filter(x=>x.t!=='wall'),pc=Math.round(cnt.filter(x=>x.dead).length/Math.max(1,cnt.length)*100),dep=R.en.filter(e=>e.t0===Infinity&&!e.hero).length;warUI();if(R.scout){const n=t=>R.bl.filter(b=>b.t===t&&!b.dead).length,d=[['archer','archers'],['mage','mages'],['cata','catapultes'],['frost','glace'],['ballista','balistes'],['storm','foudre'],['trap','pièges']].filter(([t])=>n(t)).map(([t,w])=>n(t)+' '+w).join(' · ');setH($('vraidhud'),`<b>Éclaireur : ${R.foe}</b><span>${d||'aucune défense'}</span><span>Temps arrêté</span>`);return}setH($('vraidhud'),R.over?'':`<b>Guerre : ${R.foe}</b><span>${pc} %</span><span>${dep?dep+' à envoyer':'Tous envoyés'}</span><span>${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}</span>`);return}
+  if(R.war){const cnt=R.bl.filter(x=>x.t!=='wall'),pc=Math.round(cnt.filter(x=>x.dead).length/Math.max(1,cnt.length)*100),dep=R.en.filter(e=>e.t0===Infinity&&!e.hero).length;warUI();if(R.scout){const n=t=>R.bl.filter(b=>b.t===t&&!b.dead).length,d=[['archer','archers'],['mage','mages'],['cata','catapultes'],['frost','glace'],['ballista','balistes'],['storm','foudre'],['trap','pièges']].filter(([t])=>n(t)).map(([t,w])=>n(t)+' '+w).join(' · ');setH($('vraidhud'),`<b>Éclaireur : ${R.foe} · temps arrêté</b><span class="hscout">${d||'aucune défense'}</span>`);$('vraidhud').classList.add('scout');return}$('vraidhud').classList.remove('scout');setH($('vraidhud'),R.over?'':`<b>Guerre : ${R.foe}</b><span>${pc} %</span><span>${dep?dep+' à envoyer':'Tous envoyés'}</span><span>${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}</span>`);return}
   setH($('vraidhud'),R.over?'':`<b>${R.king?'Raid du Roi':'Raid niveau '+R.L}</b><span>${left} squelette${left>1?'s':''}</span><span>${R.wait?'Ils arrivent…':`${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}`}</span>`);
 }
 function raidBtn(){const R=raidState();if(!R)return;const b=$('vraidb');for(const id of ['vwarb','vdgb','vstb','vptb','vtdb'])$(id).style.display=raidLive()||vMode?'none':'';$('vupall').style.display=$('vcolall').style.display=$('vnext').style.display=raidLive()||vMode||vSheet?'none':'';if(raidLive()||vMode){b.style.display='none';return}b.style.display='';
@@ -761,7 +796,7 @@ $('vill').addEventListener('click',ev=>{
   else if(b.id==='vdgb'){if(S.maxZone<DGUNLOCK){vToast('Le donjon s\'ouvre à la zone '+DGUNLOCK);return}if(dgGet().runs>=DGRUNS){vToast('Plus d\'entrée aujourd\'hui, reviens demain');return}closeVillage();dgStart();return}
   else if(b.dataset.lab){const k=b.dataset.lab,l=tLvl(k),c=labCost(k,l+1);if(S.labR||l>=labMax()||S.stone<c)return;S.stone-=c;S.labR={k,to:l+1,end:Date.now()+labTime(l+1)*1000};try{if(V3)syncWorkers()}catch(e){}sfx('build');vToast(`Recherche lancée : ${TRP[k].n} niveau ${l+1}`)}
   else if(b.dataset.labskip!==undefined){const R=S.labR;if(!R)return;const c=Math.max(2,Math.ceil((R.end-Date.now())/120000));if(S.stars<c)return;S.stars-=c;R.end=Date.now();labTick()}
-  else if(b.dataset.cdk){const id=b.dataset.cdk;let d=cdeckGet();if(d.includes(id))d=d.filter(x=>x!==id);else if(d.length<3)d.push(id);else{vToast('Deck de combat plein : retire d\'abord une carte');sfx('miss');return}S.cdeck=d;sfx('ui')}
+  else if(b.dataset.cdk){const id=b.dataset.cdk;let d=cdeckGet();if(d.includes(id))d=d.filter(x=>x!==id);else if(d.length<CDECK)d.push(id);else{vToast('Deck de combat plein : retire d\'abord une carte');sfx('miss');return}S.cdeck=d;sfx('ui')}
   else if(b.dataset.arm){const [k,d]=b.dataset.arm.split(':'),a=armyGet();a[k]=Math.max(0,(a[k]||0)+(+d));if(armyUsed(a)<=armyCap()){S.army=a;sfx('ui')}else sfx('miss')}
   else if(b.id==='vtdb'){if(RS)return;tdAsk();return}
   else if(b.id==='vupall'){upAll()}

@@ -7,6 +7,8 @@ const TOW={archer:{rg:3.2,dmg:7,cd:.9,spl:0,c:0xffe08a,sz:.12},mage:{rg:2.8,dmg:
   frost:{rg:3,dmg:9,cd:1.1,spl:1.3,c:0x9fe6ff,sz:.16,slow:1,slowK:.45},ballista:{rg:5,dmg:110,cd:2.6,spl:0,c:0xd9c27a,sz:.1,strong:1},storm:{rg:3.2,dmg:22,cd:1.4,spl:0,c:0xfff36b,sz:.15,chain:1},
   tdgivre:{rg:2.8,dmg:3,cd:1,spl:1.2,c:0x9fe6ff,sz:.16,slow:.45},tdfeu:{rg:2.6,dmg:4,cd:.8,spl:0,c:0xff8a2e,sz:.14,burn:7},tdbal:{rg:5.6,dmg:60,cd:2.8,spl:0,c:0xd9c27a,sz:.1,strong:1},tdecl:{rg:3,dmg:18,cd:1.6,spl:0,c:0xfff36b,sz:.15,chain:3}};
 const ETY={
+  /* the Decoy card: a training dummy the towers shoot at; it never moves nor attacks */
+  leurre:{n:'Leurre',m:'target',stat:1,hp:1,sp:0,dps:0,wall:1,sc:1.4,u:99,wt:0},
   min:{n:'Sbire',d:'Le soldat de base',u:1,wt:40,m:'Skeleton_Minion',w:'Walking_D_Skeletons',hp:1,sp:.75,dps:1,wall:1,sc:.48},
   rog:{n:'Coupe-jarret',d:'Rapide mais fragile',u:2,wt:18,m:'Skeleton_Rogue',w:'Running_C',hp:.7,sp:1.35,dps:.8,wall:1,sc:.48},
   war:{n:'Guerrier d\'os',d:'Costaud, casse les remparts 3 fois plus vite',u:3,wt:14,m:'Skeleton_Warrior',w:'Walking_D_Skeletons',hp:2.4,sp:.55,dps:1.3,wall:3,sc:.55},
@@ -96,7 +98,7 @@ function rpRec(R,dt){if(!R.rp)R.rp={b:R.bl.map(x=>[x.t,x.q,x.r]),f:[]};R.rpT=(R.
 function rpSave(R){if(!R.rp)return;rpRec(R,1);try{localStorage.setItem('ph_rp',JSON.stringify(Object.assign({t:Date.now(),L:R.L,stars:R.res?R.res.stars:0},R.rp)))}catch(e){}}
 function raidStep(dt){
   if(RS&&RS.td){tdStep(dt);return}
-  const R=RS;if(R.over||R.scout)return;R.t+=dt;
+  const R=RS;if(R.over||R.scout)return;R.t+=dt;if(R.war&&R.nrg!=null)R.nrg=Math.min(NRGMAX,R.nrg+dt*NRGS);
   if(!R.field)raidField();
   const H=R.hero;
   if(H){
@@ -114,6 +116,7 @@ function raidStep(dt){
   for(const e of R.en){
     if(e.dead)continue;if(!e.on){if(R.t>=e.t0){e.on=true;if(R.live)raidSpawnVis(e)}else continue}
     if(e.hero){warHeroStep(R,e,dt);continue}
+    if(e.decoy){if(R.t>=e.end){e.dead=true;if(R.live)raidKillVis(e)}continue}
     const E=ETY[e.ty];
     if(E.heal){e.hl=(e.hl||0)-dt;if(e.hl<=0){e.hl=2;let n=0;for(const o of R.en)if(o!==e&&o.on&&!o.dead&&o.hp<o.max&&Math.hypot(o.x-e.x,o.z-e.z)<3){o.hp=Math.min(o.max,o.hp+o.max*.12);n++}if(n&&R.live)raidPuff(e.x,e.z,0x5fd068,1.2)}}
     if(E.rng){let tg=null,td=E.rng;if(H&&!H.dead){const d=Math.hypot(H.x-e.x,H.z-e.z);if(d<td){td=d;tg='hero'}}
@@ -124,7 +127,7 @@ function raidStep(dt){
     if(H&&!H.dead&&Math.hypot(e.x-H.x,e.z-H.z)<1){e.hcd=(e.hcd||0)-dt;e.ry=Math.atan2(H.x-e.x,H.z-e.z);e.fightH=true;if(e.hcd<=0){e.hcd=1;if(E.bomb){raidDmgHero(R,e.dps*E.bomb*.5);e.dead=true;if(R.live)raidBoomVis(e)}else raidDmgHero(R,e.dps)}continue}
     e.fightH=false;
     if(e.atk){if(e.atk.dead){e.atk=null;continue}e.cd=(e.cd||0)-dt;if(e.cd<=0){e.cd=1;const a=e.atk;let d=e.dps*(a.t==='wall'?(e.wallM||E.wall):1)*(R.war&&(R.buffT>R.t||e.bufT>R.t)?2:1);if(E.spl){const [ax,az]=hx(a.q,a.r);for(const o of R.bl){if(o===a||o.dead)continue;const [ox,oz]=hx(o.q,o.r);if(Math.hypot(ox-ax,oz-az)<E.spl)raidDmgBld(R,o,e.dps*.6*(o.t==='wall'?(e.wallM||E.wall):1))}if(R.live)raidPuff(ax,az,0xff9a3c,.9)}if(E.bomb){d=e.dps*E.bomb*(a.t==='wall'?1.5:1);e.dead=true;if(R.live)raidBoomVis(e)}if(raidDmgBld(R,a,d))return}continue}
-    if(e.dest){const [x,z]=hx(...e.dest),dx=x-e.x,dz=z-e.z,d=Math.hypot(dx,dz),st=e.sp*2*dt*(e.slowT>R.t?e.slowK||.5:1);e.ry=Math.atan2(dx,dz);if(d<=st){e.x=x;e.z=z;e.q=e.dest[0];e.r=e.dest[1];e.dest=null}else{e.x+=dx/d*st;e.z+=dz/d*st}continue}
+    if(e.dest){const [x,z]=hx(...e.dest),dx=x-e.x,dz=z-e.z,d=Math.hypot(dx,dz),st=e.sp*2*dt*(e.slowT>R.t?e.slowK||.5:1)*(e.hasteT>R.t?1.6:1);e.ry=Math.atan2(dx,dz);if(d<=st){e.x=x;e.z=z;e.q=e.dest[0];e.r=e.dest[1];e.dest=null}else{e.x+=dx/d*st;e.z+=dz/d*st}continue}
     if(!R.field)raidField();
     const here=R.bl.find(x=>!x.dead&&x.t!=='wall'&&x.q===e.q&&x.r===e.r);if(here){e.atk=here;continue}
     const FL=E.fly?((e.pref==='D'&&R.fieldDF)||R.fieldF):(e.jumpT>R.t)?R.fieldF:(e.pref==='D'&&R.fieldD)||(e.pref==='R'&&R.fieldR)||R.field;let best=null,bv=FL.get(hk(e.q,e.r));
@@ -135,7 +138,7 @@ function raidStep(dt){
   }
   for(const x of R.bl){const T=TOW[x.t]&&(x.T||(x.T=specT(TOW[x.t],vSpec(x.b))));if(!T||x.dead||x.l<1||x.b.bt||x.b.dmg||(R.war&&R.frz>R.t)||x.frzT>R.t)continue;x.cd-=dt;if(x.cd>0)continue;
     const [bx,bz]=hx(x.q,x.r);let tg=null,td=Infinity;
-    for(const e of R.en){if(!e.on||e.dead)continue;const d=Math.hypot(e.x-bx,e.z-bz),sc2=T.strong?-e.hp:d;if(d<=T.rg*2&&d>=(T.min||0)*2&&sc2<td){td=sc2;tg=e}}
+    for(const e of R.en){if(!e.on||e.dead)continue;const d=Math.hypot(e.x-bx,e.z-bz),sc2=e.decoy?-1e9:T.strong?-e.hp:d;if(d<=T.rg*2&&d>=(T.min||0)*2&&sc2<td){td=sc2;tg=e}}
     if(!tg){x.cd=.2;continue}
     x.cd=T.cd;const sh={x0:bx,z0:bz,tg,tx:tg.x,tz:tg.z,t:0,d:T.arc?.9:.35,dmg:T.dmg*1.5**(x.l-1)*(R.war?1:(1+cBonus('v'))*(1+deckB('v'))*setB('v',1.5)),spl:T.spl*2,T,l:x.l};R.shots.push(sh);if(R.live)raidShotVis(sh,x);
   }
@@ -148,6 +151,6 @@ function raidStep(dt){
       if(R.live)raidLandVis(sh)}}
   R.shots=R.shots.filter(s=>!s.done||(s.vis&&s.vt>0));
   if(!R.war)rpRec(R,dt);
-  if(R.war){const cnt=R.bl.filter(x=>x.t!=='wall');if(!R.en.some(e=>!e.dead&&!(e.hero&&e.t0===Infinity))||cnt.every(x=>x.dead)||R.t>=R.T)raidEnd()}
+  if(R.war){const cnt=R.bl.filter(x=>x.t!=='wall');if(!R.en.some(e=>!e.dead&&!e.decoy&&!(e.hero&&e.t0===Infinity))||cnt.every(x=>x.dead)||R.t>=R.T)raidEnd()}
   else if(R.en.every(e=>e.dead)||R.t>=R.T)raidEnd();
 }

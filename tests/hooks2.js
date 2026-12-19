@@ -1,5 +1,10 @@
 /* hooks for the newer tests (inserted into the game's block, like the hooks of run.js) */
 window.__t2={
+  cards2:async()=>{const fam={};for(const c of CARDS){if(c.ev||fam[c.cat]||c.cat==='x'||c.cat==='s')continue;fam[c.cat]=c.id;S.cards[c.id]=3}S.cdeck=Object.values(fam).slice(0,5);
+    const effs=new Set(CARDS.filter(c=>!c.ev).map(cdEff));storyAttack(0);await new Promise(f=>setTimeout(f,1500));const R=RS;if(!R)return 'pas d\'attaque';
+    const h0=R.hand.slice();warMode('go');R.nrg=1;const ok=['rage','hate','bouclier','soin','fleches','bombe'];let i=R.hand.find(h=>ok.includes(cdEff(CBYID[R.cards[h]])));if(i===undefined){const j=R.cards.findIndex(id=>ok.includes(cdEff(CBYID[id])));R.pile=R.pile.filter(x=>x!==j);R.hand[0]=j;i=j}const e=CEF[cdEff(CBYID[R.cards[i]])];const [x,z]=hx(0,0);cdPlay(i,x,z);const refused=R.hand.includes(i);
+    R.nrg=10;cdPlay(i,x,z);const r=[effs.size>=12,h0.length===3,refused,!R.hand.includes(i)&&R.hand.length===3,Math.abs(R.nrg-(10-e.c))<.01,R.cards.length===5];warCancel&&0;return r},
+  wire:()=>[BWIRE.indexOf('barracks')===5,BWIRE.slice(-3).join()==='frost,ballista,storm',BWIRE.length===BKEYS.length],
   atkPrep:async()=>{storyAttack(0);await new Promise(f=>setTimeout(f,1500));const R=RS;if(!R)return 'pas d\'attaque';const B=BORDER;R.mode='t:pk';for(let k=0;k<12;k++){const [x,z]=hx(...B[(k*3)%B.length]);warTap(x,z)}
     const placed=R.en.filter(e=>!e.hero&&e.t0!==Infinity).length,all=R.en.filter(e=>!e.hero).length,t0=R.t;await new Promise(f=>setTimeout(f,1200));const t1=R.t;warMode('go');await new Promise(f=>setTimeout(f,2500));return [placed===all,t0===0&&t1===0,R.t>1,R.en.some(e=>e.on)]},
   specs:()=>{const b0=S.vil.b,st0=S.stone;S.vil.b=[{t:'hall',q:0,r:0,l:6},{t:'archer',q:2,r:0,l:5},{t:'ballista',q:-2,r:0,l:5,sp:1}];
@@ -14,7 +19,8 @@ window.__t2={
   defs:()=>{const b0=S.vil.b,r={};r.unl=[bUnlock('frost'),bUnlock('ballista'),bUnlock('storm')];r.txt=['frost','ballista','storm'].every(t=>BLD[t].eff(2).length>5);
     S.vil.b=[{t:'hall',q:0,r:0,l:6},{t:'frost',q:2,r:0,l:3},{t:'ballista',q:-2,r:0,l:3},{t:'storm',q:0,r:2,l:3},{t:'frost',q:0,r:-2,l:3}];
     raidMake(false);let slowed=0,storm=0,ball=0;for(let k=0;k<3000&&RS&&!RS.over;k++){raidStep(.05);if(!RS)break;for(const e of RS.en)if(e.slowT>RS.t)slowed++;for(const sh of RS.shots){if(sh.T===TOW.storm)storm++;if(sh.T===TOW.ballista)ball++}}
-    r.storm=storm>0;r.ball=ball>0;RS=null;
+    r.ball=ball>0;RS=null;
+    S.vil.b=[{t:'hall',q:0,r:0,l:6},{t:'storm',q:1,r:0,l:3},{t:'storm',q:-1,r:0,l:3}];raidMake(false);storm=0;for(let k=0;k<3000&&RS&&!RS.over;k++){raidStep(.05);if(!RS)break;for(const sh of RS.shots)if(sh.T===TOW.storm)storm++}r.storm=storm>0;RS=null;
     S.vil.b=[{t:'hall',q:0,r:0,l:6},{t:'frost',q:1,r:0,l:3},{t:'frost',q:-1,r:0,l:3}];raidMake(false);slowed=0;for(let k=0;k<3000&&RS&&!RS.over;k++){raidStep(.05);if(!RS)break;for(const e of RS.en)if(e.slowT>RS.t)slowed++}
     r.slowed=slowed>0;RS=null;S.vil.b=b0;return r},
   upd:b=>{updT=0;return updCheck(b)},

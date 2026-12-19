@@ -243,5 +243,9 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     await p.evaluate(()=>document.querySelector('#tabs [data-t=vil]').click());await p.waitForTimeout(4000);await p.evaluate(()=>document.querySelectorAll('[data-close]').forEach(b=>b.click()));
     const r=await p.evaluate(()=>__t2.atkPrep());
     check('Attaque : toutes les troupes se placent pendant l\'éclaireur (temps arrêté), puis entrent au lancement',Array.isArray(r)&&r.every(Boolean),r);await ctx.close()}
+  {const {p,ctx}=await game(base({vil:{hex:2,b:[{t:'hall',q:0,r:0,l:7},{t:'camp',q:-2,r:0,l:7},{t:'barracks',q:0,r:-2,l:7}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0,wk:Math.floor((Date.now()/864e5+3)/7)}},army:{pk:8},tutos:{atk:1}}));
+    await p.evaluate(()=>document.querySelector('#tabs [data-t=vil]').click());await p.waitForTimeout(4000);await p.evaluate(()=>document.querySelectorAll('[data-close]').forEach(b=>b.click()));
+    const w=await p.evaluate(()=>__t2.wire());check('Villages en ligne : les numéros des bâtiments gardent l\'ordre des premières versions (nouvelles tours à la fin)',w.every(Boolean),w);
+    const c=await p.evaluate(()=>__t2.cards2());check('Cartes de combat : au moins 12 effets différents, main de 3, refus sans énergie, la carte jouée coûte de l\'énergie et repart sous le deck',Array.isArray(c)&&c.every(Boolean),c);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();
