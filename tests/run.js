@@ -186,5 +186,18 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
       for(let w=0;w<25;w++){await p.waitForTimeout(250);const sh=await p.evaluate(()=>document.getElementById('oshow').classList.contains('on'));if(sh)await p.evaluate(()=>document.getElementById('oshow').click());const st=await p.evaluate(()=>__t2.packState());if(st[1]>k)break}}
     const end=await p.evaluate(()=>__t2.packState());
     check('Paquets : un petit glissé ne déchire pas, un grand glissé n\'importe où sur l\'écran ouvre le paquet, chaque glissé retourne une carte, puis le bouton final',a[0]===-1&&a[1]===5&&short[0]===-1&&torn[0]===0&&torn[2]===5&&end[1]===5&&end[3]==='block',{a,short,torn,end});await ctx.close()}
+  {const V={hex:2,b:[{t:'hall',q:0,r:0,l:7},{t:'mine',q:2,r:0,l:2,st:0,ts:Date.now()},{t:'camp',q:-2,r:0,l:7},{t:'camp',q:0,r:2,l:7},{t:'barracks',q:0,r:-2,l:7},{t:'lab',q:2,r:-2,l:3}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0,wk:0}};
+    const {p,ctx}=await game(base({vil:V,stone:1000,tlv:{pk:4,pr:4,pb:4}}));
+    const se=await p.evaluate(()=>__t2.sea());check('Saison : les points montent de palier et les récompenses se récupèrent',se[0]===2&&se[1],se);
+    const ac=await p.evaluate(()=>__t2.ach());check('Succès : ceux des nouveaux modes (Tours, réparations…) se débloquent et rapportent des étoiles',ac[0]===1&&ac[1]===1&&ac[2]>0&&ac[3]>=18,ac);
+    const ch=await p.evaluate(()=>__t2.chest());check('Coffre du jour : le 7e jour donne un paquet épique, et de la pierre pour le village',ch[0]===7&&ch[1]===1&&ch[2],ch);
+    const wk=await p.evaluate(()=>__t2.wk());check('Événement de la semaine : un seul actif à la fois, parmi 6',wk[0]===6&&wk[1]&&wk[2]===1,wk);
+    const st=await p.evaluate(()=>__t2.story());check('Histoire : 40 villages, le dernier (Trône du Roi-Liche) au château 15 et mieux défendu',st[0]===40&&st[1]&&/Roi-Liche/.test(st[2])&&st[3]===15,st);
+    check('Héros : 6 nouvelles évolutions au niveau 260, chacune avec son modèle 3D et sa carte',await p.evaluate(()=>__t2.hero8()));
+    const mp=await p.evaluate(()=>__t2.maps());check('Tours : 4 cartes, chacune avec 3 chemins qui mènent au château',mp[0]===4&&mp[1],mp);
+    await p.evaluate(()=>__t2.perf0());await p.waitForTimeout(6000);
+    const cn=await p.evaluate(()=>__t2.cancel());check('Annuler un chantier rend toute la pierre de ce niveau',cn[0]&&cn[1],cn);
+    const n=await p.evaluate(()=>__t2.perf1());await p.waitForTimeout(7000);const pf=await p.evaluate(()=>__t2.perf2());
+    check('Performance : une attaque de '+n+' personnages reste sous 700 dessins par image et 250 textures (au-delà, les iPhone risquent l\'écran blanc)',n>20&&pf[0]<700&&pf[1]<250,pf);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();

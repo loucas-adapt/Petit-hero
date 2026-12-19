@@ -24,5 +24,16 @@ window.__t2={
     const x={t:'archer',l:4,sp:0};r.spec=[tdT(x).rg/TOW.archer.rg,tdT({t:'archer',l:4,sp:1}).cd/TOW.archer.cd];return r},
   pack:()=>{openPack(2);return [OPEN.i,OPEN.res.length]},
   packState:()=>[OPEN?OPEN.i:null,OPEN?OPEN.done:null,document.querySelectorAll('#ostack .oc').length,getComputedStyle($('onext')).display],
-  boot:()=>!document.getElementById('boot')
+  boot:()=>!document.getElementById('boot'),
+  sea:()=>{const z=seaGet();z.pts=0;z.got=0;const s0=S.stars,e0=S.epacks||0,p0=S.packs||0;seaAdd(SEAP*2+5);seaClaim();return [z.got,S.stars+(S.epacks||0)+(S.packs||0)>s0+e0+p0||Object.values(S.ess).some(v=>v>0)]},
+  ach:()=>{S.ach={};S.td=S.td||{};S.td.best=12;S.stats.reps=3;const s0=S.stars;achClaim('td');achClaim('rep');return [S.ach.td,S.ach.rep,S.stars-s0,ACH.length]},
+  chest:()=>{const y=dayKey(Date.now()-864e5);S.dch={last:y,streak:6};const e0=S.epacks||0,st0=S.stone||0;claimChest();return [S.dch.streak,(S.epacks||0)-e0,(S.stone||0)-st0>0]},
+  wk:()=>{const e=wev();return [WEV.length,!!e.n,WEV.filter(x=>wevOn(x.k)).length]},
+  story:()=>{const c=v=>storyVillage(v).b.filter(b=>['archer','mage','cata'].includes(BKEYS[b[0]])).length;return [STN,c(39)>c(29),storyName(39),storyVillage(39).h]},
+  hero8:()=>['etoile','empereur','braises','tisseur','faucheur','tresor'].map(k=>!!(FORMS[k]&&FORMS[k].lvl===260&&HERO3D[k]&&CBYID['h_'+k]&&FORMS[FORMS[k].from])).every(Boolean),
+  cancel:()=>{S.stone=1000;const b=S.vil.b.find(x=>x.t==='mine');b.nl=b.l+1;b.bt=Date.now()+60000;const c=bCost(b.t,b.nl),s0=S.stone;vSel=S.vil.b.indexOf(b);const k=document.createElement('button');k.dataset.vcanc='';document.getElementById('vill').appendChild(k);k.click();k.remove();return [S.stone-s0===c,!b.bt]},
+  maps:()=>{const r=[];for(const k of Object.keys(TDMAPS)){const P=tdPaths(777,3,TDMAPS[k].w);r.push(P.length===3&&P.every(p=>p[p.length-1].join(',')==='0,0'))}return [Object.keys(TDMAPS).length,r.every(Boolean)]},
+  perf0:()=>{openVillage();return !!V3},
+  perf1:()=>{if(!V3)return null;warStart(storyVillage(14));warMode('go');const R=RS;const tys=[...new Set(R.en.filter(e=>!e.hero).map(e=>e.ty))];let n=0;for(const ty of tys){const c=R.en.filter(e=>e.ty===ty&&e.t0===Infinity).length;for(let j=0;j<c;j++){const [q,r]=BORDER[(n++*5)%BORDER.length];R.mode='t:'+ty;warTap(...hx(q,r))}}return R.en.length},
+  perf2:()=>{const i=V3.renderer.info;return [i.render.calls,i.memory.textures,i.memory.geometries]}
 };
