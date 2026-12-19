@@ -148,6 +148,13 @@ const FORMS={
   spectre:{n:'Spectre royal',from:'neant',lvl:180,stars:150,ess:{ombre:45,astral:10},d:'Un roi-squelette invisible, plus rapide que la peur.',pas:{critC:.1,critD:4,tap:4},sk:'hantise'},
   eldorado:{n:'Empereur d\'Eldorado',from:'roidor',lvl:100,stars:80,ess:{feu:15,glace:12,ombre:10},d:'Sa cité d\'or attire tous les trésors.',pas:{gold:4,chest:3,dps:3},sk:'eldorado'},
   midas:{n:'Roi Midas',from:'eldorado',lvl:180,stars:150,ess:{feu:25,glace:20,ombre:20},d:'La légende : tout ce qu\'il touche devient or pur.',pas:{gold:6,chest:3,ess:2,dps:4},sk:'orpur'},
+  /* tier 8, level 260: the last forms, one per branch (each keeps the power of its branch, stronger) */
+  etoile:{n:'Gardien de l\'Étoile',from:'avatar',lvl:260,stars:250,ess:{astral:50,glace:30},d:'Il porte en lui l\'éclat rallumé de l\'Étoile.',pas:{tap:5,dps:4,bossDmg:4},sk:'apotheose'},
+  empereur:{n:'Empereur des morts',from:'roios',lvl:260,stars:250,ess:{ombre:50,feu:30},d:'Toutes les armées d\'os s\'inclinent devant lui.',pas:{tap:5,dps:6},sk:'armee'},
+  braises:{n:'Dieu des braises',from:'liche',lvl:260,stars:250,ess:{feu:60,ombre:25},d:'Le volcan des éclats lui obéit.',pas:{dps:12},sk:'tombe'},
+  tisseur:{n:'Tisseur d\'étoiles',from:'astre',lvl:260,stars:250,ess:{astral:50,glace:30},d:'Il recoud le ciel, étoile après étoile.',pas:{cd:.3,dps:8},sk:'cosmos'},
+  faucheur:{n:'Faucheur d\'ombre',from:'spectre',lvl:260,stars:250,ess:{ombre:60,astral:20},d:'Sa lame tranche le jour et la nuit.',pas:{critC:.12,critD:5,tap:5},sk:'hantise'},
+  tresor:{n:'Gardien du trésor céleste',from:'midas',lvl:260,stars:250,ess:{feu:35,glace:30,ombre:30},d:'Le trésor du ciel tout entier lui revient.',pas:{gold:8,chest:4,ess:3,dps:5},sk:'orpur'},
   roidor:{n:'Roi d\'or',from:'chasseur',lvl:50,stars:40,ess:{ombre:6,feu:8,glace:6},d:'Tout ce qu\'il touche se change en or.',pas:{gold:3,chest:2,dps:2},sk:'tresors',hat:'crown',wpn:['sparkling-sabre','#ffe680'],cape:'#e8b931',aura:'#ffd23f',coins:1}
 };
 const FK=Object.keys(FORMS);

@@ -395,7 +395,7 @@ function evoHtml(){
       <p><b>Capacité : ${sk.n}.</b> ${sk.d}</p><div class="chips">${chips}</div>
       <button class="big" data-evo="${k}" ${reqOk(k)?'':'disabled'}>Évoluer</button></div></div>`;
   }).join('')+(ks.length>1?'<p class="note">Les essences viennent des monstres de chaque région, des coffres et des missions.</p>':''):`<h4>Forme ultime atteinte</h4><p class="note">Lumi est au sommet de sa voie. Tu peux en explorer une autre en recommençant (bas de page).</p>`);
-  const rows=[['egg'],['lumi'],['guerrier','mage','rodeur'],['paladin','berserker','pyro','chrono','assassin','chasseur'],['champion','seigneur','phenix','temps','ombre','roidor'],['archange','titan','soleil','eternel','neant','eldorado'],['avatar','roios','liche','astre','spectre','midas']];
+  const rows=[['egg'],['lumi'],['guerrier','mage','rodeur'],['paladin','berserker','pyro','chrono','assassin','chasseur'],['champion','seigneur','phenix','temps','ombre','roidor'],['archange','titan','soleil','eternel','neant','eldorado'],['avatar','roios','liche','astre','spectre','midas'],['etoile','empereur','braises','tisseur','faucheur','tresor']];
   setH($('tree'),rows.map(r=>`<div class="tr">${r.map(k=>{
     const mine=S.path.includes(k),seen=S.seenPaths.includes(k),nx=ks.includes(k);
     return `<div class="tn ${mine?'mine':''} ${nx?'next':''}">${heroImg(k,mine||seen||nx?'':'sil')}${FORMS[k].n}</div>`}).join('')}</div>`).join(''));

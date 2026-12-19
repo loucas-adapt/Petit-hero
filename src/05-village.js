@@ -473,7 +473,13 @@ const HERO3D={
   neant:{c:'Rogue',show:['Knife','Knife_Offhand'],atk:'Dualwield_Melee_Attack_Stab',f:'brightness(.55) saturate(1.8) hue-rotate(240deg)',glow:'#7b3dc8'},
   spectre:{c:'SH_Rogue',show:[],atk:'Dualwield_Melee_Attack_Stab',f:'hue-rotate(250deg) saturate(2) brightness(.9)',glow:'#e07bff'},
   eldorado:{c:'RogueNH',show:['2H_Crossbow'],atk:'2H_Ranged_Shoot',f:'sepia(1) saturate(3.5) brightness(1.2)',glow:'#ffd23f'},
-  midas:{c:'Knight',show:['1H_Sword','Badge_Shield'],atk:'1H_Melee_Attack_Chop',f:'sepia(1) saturate(4) brightness(1.3) contrast(1.1)',glow:'#ffe680'}
+  midas:{c:'Knight',show:['1H_Sword','Badge_Shield'],atk:'1H_Melee_Attack_Chop',f:'sepia(1) saturate(4) brightness(1.3) contrast(1.1)',glow:'#ffe680'},
+  etoile:{c:'Knight',show:['2H_Sword','Knight_Cape'],atk:'2H_Melee_Attack_Chop',f:'grayscale(.3) brightness(1.7) sepia(.5) saturate(2)',glow:'#ffe23d'},
+  empereur:{c:'SH_Warrior',show:[],atk:'2H_Melee_Attack_Chop',f:'sepia(.6) hue-rotate(260deg) saturate(2.4) brightness(1.05)',glow:'#b06bff'},
+  braises:{c:'SH_Mage',show:[],atk:'Spellcast_Shoot',f:'sepia(.9) hue-rotate(-35deg) saturate(4) brightness(1.15)',glow:'#ff3d1c'},
+  tisseur:{c:'SH_Mage',show:[],atk:'Spellcast_Shoot',f:'hue-rotate(170deg) saturate(2.6) brightness(1.3)',glow:'#7cf5ff'},
+  faucheur:{c:'SH_Rogue',show:[],atk:'Dualwield_Melee_Attack_Stab',f:'grayscale(.6) brightness(.75) contrast(1.4)',glow:'#ffffff'},
+  tresor:{c:'Knight',show:['2H_Sword','Knight_Cape'],atk:'2H_Melee_Attack_Chop',f:'sepia(1) hue-rotate(10deg) saturate(5) brightness(1.4) contrast(1.15)',glow:'#fff3a8'}
 };
 let HB=null,hbP=null,HTH={},htP=null,heroAtkT=0;
 /* your hero glows with the aura you chose; a form's own glow is only for its card */
@@ -548,10 +554,10 @@ function bakeHero(){
 function bakeHeroThumbs(){
   if(htP)return htP;
   htP=(async()=>{
-    const ch=await cget('hth3');if(ch)Object.assign(HTH,ch);else{
+    const ch=await cget('hth3');if(ch)Object.assign(HTH,ch);const miss=Object.keys(HERO3D).filter(id=>!HTH[id]);if(miss.length){
     await three();const T=G3.T,{R,sc}=heroRig(T);R.setSize(200,220);
     const cam=new T.PerspectiveCamera(28,200/220,.1,50);cam.position.set(0,1.75,6.4);cam.lookAt(0,1.1,0);
-    for(const id of Object.keys(HERO3D)){
+    for(const id of miss){
       const g=await heroModel(id),holder=new T.Group();holder.add(g.scene);holder.rotation.y=.45;sc.add(holder);
       const clip=g.animations.find(a=>a.name==='Idle');if(clip){const mx=new T.AnimationMixer(g.scene);mx.clipAction(clip).play();mx.setTime(.2)}
       R.render(sc,cam);HTH[id]=R.domElement.toDataURL('image/png');sc.remove(holder);

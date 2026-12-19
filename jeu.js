@@ -150,6 +150,13 @@ const FORMS={
   spectre:{n:'Spectre royal',from:'neant',lvl:180,stars:150,ess:{ombre:45,astral:10},d:'Un roi-squelette invisible, plus rapide que la peur.',pas:{critC:.1,critD:4,tap:4},sk:'hantise'},
   eldorado:{n:'Empereur d\'Eldorado',from:'roidor',lvl:100,stars:80,ess:{feu:15,glace:12,ombre:10},d:'Sa cité d\'or attire tous les trésors.',pas:{gold:4,chest:3,dps:3},sk:'eldorado'},
   midas:{n:'Roi Midas',from:'eldorado',lvl:180,stars:150,ess:{feu:25,glace:20,ombre:20},d:'La légende : tout ce qu\'il touche devient or pur.',pas:{gold:6,chest:3,ess:2,dps:4},sk:'orpur'},
+  /* tier 8, level 260: the last forms, one per branch (each keeps the power of its branch, stronger) */
+  etoile:{n:'Gardien de l\'Étoile',from:'avatar',lvl:260,stars:250,ess:{astral:50,glace:30},d:'Il porte en lui l\'éclat rallumé de l\'Étoile.',pas:{tap:5,dps:4,bossDmg:4},sk:'apotheose'},
+  empereur:{n:'Empereur des morts',from:'roios',lvl:260,stars:250,ess:{ombre:50,feu:30},d:'Toutes les armées d\'os s\'inclinent devant lui.',pas:{tap:5,dps:6},sk:'armee'},
+  braises:{n:'Dieu des braises',from:'liche',lvl:260,stars:250,ess:{feu:60,ombre:25},d:'Le volcan des éclats lui obéit.',pas:{dps:12},sk:'tombe'},
+  tisseur:{n:'Tisseur d\'étoiles',from:'astre',lvl:260,stars:250,ess:{astral:50,glace:30},d:'Il recoud le ciel, étoile après étoile.',pas:{cd:.3,dps:8},sk:'cosmos'},
+  faucheur:{n:'Faucheur d\'ombre',from:'spectre',lvl:260,stars:250,ess:{ombre:60,astral:20},d:'Sa lame tranche le jour et la nuit.',pas:{critC:.12,critD:5,tap:5},sk:'hantise'},
+  tresor:{n:'Gardien du trésor céleste',from:'midas',lvl:260,stars:250,ess:{feu:35,glace:30,ombre:30},d:'Le trésor du ciel tout entier lui revient.',pas:{gold:8,chest:4,ess:3,dps:5},sk:'orpur'},
   roidor:{n:'Roi d\'or',from:'chasseur',lvl:50,stars:40,ess:{ombre:6,feu:8,glace:6},d:'Tout ce qu\'il touche se change en or.',pas:{gold:3,chest:2,dps:2},sk:'tresors',hat:'crown',wpn:['sparkling-sabre','#ffe680'],cape:'#e8b931',aura:'#ffd23f',coins:1}
 };
 const FK=Object.keys(FORMS);
@@ -981,7 +988,7 @@ function evoHtml(){
       <p><b>Capacité : ${sk.n}.</b> ${sk.d}</p><div class="chips">${chips}</div>
       <button class="big" data-evo="${k}" ${reqOk(k)?'':'disabled'}>Évoluer</button></div></div>`;
   }).join('')+(ks.length>1?'<p class="note">Les essences viennent des monstres de chaque région, des coffres et des missions.</p>':''):`<h4>Forme ultime atteinte</h4><p class="note">Lumi est au sommet de sa voie. Tu peux en explorer une autre en recommençant (bas de page).</p>`);
-  const rows=[['egg'],['lumi'],['guerrier','mage','rodeur'],['paladin','berserker','pyro','chrono','assassin','chasseur'],['champion','seigneur','phenix','temps','ombre','roidor'],['archange','titan','soleil','eternel','neant','eldorado'],['avatar','roios','liche','astre','spectre','midas']];
+  const rows=[['egg'],['lumi'],['guerrier','mage','rodeur'],['paladin','berserker','pyro','chrono','assassin','chasseur'],['champion','seigneur','phenix','temps','ombre','roidor'],['archange','titan','soleil','eternel','neant','eldorado'],['avatar','roios','liche','astre','spectre','midas'],['etoile','empereur','braises','tisseur','faucheur','tresor']];
   setH($('tree'),rows.map(r=>`<div class="tr">${r.map(k=>{
     const mine=S.path.includes(k),seen=S.seenPaths.includes(k),nx=ks.includes(k);
     return `<div class="tn ${mine?'mine':''} ${nx?'next':''}">${heroImg(k,mine||seen||nx?'':'sil')}${FORMS[k].n}</div>`}).join('')}</div>`).join(''));
@@ -2330,7 +2337,13 @@ const HERO3D={
   neant:{c:'Rogue',show:['Knife','Knife_Offhand'],atk:'Dualwield_Melee_Attack_Stab',f:'brightness(.55) saturate(1.8) hue-rotate(240deg)',glow:'#7b3dc8'},
   spectre:{c:'SH_Rogue',show:[],atk:'Dualwield_Melee_Attack_Stab',f:'hue-rotate(250deg) saturate(2) brightness(.9)',glow:'#e07bff'},
   eldorado:{c:'RogueNH',show:['2H_Crossbow'],atk:'2H_Ranged_Shoot',f:'sepia(1) saturate(3.5) brightness(1.2)',glow:'#ffd23f'},
-  midas:{c:'Knight',show:['1H_Sword','Badge_Shield'],atk:'1H_Melee_Attack_Chop',f:'sepia(1) saturate(4) brightness(1.3) contrast(1.1)',glow:'#ffe680'}
+  midas:{c:'Knight',show:['1H_Sword','Badge_Shield'],atk:'1H_Melee_Attack_Chop',f:'sepia(1) saturate(4) brightness(1.3) contrast(1.1)',glow:'#ffe680'},
+  etoile:{c:'Knight',show:['2H_Sword','Knight_Cape'],atk:'2H_Melee_Attack_Chop',f:'grayscale(.3) brightness(1.7) sepia(.5) saturate(2)',glow:'#ffe23d'},
+  empereur:{c:'SH_Warrior',show:[],atk:'2H_Melee_Attack_Chop',f:'sepia(.6) hue-rotate(260deg) saturate(2.4) brightness(1.05)',glow:'#b06bff'},
+  braises:{c:'SH_Mage',show:[],atk:'Spellcast_Shoot',f:'sepia(.9) hue-rotate(-35deg) saturate(4) brightness(1.15)',glow:'#ff3d1c'},
+  tisseur:{c:'SH_Mage',show:[],atk:'Spellcast_Shoot',f:'hue-rotate(170deg) saturate(2.6) brightness(1.3)',glow:'#7cf5ff'},
+  faucheur:{c:'SH_Rogue',show:[],atk:'Dualwield_Melee_Attack_Stab',f:'grayscale(.6) brightness(.75) contrast(1.4)',glow:'#ffffff'},
+  tresor:{c:'Knight',show:['2H_Sword','Knight_Cape'],atk:'2H_Melee_Attack_Chop',f:'sepia(1) hue-rotate(10deg) saturate(5) brightness(1.4) contrast(1.15)',glow:'#fff3a8'}
 };
 let HB=null,hbP=null,HTH={},htP=null,heroAtkT=0;
 /* your hero glows with the aura you chose; a form's own glow is only for its card */
@@ -2405,10 +2418,10 @@ function bakeHero(){
 function bakeHeroThumbs(){
   if(htP)return htP;
   htP=(async()=>{
-    const ch=await cget('hth3');if(ch)Object.assign(HTH,ch);else{
+    const ch=await cget('hth3');if(ch)Object.assign(HTH,ch);const miss=Object.keys(HERO3D).filter(id=>!HTH[id]);if(miss.length){
     await three();const T=G3.T,{R,sc}=heroRig(T);R.setSize(200,220);
     const cam=new T.PerspectiveCamera(28,200/220,.1,50);cam.position.set(0,1.75,6.4);cam.lookAt(0,1.1,0);
-    for(const id of Object.keys(HERO3D)){
+    for(const id of miss){
       const g=await heroModel(id),holder=new T.Group();holder.add(g.scene);holder.rotation.y=.45;sc.add(holder);
       const clip=g.animations.find(a=>a.name==='Idle');if(clip){const mx=new T.AnimationMixer(g.scene);mx.clipAction(clip).play();mx.setTime(.2)}
       R.render(sc,cam);HTH[id]=R.domElement.toDataURL('image/png');sc.remove(holder);
