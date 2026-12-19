@@ -1038,3 +1038,6 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 .cdk .cdd{display:block;font-size:.68rem;opacity:.85;line-height:1.15;margin-top:2px}
 #vill.raid:has(#vraidhud.scout) #vspd{display:none}
 #warui.war .wcard{min-width:64px!important}#warui.war .wcard small{white-space:normal;font-size:9.5px;line-height:1.05}
+#lvban{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 16px;border:3px solid var(--ink);border-radius:14px;background:linear-gradient(#ff6b5a,#d93a3a);color:#fff;box-shadow:0 4px 0 var(--ink);animation:lvp 1.2s ease-in-out infinite;max-width:92vw}#lvban b{font-family:'Luckiest Guy';font-weight:400;font-size:17px;letter-spacing:.02em}#lvban small{font-weight:800;font-size:12px}@keyframes lvp{50%{transform:translateX(-50%) scale(1.04)}}
+#lvban.w{top:auto;bottom:calc(96px + env(safe-area-inset-bottom));animation:none;background:linear-gradient(#5b3d8a,#3a2a52)}
+#vill.lvw #vspd{display:none}

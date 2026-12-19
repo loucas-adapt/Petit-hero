@@ -98,6 +98,7 @@ function rpRec(R,dt){if(!R.rp)R.rp={b:R.bl.map(x=>[x.t,x.q,x.r]),f:[]};R.rpT=(R.
 function rpSave(R){if(!R.rp)return;rpRec(R,1);try{localStorage.setItem('ph_rp',JSON.stringify(Object.assign({t:Date.now(),L:R.L,stars:R.res?R.res.stars:0},R.rp)))}catch(e){}}
 function raidStep(dt){
   if(RS&&RS.td){tdStep(dt);return}
+  if(RS&&RS.spect){lvStep(RS,dt);return}
   const R=RS;if(R.over||R.scout)return;R.t+=dt;if(R.war&&R.nrg!=null)R.nrg=Math.min(NRGMAX,R.nrg+dt*NRGS);
   if(!R.field)raidField();
   const H=R.hero;

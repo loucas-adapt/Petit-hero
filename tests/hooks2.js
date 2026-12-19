@@ -1,5 +1,8 @@
 /* hooks for the newer tests (inserted into the game's block, like the hooks of run.js) */
 window.__t2={
+  live:async()=>{LS.on=true;LS.n='yugnat72';LS.last=Date.now();lvWatch();await new Promise(f=>setTimeout(f,1500));const R=RS;if(!R||!R.spect)return 'pas de direct';
+    const b=R.bl.find(x=>x.t!=='hall'&&x.t!=='wall')||R.bl[0];lvApply({e:[[7,0,0,0,100,0],[8,1,1,1,60,1]],b:[[b.q,b.r,0,0]],pc:50});const a=[R.en.filter(e=>!e.dead).length===2,b.dead===true];
+    lvApply({e:[[7,.5,.5,0,90,0]],b:[],pc:60});a.push(R.en.filter(e=>!e.dead).length===1);lvStep(R,.5);a.push(R.en[0].x>0);lvStop();a.push(RS===null);LS.on=false;return a},
   cards2:async()=>{const fam={};for(const c of CARDS){if(c.ev||fam[c.cat]||c.cat==='x'||c.cat==='s')continue;fam[c.cat]=c.id;S.cards[c.id]=3}S.cdeck=Object.values(fam).slice(0,5);
     const effs=new Set(CARDS.filter(c=>!c.ev).map(cdEff));storyAttack(0);await new Promise(f=>setTimeout(f,1500));const R=RS;if(!R)return 'pas d\'attaque';
     const h0=R.hand.slice();warMode('go');R.nrg=1;const ok=['rage','hate','bouclier','soin','fleches','bombe'];let i=R.hand.find(h=>ok.includes(cdEff(CBYID[R.cards[h]])));if(i===undefined){const j=R.cards.findIndex(id=>ok.includes(cdEff(CBYID[id])));R.pile=R.pile.filter(x=>x!==j);R.hand[0]=j;i=j}const e=CEF[cdEff(CBYID[R.cards[i]])];const [x,z]=hx(0,0);cdPlay(i,x,z);const refused=R.hand.includes(i);

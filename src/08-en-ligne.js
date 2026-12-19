@@ -82,7 +82,7 @@ function warMode(m){
   if(m.startsWith('cd:')){const i=+m.slice(3),c=CBYID[R.cards[i]];if(!c||!R.hand.includes(i))return;const e=CEF[cdEff(c)];if(R.nrg<e.c){vToast(`Pas assez d'énergie : ⚡${e.c}`);sfx('miss');return}if(e.z){R.mode=m;vToast(e.n+' : '+e.d);sfx('ui');warUI()}else cdPlay(i,0,0);return}
   if(m.startsWith('t:')){R.mode=m;sfx('ui');warUI();vToast('Touche le bord de l\'île pour envoyer : '+TRP[m.slice(2)].n);return}
   if(m==='undo'){if(!R.scout)return;for(const e of R.en)e.t0=Infinity;warPrepVis();R.mode='troops';sfx('ui');warUI();vToast('Troupes retirées');return}
-  if(m==='go'){R.scout=false;warRanges(false);warPrepVis(true);{const t0=['pk','pr','pb','pm','pz','pf'].find(t=>R.en.some(e=>e.ty===t));if(t0)R.mode='t:'+t0}sfx('boss');vToast('Touche l\'eau au bord de l\'île pour envoyer tes troupes, fais entrer Lumi et pose tes sorts !');warUI();return}
+  if(m==='go'){R.scout=false;warRanges(false);warPrepVis(true);try{lvAtkStart(R)}catch(e){}{const t0=['pk','pr','pb','pm','pz','pf'].find(t=>R.en.some(e=>e.ty===t));if(t0)R.mode='t:'+t0}sfx('boss');vToast('Touche l\'eau au bord de l\'île pour envoyer tes troupes, fais entrer Lumi et pose tes sorts !');warUI();return}
   if(m.startsWith('sp:')){const k=m.slice(3);if(R.used[k]){vToast('Sort déjà utilisé dans cette attaque');return}const t=wspT(k);
     R.mode=m;vToast(WSPD[t])
   }else{R.mode=m;if(m==='hero'){const me=R.en.find(e=>e.hero);vToast(me&&me.t0!==Infinity?'Touche un bâtiment ou un endroit : Lumi y va':'Touche le bord de l\'île pour faire entrer Lumi')}}
@@ -194,7 +194,7 @@ function storyEnd(R){warRanges(false);
 function warEnd(R){if(WAR&&WAR.o.story!==undefined){storyEnd(R);return}warRanges(false);
   const online=!!(WAR&&WAR.o.onlineId);
   const cnt=R.bl.filter(x=>x.t!=='wall'),dest=cnt.filter(x=>x.dead).length,pct=Math.round(dest/Math.max(1,cnt.length)*100),hall=R.bl.find(x=>x.t==='hall');
-  const stars=(hall&&hall.dead?1:0)+(pct>=50?1:0)+(pct>=100?1:0),n=WAR.foe;if(stars>=1){wfAdd(2);wkAdd('a',1)}
+  const stars=(hall&&hall.dead?1:0)+(pct>=50?1:0)+(pct>=100?1:0),n=WAR.foe;if(stars>=1){wfAdd(2);wkAdd('a',1)}try{lvAtkEnd(R,stars,pct)}catch(e){}
   if(!S.war)S.war={};if(!S.warRes)S.warRes={};const w=S.war[n]||{};w.me={s:stars,p:pct};S.war[n]=w;S.warRes[n]={s:stars,p:pct};
   const stn=stars*Math.round(40+25*Math.max(1,WAR.o.h||1));S.stone=(S.stone||0)+stn;
   {const k=WAR.o.onlineId&&wevOn('online')?2:1;S.stars+=stars*2*k;S.dust=(S.dust||0)+20*stars*k}if(stars>=1&&WAR.o.onlineId){S.stats.onlWins=(S.stats.onlWins||0)+1;seaAdd(4+3*stars)}
@@ -240,7 +240,7 @@ async function onlUpload(force){
   try{await sbRpc('save_village',{p_id:S.acct.id,p_secret:S.acct.secret,p_village:myVillageObj(),p_power:Math.max(0,Math.round(duelPow()))})}catch(e){ONL.err=e.message}
   if(ONL.v15)try{await sbRpc('save_stats',{p_id:S.acct.id,p_secret:S.acct.secret,p_stats:myStats()})}catch(e){}
 }
-async function onlRefresh(force,manual){
+async function onlRefresh(force,manual){try{lvMine()}catch(e){}
   if(ONL.busy&&!force)return;if(!force&&Date.now()-ONL.t<20000)return;if(ONL.loading)return;ONL.t=Date.now();ONL.loading=true;if($('vill').classList.contains('on'))vRender();
   try{const at=sbq('/rest/v1/attacks?select=attacker,defender,stars,pct,created_at&order=created_at.desc&limit=300');let pl;
     /* the 1.5 server update adds stats, clans and gifts; without it the older list still works */
@@ -524,6 +524,7 @@ function spdToggle(){S.opt.spd=gSpd()===2?1:2;spdBtns();sfx('ui');dirty=true}
 function raidFrame(dt){
   const R=RS;if(!R||!R.live)return;dt*=gSpd();
   if(!R.wait&&!R.over){let left=Math.min(dt,.3*gSpd());while(left>0&&!R.over){const st=Math.min(left,.05);raidStep(st);left-=st}}
+  if(R.lvT)try{lvAtkFrame(R,dt)}catch(e){}
   const cam=V3.cam,rc=V3.renderer.domElement.getBoundingClientRect(),v=new V3.T.Vector3();
   const place=(el,x,y,z)=>{v.set(x,y,z).project(cam);el.style.left=((v.x+1)/2*rc.width)+'px';el.style.top=((1-v.y)/2*rc.height)+'px'};
   R.fp=(R.fp||0)+1;const many=R.en.length>14;let ei=0;
@@ -543,6 +544,7 @@ function raidFrame(dt){
   for(const s of R.shots){if(!s.vis||s.done)continue;const k=Math.min(1,s.t/s.d),y0=s.vis.userData.y0||(s.vis.userData.y0=s.vis.position.y);
     s.vis.position.set(s.x0+(s.tx-s.x0)*k,y0+(0.5-y0)*k+(s.T.arc?Math.sin(k*Math.PI)*3:0),s.z0+(s.tz-s.z0)*k)}
   const left=R.en.filter(e=>!e.dead).length,tl=Math.max(0,Math.ceil(R.T-R.t));
+  if(R.spect){const pc=LS.f?LS.f.pc|0:0;setH($('vraidhud'),`<b>En direct : ${esc(LS.n)}</b><span>${pc} %</span><span>${R.en.filter(e=>!e.dead).length} troupes</span>`);return}
   if(R.td){setH($('vraidhud'),R.over?'':`<b>Tours · vague ${Math.max(1,R.wave)}</b><span>Record ${tdGet().best}</span><span>Vies ${Math.max(0,R.lives)}</span><span>Or ${R.gold}</span>`);return}
   if(R.war){const cnt=R.bl.filter(x=>x.t!=='wall'),pc=Math.round(cnt.filter(x=>x.dead).length/Math.max(1,cnt.length)*100),dep=R.en.filter(e=>e.t0===Infinity&&!e.hero).length;warUI();if(R.scout){const n=t=>R.bl.filter(b=>b.t===t&&!b.dead).length,d=[['archer','archers'],['mage','mages'],['cata','catapultes'],['frost','glace'],['ballista','balistes'],['storm','foudre'],['trap','pièges']].filter(([t])=>n(t)).map(([t,w])=>n(t)+' '+w).join(' · ');setH($('vraidhud'),`<b>Éclaireur : ${R.foe} · temps arrêté</b><span class="hscout">${d||'aucune défense'}</span>`);$('vraidhud').classList.add('scout');return}$('vraidhud').classList.remove('scout');setH($('vraidhud'),R.over?'':`<b>Guerre : ${R.foe}</b><span>${pc} %</span><span>${dep?dep+' à envoyer':'Tous envoyés'}</span><span>${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}</span>`);return}
   setH($('vraidhud'),R.over?'':`<b>${R.king?'Raid du Roi':'Raid niveau '+R.L}</b><span>${left} squelette${left>1?'s':''}</span><span>${R.wait?'Ils arrivent…':`${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}`}</span>`);
