@@ -140,9 +140,9 @@ function tdCall(R){if(!R.next)return;if(R.wave>0&&R.nt&&!R.auto){const rem=Math.
 /* the run is kept in the save: towers, levels, siege gold, lives and the path. Leaving mid-wave replays that wave, without the gold earned in it */
 function tdSnap(R){R=R||RS;if(!R||!R.td||R.lives<=0)return;const held=Math.max(R.from-1,R.wave-(R.next?0:1));
   tdGet().run={pv:2,paths:R.paths,wave:held,from:R.from,gold:Math.max(0,Math.round(R.next?R.gold:R.gold-(R.kg||0))),lives:R.lives,tw:R.bl.filter(x=>x.t!=='hall').map(x=>[x.t,x.q,x.r,x.l,x.spent,x.sp==null?null:x.sp,x.rp||null]),seen:R.seen||{},at:Date.now()};dirty=true}
-function tdPay(R,w){const td=tdGet(),first=w>td.best,stn=Math.round(4+w*1.5);let st=0,pk=0;
+function tdPay(R,w){const td=tdGet(),first=w>td.best,stn=Math.round((4+w*1.5)*(wevOn('td')?2:1));let st=0,pk=0;
   if(w%5===0)st=first?3:1;if(w%10===0&&first){S.packs=(S.packs||0)+1;pk=1}
-  S.stone=(S.stone||0)+stn;S.stars+=st;if(first)td.best=w;R.earned.stn+=stn;R.earned.st+=st;R.earned.pk+=pk;dirty=true;
+  S.stone=(S.stone||0)+stn;S.stars+=st;if(first)td.best=w;seaAdd(w%5===0?4:1);R.earned.stn+=stn;R.earned.st+=st;R.earned.pk+=pk;dirty=true;
   if(first&&w%5===0)setTimeout(()=>vToast(`Palier atteint : vague ${w} !`),900)}
 function tdTap(q,r){const R=RS;if(!R||!R.td||R.over)return;const k=q+','+r;if(R.spell){if(inLand(q,r))tdCast(R,R.spell,q,r);return}
   if(R.hmove){R.hmove=false;const H=R.hero;if(H&&!H.dead&&inLand(q,r)){[H.dx,H.dz]=hx(q,r);H.go=true;if(H.tg&&H.tg.blk===H)H.tg.blk=null;H.tg=null;sfx('ui')}tdUI();return}
@@ -193,7 +193,7 @@ function raidEnd(){
   const base=dBase();let gold=0,st=0,pack=false,lost=0,stn=0;
   for(const x of R.bl)if(x.dead&&x.t==='mine'){x.b.st=0}
   if(stars===3&&Math.random()<.5)setTimeout(()=>giveGear('du raid'),1600);
-  if(stars>=2){stn=Math.round((30+15*L)*(stars===3?1.5:1));gold=Math.round(base*(15+5*L)*(stars===3?1.5:1));st=stars===3?2+Math.floor(L/5):1;pack=stars===3||Math.random()<.3;RR.lvl++;RR.wins++}
+  if(stars>=2){stn=Math.round((30+15*L)*(stars===3?1.5:1)*(wevOn('raid')?2:1));gold=Math.round(base*(15+5*L)*(stars===3?1.5:1));st=stars===3?2+Math.floor(L/5):1;pack=stars===3||Math.random()<.3;RR.lvl++;RR.wins++;seaAdd(5)}
   else if(stars===1){stn=8*L;gold=Math.round(base*4*L)}
   else{if(shieldLeft()<=0){lost=Math.round(Math.min((S.stone||0)*.1,40+20*L));S.stone=Math.max(0,(S.stone||0)-lost);for(const b of S.vil.b)if(b.t==='mine')b.st=0;
     /* the buildings knocked down must be repaired; then a shield protects the village for a while */

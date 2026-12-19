@@ -917,7 +917,14 @@ const ACH=[
   {k:'weak',n:'Œil de lynx',d:'points faibles touchés',v:()=>S.stats.weak,t:[50,500,5000]},
   {k:'rares',n:'Chercheur d\'or',d:'monstres dorés',v:()=>S.stats.rares,t:[5,50,300]},
   {k:'mis',n:'Aventurier dévoué',d:'missions réussies',v:()=>S.mdone,t:[10,100,500]},
-  {k:'ess',n:'Alchimiste',d:'essences récoltées',v:()=>S.stats.essG,t:[100,2000,50000]}
+  {k:'ess',n:'Alchimiste',d:'essences récoltées',v:()=>S.stats.essG,t:[100,2000,50000]},
+  /* the newer modes */
+  {k:'td',n:'Gardien des tours',d:'vague record aux Tours',v:()=>(S.td&&S.td.best)||0,t:[10,25,50]},
+  {k:'onl',n:'Conquérant',d:'attaques en ligne gagnées',v:()=>S.stats.onlWins||0,t:[1,10,50]},
+  {k:'story',n:'Libérateur',d:'étoiles du mode histoire',v:()=>Object.values((S.story&&S.story.best)||{}).reduce((a,b)=>a+(b|0),0),t:[15,60,120]},
+  {k:'raid',n:'Défenseur',d:'raids repoussés',v:()=>(S.vil&&S.vil.raid&&S.vil.raid.wins)||0,t:[5,25,100]},
+  {k:'build',n:'Architecte',d:'chantiers lancés',v:()=>S.stats.builds||0,t:[20,100,400]},
+  {k:'rep',n:'Reconstructeur',d:'bâtiments réparés',v:()=>S.stats.reps||0,t:[1,10,50]}
 ];
 const ACHR=[{st:5},{st:15,pk:1},{st:40,ep:1}];
 function achHtml(){
@@ -940,7 +947,7 @@ function seaHtml(){const z=seaGet(),tier=Math.min(SEAT,Math.floor(z.pts/SEAP)),p
   return `<div class="ph"><div><h2>Saison de ${MOIS[new Date().getMonth()]}</h2><p>Palier ${tier} / ${SEAT} · ${z.pts % SEAP} / ${SEAP} points</p></div></div>
   <div class="mis ${pend?'done':''}"><div class="bar"><i style="width:${tier>=SEAT?100:(z.pts%SEAP)/SEAP*100}%"></i></div>
   <div class="ft"><div class="chips">${nx<=SEAT?`<span>Palier ${nx} : ${seaRewTxt(seaRew(nx))}</span>`:'<span>Saison terminée, bravo !</span>'}</div>${pend?`<button class="claim" data-sea>Récupérer (${pend})</button>`:''}</div>
-  <p class="note" style="margin:6px 0 0">Gagne des points avec les missions, les quêtes du jour, les succès, les vagues de défense et les nouveaux boss. Tout recommence le 1er du mois.</p></div>`}
+  <p class="note" style="margin:6px 0 0">Gagne des points avec les missions, les quêtes du jour, les succès, les vagues de défense, les nouveaux boss, les vagues des Tours, les étoiles du mode histoire, les attaques en ligne gagnées et les raids repoussés. Tout recommence le 1er du mois.</p></div>`}
 function seaClaim(){const z=seaGet(),tier=Math.min(SEAT,Math.floor(z.pts/SEAP));while(z.got<tier){z.got++;const r=seaRew(z.got);
   if(r.ep){S.epacks=(S.epacks||0)+1}else if(r.pk)S.packs=(S.packs||0)+1;else if(r.st)S.stars+=r.st;else{const el=biome(S.maxZone).el;S.ess[el]+=r.ess;S.stats.essG+=r.ess}}
   toast('Récompenses de saison récupérées !','');sfx('relic');full=true;dirty=true}
@@ -1214,10 +1221,12 @@ const toMidnight=()=>{const d=new Date();d.setHours(24,0,0,0);const m=Math.max(0
 const chestReady=()=>S.dch.last!==dayKey();
 const dBase=()=>Math.max(50,goldOf(S.maxZone)*goldMult());
 const DCH=[
-  {r:[['g',60]]},{r:[['s',3],['g',30]]},{r:[['p',1]]},{r:[['e',3],['g',40]]},{r:[['s',5]]},{r:[['g',150],['e',2]]},{r:[['p',2],['s',10],['rl',1]],big:1}
+  {r:[['g',60],['st',1]]},{r:[['s',3],['g',30]]},{r:[['p',1],['st',2]]},{r:[['e',3],['g',40]]},{r:[['s',5],['st',3]]},{r:[['g',150],['e',2],['st',4]]},{r:[['ep',1],['p',1],['s',10],['rl',1],['st',6]],big:1}
 ];
-function rewIc(t,n){const el=biome(S.maxZone).el;return t==='g'?`${COIN}`:t==='s'?STAR:t==='p'?mpk().repeat(Math.min(n,2)):t==='e'?elIcon(el):i3('rl_cle',icon('key','#ffd23f'))}
-function rewTxt(t,n){return t==='g'?fmt(Math.round(dBase()*n)):t==='s'?'+'+n:t==='p'?(n>1?n+' paquets':'Paquet'):t==='e'?'+'+n:'Relique'}
+/* village stone in the daily chest: grows with the castle (one unit is about an hour of a quarry of its level) */
+const dchStone=n=>Math.round(n*120*1.45**(hallL()-1));
+function rewIc(t,n){const el=biome(S.maxZone).el;return t==='g'?`${COIN}`:t==='s'?STAR:t==='st'?STONE:t==='ep'?mpk(1):t==='p'?mpk().repeat(Math.min(n,2)):t==='e'?elIcon(el):i3('rl_cle',icon('key','#ffd23f'))}
+function rewTxt(t,n){return t==='g'?fmt(Math.round(dBase()*n)):t==='st'?'+'+fmt(dchStone(n)):t==='ep'?'Paquet épique':t==='s'?'+'+n:t==='p'?(n>1?n+' paquets':'Paquet'):t==='e'?'+'+n:'Relique'}
 function chestImg(){return ICN.sk_tresors||(SPR&&SPR.p_chest?(SPR.p_chest.url||(SPR.p_chest.url=SPR.p_chest.cv.toDataURL())):'')}
 function showChest(){
   if(!chestReady())return;
@@ -1234,6 +1243,8 @@ function claimChest(){
     if(t==='g'){const g=Math.round(dBase()*n);S.gold+=g;S.stats.earned+=g}
     if(t==='s')S.stars+=n;
     if(t==='p')S.packs=(S.packs||0)+n;
+    if(t==='ep')S.epacks=(S.epacks||0)+n;
+    if(t==='st')S.stone=(S.stone||0)+dchStone(n);
     if(t==='e'){const el=biome(S.maxZone).el;S.ess[el]+=n;S.stats.essG+=n}
     if(t==='rl'&&!giveRelic()){S.stars+=5}
     out.push(`<span>${rewIc(t,n)}${rewTxt(t,n)}</span>`);
@@ -1916,7 +1927,7 @@ const busyB=()=>S.vil.b.filter(b=>b.bt).length;
 const fmtT=x=>{x=Math.max(0,Math.ceil(x));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s2=x%60;return h?`${h} h ${String(m).padStart(2,'0')}`:m?`${m} min ${String(s2).padStart(2,'0')}`:`${s2} s`};
 const skipCost=b=>Math.max(2,Math.ceil((b.bt-Date.now())/120000));
 const mineCap=l=>mineRate(l)*3600*(2+sumL('store'));
-const mineRate=l=>l*1.3**(l-1)*450/3600*(1+.1*sumL('windmill')+.08*sumL('watermill'))*(1+.5*deckB('v'))*setB('v',1.25);
+const mineRate=l=>l*1.3**(l-1)*450/3600*(wevOn('mine')?1.5:1)*(1+.1*sumL('windmill')+.08*sumL('watermill'))*(1+.5*deckB('v'))*setB('v',1.25);
 const vWallMax=()=>Math.round((100+25*hallL()+20*sumL('wall'))*(1+.1*sumL('church')));
 const vSoldiers=()=>3+2*sumL('barracks')+sumL('home')+sumL('tavern');
 const vForge=()=>1+.15*sumL('forge');
@@ -2951,7 +2962,7 @@ const heroRaidHp=(h=hallL())=>160*1.5**(h-1)*(1+.02*(S.lvl-1));
 const weekKey=()=>Math.floor((Date.now()/864e5+3)/7);
 const kingNext=()=>{const R=raidState();return R&&R.wk!==weekKey()};
 function raidMake(live){
-  const R=raidState(),L=R.lvl,king=R.wk!==weekKey(),n=Math.min(28,Math.round((3+Math.ceil(L*1.3))*(king?1.3:1))),hp=28*1.34**(L-1),dps=5*1.3**(L-1);
+  const R=raidState(),L=R.lvl,king=R.wk!==weekKey(),n=Math.min(28,Math.round((3+Math.ceil(L*1.3))*(king?1.3:1))),hp=28*1.34**(L-1)*(wevOn('raid')?1.3:1),dps=5*1.3**(L-1);
   const a0=Math.random()*Math.PI*2,ad=h=>{const [x,z]=hx(...h);let d=Math.atan2(x,z)-a0;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))};
   const ring=BORDER.slice();
   const edge=ring.sort((A,B)=>ad(A)-ad(B)).slice(0,Math.max(4,VR+2));
@@ -3182,9 +3193,9 @@ function tdCall(R){if(!R.next)return;if(R.wave>0&&R.nt&&!R.auto){const rem=Math.
 /* the run is kept in the save: towers, levels, siege gold, lives and the path. Leaving mid-wave replays that wave, without the gold earned in it */
 function tdSnap(R){R=R||RS;if(!R||!R.td||R.lives<=0)return;const held=Math.max(R.from-1,R.wave-(R.next?0:1));
   tdGet().run={pv:2,paths:R.paths,wave:held,from:R.from,gold:Math.max(0,Math.round(R.next?R.gold:R.gold-(R.kg||0))),lives:R.lives,tw:R.bl.filter(x=>x.t!=='hall').map(x=>[x.t,x.q,x.r,x.l,x.spent,x.sp==null?null:x.sp,x.rp||null]),seen:R.seen||{},at:Date.now()};dirty=true}
-function tdPay(R,w){const td=tdGet(),first=w>td.best,stn=Math.round(4+w*1.5);let st=0,pk=0;
+function tdPay(R,w){const td=tdGet(),first=w>td.best,stn=Math.round((4+w*1.5)*(wevOn('td')?2:1));let st=0,pk=0;
   if(w%5===0)st=first?3:1;if(w%10===0&&first){S.packs=(S.packs||0)+1;pk=1}
-  S.stone=(S.stone||0)+stn;S.stars+=st;if(first)td.best=w;R.earned.stn+=stn;R.earned.st+=st;R.earned.pk+=pk;dirty=true;
+  S.stone=(S.stone||0)+stn;S.stars+=st;if(first)td.best=w;seaAdd(w%5===0?4:1);R.earned.stn+=stn;R.earned.st+=st;R.earned.pk+=pk;dirty=true;
   if(first&&w%5===0)setTimeout(()=>vToast(`Palier atteint : vague ${w} !`),900)}
 function tdTap(q,r){const R=RS;if(!R||!R.td||R.over)return;const k=q+','+r;if(R.spell){if(inLand(q,r))tdCast(R,R.spell,q,r);return}
   if(R.hmove){R.hmove=false;const H=R.hero;if(H&&!H.dead&&inLand(q,r)){[H.dx,H.dz]=hx(q,r);H.go=true;if(H.tg&&H.tg.blk===H)H.tg.blk=null;H.tg=null;sfx('ui')}tdUI();return}
@@ -3235,7 +3246,7 @@ function raidEnd(){
   const base=dBase();let gold=0,st=0,pack=false,lost=0,stn=0;
   for(const x of R.bl)if(x.dead&&x.t==='mine'){x.b.st=0}
   if(stars===3&&Math.random()<.5)setTimeout(()=>giveGear('du raid'),1600);
-  if(stars>=2){stn=Math.round((30+15*L)*(stars===3?1.5:1));gold=Math.round(base*(15+5*L)*(stars===3?1.5:1));st=stars===3?2+Math.floor(L/5):1;pack=stars===3||Math.random()<.3;RR.lvl++;RR.wins++}
+  if(stars>=2){stn=Math.round((30+15*L)*(stars===3?1.5:1)*(wevOn('raid')?2:1));gold=Math.round(base*(15+5*L)*(stars===3?1.5:1));st=stars===3?2+Math.floor(L/5):1;pack=stars===3||Math.random()<.3;RR.lvl++;RR.wins++;seaAdd(5)}
   else if(stars===1){stn=8*L;gold=Math.round(base*4*L)}
   else{if(shieldLeft()<=0){lost=Math.round(Math.min((S.stone||0)*.1,40+20*L));S.stone=Math.max(0,(S.stone||0)-lost);for(const b of S.vil.b)if(b.t==='mine')b.st=0;
     /* the buildings knocked down must be repaired; then a shield protects the village for a while */
@@ -3407,8 +3418,8 @@ function storyEnd(R){warRanges(false);
   const o=WAR.o,i=o.story,st=stGet(),cnt=R.bl.filter(x=>x.t!=='wall'),dest=cnt.filter(x=>x.dead).length,pct=Math.round(dest/Math.max(1,cnt.length)*100),hall=R.bl.find(x=>x.t==='hall');
   const stars=(hall&&hall.dead?1:0)+(pct>=50?1:0)+(pct>=100?1:0),old=st.best[i]||0,nw=Math.max(0,stars-old);
   /* rewards: each star is paid once; replays give a little stone */
-  const per=Math.round(60*1.22**i),stn=nw*per+(stars?Math.round(per*.15*stars):0),strs=3*nw;let pk='';
-  if(stars>old)st.best[i]=stars;
+  const per=Math.round(60*1.22**i*(wevOn('story')?2:1)),stn=nw*per+(stars?Math.round(per*.15*stars):0),strs=3*nw;let pk='';
+  if(stars>old){st.best[i]=stars;seaAdd(5*(stars-old))}
   if(!old&&stars&&i%5===4){if(i>=10){S.epacks=(S.epacks||0)+1;pk='Paquet épique'}else{S.packs=(S.packs||0)+1;pk='Paquet de cartes'}}
   S.stone=(S.stone||0)+stn;S.stars+=strs;
   sfx(stars>=2?'evolve':stars?'claim':'fail');vib(80);
@@ -3423,7 +3434,7 @@ function warEnd(R){if(WAR&&WAR.o.story!==undefined){storyEnd(R);return}warRanges
   const stars=(hall&&hall.dead?1:0)+(pct>=50?1:0)+(pct>=100?1:0),n=WAR.foe;
   if(!S.war)S.war={};if(!S.warRes)S.warRes={};const w=S.war[n]||{};w.me={s:stars,p:pct};S.war[n]=w;S.warRes[n]={s:stars,p:pct};
   const stn=stars*Math.round(40+25*Math.max(1,WAR.o.h||1));S.stone=(S.stone||0)+stn;
-  S.stars+=stars*2;S.dust=(S.dust||0)+20*stars;
+  {const k=WAR.o.onlineId&&wevOn('online')?2:1;S.stars+=stars*2*k;S.dust=(S.dust||0)+20*stars*k}if(stars>=1&&WAR.o.onlineId){S.stats.onlWins=(S.stats.onlWins||0)+1;seaAdd(4+3*stars)}
   if(WAR.o.onlineId&&S.acct){const base={p_id:S.acct.id,p_secret:S.acct.secret,p_defender:WAR.o.onlineId,p_stars:stars,p_pct:pct};
     /* the stricter check (army size against the saved castle, fight length, daily limit) once the server has v2.0; the older one otherwise */
     sbRpc('record_attack2',Object.assign({p_army:armyUsed(armyGet()),p_secs:Math.round(R.t||0)},base)).catch(e=>{if(/record_attack2|function|schema|not find|404/i.test(String(e.message)))return sbRpc('record_attack',base);throw e})
@@ -3899,6 +3910,7 @@ function openVillage(){
   vGrid();if(V3&&V3.bgR!==LANDSIG)vBuildBg();raidState();
   if(V3&&V3.lost){v3Revive();return}
   if(V3&&S.opt&&S.opt.lite&&!V3.q.eco)v3Eco(true);
+  try{wevShow()}catch(e){}
   S.tutV=1;amb(true);vTick();setTimeout(preDef,3000);vSel=-1;vMode=null;vSheet='';$('vill').classList.add('on');sfx('ui');
   if(!S.stoneTip){S.stoneTip=1;setTimeout(()=>{if(!$('modal').classList.contains('on'))showModal(`<h2>La pierre</h2><p>Le village a sa propre monnaie : la <b>pierre</b> ${STONE}. Elle paie les bâtiments, les remparts, le laboratoire et les parcelles, et elle n'est pas perdue à la Renaissance.</p><p class="note" style="text-align:left">Pour en gagner : récolte tes <b>carrières</b>, défends le village, repousse les raids et attaque d'autres villages. Tu peux aussi échanger un peu d'or chaque jour (menu Construire).</p><button class="big" data-close>Compris</button>`)},900)}
   initV3().then(()=>{if(V3&&$('vill').classList.contains('on')){V3.renderer.setAnimationLoop(v3Frame);vRender()}});vRender();
@@ -4711,7 +4723,7 @@ function packCost(){return Math.ceil(goldOf(Math.max(1,S.maxZone))*goldMult()*25
 /* drop rates per card: legendary 0.6 %, epic 4 %, rare 18 %, common the rest; mythic: one roll per pack, 0.1 % (about 1 pack in 1000) */
 const MYTHP=.001;
 function rollCard(minR){
-  const x=Math.random();let r=x<.006?3:x<.046?2:x<.226?1:0;if(minR!==undefined)r=Math.max(r,minR);
+  const m=wevOn('rare')?1.5:1,x=Math.random();let r=x<.006*m?3:x<.046*m?2:x<.226*m?1:0;if(minR!==undefined)r=Math.max(r,minR);
   return pick(CARDS.filter(c=>c.r===r));
 }
 const PITY=40;
@@ -4891,6 +4903,18 @@ function openAllPacks(){
 }
 function givePack(why){S.packs=(S.packs||0)+1;toast(`Paquet de cartes gagné ${why} !`,'');sfx('chest')}
 
+/* ---------- weekly event: one bonus a week, the same for every player (it follows the week number) ---------- */
+const WEV=[
+  {k:'td',n:'Semaine des Tours',d:'Les vagues des Tours rapportent deux fois plus de pierre.'},
+  {k:'rare',n:'Semaine des collectionneurs',d:'Les cartes rares, épiques et légendaires tombent 50 % plus souvent dans les paquets.'},
+  {k:'raid',n:'Semaine des raids',d:'Les raids de squelettes sont 30 % plus solides, mais rapportent deux fois plus.'},
+  {k:'mine',n:'Semaine des carrières',d:'Les carrières produisent 50 % de pierre en plus.'},
+  {k:'story',n:'Semaine des héros',d:'Le mode histoire rapporte deux fois plus de pierre.'},
+  {k:'online',n:'Semaine des conquérants',d:'Les attaques en ligne gagnées rapportent deux fois plus d\'étoiles et de poussière.'}];
+const wev=()=>WEV[((weekId()%WEV.length)+WEV.length)%WEV.length];
+const wevOn=k=>wev().k===k;
+function wevShow(){if(S.wevSeen===weekId())return;S.wevSeen=weekId();dirty=true;const e=wev();
+  setTimeout(()=>{if($('modal').classList.contains('on')||RS)return;showModal(`<h2>${e.n}</h2><p>${e.d}</p><p class="note">Toute la semaine, jusqu'à lundi. Un nouvel événement arrive chaque semaine.</p><button class="big" data-close>Super !</button>`)},900)}
 /* ---------- help: a short guide the first time you meet a mode, and "Que faire maintenant ?" in the village ---------- */
 function tutoOnce(k,title,lines){if(!S.tuto||typeof S.tuto!=='object')S.tuto={};if(S.tuto[k])return;S.tuto[k]=1;dirty=true;
   setTimeout(()=>showModal(`<h2>${title}</h2><p class="note" style="text-align:left">${lines.map(l=>'• '+l).join('<br>')}</p><button class="big" data-close>Compris !</button>`),350)}
@@ -4910,7 +4934,7 @@ function nextList(){const L=[],free=maxB()-busyB(),hall=S.vil.b.find(b=>b.t==='h
   if((S.packs||0)+(S.epacks||0)>0)L.push(['packs','Ouvrir tes paquets',`${(S.packs||0)+(S.epacks||0)} paquet${(S.packs||0)+(S.epacks||0)>1?'s':''} de cartes t\'attend${(S.packs||0)+(S.epacks||0)>1?'ent':''}.`]);
   L.push(['story','Mode histoire','Libère le prochain village du Roi d\'os.']);
   L.push(['tours','Tours',`Ton record : vague ${tdGet().best}. Les vagues rapportent de la pierre.`]);
-  return L.slice(0,6)}
+  {const e=wev();return L.slice(0,6).concat([['','Cette semaine : '+e.n,e.d]])}}
 function nextShow(){const L=nextList();sfx('ui');
   showModal(`<h2>Que faire maintenant ?</h2><div class="nxl">${L.map(([k,t,d])=>`<div class="nxr"><span><b>${t}</b><small>${d}</small></span>${k?`<button class="claim" data-nx="${k}">Y aller</button>`:''}</div>`).join('')}</div><button class="big alt" data-close style="margin-top:8px">Fermer</button>`)}
 $('mbox').addEventListener('click',e=>{const b=e.target.closest('[data-nx]');if(!b)return;const k=b.dataset.nx;$('modal').classList.remove('on');
@@ -4939,9 +4963,9 @@ function hitReport(r){const c=dmgList().reduce((a,b)=>a+repCost(b),0);
   <p>${r.pct} % du village détruit.</p><div class="chips" style="justify-content:center;margin:8px 0">${r.stone?`<span class="no">${STONE}−${fmt(r.stone)}</span>`:''}${r.mines?`<span class="no">Carrières −${fmt(r.mines)}</span>`:''}${r.n?`<span class="no">${r.n} bâtiment${r.n>1?'s':''} endommagé${r.n>1?'s':''}</span>`:''}</div>
   <p class="note">Les bâtiments endommagés ne produisent plus et ne défendent plus tant qu'ils ne sont pas réparés. Un <b>bouclier de ${SHIELD_H} h</b> protège maintenant ton village : les attaques pendant ce temps ne te font rien perdre.</p>
   ${c?`<button class="big" data-vrepall ${S.stone<c?'disabled':''}>Tout réparer · <span class="cost">${STONE}${fmt(c)}</span></button>`:''}<button class="big alt" data-close style="margin-top:8px">D'accord</button>`)}
-function repairOne(b){const c=repCost(b);if(!b.dmg||S.stone<c){sfx('miss');vToast('Pas assez de pierre pour réparer');return false}S.stone-=c;delete b.dmg;sfx('build');dirty=true;try{if(V3)syncV3()}catch(e){}return true}
+function repairOne(b){const c=repCost(b);if(!b.dmg||S.stone<c){sfx('miss');vToast('Pas assez de pierre pour réparer');return false}S.stone-=c;delete b.dmg;S.stats.reps=(S.stats.reps||0)+1;sfx('build');dirty=true;try{if(V3)syncV3()}catch(e){}return true}
 function repairAll(){const L=dmgList();if(!L.length)return;const c=L.reduce((a,b)=>a+repCost(b),0);if(S.stone<c){sfx('miss');vToast('Pas assez de pierre pour tout réparer');return}
-  S.stone-=c;for(const b of L)delete b.dmg;sfx('build');vib(20);dirty=true;try{if(V3)syncV3()}catch(e){}try{vBubbles()}catch(e){}vToast(`${L.length} bâtiment${L.length>1?'s':''} réparé${L.length>1?'s':''}`)}
+  S.stone-=c;for(const b of L)delete b.dmg;S.stats.reps=(S.stats.reps||0)+L.length;sfx('build');vib(20);dirty=true;try{if(V3)syncV3()}catch(e){}try{vBubbles()}catch(e){}vToast(`${L.length} bâtiment${L.length>1?'s':''} réparé${L.length>1?'s':''}`)}
 $('mbox').addEventListener('click',e=>{if(e.target.closest('[data-vrepall]')){$('modal').classList.remove('on');repairAll();if($('vill').classList.contains('on'))vRender()}});
 /* online attacks against me, seen at each refresh of the players list: only new ones count, the first look only remembers where we are */
 function onlDefCheck(){if(!S.acct||!Array.isArray(ONL.atk))return;const me=S.acct.id,mine=ONL.atk.filter(a=>a.defender===me);

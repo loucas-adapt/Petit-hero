@@ -79,7 +79,7 @@ function packCost(){return Math.ceil(goldOf(Math.max(1,S.maxZone))*goldMult()*25
 /* drop rates per card: legendary 0.6 %, epic 4 %, rare 18 %, common the rest; mythic: one roll per pack, 0.1 % (about 1 pack in 1000) */
 const MYTHP=.001;
 function rollCard(minR){
-  const x=Math.random();let r=x<.006?3:x<.046?2:x<.226?1:0;if(minR!==undefined)r=Math.max(r,minR);
+  const m=wevOn('rare')?1.5:1,x=Math.random();let r=x<.006*m?3:x<.046*m?2:x<.226*m?1:0;if(minR!==undefined)r=Math.max(r,minR);
   return pick(CARDS.filter(c=>c.r===r));
 }
 const PITY=40;

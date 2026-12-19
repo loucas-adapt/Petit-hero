@@ -157,8 +157,8 @@ function storyEnd(R){warRanges(false);
   const o=WAR.o,i=o.story,st=stGet(),cnt=R.bl.filter(x=>x.t!=='wall'),dest=cnt.filter(x=>x.dead).length,pct=Math.round(dest/Math.max(1,cnt.length)*100),hall=R.bl.find(x=>x.t==='hall');
   const stars=(hall&&hall.dead?1:0)+(pct>=50?1:0)+(pct>=100?1:0),old=st.best[i]||0,nw=Math.max(0,stars-old);
   /* rewards: each star is paid once; replays give a little stone */
-  const per=Math.round(60*1.22**i),stn=nw*per+(stars?Math.round(per*.15*stars):0),strs=3*nw;let pk='';
-  if(stars>old)st.best[i]=stars;
+  const per=Math.round(60*1.22**i*(wevOn('story')?2:1)),stn=nw*per+(stars?Math.round(per*.15*stars):0),strs=3*nw;let pk='';
+  if(stars>old){st.best[i]=stars;seaAdd(5*(stars-old))}
   if(!old&&stars&&i%5===4){if(i>=10){S.epacks=(S.epacks||0)+1;pk='Paquet épique'}else{S.packs=(S.packs||0)+1;pk='Paquet de cartes'}}
   S.stone=(S.stone||0)+stn;S.stars+=strs;
   sfx(stars>=2?'evolve':stars?'claim':'fail');vib(80);
@@ -173,7 +173,7 @@ function warEnd(R){if(WAR&&WAR.o.story!==undefined){storyEnd(R);return}warRanges
   const stars=(hall&&hall.dead?1:0)+(pct>=50?1:0)+(pct>=100?1:0),n=WAR.foe;
   if(!S.war)S.war={};if(!S.warRes)S.warRes={};const w=S.war[n]||{};w.me={s:stars,p:pct};S.war[n]=w;S.warRes[n]={s:stars,p:pct};
   const stn=stars*Math.round(40+25*Math.max(1,WAR.o.h||1));S.stone=(S.stone||0)+stn;
-  S.stars+=stars*2;S.dust=(S.dust||0)+20*stars;
+  {const k=WAR.o.onlineId&&wevOn('online')?2:1;S.stars+=stars*2*k;S.dust=(S.dust||0)+20*stars*k}if(stars>=1&&WAR.o.onlineId){S.stats.onlWins=(S.stats.onlWins||0)+1;seaAdd(4+3*stars)}
   if(WAR.o.onlineId&&S.acct){const base={p_id:S.acct.id,p_secret:S.acct.secret,p_defender:WAR.o.onlineId,p_stars:stars,p_pct:pct};
     /* the stricter check (army size against the saved castle, fight length, daily limit) once the server has v2.0; the older one otherwise */
     sbRpc('record_attack2',Object.assign({p_army:armyUsed(armyGet()),p_secs:Math.round(R.t||0)},base)).catch(e=>{if(/record_attack2|function|schema|not find|404/i.test(String(e.message)))return sbRpc('record_attack',base);throw e})
@@ -649,6 +649,7 @@ function openVillage(){
   vGrid();if(V3&&V3.bgR!==LANDSIG)vBuildBg();raidState();
   if(V3&&V3.lost){v3Revive();return}
   if(V3&&S.opt&&S.opt.lite&&!V3.q.eco)v3Eco(true);
+  try{wevShow()}catch(e){}
   S.tutV=1;amb(true);vTick();setTimeout(preDef,3000);vSel=-1;vMode=null;vSheet='';$('vill').classList.add('on');sfx('ui');
   if(!S.stoneTip){S.stoneTip=1;setTimeout(()=>{if(!$('modal').classList.contains('on'))showModal(`<h2>La pierre</h2><p>Le village a sa propre monnaie : la <b>pierre</b> ${STONE}. Elle paie les bâtiments, les remparts, le laboratoire et les parcelles, et elle n'est pas perdue à la Renaissance.</p><p class="note" style="text-align:left">Pour en gagner : récolte tes <b>carrières</b>, défends le village, repousse les raids et attaque d'autres villages. Tu peux aussi échanger un peu d'or chaque jour (menu Construire).</p><button class="big" data-close>Compris</button>`)},900)}
   initV3().then(()=>{if(V3&&$('vill').classList.contains('on')){V3.renderer.setAnimationLoop(v3Frame);vRender()}});vRender();

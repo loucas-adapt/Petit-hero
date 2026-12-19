@@ -4,10 +4,12 @@ const toMidnight=()=>{const d=new Date();d.setHours(24,0,0,0);const m=Math.max(0
 const chestReady=()=>S.dch.last!==dayKey();
 const dBase=()=>Math.max(50,goldOf(S.maxZone)*goldMult());
 const DCH=[
-  {r:[['g',60]]},{r:[['s',3],['g',30]]},{r:[['p',1]]},{r:[['e',3],['g',40]]},{r:[['s',5]]},{r:[['g',150],['e',2]]},{r:[['p',2],['s',10],['rl',1]],big:1}
+  {r:[['g',60],['st',1]]},{r:[['s',3],['g',30]]},{r:[['p',1],['st',2]]},{r:[['e',3],['g',40]]},{r:[['s',5],['st',3]]},{r:[['g',150],['e',2],['st',4]]},{r:[['ep',1],['p',1],['s',10],['rl',1],['st',6]],big:1}
 ];
-function rewIc(t,n){const el=biome(S.maxZone).el;return t==='g'?`${COIN}`:t==='s'?STAR:t==='p'?mpk().repeat(Math.min(n,2)):t==='e'?elIcon(el):i3('rl_cle',icon('key','#ffd23f'))}
-function rewTxt(t,n){return t==='g'?fmt(Math.round(dBase()*n)):t==='s'?'+'+n:t==='p'?(n>1?n+' paquets':'Paquet'):t==='e'?'+'+n:'Relique'}
+/* village stone in the daily chest: grows with the castle (one unit is about an hour of a quarry of its level) */
+const dchStone=n=>Math.round(n*120*1.45**(hallL()-1));
+function rewIc(t,n){const el=biome(S.maxZone).el;return t==='g'?`${COIN}`:t==='s'?STAR:t==='st'?STONE:t==='ep'?mpk(1):t==='p'?mpk().repeat(Math.min(n,2)):t==='e'?elIcon(el):i3('rl_cle',icon('key','#ffd23f'))}
+function rewTxt(t,n){return t==='g'?fmt(Math.round(dBase()*n)):t==='st'?'+'+fmt(dchStone(n)):t==='ep'?'Paquet épique':t==='s'?'+'+n:t==='p'?(n>1?n+' paquets':'Paquet'):t==='e'?'+'+n:'Relique'}
 function chestImg(){return ICN.sk_tresors||(SPR&&SPR.p_chest?(SPR.p_chest.url||(SPR.p_chest.url=SPR.p_chest.cv.toDataURL())):'')}
 function showChest(){
   if(!chestReady())return;
@@ -24,6 +26,8 @@ function claimChest(){
     if(t==='g'){const g=Math.round(dBase()*n);S.gold+=g;S.stats.earned+=g}
     if(t==='s')S.stars+=n;
     if(t==='p')S.packs=(S.packs||0)+n;
+    if(t==='ep')S.epacks=(S.epacks||0)+n;
+    if(t==='st')S.stone=(S.stone||0)+dchStone(n);
     if(t==='e'){const el=biome(S.maxZone).el;S.ess[el]+=n;S.stats.essG+=n}
     if(t==='rl'&&!giveRelic()){S.stars+=5}
     out.push(`<span>${rewIc(t,n)}${rewTxt(t,n)}</span>`);

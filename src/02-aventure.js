@@ -331,7 +331,14 @@ const ACH=[
   {k:'weak',n:'Œil de lynx',d:'points faibles touchés',v:()=>S.stats.weak,t:[50,500,5000]},
   {k:'rares',n:'Chercheur d\'or',d:'monstres dorés',v:()=>S.stats.rares,t:[5,50,300]},
   {k:'mis',n:'Aventurier dévoué',d:'missions réussies',v:()=>S.mdone,t:[10,100,500]},
-  {k:'ess',n:'Alchimiste',d:'essences récoltées',v:()=>S.stats.essG,t:[100,2000,50000]}
+  {k:'ess',n:'Alchimiste',d:'essences récoltées',v:()=>S.stats.essG,t:[100,2000,50000]},
+  /* the newer modes */
+  {k:'td',n:'Gardien des tours',d:'vague record aux Tours',v:()=>(S.td&&S.td.best)||0,t:[10,25,50]},
+  {k:'onl',n:'Conquérant',d:'attaques en ligne gagnées',v:()=>S.stats.onlWins||0,t:[1,10,50]},
+  {k:'story',n:'Libérateur',d:'étoiles du mode histoire',v:()=>Object.values((S.story&&S.story.best)||{}).reduce((a,b)=>a+(b|0),0),t:[15,60,120]},
+  {k:'raid',n:'Défenseur',d:'raids repoussés',v:()=>(S.vil&&S.vil.raid&&S.vil.raid.wins)||0,t:[5,25,100]},
+  {k:'build',n:'Architecte',d:'chantiers lancés',v:()=>S.stats.builds||0,t:[20,100,400]},
+  {k:'rep',n:'Reconstructeur',d:'bâtiments réparés',v:()=>S.stats.reps||0,t:[1,10,50]}
 ];
 const ACHR=[{st:5},{st:15,pk:1},{st:40,ep:1}];
 function achHtml(){
@@ -354,7 +361,7 @@ function seaHtml(){const z=seaGet(),tier=Math.min(SEAT,Math.floor(z.pts/SEAP)),p
   return `<div class="ph"><div><h2>Saison de ${MOIS[new Date().getMonth()]}</h2><p>Palier ${tier} / ${SEAT} · ${z.pts % SEAP} / ${SEAP} points</p></div></div>
   <div class="mis ${pend?'done':''}"><div class="bar"><i style="width:${tier>=SEAT?100:(z.pts%SEAP)/SEAP*100}%"></i></div>
   <div class="ft"><div class="chips">${nx<=SEAT?`<span>Palier ${nx} : ${seaRewTxt(seaRew(nx))}</span>`:'<span>Saison terminée, bravo !</span>'}</div>${pend?`<button class="claim" data-sea>Récupérer (${pend})</button>`:''}</div>
-  <p class="note" style="margin:6px 0 0">Gagne des points avec les missions, les quêtes du jour, les succès, les vagues de défense et les nouveaux boss. Tout recommence le 1er du mois.</p></div>`}
+  <p class="note" style="margin:6px 0 0">Gagne des points avec les missions, les quêtes du jour, les succès, les vagues de défense, les nouveaux boss, les vagues des Tours, les étoiles du mode histoire, les attaques en ligne gagnées et les raids repoussés. Tout recommence le 1er du mois.</p></div>`}
 function seaClaim(){const z=seaGet(),tier=Math.min(SEAT,Math.floor(z.pts/SEAP));while(z.got<tier){z.got++;const r=seaRew(z.got);
   if(r.ep){S.epacks=(S.epacks||0)+1}else if(r.pk)S.packs=(S.packs||0)+1;else if(r.st)S.stars+=r.st;else{const el=biome(S.maxZone).el;S.ess[el]+=r.ess;S.stats.essG+=r.ess}}
   toast('Récompenses de saison récupérées !','');sfx('relic');full=true;dirty=true}

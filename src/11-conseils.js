@@ -17,7 +17,7 @@ function nextList(){const L=[],free=maxB()-busyB(),hall=S.vil.b.find(b=>b.t==='h
   if((S.packs||0)+(S.epacks||0)>0)L.push(['packs','Ouvrir tes paquets',`${(S.packs||0)+(S.epacks||0)} paquet${(S.packs||0)+(S.epacks||0)>1?'s':''} de cartes t\'attend${(S.packs||0)+(S.epacks||0)>1?'ent':''}.`]);
   L.push(['story','Mode histoire','Libère le prochain village du Roi d\'os.']);
   L.push(['tours','Tours',`Ton record : vague ${tdGet().best}. Les vagues rapportent de la pierre.`]);
-  return L.slice(0,6)}
+  {const e=wev();return L.slice(0,6).concat([['','Cette semaine : '+e.n,e.d]])}}
 function nextShow(){const L=nextList();sfx('ui');
   showModal(`<h2>Que faire maintenant ?</h2><div class="nxl">${L.map(([k,t,d])=>`<div class="nxr"><span><b>${t}</b><small>${d}</small></span>${k?`<button class="claim" data-nx="${k}">Y aller</button>`:''}</div>`).join('')}</div><button class="big alt" data-close style="margin-top:8px">Fermer</button>`)}
 $('mbox').addEventListener('click',e=>{const b=e.target.closest('[data-nx]');if(!b)return;const k=b.dataset.nx;$('modal').classList.remove('on');
