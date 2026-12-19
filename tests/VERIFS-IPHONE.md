@@ -32,5 +32,17 @@ le rouvrir, pour charger la nouvelle version.
 - [ ] Toucher une case libre puis une tour : le cercle de portée s'affiche ; toucher encore construit.
 - [ ] Quitter (« Quitter ») puis revenir : la partie reprend avec les mêmes tours.
 
+## 6. Village à l'horizontale
+- [ ] Téléphone tourné : le village occupe tout l'écran, sans les barres du haut et du bas.
+- [ ] Le bouton « Menu » ou un glissé vers le haut depuis le bas de l'écran fait apparaître les barres ; un glissé vers le bas sur une barre les cache.
+
+## 7. Nouveautés (défenses, plans, rejeu)
+- [ ] Une tour au niveau 5 : la fiche propose 2 spécialités ; en choisir une ne recharge pas le jeu.
+- [ ] Construire > « Plans du village » : enregistrer, déplacer un bâtiment, appliquer : il revient à sa place.
+- [ ] Après un raid de squelettes : « Revoir le raid » montre les points qui bougent.
+- [ ] Ouvrir 2 ou 3 paquets puis piller un village : pas de retour à l'écran d'accueil. Si ça arrive, la fenêtre « Le jeu s'est fermé » doit s'afficher au retour.
+- [ ] Un petit jingle au début d'une défense, des Tours, d'une attaque (son activé, mode silencieux coupé).
+
 ## Si quelque chose ne va pas
 Faire une capture d'écran et noter **à quel moment exact** le problème arrive (et l'heure, et le niveau de batterie).
+Dans Réglages > Journal technique : « Copier le journal » et me l'envoyer.

@@ -21,7 +21,9 @@ const sc=y=>.48+.52*Math.max(0,y)/D.H;
 const ETYPE={
   norm:{hp:1,v:1,pw:1,r:17},fast:{hp:.55,v:1.9,pw:1,r:15},shield:{hp:1,v:.85,pw:1,r:18,sh:2.4},split:{hp:1.3,v:1,pw:1,r:20},
   big:{hp:4.5,v:.7,pw:3,r:27},archer:{hp:1.8,v:1,pw:1,r:18},mini:{hp:.35,v:1.3,pw:1,r:12},flyer:{hp:.7,v:1.25,pw:1,r:16},healer:{hp:1.4,v:.9,pw:1,r:18},
-  bomb:{hp:.8,v:1.45,pw:4,r:17},mole:{hp:1.2,v:1.1,pw:2,r:16},chief:{hp:14,v:.75,pw:6,r:26}
+  bomb:{hp:.8,v:1.45,pw:4,r:17},mole:{hp:1.2,v:1.1,pw:2,r:16},chief:{hp:14,v:.75,pw:6,r:26},
+  /* yeti: the cold does not slow it; spectre: the troop's shots go through it, only towers and explosions hurt it */
+  yeti:{hp:2.4,v:.95,pw:2,r:23,noslow:1},wisp:{hp:.9,v:1.1,pw:1,r:16,ghost:1}
 };
 const PERKS=[
   {k:'rate',n:'Cadence',d:'+15 % de tirs',i:'lightning-helix',f:()=>{if(D.inf)D.bR+=.15;else D.bR*=1.15}},
@@ -57,7 +59,7 @@ const HSK={
   mage:{n:'Pluie de météores',i:'burning-meteor',cd:16,d:'Six météores tombent sur les monstres'},
   rodeur:{n:'Volée de flèches',i:'bow-arrow',cd:13,d:'Une pluie de flèches sur toute la route'}
 };
-const BOSSK=[{k:'brute',n:'La Brute : frappe le sol'},{k:'invoc',n:'L\'Invocateur : appelle des renforts'},{k:'tireur',n:'Le Bombardier : bombarde ta troupe'},{k:'furtif',n:'Le Furtif : change de côté'}];
+const BOSSK=[{k:'brute',n:'La Brute : frappe le sol'},{k:'invoc',n:'L\'Invocateur : appelle des renforts'},{k:'tireur',n:'Le Bombardier : bombarde ta troupe'},{k:'furtif',n:'Le Furtif : change de côté'},{k:'jumeau',n:'Le Jumeau : se divise en deux'}];
 const heroSk=()=>HSK[S.path[2]]||HSK.base;
 function genGate(){
   const L=D.L,good=()=>Math.random()<.07?{op:'×',v:2}:{op:'+',v:1+Math.floor(Math.random()*(2+L*.35))},bad=()=>Math.random()<.25?{op:'÷',v:2}:{op:'−',v:3+Math.floor(Math.random()*(3+L*.8))};
@@ -109,19 +111,22 @@ function infAdapt(){
 }
 const INFU=30,infL=()=>Math.max(10,S.def.cleared-10);
 function startDefRun(opt={}){
+  setTimeout(()=>sfx('mdef'),200);
   const L=opt.inf?infL():S.def.lvl,bi=Math.floor((L-1)/3)%BIOMES.length,b=BIOMES[bi];
   D={L,bi,b,t:0,n:vSoldiers(),u:0,wall:vWallMax(),en:[],gates:[],crates:[],barrels:[],spikes:[],cages:[],shots:[],bul:[],proj:[],fx:[],txt:[],ev:[],
     bD:1,bR:1,multi:0,pierce:0,boom:0,shield:0,slow:0,acc:0,boss:null,over:false,paused:false,loot:[],perks:[],kills:0,scroll:0,eh:4.6*1.32**(L-1),
     units:[],traps:levels('trap').slice(0,4),hcd:1,hcdT:0,frz:0,mod:null,banner:2.6,v:(L-1)%3,inf:!!opt.inf,seg:1,bD0:1,bmul:1,wdm:1,bvis:0,nl:0};
-  D.wx=isXmas()?'neige':L>=2&&Math.random()<.45?pick(WXB[bi]||['pluie']):null;D.xm=isXmas();
+  D.wx=isXmas()||isWinter()&&Math.random()<.6?'neige':L>=2&&Math.random()<.45?pick(WXB[bi]||['pluie']):null;D.xm=isXmas();
   Object.assign(D,{logs:[],pk:[],zones:[],combo:0,lastK:-9,bestC:0,dbl:0,gel:0,pendPerk:0,wind:0,metT2:3,wv:{pluie:.85,neige:.8}[D.wx]||1});if(D.v===2)D.eh*=1.15;
   D.wallMax=D.wall;D.wl0=D.wall;D.n0=D.n;
-  levels('archer').slice(0,8).forEach(l=>D.units.push({k:'archer',l,cd:Math.random()}));
-  levels('mage').slice(0,4).forEach(l=>D.units.push({k:'mage',l,cd:Math.random()}));
-  levels('cata').slice(0,3).forEach((l,ci)=>D.units.push({k:'cata',l,ci,cd:1+Math.random()}));
-  levels('frost').slice(0,4).forEach(l=>D.units.push({k:'frost',l,cd:Math.random()}));
-  levels('ballista').slice(0,3).forEach((l,ci)=>D.units.push({k:'ballista',l,ci,cd:1+Math.random()}));
-  levels('storm').slice(0,3).forEach(l=>D.units.push({k:'storm',l,cd:Math.random()}));
+  /* each tower keeps its specialty (level 5+) */
+  const tw=(t,n)=>S.vil.b.filter(b=>b.t===t&&b.l>0).sort((a,c)=>c.l-a.l).slice(0,n).map(b=>({l:b.l,P:vSpec(b)}));
+  tw('archer',8).forEach(({l,P})=>D.units.push({k:'archer',l,P,cd:Math.random()}));
+  tw('mage',4).forEach(({l,P})=>D.units.push({k:'mage',l,P,cd:Math.random()}));
+  tw('cata',3).forEach(({l,P},ci)=>D.units.push({k:'cata',l,P,ci,cd:1+Math.random()}));
+  tw('frost',4).forEach(({l,P})=>D.units.push({k:'frost',l,P,cd:Math.random()}));
+  tw('ballista',3).forEach(({l,P},ci)=>D.units.push({k:'ballista',l,P,ci,cd:1+Math.random()}));
+  tw('storm',3).forEach(({l,P})=>D.units.push({k:'storm',l,P,cd:Math.random()}));
   D.bolts=[];
   if(L>=3&&Math.random()<.6)D.mod=pick(MODS);
   const T=28+Math.min(L,25)*1.1;D.T=T;
@@ -154,11 +159,12 @@ function lose(n){const a=Math.min(D.shield,n);D.shield-=a;n-=a;if(a)dTxt('Boucli
 function spawnEnemy(sp,u,y,type,hpm=1){
   const T=ETYPE[type],hp=D.eh*T.hp*hpm;
   const e={sp,u:Math.max(-.92,Math.min(.92,u)),y,type,hp,max:hp,pw:T.pw,r:T.r,v:(66+D.L*2)*T.v*rnd(.92,1.08),col:SPEC[sp].col,sh:T.sh?D.eh*T.sh:0,ph:Math.random()*6};
-  e.u0=e.u;e.shMax=e.sh;if(type==='mole')e.burrow=true;if(D.xm&&type!=='boss'&&(D.giftN||0)<3&&Math.random()<.08){e.gift=true;D.giftN=(D.giftN||0)+1}D.en.push(e);return e;
+  e.u0=e.u;e.shMax=e.sh;if(type==='mole')e.burrow=true;if(T.noslow)e.noslow=1;if(T.ghost)e.ghost=1;
+  if((T.noslow||T.ghost)&&!(D.seen||(D.seen={}))[type]){D.seen[type]=1;dTxt(T.noslow?'Yéti : le givre ne le ralentit pas !':'Spectre : seules les tours le touchent !',D.W/2,D.H*.3,'#bdf0ff',19)}if(D.xm&&type!=='boss'&&(D.giftN||0)<3&&Math.random()<.08){e.gift=true;D.giftN=(D.giftN||0)+1}D.en.push(e);return e;
 }
 function pickType(){
   const L=D.L,m=(D.mod&&D.mod.w)||{};
-  const w=[['norm',50],['fast',(L>=2?22:0)+(m.fast||0)],['shield',(L>=3?14:0)+(m.shield||0)],['split',L>=4?12:0],['big',(L>=3?8:0)+(m.big||0)],['flyer',(L>=3?10:0)+(m.flyer||0)],['healer',(L>=6?6:0)+(m.healer||0)],['bomb',(L>=2?8:0)+(m.bomb||0)],['mole',(L>=4?7:0)+(m.mole||0)]];
+  const w=[['norm',50],['fast',(L>=2?22:0)+(m.fast||0)],['shield',(L>=3?14:0)+(m.shield||0)],['split',L>=4?12:0],['big',(L>=3?8:0)+(m.big||0)],['flyer',(L>=3?10:0)+(m.flyer||0)],['healer',(L>=6?6:0)+(m.healer||0)],['bomb',(L>=2?8:0)+(m.bomb||0)],['mole',(L>=4?7:0)+(m.mole||0)],['yeti',L>=7?6:0],['wisp',L>=9?6:0]];
   let t=Math.random()*w.reduce((a,x)=>a+x[1],0);for(const [k,v] of w){if((t-=v)<0)return k}return 'norm';
 }
 const OBST=['gate','spike','log','cage','crate','barrel'];
@@ -225,7 +231,10 @@ function dmgEnemy(e,d){
   if(e===D.boss&&e.y<25)return; /* the boss can't be hit before it has entered the screen */
   if(e.dead)return;
   if(e.sh>0){e.sh-=d;if(e.sh<=0){dPuff(sx(e.u,e.y),e.y-e.r,'#7cc8ff',8);sfx('miss')}return}
-  e.hp-=e.aura?d*.7:d;e.fl=.08;if(e.hp<=0)dKill(e);
+  e.hp-=e.aura?d*.7:d;e.fl=.08;
+  /* the Twin splits in two at half life: a big chief walks away with part of its life */
+  if(e===D.boss&&e.kind==='jumeau'&&!e.split&&e.hp>0&&e.hp<e.max*.5){e.split=1;const t=spawnEnemy(e.sp,Math.max(-.8,Math.min(.8,e.u+(e.u>0?-.45:.45))),e.y-6,'chief');t.hp=t.max=e.hp*.45;e.hp*=.6;dTxt('Le Jumeau se divise !',sx(e.u,e.y),e.y-90,'#ff4d6d',22);sfx('boss');D.shake=.3}
+  if(e.hp<=0)dKill(e);
 }
 function explode(x,y,R,d){
   dPuff(x,y,'#ff9f1c',22,2.2);dPuff(x,y,'#ffd23f',12,1.6);if(DUSTIMG)for(let k=0;k<4;k++)D.fx.push({x:x+rnd(-R*.3,R*.3),y:y+rnd(-R*.2,R*.2),vx:rnd(-30,30),vy:rnd(-50,-10),l:.6,r:R*rnd(.7,1.1),img:1});D.ring={x,y,R,l:.35};sfx('boom');D.shake=.3;
@@ -246,11 +255,12 @@ function choosePerk(){
 $('perkl').addEventListener('click',e=>{const b=e.target.closest('[data-perk]');if(!b||!D)return;const p=PERKS.find(x=>x.k===b.dataset.perk);p.f();D.perks.push(p.n);$('perks').classList.remove('on');D.paused=false;dLast=performance.now();sfx('claim')});
 /* lightning: hits at once and jumps to the nearest monsters, a bit weaker at each jump */
 function stormHit(u,tg,dm){const pts=[[u.x,u.y-40]],hit=new Set();let e=tg;
-  for(let k=0;e&&k<=stormN(u.l);k++){hit.add(e);pts.push([sx(e.u,e.y),e.y-e.r*sc(e.y)]);dmgEnemy(e,dm);dm*=.8;
+  for(let k=0;e&&k<=Math.max(0,stormN(u.l)+(((u.P&&u.P.s)||{}).chainP||0));k++){hit.add(e);pts.push([sx(e.u,e.y),e.y-e.r*sc(e.y)]);dmgEnemy(e,dm);dm*=.8;
     const ex=sx(e.u,e.y);let nb=null,bd=120;for(const o of D.en){if(o.dead||o.burrow||hit.has(o)||o.y<10)continue;const d=Math.hypot(sx(o.u,o.y)-ex,o.y-e.y);if(d<bd){bd=d;nb=o}}e=nb}
   D.bolts.push({pts,l:.25});if(Math.random()<.5)sfx('skill')}
 function unitFire(u){
-  const range=u.k==='cata'||u.k==='ballista'?D.H:u.k==='archer'||u.k==='mage'?360:320;let tg=null,bd=1e9;
+  const pm=(u.P&&u.P.m)||{},ps=(u.P&&u.P.s)||{};
+  const range=(u.k==='cata'||u.k==='ballista'?D.H:u.k==='archer'||u.k==='mage'?360:320)*(pm.rg||1);let tg=null,bd=1e9;
   for(const e of D.en){if(e.dead||e.y<10||e.burrow)continue;const ex=sx(e.u,e.y),ey=e.y-e.r,d=Math.hypot(ex-u.x,ey-u.y);
     /* the ballista aims at the toughest monster (the boss first), the ice tower at monsters not yet slowed */
     const sco=u.k==='cata'?-D.en.filter(o=>Math.abs(o.y-e.y)<50&&Math.abs(o.u-e.u)<.3).length*100+d*.1:u.k==='ballista'?-(e===D.boss?1e30:e.hp):u.k==='frost'?d+(e.slT>D.t?400:0):d;
@@ -258,8 +268,9 @@ function unitFire(u){
   if(!tg)return false;
   const base=wDmg(eqW())*dPow();
   const dm=u.k==='archer'?base*(4+3*u.l)*(1+.12*sumL('archery')):u.k==='mage'?base*(6+4*u.l):u.k==='frost'?base*(2+u.l):u.k==='ballista'?base*(30+15*u.l):u.k==='storm'?base*(8+5*u.l):base*(20+12*u.l);
+  dm*=pm.dmg||1;if(u.k==='ballista'&&ps.bossx&&tg===D.boss)dm*=ps.bossx;
   if(u.k==='storm'){stormHit(u,tg,dm);return true}
-  D.proj.push({k:u.k,l:u.l,x:u.x,y:u.y-20,tg,tx:sx(tg.u,tg.y),ty:tg.y-tg.r,t:0,T:u.k==='cata'?.9:u.k==='mage'||u.k==='frost'?.5:.3,d:dm});
+  D.proj.push({k:u.k,l:u.l,P:u.P,x:u.x,y:u.y-20,tg,tx:sx(tg.u,tg.y),ty:tg.y-tg.r,t:0,T:u.k==='cata'?.9:u.k==='mage'||u.k==='frost'?.5:.3,d:dm});
   if(u.k==='ballista')sfx('shot');
   if(u.k==='archer'&&Math.random()<.4)sfx('shot');
   return true;
@@ -273,12 +284,14 @@ function dUpdate(dt){
   D.wind=D.wx==='sable'?Math.sin(D.t*.45)*.55:0;
   let guard=0;while(D.acc>=1&&guard++<60){D.acc--;fire()}
   if(D.acc>60)D.acc=0;
-  for(const u of D.units){u.cd-=dt;if(u.cd<=0){const rate=u.k==='archer'?1.2:u.k==='mage'?.6:u.k==='frost'?.7:u.k==='ballista'?.35:u.k==='storm'?.5:.28;u.cd=unitFire(u)?1/rate:.3}}
+  for(const u of D.units){u.cd-=dt;if(u.cd<=0){const rate=(u.k==='archer'?1.2:u.k==='mage'?.6:u.k==='frost'?.7:u.k==='ballista'?.35:u.k==='storm'?.5:.28)/(((u.P&&u.P.m)||{}).cd||1);u.cd=unitFire(u)?1/rate:.3}}
   for(const p of D.proj){p.t+=dt;if(p.tg&&!p.tg.dead&&p.k!=='cata'){p.tx=sx(p.tg.u,p.tg.y);p.ty=p.tg.y-p.tg.r}
     if(p.t>=p.T){p.dead=1;if(p.k==='archer'){if(p.tg&&!p.tg.dead)dmgEnemy(p.tg,p.d)}
-      else if(p.k==='ballista'){if(p.tg&&!p.tg.dead){dmgEnemy(p.tg,p.d);dPuff(p.tx,p.ty,'#d9c27a',8)}}
-      else if(p.k==='frost'){dPuff(p.tx,p.ty,'#bdf0ff',14,1.4);for(const e of D.en){if(e.dead||e.burrow)continue;if(Math.hypot(sx(e.u,e.y)-p.tx,e.y-e.r*sc(e.y)-p.ty)<62){dmgEnemy(e,p.d);e.slT=D.t+2+.3*p.l;e.slK=e===D.boss?.75:.5}}}
-      else explode(p.tx,p.ty,p.k==='cata'?90:50,p.d)}}
+      else{const pm=(p.P&&p.P.m)||{},ps=(p.P&&p.P.s)||{},near=(R,f)=>{for(const e of D.en){if(e.dead||e.burrow)continue;if(Math.hypot(sx(e.u,e.y)-p.tx,e.y-e.r*sc(e.y)-p.ty)<R)f(e)}};
+      if(p.k==='ballista'){if(p.tg&&!p.tg.dead){dmgEnemy(p.tg,p.d);dPuff(p.tx,p.ty,'#d9c27a',8)}if(ps.pierce){let n=0;near(55,e=>{if(e!==p.tg&&n<ps.pierce){n++;dmgEnemy(e,p.d)}})}}
+      else if(p.k==='frost'){dPuff(p.tx,p.ty,'#bdf0ff',14,1.4);const k=ps.slowK||.5;near(62*(pm.spl||1),e=>{dmgEnemy(e,p.d);if(!e.noslow){e.slT=D.t+2+.3*p.l;e.slK=e===D.boss?Math.max(k,.75):k}})}
+      else if(pm.spl===0){if(p.tg&&!p.tg.dead){dmgEnemy(p.tg,p.d);dPuff(p.tx,p.ty,'#ff9f1c',10)}}
+      else explode(p.tx,p.ty,(p.k==='cata'?90:50)*(pm.spl||1),p.d)}}}
   D.proj=D.proj.filter(p=>!p.dead);
   for(const b of D.bul){
     b.y-=760*dt;b.u+=(b.du+D.wind)*dt;
@@ -294,7 +307,7 @@ function dUpdate(dt){
     if(b.dead)continue;
     for(const c of D.crates.concat(D.cages)){const s=sc(c.y);if(Math.abs(bx-sx(c.u,c.y))<24*s&&Math.abs(b.y-(c.y-20*s))<24*s){c.hp-=b.d;b.dead=1;break}}
     if(b.dead)continue;
-    for(const e of D.en){if(e.dead||e.burrow||b.hit.includes(e))continue;const s=sc(e.y),r=e.r*s,ey=e.y-(e.type==='flyer'?18*s:0);
+    for(const e of D.en){if(e.dead||e.burrow||e.ghost||b.hit.includes(e))continue;const s=sc(e.y),r=e.r*s,ey=e.y-(e.type==='flyer'?18*s:0);
       if(Math.abs(bx-sx(e.u,e.y))<r&&Math.abs(b.y-(ey-r))<r*1.1){
         dmgEnemy(e,b.d);b.hit.push(e);if(Math.random()<.3)dPuff(bx,b.y,'#fff3a8',2);
         if(D.boom){const R=36+14*D.boom;for(const o of D.en){if(o===e||o.dead)continue;const ox=sx(o.u,o.y),oy=o.y-o.r*sc(o.y);if((ox-bx)**2+(oy-b.y)**2<R*R)dmgEnemy(o,b.d*.35*Math.min(3,D.boom))}}
@@ -359,7 +372,7 @@ function dUpdate(dt){
     if(e.type==='flyer')e.u=Math.max(-.95,Math.min(.95,e.u0+Math.sin(D.t*2.2+e.ph)*.35));
     const near=e.y>D.ay-170&&e.y<D.ay+20;
     if(near&&D.n>0&&e.type!=='boss'&&e.type!=='flyer'){const d=D.u-e.u;e.u+=Math.sign(d)*Math.min(Math.abs(d),.45*dt)}
-    let v=e.v*slow*D.wv*(e.aura?1.3:1)*(D.t<D.gel?(e===D.boss?.3:0):1)*(e.slT>D.t?e.slK:1);
+    let v=e.v*(e.noslow?1:slow)*D.wv*(e.aura?1.3:1)*(D.t<D.gel?(e===D.boss?.3:0):1)*(e.slT>D.t&&!e.noslow?e.slK:1);
     if(e===D.boss&&e.y<50)v=Math.max(v,130/Math.max(.2,sc(Math.max(0,e.y)))); /* the boss walks onto the screen quickly, then slows to its normal pace */
     const ex=sx(e.u,e.y);
     if(e.type!=='flyer'&&e.y>=D.ay-6&&e.y<D.ay+30&&Math.abs(ex-ax)<aR+e.r*sc(e.y)&&D.n>0){
@@ -544,10 +557,12 @@ function dDraw(){
     c.fillStyle='#24122e';c.beginPath();c.arc(x,y,R+3,0,7);c.fill();c.fillStyle='#fff8e8';c.beginPath();c.arc(x,y,R,0,7);c.fill();
     const im=icImg('pk3_'+k.k);if(im)c.drawImage(im,x-R*.85,y-R*.85,R*1.7,R*1.7)}
   const ens=D.en.slice().sort((a,e)=>a.y-e.y);
-  for(const e of ens){const s=sc(e.y),r=e.r*s,x=sx(e.u,e.y),sp=sprites['m'+e.sp+e.col],z=r*2.5,fly=e.type==='flyer',wob=Math.sin(D.t*10+e.u*20)*2*s,lift=fly?18*s+Math.sin(D.t*6+e.ph)*4:0;
+  for(const e of ens){c.globalAlpha=1;const s=sc(e.y),r=e.r*s,x=sx(e.u,e.y),sp=sprites['m'+e.sp+e.col],z=r*2.5,fly=e.type==='flyer',wob=Math.sin(D.t*10+e.u*20)*2*s,lift=fly?18*s+Math.sin(D.t*6+e.ph)*4:0;
     if(e.burrow){drawSpr(c,'p_mound',0,x+Math.sin(D.t*12)*1.5*s,e.y+3*s,r*2.4);continue}
     c.fillStyle=fly?'#0002':'#0004';c.beginPath();c.ellipse(x,e.y,r*(fly?.6:.9),r*.25,0,0,7);c.fill();
-    if(e.slT>D.t){c.strokeStyle='#8fe3ffcc';c.lineWidth=3;c.beginPath();c.ellipse(x,e.y,r*1.05,r*.32,0,0,7);c.stroke()}
+    if(e.noslow){c.strokeStyle='#ffffffcc';c.lineWidth=2;c.setLineDash([4,4]);c.beginPath();c.ellipse(x,e.y,r*1.15,r*.36,0,0,7);c.stroke();c.setLineDash([])}
+    c.globalAlpha=e.ghost?.5+.15*Math.sin(D.t*5+e.ph):1;
+    if(e.slT>D.t&&!e.noslow){c.strokeStyle='#8fe3ffcc';c.lineWidth=3;c.beginPath();c.ellipse(x,e.y,r*1.05,r*.32,0,0,7);c.stroke()}
     if(e===D.boss){c.fillStyle='#ff4d6d33';c.beginPath();c.arc(x,e.y-r,r*1.5,0,7);c.fill()}
     if(e.type==='chief'){c.strokeStyle='#ffc93c99';c.lineWidth=3;c.setLineDash([8,6]);c.beginPath();c.ellipse(x,e.y,r*3.2,r*1.1,0,0,7);c.stroke();c.setLineDash([])}
     if(e.type==='healer'){c.strokeStyle='#4fd18b';c.lineWidth=3;c.beginPath();c.arc(x,e.y-r,r*1.25,0,7);c.stroke()}
@@ -567,6 +582,7 @@ function dDraw(){
     if(e.type==='archer'){c.strokeStyle='#ef3b4a';c.lineWidth=3;c.setLineDash([5,4]);c.beginPath();c.ellipse(x,e.y,r*1.3,r*.45,0,0,7);c.stroke();c.setLineDash([])}
     if(e===D.boss)otext(fmt(Math.max(0,e.hp)),x,e.y-z-10*s,Math.round(28*s),'#fff',6);
     else if(e.hp<e.max){c.fillStyle='#24122e';c.fillRect(x-r-1,e.y-z-5-lift,r*2+2,6);c.fillStyle='#ef3b4a';c.fillRect(x-r,e.y-z-4-lift,r*2*Math.max(0,e.hp/e.max),4)}}
+  c.globalAlpha=1;
   for(const s of D.shots){const k=s.t/s.T,x=s.x+(s.tx-s.x)*k,y=s.y+(s.ty-s.y)*k-Math.sin(k*Math.PI)*60;
     if(!(SPR&&drawSpr(c,'p_bomb',0,x,y+9,20))){c.fillStyle='#24122e';c.beginPath();c.arc(x,y,6,0,7);c.fill();c.fillStyle='#ef3b4a';c.beginPath();c.arc(x,y,4,0,7);c.fill()}
     c.strokeStyle='#ef3b4a88';c.lineWidth=2;c.beginPath();c.ellipse(s.tx,s.ty,14,5,0,0,7);c.stroke()}
@@ -644,6 +660,7 @@ function endDef(win){
   const L=D.L,base=goldOf(Math.max(1,S.maxZone))*goldMult();
   const rec=S.def.rec||(S.def.rec={k:0,c:0,inf:0}),nk=D.kills>rec.k,nc=(D.bestC||0)>rec.c,ni=D.inf&&D.seg-1>rec.inf;rec.k=Math.max(rec.k,D.kills);rec.c=Math.max(rec.c,D.bestC||0);if(D.inf)rec.inf=Math.max(rec.inf,D.seg-1);
   const recTxt=[nk?`monstres vaincus (${D.kills})`:'',nc?`combo (×${D.bestC})`:'',ni?`mode infini (palier ${D.seg-1})`:''].filter(Boolean);
+  if(D.inf){wfAdd(Math.min(10,D.seg-1));wkAdd('i',D.seg-1,1)}else if(win){wfAdd(3);wkAdd('d',1)}
   if(D.inf)win=false;
   const g=Math.ceil(base*(12+L*2)*(D.inf?Math.max(.25,(D.seg-1)*.8):win?1:.25)*(D.we?2:1)*(1+Math.min(D.bestC||0,100)/200)*(D.v===2?1.25:1));
   S.gold+=g;S.stats.earned+=g;

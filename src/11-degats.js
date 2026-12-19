@@ -31,11 +31,27 @@ function onlDefCheck(){if(!S.acct||!Array.isArray(ONL.atk))return;const me=S.acc
   if(rep&&!RS&&!$('modal').classList.contains('on'))hitReport(rep);else if(rep)vToast(`${rep.who} t'a attaqué : ${rep.n} bâtiment${rep.n>1?'s':''} endommagé${rep.n>1?'s':''}`);else vToast('Ton bouclier a protégé ton village d\'une attaque')}
 
 /* attack journal: the last 20 attacks received (players and lost raids), with what they cost and a way to strike back */
+/* replay viewer: the village seen from above, the skeletons as red dots, Lumi in gold, buildings fading when they fall */
+function rpShow(){let R=null;try{R=JSON.parse(localStorage.getItem('ph_rp')||'null')}catch(e){}if(!R||!R.f||!R.f.length){toast('Aucun raid enregistré','');return}
+  showModal(`<h2>Rejeu du raid niv ${R.L}</h2><p class="note">${agoTxt(R.t)} · ${'★'.repeat(R.stars)}${'☆'.repeat(3-R.stars)} · points rouges : squelettes · point doré : Lumi · carrés violets : tes tours.</p><canvas id="rpcv" width="320" height="320" style="width:100%;max-width:320px;background:#cfe7a8;border:3px solid #24122e;border-radius:14px"></canvas><div class="rpbar"><button class="vb2" data-rpp>⏸</button><input id="rpsl" type="range" min="0" max="${R.f.length-1}" value="0" step="0.1"><button class="vb2" data-rpx>×2</button></div><button class="big" data-close>Fermer</button>`);
+  const cv=$('rpcv'),c=cv.getContext('2d'),P=R.b.map(([t,q,r])=>hx(q,r));let mn=1e9,mx=-1e9;for(const [x,z] of P){mn=Math.min(mn,x,z);mx=Math.max(mx,x,z)}
+  const pad=2.2,sc2=300/((mx-mn)+pad*2),X=v=>10+(v-mn+pad)*sc2,col=t=>t==='hall'?'#c9a25a':TOW[t]&&t!=='hall'&&t!=='barracks'?'#7a5ce0':t==='wall'?'#6a5a4a':'#8fb0d0';
+  const st={t:0,play:true,spd:1,last:performance.now()};cv.__rp=st;
+  const draw=()=>{const i=Math.floor(st.t),k=st.t-i,f=R.f[i],g=R.f[Math.min(R.f.length-1,i+1)];c.clearRect(0,0,320,320);
+    const dead=new Set(f.d);R.b.forEach(([t],j)=>{const [x,z]=P[j];c.globalAlpha=dead.has(j)?.25:1;c.fillStyle=col(t);c.strokeStyle='#24122e';c.lineWidth=2;const w=t==='hall'?20:t==='wall'?7:13;c.beginPath();c.rect(X(x)-w/2,X(z)-w/2,w,w);c.fill();c.stroke()});c.globalAlpha=1;
+    const lerp=(a,b)=>a+(b-a)*k;f.e.forEach((e,j)=>{const n=g.e[j]||e;c.fillStyle='#24122e';c.beginPath();c.arc(X(lerp(e[0],n[0])),X(lerp(e[1],n[1])),e[2]?8:5,0,7);c.fill();c.fillStyle=e[2]?'#a020f0':'#ef3b4a';c.beginPath();c.arc(X(lerp(e[0],n[0])),X(lerp(e[1],n[1])),e[2]?6:3.5,0,7);c.fill()});
+    if(f.h){const n=g.h||f.h;c.fillStyle='#24122e';c.beginPath();c.arc(X(lerp(f.h[0],n[0])),X(lerp(f.h[1],n[1])),7,0,7);c.fill();c.fillStyle='#ffc93c';c.beginPath();c.arc(X(lerp(f.h[0],n[0])),X(lerp(f.h[1],n[1])),5,0,7);c.fill()}
+    c.fillStyle='#24122e';c.font='bold 14px sans-serif';c.fillText(i+' s',10,310)};
+  const loop=now=>{if(!document.body.contains(cv))return;const dt=(now-st.last)/1000;st.last=now;if(st.play){st.t=Math.min(R.f.length-1,st.t+dt*st.spd);if(st.t>=R.f.length-1)st.play=false;const sl=$('rpsl');if(sl)sl.value=st.t}draw();requestAnimationFrame(loop)};requestAnimationFrame(loop);
+  $('rpsl').oninput=e=>{st.t=+e.target.value;st.play=false};}
+document.addEventListener('click',e=>{if(e.target.closest('[data-rplay]')){sfx('page');rpShow();return}const cv=$('rpcv');if(!cv||!cv.__rp)return;const st=cv.__rp;
+  const p=e.target.closest('[data-rpp]');if(p){st.play=!st.play;if(st.play&&st.t>=+$('rpsl').max)st.t=0;p.textContent=st.play?'⏸':'▶';return}
+  const x=e.target.closest('[data-rpx]');if(x){st.spd=st.spd===1?2:st.spd===2?4:1;x.textContent='×'+(st.spd===4?1:st.spd*2)}});
 function dlogAdd(e){if(!Array.isArray(S.dhist))S.dhist=[];S.dhist.unshift(e);S.dhist=S.dhist.slice(0,20);dirty=true}
 const agoTxt=t=>{const m=(Date.now()-t)/6e4;return m<1?'à l\'instant':m<60?`il y a ${Math.round(m)} min`:m<1440?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`};
 function dlogRow(e){return `<div class="wrow dlr"><span class="frn"><b>${esc(e.who||'?')} · ${'★'.repeat(e.stars)}${'☆'.repeat(3-e.stars)} ${e.pct} %</b><small>${agoTxt(e.t)} · ${e.sh?'bouclier : rien perdu':[e.stone?`−${fmt(e.stone)} pierres`:'',e.n?`${e.n} bâtiment${e.n>1?'s':''} endommagé${e.n>1?'s':''}`:''].filter(Boolean).join(' · ')||'rien perdu'}</small></span>${e.id?`<button class="claim" data-oatk="${e.id}">Revanche</button>`:''}</div>`}
 function dlogHtml(n){const L=S.dhist||[];if(!L.length)return '';const sh=shieldLeft();
-  return `<h4 style="margin:10px 0 4px">Attaques subies</h4>${sh>0?`<p class="note" style="margin:0 0 4px">Bouclier actif encore ${fmtT(sh/1000)} : les attaques ne te font rien perdre.</p>`:''}${L.slice(0,n).map(dlogRow).join('')}${L.length>n?`<button class="vb2" data-dlogall style="margin-top:6px">Tout voir (${L.length})</button>`:''}`}
+  return `<h4 style="margin:10px 0 4px">Attaques subies</h4>${sh>0?`<p class="note" style="margin:0 0 4px">Bouclier actif encore ${fmtT(sh/1000)} : les attaques ne te font rien perdre.</p>`:''}${L.slice(0,n).map(dlogRow).join('')}${localStorage.getItem('ph_rp')?'<button class="vb2" data-rplay style="margin-top:6px">Revoir le dernier raid de squelettes</button>':''}${L.length>n?`<button class="vb2" data-dlogall style="margin-top:6px">Tout voir (${L.length})</button>`:''}`}
 $('mbox').addEventListener('click',e=>{const b=e.target.closest('[data-oatk]');if(!b||!$('mbox').querySelector('.dlogfull'))return;$('modal').classList.remove('on');onlAttack(b.dataset.oatk)});
 
 /* end of a fight: a big banner (victory with rays and stars, or defeat) before the report */

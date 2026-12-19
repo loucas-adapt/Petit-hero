@@ -1,4 +1,11 @@
 const $=id=>document.getElementById(id);
+/* technical journal: the game's errors are kept on the phone only (nothing is sent); Settings can show and copy them */
+function errLog(m){try{const L=JSON.parse(localStorage.getItem('ph_err')||'[]'),k=String(m||'?').slice(0,240),x=L.find(e=>e.m===k);
+  const v=((document.querySelector('script[src*="jeu.js"]')||{}).src||'').split('v=')[1]||'',a=typeof actNow==='function'?(()=>{try{return actNow()}catch(e){return ''}})():'';
+  if(x){x.n++;x.t=Date.now()}else L.unshift({t:Date.now(),m:k,v,a,n:1});L.sort((p,q)=>q.t-p.t);localStorage.setItem('ph_err',JSON.stringify(L.slice(0,30)))}catch(e){}}
+window.addEventListener('error',e=>errLog((e.message||'erreur')+(e.filename?' @'+String(e.filename).split('/').pop().split('?')[0]+':'+e.lineno:'')));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;errLog('promesse : '+(r&&(r.message||r.name)||r))});
+{const ce=console.error.bind(console);console.error=(...a)=>{ce(...a);const e=a.find(x=>x instanceof Error);errLog(e?e.message+' '+String(e.stack||'').split('\n')[1]:a.map(String).join(' '))}}
 /* Every picture in the game is a render of a free 3D model from the KayKit and Kenney libraries.
    Until the renders are ready an empty slot (PH) is shown. GI2M maps the game's icon names to those models. */
 const ICN={};
@@ -370,6 +377,8 @@ function audio(){
 /* recorded sounds (Kenney starter kits, MIT) layered over the synth effects */
 let SMP=null,smpP=null,ambSrc=null,ambBuf=null,ambP=null;
 const SMAP={coin:['coin',.55],xmas:['jxmas',.6],coins:['coins',.6],door:['door',.6],ui:['ui',.7],buy:['buy',.8],chest:['latch',.7],shot:['shot',.22],hit:['hurt',.22],crit:['slice',.5,0,1.1],weak:['brk',.5,0,1.3],miss:['tog',.35,0,.8],
+  /* a short Kenney jingle (CC0) when a mode starts */
+  mvil:['jvil',.45],mdef:['jdef',.5],mstory:['jstory',.5],mtd:['jtd',.45],matk:['jatk',.5],
   boss:['jboss',.6],bosskill:['edie',.6],level:['jlvl',.55],evolve:['jevo',.6],skill:['draw',.6],boom:['destroy',.5],claim:['jclaim',.5],
   fail:['jfail',.6],rare:['coin',.5,0,1.6],relic:['equip',.55],build:['build',.8],rotate:['rotate',.8],
   win:['jwin',.6],sword:['chop',.35],meteor:['fall',.6],march:['land',.55],repair:['wpn',.6],page:['page',.5]};

@@ -243,6 +243,7 @@ function settings(){sfx('page');
     <div class="bakbox"><b>Copie de secours</b><small>${bk&&bk.raw?`Ta partie telle qu'elle était au premier lancement du jour (${new Date(bk.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}). Si un problème abîme ta partie, tu peux y revenir.`:'Une copie de ta partie est faite chaque jour au premier lancement.'}</small>${bk&&bk.raw?'<button class="vb2" data-bakask>Revenir à cette copie</button>':''}</div>
     <button class="big alt" data-reset style="font-size:17px;margin:10px 0 4px">Recommencer la partie</button></details>
   <details class="sset"><summary>Aide et histoire</summary><button class="vb2" data-lore style="margin:6px 0 2px">L'histoire du royaume</button><button class="vb2" data-newsopen style="margin:6px 0 2px">Quoi de neuf (version ${VER})</button></details>
+  <details class="sset"><summary>Journal technique</summary>${errHtml()}</details>
   <details class="sset"><summary>Crédits</summary><p class="note" style="margin-bottom:8px">Toutes les images du jeu sont des rendus de modèles 3D libres (sauf l'étoile, modélisée pour le jeu, et les petits pictogrammes de l'interface ; engrenage des réglages : game-icons.net, CC BY 3.0) : village, personnages, monstres, armes, icônes et décors : packs <a href="https://kaylousberg.com">KayKit</a> de Kay Lousberg (Medieval Hexagon, Adventurers, Skeletons, Halloween Bits, Dungeon Remastered, licence CC0) et kit 3D Platformer de <a href="https://kenney.nl">Kenney</a> (pièce, poussière, CC0). Les décors de l'aventure sont rendus à partir de ces modèles, affichés avec three.js. Animaux, créatures et décors des Terres sauvages, dragon, décorations de Noël et étoile : <a href="https://quaternius.com">Quaternius</a> (CC0). Jingles et sons RPG : <a href="https://kenney.nl">Kenney</a> (CC0). Tous les sons (bruitages et ambiance) : Starter Kits de <a href="https://github.com/KenneyNL">Kenney</a> (licence MIT).</p><p class="note" style="margin:0 0 6px"><a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a></p></details>
   <button class="big" data-close style="margin-top:10px">Fermer</button>`);
 }
@@ -299,7 +300,18 @@ function petFrame(now){
 }
 
 /* ---------- Christmas event: 1 December to 6 January ---------- */
+function errHtml(){let L=[];try{L=JSON.parse(localStorage.getItem('ph_err')||'[]')}catch(e){}
+  if(!L.length)return '<p class="note">Aucune erreur enregistrée. Si le jeu plante, la cause s\'affichera ici (rien n\'est envoyé en ligne).</p>';
+  return `<p class="note">Les ${L.length} derniers problèmes, gardés sur ce téléphone seulement. Copie le journal pour le transmettre.</p><div class="errl">${L.slice(0,10).map(e=>`<div><b>${new Date(e.t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${e.n>1?` · ×${e.n}`:''}${e.a?` · ${e.a}`:''}</b><small>${esc(e.m)}</small></div>`).join('')}</div><button class="vb2" data-errcp>Copier le journal</button><button class="vb2" data-errclr>Effacer</button>`}
+document.addEventListener('click',async e=>{if(e.target.closest('[data-errcp]')){let t='';try{t=JSON.parse(localStorage.getItem('ph_err')||'[]').map(x=>`${new Date(x.t).toISOString()} v${x.v} ${x.a||'-'} ×${x.n} ${x.m}`).join('\n')}catch(x){}
+  try{await navigator.clipboard.writeText(t);toast('Journal copié','')}catch(x){showModal(`<h2>Journal technique</h2><textarea class="dcodebox" readonly>${esc(t)}</textarea><button class="big" data-close>Fermer</button>`)}}
+  else if(e.target.closest('[data-errclr]')){localStorage.removeItem('ph_err');toast('Journal effacé','');const d=e.target.closest('details');if(d)d.innerHTML='<summary>Journal technique</summary>'+errHtml();d&&(d.open=true)}});
+/* first launch on a small or old phone: the light mode is switched on by itself (it can be switched off in Settings) */
+function liteAuto(){if(!S.opt||S.opt.liteChk)return;S.opt.liteChk=1;dirty=true;const ua=navigator.userAgent,mem=navigator.deviceMemory,cpu=navigator.hardwareConcurrency,small=/iPhone|iPod/.test(ua)&&Math.max(screen.width,screen.height)<=667;
+  if(!S.opt.lite&&((mem&&mem<=2)||(cpu&&cpu<=2)||small)){S.opt.lite=1;applyOpt();setTimeout(()=>toast('Mode économie activé pour ton téléphone (Réglages, Affichage)',''),2500)}}
 const isXmas=(d=new Date())=>d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);
+/* winter festival: from the end of Christmas (7 January) to the end of February */
+const isWinter=(d=new Date())=>(d.getMonth()===0&&d.getDate()>6)||d.getMonth()===1;
 const xmasYear=()=>{const d=new Date();return d.getMonth()===0?d.getFullYear()-1:d.getFullYear()};
 function xmGet(){const y=xmasYear();if(!S.xm||S.xm.y!==y)S.xm={y,open:{},gifts:0};return S.xm}
 const xmDay=()=>{const d=new Date();return d.getMonth()===11?Math.min(24,d.getDate()):24};

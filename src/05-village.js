@@ -38,10 +38,11 @@ const DECO=[
   ['column','Colonne',[['dg_column',0,0,0,.6]]],['table','Table de banquet',[['dg_table',0,0,0,1.3]]],['banner','Bannière',[['dg_banner_shield_blue',0,0,0,.8]]],
   ['candles','Chandelier',[['dg_candle_triple',0,0,0,.5]]],['boxes','Pile de caisses',[['dg_box_stacked',0,0,0,1]]],['tower','Tour de guet',[['building_tower_B_blue',0,0,0,1.3]]]
 ];
-DECO.push(['xtree','Sapin de Noël',[['q_xmas_tree',0,0,0,1.2]],1],['snowman','Bonhomme de neige',[['q_snowman',0,0,0,.9]],1],['igloo','Igloo',[['q_igloo',0,0,0,1.5]],1],['elk','Élan',[['q_elk',0,0,0,1.3]],1],
-  ['snowpine','Sapin enneigé',[['q_pine_snow',0,0,0,1.2]],1],['snowtree','Arbre enneigé',[['q_tree_snow',0,0,0,1.3]],1],['snowbush','Buisson enneigé',[['q_bush_snow',0,0,0,.9]],1],['snowrock','Rocher enneigé',[['q_rock_snow',0,0,0,.9]],1],
+DECO.push(['xtree','Sapin de Noël',[['q_xmas_tree',0,0,0,1.2]],1],['snowman','Bonhomme de neige',[['q_snowman',0,0,0,.9]],2],['igloo','Igloo',[['q_igloo',0,0,0,1.5]],2],['elk','Élan',[['q_elk',0,0,0,1.3]],2],
+  ['snowpine','Sapin enneigé',[['q_pine_snow',0,0,0,1.2]],2],['snowtree','Arbre enneigé',[['q_tree_snow',0,0,0,1.3]],2],['snowbush','Buisson enneigé',[['q_bush_snow',0,0,0,.9]],2],['snowrock','Rocher enneigé',[['q_rock_snow',0,0,0,.9]],2],
   ['gifts','Cadeaux',[['q_box',0,-.25,0,.5],['q_box',0,.3,.2,.4],['q_box',0,0,-.35,.35]],1]);
-DECO.forEach(([k,n,parts,ev])=>{BLD['d_'+k]={n:ev?n+' (Noël)':n,xm:!!ev,i:'flamed-leaf',base:40,m:1,maxL:1,deco:1,d:'Pour embellir le village. Chaque décoration donne +0,5 % d\'or dans l\'aventure (40 au maximum).',eff:()=>'Décoration · or +0,5 %',parts}});
+/* 1: Christmas only, 2: the whole winter (Christmas and the winter festival) */
+DECO.forEach(([k,n,parts,ev])=>{BLD['d_'+k]={n:ev===1?n+' (Noël)':ev===2?n+' (hiver)':n,xm:ev||0,i:'flamed-leaf',base:40,m:1,maxL:1,deco:1,d:'Pour embellir le village. Chaque décoration donne +0,5 % d\'or dans l\'aventure (40 au maximum).',eff:()=>'Décoration · or +0,5 %',parts}});
 const isDeco=t=>t==='tree'||!!(BLD[t]&&BLD[t].deco);
 const decoN=()=>S.vil.b.filter(b=>isDeco(b.t)).length;
 for(const t of ['forge','barracks','archer','mage','cata']){const f=BLD[t].eff;BLD[t].eff=l=>f(l)+` · Aventure : dégâts +${4*l} %`}
@@ -49,9 +50,21 @@ const BKEYS=Object.keys(BLD);
 const hallL=()=>{const h=S.vil.b.find(b=>b.t==='hall');return h?h.l:1};
 /* counts per castle level; tables stop at 8, later castle levels keep growing a little */
 const hv=(a,h)=>h<a.length?a[h]:a[a.length-1]+Math.floor((h-a.length+1)/2);
-function bMax(t,h){h=h||hallL();if(BLD[t]&&BLD[t].deco)return BLD[t].xm&&!isXmas()?0:6;return{hall:1,wall:25*h,archer:hv([0,1,2,3,4,5,6,7,8],h),mage:hv([0,0,0,1,1,2,2,3,4],h),cata:hv([0,0,0,0,1,1,2,2,3],h),frost:Math.min(4,hv([0,0,0,0,1,1,2,2,3],h)),ballista:Math.min(3,hv([0,0,0,0,0,1,1,2,2],h)),storm:Math.min(3,hv([0,0,0,0,0,0,1,1,2],h)),barracks:1,home:Math.min(8,1+h),forge:h>=2?1:0,mine:hv([0,1,1,2,2,2,3,3,3],h),windmill:h>=2?1:0,well:h>=6?2:h>=3?1:0,tavern:h>=3?1:0,market:h>=3?1:0,church:h>=4?1:0,watermill:h>=4?1:0,archery:h>=5?1:0,camp:hv([0,1,1,2,2,3,3,4,4],h),lab:h>=3?1:0,hut:Math.min(5,hv([0,0,1,1,2,2,2,3,3],h)),store:hv([0,1,1,1,2,2,2,3,3],h),trap:h>=2?Math.min(12,h):0,tree:14}[t]}
+function bMax(t,h){h=h||hallL();if(BLD[t]&&BLD[t].deco)return BLD[t].xm===1&&!isXmas()||BLD[t].xm===2&&!isXmas()&&!isWinter()?0:6;return{hall:1,wall:25*h,archer:hv([0,1,2,3,4,5,6,7,8],h),mage:hv([0,0,0,1,1,2,2,3,4],h),cata:hv([0,0,0,0,1,1,2,2,3],h),frost:Math.min(4,hv([0,0,0,0,1,1,2,2,3],h)),ballista:Math.min(3,hv([0,0,0,0,0,1,1,2,2],h)),storm:Math.min(3,hv([0,0,0,0,0,0,1,1,2],h)),barracks:1,home:Math.min(8,1+h),forge:h>=2?1:0,mine:hv([0,1,1,2,2,2,3,3,3],h),windmill:h>=2?1:0,well:h>=6?2:h>=3?1:0,tavern:h>=3?1:0,market:h>=3?1:0,church:h>=4?1:0,watermill:h>=4?1:0,archery:h>=5?1:0,camp:hv([0,1,1,2,2,3,3,4,4],h),lab:h>=3?1:0,hut:Math.min(5,hv([0,0,1,1,2,2,2,3,3],h)),store:hv([0,1,1,1,2,2,2,3,3],h),trap:h>=2?Math.min(12,h):0,tree:14}[t]}
 /* the lightning tower bounces on more monsters as it levels up */
 const stormN=l=>2+Math.min(4,Math.ceil(l/2));
+/* tower specialties: from level 5, each defense tower picks one of two ways to fight (free the first time) */
+const VSPEC={
+  archer:[{n:'Tireurs d\'élite',d:'Portée +40 %',m:{rg:1.4}},{n:'Mitrailleurs',d:'Tire 2 fois plus vite, dégâts −30 %',m:{cd:.5,dmg:.7}}],
+  mage:[{n:'Pyromancien',d:'Zone de la boule de feu +50 %',m:{spl:1.5}},{n:'Arcaniste',d:'Une seule cible, dégâts ×2,5',m:{dmg:2.5,spl:0}}],
+  cata:[{n:'Bombarde',d:'Dégâts ×1,6, tire un peu moins vite',m:{dmg:1.6,cd:1.3}},{n:'Mortier léger',d:'Tire 2 fois plus vite, zone −25 %',m:{cd:.5,spl:.75}}],
+  frost:[{n:'Blizzard',d:'Zone +50 %, ralentit de 60 %',m:{spl:1.5},s:{slowK:.4}},{n:'Pic de glace',d:'Dégâts ×3, ralentit de 30 %',m:{dmg:3},s:{slowK:.7}}],
+  ballista:[{n:'Perce-armure',d:'Le carreau touche aussi 2 ennemis derrière la cible',s:{pierce:2}},{n:'Tueuse de géants',d:'Dégâts ×2 contre les boss',s:{bossx:2}}],
+  storm:[{n:'Tempête',d:'Rebondit sur 3 monstres de plus',s:{chainP:3}},{n:'Foudre pure',d:'Dégâts ×2, rebondit sur 2 de moins',m:{dmg:2},s:{chainP:-2}}]};
+const SPECL=5,vSpec=b=>b&&b.sp!=null&&b.l>=SPECL&&VSPEC[b.t]?VSPEC[b.t][b.sp]:null;
+const specCost=b=>Math.ceil(bCost(b.t,b.l)*.25);
+/* a tower's numbers once its specialty is applied (used by raids and attacks) */
+function specT(base,P){if(!P)return base;const o=Object.assign({},base);for(const k in P.m||{})o[k]=(o[k]||0)*P.m[k];Object.assign(o,P.s||{});return o}
 const bUnlock=t=>{for(let h=1;h<=15;h++)if(bMax(t,h)>0)return h;return 16};
 /* village prices follow the adventure economy, so upgrades always cost a few minutes of play */
 /* village prices are fixed: they depend only on the building and the level you buy, never on how far you went in the adventure
@@ -208,9 +221,9 @@ function wallEdgeRing(b){const d=hdist(b.q,b.r),want={out:0,in:0,side:0},have={o
   return seen.size}
 /* building skins. The Christmas pack is given only to those who play during the Christmas period (1 Dec - 6 Jan) and cannot be obtained afterwards:
    a frosty tint and a small Christmas tree next to each building (a tree and a snowman next to the castle) */
-const SKINS={xmas:{n:'Noël',d:'Pack exclusif de Noël 2026'}};
+const SKINS={xmas:{n:'Noël ❄',d:'Pack exclusif de Noël 2026'},hiver:{n:'Givre',d:'Récompense du Festival d\'hiver'}};
 const skinOk=b=>b.t!=='wall'&&!isDeco(b.t)&&b.t!=='trap';
-function skinParts(b){if(b.sk!=='xmas'||!skinOk(b)||b.bt)return [];return b.t==='hall'?[['q_xmas_tree',0,-.75,.55,.45],['q_snowman',0,.78,.5,.3]]:[['q_xmas_tree',0,.62,.55,.32]]}
+function skinParts(b){if(b.sk==='hiver'&&skinOk(b)&&!b.bt)return [['q_bush_snow',0,.62,.55,.32]];if(b.sk!=='xmas'||!skinOk(b)||b.bt)return [];return b.t==='hall'?[['q_xmas_tree',0,-.75,.55,.45],['q_snowman',0,.78,.5,.3]]:[['q_xmas_tree',0,.62,.55,.32]]}
 function skinGrant(){if(!isXmas()||CLOCKBAD)return;if(!$('title').classList.contains('off'))return;if(!S.skins)S.skins={};if(S.skins.xmas)return;S.skins.xmas=Date.now();dirty=true;
   setTimeout(()=>{if(!$('modal').classList.contains('on'))showModal(`<h2>Pack de Noël débloqué !</h2><p>Parce que tu joues pendant les fêtes, tu gagnes une apparence de Noël pour tes bâtiments : givre et petit sapin. Elle ne pourra plus être obtenue après le 6 janvier.<br><br>Touche un bâtiment du village, puis « Apparence ».</p><button class="big" data-close>Super !</button>`)},2500)}
 function bParts(b){const p=bParts0(b).concat(skinParts(b)).concat(b.dmg&&!WAR?[['dg_rubble',0,.38,.3,.55],['dg_rubble',2,-.36,-.22,.45]]:[]);return WAR&&!WAR.o.td?p.map(x=>REDB.has(x[0])?[x[0].replace('_blue','_red')].concat(x.slice(1)):x):p}
@@ -1075,7 +1088,7 @@ function syncV3(){
       if(typeof rot==='string'&&rot[0]==='e'){const o=NB6[+rot.slice(1)],[nx,nz]=hx(o[0],o[1]);m.rotation.y=Math.atan2(nx,nz)+Math.PI/2}
       else if(rot==='tan')m.rotation.y=snap(a);else if(typeof rot==='string'&&rot.startsWith('out'))m.rotation.y=snap(a+Math.PI/2)+(rot==='out-'?-Math.PI/3:rot==='out+'?Math.PI/3:0);
       else if(b.t!=='wall')m.rotation.y=snap(a+Math.PI)-Math.PI/6*0;
-      if(ox!==undefined)m.position.set(ox,0,oz);if(/^q_(xmas_tree|snowman)$/.test(n))m.scale.setScalar(fitScale(m,s));else if(BLD[b.t]&&BLD[b.t].deco&&!b.bt)m.scale.setScalar(fitScale(m,s||1.2));else if(b.t==='wall'&&s)m.scale.set(1,s,1);else if(s)m.scale.setScalar(s);if(b.t!=='wall'&&!isDeco(b.t)&&!b.bt&&!/^q_(xmas_tree|snowman)$/.test(n))tintLvl(m,b.sk==='xmas'?'x':b.l);if(py)m.position.y=py;if(tc!=null)partTint(m,tc);g.add(m);v3Static(m);V3.shDirty=true})).then(()=>{if(pop)vPop(g)});
+      if(ox!==undefined)m.position.set(ox,0,oz);if(/^q_(xmas_tree|snowman)$/.test(n))m.scale.setScalar(fitScale(m,s));else if(BLD[b.t]&&BLD[b.t].deco&&!b.bt)m.scale.setScalar(fitScale(m,s||1.2));else if(b.t==='wall'&&s)m.scale.set(1,s,1);else if(s)m.scale.setScalar(s);if(b.t!=='wall'&&!isDeco(b.t)&&!b.bt&&!/^q_(xmas_tree|snowman)$/.test(n))tintLvl(m,b.sk==='xmas'||b.sk==='hiver'?'x':b.l);if(py)m.position.y=py;if(tc!=null)partTint(m,tc);g.add(m);v3Static(m);V3.shDirty=true})).then(()=>{if(pop)vPop(g)});
   }
   V3.first=false;roadSync().catch(e=>console.error(e));
   V3.ui.children.filter(c=>c.userData.free).forEach(c=>V3.ui.remove(c));

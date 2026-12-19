@@ -1,9 +1,20 @@
 /* hooks for the newer tests (inserted into the game's block, like the hooks of run.js) */
 window.__t2={
+  specs:()=>{const b0=S.vil.b,st0=S.stone;S.vil.b=[{t:'hall',q:0,r:0,l:6},{t:'archer',q:2,r:0,l:5},{t:'ballista',q:-2,r:0,l:5,sp:1}];
+    const a=S.vil.b[1],r=[vSpec(a)===null];a.sp=0;const T=specT(TOW.archer,vSpec(a));r.push(Math.abs(T.rg-TOW.archer.rg*1.4)<1e-9,specT(TOW.ballista,vSpec(S.vil.b[2])).bossx===2);
+    a.l=4;r.push(vSpec(a)===null);S.vil.b=b0;S.stone=st0;return r},
+  plans:()=>{const b0=JSON.stringify(S.vil.b);S.vil.b=[{t:'hall',q:0,r:0,l:3},{t:'mine',q:1,r:0,l:1},{t:'home',q:0,r:1,l:1}];planSave(0);const m=S.vil.b[1];m.q=-1;m.r=0;S.vil.b[2].q=1;S.vil.b[2].r=0;planApply(0);
+    const r=[m.q===1&&m.r===0,S.vil.b[2].q===0&&S.vil.b[2].r===1,new Set(S.vil.b.map(b=>b.q+','+b.r)).size===3];S.vil.b=JSON.parse(b0);delete S.vil.plans;return r},
+  winter:()=>[isWinter(new Date(2027,0,6)),isWinter(new Date(2027,0,7)),isWinter(new Date(2027,1,20)),isWinter(new Date(2027,2,1)),BLD.d_igloo.xm===2,BLD.d_xtree.xm===1],
+  monsters:()=>[!!ETYPE.yeti.noslow,!!ETYPE.wisp.ghost,BOSSK.some(b=>b.k==='jumeau')],
+  wkst:()=>{wkAdd('d',1);wkAdd('i',7,1);wkAdd('i',3,1);const s=myStats();return [s.wd>=1,s.wi===7,!!cqNow()]},
+  errs:()=>{localStorage.removeItem('ph_err');errLog('test A');errLog('test A');errLog('test B');const L=JSON.parse(localStorage.getItem('ph_err'));return [L.length,L.find(e=>e.m==='test A').n]},
   defs:()=>{const b0=S.vil.b,r={};r.unl=[bUnlock('frost'),bUnlock('ballista'),bUnlock('storm')];r.txt=['frost','ballista','storm'].every(t=>BLD[t].eff(2).length>5);
     S.vil.b=[{t:'hall',q:0,r:0,l:6},{t:'frost',q:2,r:0,l:3},{t:'ballista',q:-2,r:0,l:3},{t:'storm',q:0,r:2,l:3},{t:'frost',q:0,r:-2,l:3}];
     raidMake(false);let slowed=0,storm=0,ball=0;for(let k=0;k<3000&&RS&&!RS.over;k++){raidStep(.05);if(!RS)break;for(const e of RS.en)if(e.slowT>RS.t)slowed++;for(const sh of RS.shots){if(sh.T===TOW.storm)storm++;if(sh.T===TOW.ballista)ball++}}
-    r.slowed=slowed>0;r.storm=storm>0;r.ball=ball>0;RS=null;S.vil.b=b0;return r},
+    r.storm=storm>0;r.ball=ball>0;RS=null;
+    S.vil.b=[{t:'hall',q:0,r:0,l:6},{t:'frost',q:1,r:0,l:3},{t:'frost',q:-1,r:0,l:3}];raidMake(false);slowed=0;for(let k=0;k<3000&&RS&&!RS.over;k++){raidStep(.05);if(!RS)break;for(const e of RS.en)if(e.slowT>RS.t)slowed++}
+    r.slowed=slowed>0;RS=null;S.vil.b=b0;return r},
   upd:b=>{updT=0;return updCheck(b)},
   inf:()=>{const keep=D,mk=o=>Object.assign({wl0:100,wall:100,wallMax:100,nl:0,n0:30,n:30,eh:100,bmul:1,seg:1},o);
     D=mk({bvis:2});infAdapt();const a=[D.eh,D.bmul,D.wdm];D=mk({bvis:20,wall:60});infAdapt();const b=[D.eh,D.bmul];

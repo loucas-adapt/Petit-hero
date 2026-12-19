@@ -56,7 +56,7 @@ $('mbox').addEventListener('click',e=>{const r=e.target.closest('[data-tdrun]');
   const b=e.target.closest('[data-tdfrom]');if(!b)return;$('modal').classList.remove('on');tdStart(+b.dataset.tdfrom)});
 /* starting from a checkpoint gives the siege gold a good player would have earned on the way */
 const tdGold0=f=>{let g=120;for(let w=1;w<f;w++)g+=.9*(Math.min(45,7+2*w)*Math.round(5+w*.9)+18+4*w+(w%10===0?40+5*w:0));return Math.round(g)};
-function tdStart(from,run,mp){if(RS||!V3)return;if(!run)delete tdGet().run;mp=(run&&run.mp)||mp||'pre';if(!TDMAPS[mp])mp='pre';from=Math.max(1,run?run.wave+1:from||1);const L=1+Math.floor((from-1)/10);
+function tdStart(from,run,mp){if(RS||!V3)return;setTimeout(()=>sfx('mtd'),300);if(!run)delete tdGet().run;mp=(run&&run.mp)||mp||'pre';if(!TDMAPS[mp])mp='pre';from=Math.max(1,run?run.wave+1:from||1);const L=1+Math.floor((from-1)/10);
   WAR={o:{td:1,n:'Tours'},saved:S.vil,foe:'Tours'};S.vil={b:[{t:'hall',q:0,r:0,l:hallLv0w()}],hex:1,ex:1,pc:[],raid:WAR.saved.raid};
   vSheet='';vSel=-1;vMode=null;vGrid();vBuildBg();syncV3();
   const paths=run&&run.pv===2&&Array.isArray(run.paths)&&run.paths.length?run.paths:tdPaths(Math.floor(Math.random()*1e6),3,TDMAPS[mp].w),path=paths[0],pall=[...new Map(paths.flat().map(h=>[h.join(','),h])).values()],hb={b:S.vil.b[0],t:'hall',q:0,r:0,l:S.vil.b[0].l,hp:1,max:1,cd:1,dead:false};
@@ -221,7 +221,7 @@ function raidEnd(){
   const base=dBase();let gold=0,st=0,pack=false,lost=0,stn=0;
   for(const x of R.bl)if(x.dead&&x.t==='mine'){x.b.st=0}
   if(stars===3&&Math.random()<.5)setTimeout(()=>giveGear('du raid'),1600);
-  if(stars>=2){stn=Math.round((30+15*L)*(stars===3?1.5:1)*(wevOn('raid')?2:1));gold=Math.round(base*(15+5*L)*(stars===3?1.5:1));st=stars===3?2+Math.floor(L/5):1;pack=stars===3||Math.random()<.3;RR.lvl++;RR.wins++;seaAdd(5)}
+  if(stars>=2){stn=Math.round((30+15*L)*(stars===3?1.5:1)*(wevOn('raid')?2:1));gold=Math.round(base*(15+5*L)*(stars===3?1.5:1));st=stars===3?2+Math.floor(L/5):1;pack=stars===3||Math.random()<.3;RR.lvl++;RR.wins++;seaAdd(5);wfAdd(2);wkAdd('r',1)}
   else if(stars===1){stn=8*L;gold=Math.round(base*4*L)}
   else{if(shieldLeft()<=0){lost=Math.round(Math.min((S.stone||0)*.1,40+20*L));S.stone=Math.max(0,(S.stone||0)-lost);for(const b of S.vil.b)if(b.t==='mine')b.st=0;
     /* the buildings knocked down must be repaired; then a shield protects the village for a while */
@@ -230,7 +230,7 @@ function raidEnd(){
   let epic=false;if(R.king&&stars>=2){S.epacks=(S.epacks||0)+1;RR.wk=weekKey();epic=true}
   RR.next=Date.now()+raidGap();delete RR.warn;
   R.res={L,stars,won,gold,stn,st,pack,epic,king:R.king,lost,dmgN:R.dmgN||0,dest,hk:R.hero?R.hero.kills:0,tot:cnt.length,kills:R.en.filter(e=>e.dead).length,n:R.en.length};
-  save();dirty=true;full=true;
+  rpSave(R);save();dirty=true;full=true;
   if(R.live){endFx(stars>=2,stars>=2?'Raid repoussé !':'Le château est tombé…',stars>=2?stars:null);setTimeout(()=>{raidCleanVis();raidReport(R.res);RS=null;vRender()},1400)}
   else{RS=null;RR.report=R.res}
 }

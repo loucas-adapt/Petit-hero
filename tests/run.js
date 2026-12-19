@@ -217,5 +217,15 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
   {const {p,ctx}=await game(base({}));
     const r=await p.evaluate(()=>__t2.defs());
     check('Nouvelles défenses : glace (château 4), baliste (château 5), foudre (château 6), et elles tirent pendant un raid (ralentissement, éclairs, carreaux)',r.unl.join()==='4,5,6'&&r.txt&&r.slowed&&r.storm&&r.ball,r);await ctx.close()}
+  {const {p,ctx}=await game(base({}));
+    const sp=await p.evaluate(()=>__t2.specs());check('Spécialités : rien avant le niveau 5, puis la portée et les dégâts contre les boss changent',sp.every(x=>x===true),sp);
+    const pl=await p.evaluate(()=>__t2.plans());check('Plans du village : un plan enregistré remet chaque bâtiment à sa place, sans deux bâtiments sur la même case',pl.every(Boolean),pl);
+    const wi=await p.evaluate(()=>__t2.winter());check('Festival d\'hiver : du 7 janvier à fin février, décors enneigés gardés, sapin de Noël seulement à Noël',JSON.stringify(wi)==='[false,true,true,false,true,true]',wi);
+    const mo=await p.evaluate(()=>__t2.monsters());check('Nouveaux monstres : yéti (pas ralenti), spectre (seules les tours le touchent), boss Jumeau',mo.every(Boolean),mo);
+    const wk=await p.evaluate(()=>__t2.wkst());check('Statistiques de la semaine envoyées : défenses, meilleur palier infini, quête de clan',wk.every(Boolean),wk);
+    const er=await p.evaluate(()=>__t2.errs());check('Journal technique : les erreurs sont gardées et regroupées',er[0]===2&&er[1]===2,er);
+    const snd=await p.evaluate(()=>fetch('kk/sfx.json').then(r=>r.json()).then(j=>['jvil','jdef','jstory','jtd','jatk'].every(k=>j[k]&&j[k].startsWith('data:audio/mpeg'))));check('Jingles des modes présents (MP3, lisibles sur iPhone)',snd);
+    await ctx.close()}
+  {const browser2=browser;const ctx=await browser2.newContext({viewport:{width:844,height:390}});await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();
