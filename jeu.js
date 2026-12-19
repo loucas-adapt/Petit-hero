@@ -2972,6 +2972,16 @@ function lvlLegend(){return `<div class="lvlleg">${LVLN.slice(1).map((n,i)=>{con
 const ptMat=new Map();
 function partTint(o,tc){o.traverse(m=>{if(!m.isMesh||!m.material)return;const k=m.material.uuid+'|'+tc;
   if(!ptMat.has(k)){const nm=m.material.clone();nm.userData={keep:1};if(Array.isArray(tc))nm.color.setRGB(nm.color.r*tc[0],nm.color.g*tc[1],nm.color.b*tc[2]);else{nm.color.setHex(tc);if(nm.emissive)nm.emissive.setHex(tc).multiplyScalar(.35)}ptMat.set(k,nm)}m.material=ptMat.get(k)})}
+/* one building = as few drawings as possible: its pieces that share a material are merged into one mesh
+   (the building stays its own group, so popping up, shaking and falling down still work) */
+function v3Merge(g){const T=V3.T;g.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert(),by=new Map();
+  g.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||Array.isArray(o.material)||!o.geometry||!o.geometry.attributes.position||o.geometry.morphAttributes&&Object.keys(o.geometry.morphAttributes).length)return;const k=o.material.uuid;if(!by.has(k))by.set(k,[]);by.get(k).push(o)});
+  for(const L of by.values()){if(L.length<2)continue;const sig=o=>Object.keys(o.geometry.attributes).sort().join();if(L.some(o=>sig(o)!==sig(L[0])))continue;
+    const geos=L.map(o=>{const gg=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();gg.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld));return gg});
+    const out=new T.BufferGeometry();for(const nm of Object.keys(geos[0].attributes)){const a0=geos[0].attributes[nm];let tot=0;for(const gg of geos)tot+=gg.attributes[nm].array.length;const arr=new a0.array.constructor(tot);let off=0;for(const gg of geos){arr.set(gg.attributes[nm].array,off);off+=gg.attributes[nm].array.length}out.setAttribute(nm,new T.BufferAttribute(arr,a0.itemSize,a0.normalized))}
+    geos.forEach(gg=>gg.dispose());out.computeBoundingSphere();
+    const mm=new T.Mesh(out,L[0].material);mm.castShadow=L.some(o=>o.castShadow);mm.receiveShadow=L.some(o=>o.receiveShadow);
+    for(const o of L)o.parent.remove(o);g.add(mm);mm.updateMatrix();mm.matrixAutoUpdate=false}}
 function tintLvl(o,lv){
   if(!LVLCOL[lv])return;
   o.traverse(m=>{if(!m.isMesh||!m.material||!m.material.map||!m.material.map.image)return;const k=m.material.uuid+'_'+lv;
@@ -3018,7 +3028,7 @@ function syncV3(){
       if(typeof rot==='string'&&rot[0]==='e'){const o=NB6[+rot.slice(1)],[nx,nz]=hx(o[0],o[1]);m.rotation.y=Math.atan2(nx,nz)+Math.PI/2}
       else if(rot==='tan')m.rotation.y=snap(a);else if(typeof rot==='string'&&rot.startsWith('out'))m.rotation.y=snap(a+Math.PI/2)+(rot==='out-'?-Math.PI/3:rot==='out+'?Math.PI/3:0);
       else if(b.t!=='wall')m.rotation.y=snap(a+Math.PI)-Math.PI/6*0;
-      if(ox!==undefined)m.position.set(ox,0,oz);if(/^q_(xmas_tree|snowman)$/.test(n))m.scale.setScalar(fitScale(m,s));else if(BLD[b.t]&&BLD[b.t].deco&&!b.bt)m.scale.setScalar(fitScale(m,s||1.2));else if(b.t==='wall'&&s)m.scale.set(1,s,1);else if(s)m.scale.setScalar(s);if(b.t!=='wall'&&!isDeco(b.t)&&!b.bt&&!/^q_(xmas_tree|snowman)$/.test(n))tintLvl(m,b.sk==='xmas'||b.sk==='hiver'?'x':b.l);if(py)m.position.y=py;if(tc!=null)partTint(m,tc);g.add(m);v3Static(m);V3.shDirty=true})).then(()=>{if(pop)vPop(g)});
+      if(ox!==undefined)m.position.set(ox,0,oz);if(/^q_(xmas_tree|snowman)$/.test(n))m.scale.setScalar(fitScale(m,s));else if(BLD[b.t]&&BLD[b.t].deco&&!b.bt)m.scale.setScalar(fitScale(m,s||1.2));else if(b.t==='wall'&&s)m.scale.set(1,s,1);else if(s)m.scale.setScalar(s);if(b.t!=='wall'&&!isDeco(b.t)&&!b.bt&&!/^q_(xmas_tree|snowman)$/.test(n))tintLvl(m,b.sk==='xmas'||b.sk==='hiver'?'x':b.l);if(py)m.position.y=py;if(tc!=null)partTint(m,tc);g.add(m);v3Static(m);V3.shDirty=true})).then(()=>{try{v3Merge(g)}catch(e){console.warn(e)}if(pop)vPop(g)});
   }
   V3.first=false;roadSync().catch(e=>console.error(e));
   V3.ui.children.filter(c=>c.userData.free).forEach(c=>V3.ui.remove(c));
@@ -4309,8 +4319,13 @@ function icoSpr(){return NOSPR}
 function foxSpr(){return NOSPR}
 const IMG3={};
 function icImg(k){if(!ICN[k])return null;let i=IMG3[k];if(!i){i=new Image();i.src=ICN[k];IMG3[k]=i}return i.complete&&i.naturalWidth?i:null}
+/* the defense draws at a sharpness that follows the phone: below 40 images a second it steps down (to 60 % at least),
+   when it runs easily again it steps back up */
+let DRES=1,dFt={ema:1/60,lo:0,hi:0};
+function dResTick(raw){const f=dFt;f.ema=f.ema*.95+Math.min(.1,raw)*.05;if(f.ema>1/40){f.lo+=raw;f.hi=0}else if(f.ema<1/55){f.hi+=raw;f.lo=0}else{f.lo=f.hi=0}
+  if(f.lo>2&&DRES>.6){DRES=Math.max(.6,DRES-.15);f.lo=0;dGeo()}else if(f.hi>6&&DRES<1){DRES=Math.min(1,DRES+.1);f.hi=0;dGeo()}}
 function dGeo(){
-  const r=dcv.getBoundingClientRect(),dpr=gdpr();
+  const r=dcv.getBoundingClientRect(),dpr=Math.max(.75,gdpr()*DRES);
   dcv.width=Math.round(r.width*dpr);dcv.height=Math.round(r.height*dpr);dx.setTransform(dpr,0,0,dpr,0,0);
   if(D){D.W=r.width;D.H=r.height;D.ayMax=D.H-124;D.ayMin=D.H*.4;D.ay=Math.max(D.ayMin,Math.min(D.ayMax,D.ay||D.ayMax));D.wallY=D.H-56;placeUnits()}
 }
@@ -4980,7 +4995,7 @@ function dDraw(){
 function dLoop(now){
   if(!D)return;
   if(D.over){D=null;return}
-  const dt=Math.max(0,Math.min(.05,(now-dLast)/1000));dLast=now;
+  const raw=Math.max(0,(now-dLast)/1000),dt=Math.max(0,Math.min(.05,raw));dLast=now;if(!D.paused&&raw<.5)dResTick(raw);
   if(!D.paused){try{for(let k=0;k<gSpd()&&D&&!D.over&&!D.paused;k++)dUpdate(dt)}catch(e){console.error(e)}}
   if(D&&!D.over)dDraw();
   requestAnimationFrame(dLoop);

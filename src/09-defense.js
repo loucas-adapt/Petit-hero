@@ -10,8 +10,13 @@ function icoSpr(){return NOSPR}
 function foxSpr(){return NOSPR}
 const IMG3={};
 function icImg(k){if(!ICN[k])return null;let i=IMG3[k];if(!i){i=new Image();i.src=ICN[k];IMG3[k]=i}return i.complete&&i.naturalWidth?i:null}
+/* the defense draws at a sharpness that follows the phone: below 40 images a second it steps down (to 60 % at least),
+   when it runs easily again it steps back up */
+let DRES=1,dFt={ema:1/60,lo:0,hi:0};
+function dResTick(raw){const f=dFt;f.ema=f.ema*.95+Math.min(.1,raw)*.05;if(f.ema>1/40){f.lo+=raw;f.hi=0}else if(f.ema<1/55){f.hi+=raw;f.lo=0}else{f.lo=f.hi=0}
+  if(f.lo>2&&DRES>.6){DRES=Math.max(.6,DRES-.15);f.lo=0;dGeo()}else if(f.hi>6&&DRES<1){DRES=Math.min(1,DRES+.1);f.hi=0;dGeo()}}
 function dGeo(){
-  const r=dcv.getBoundingClientRect(),dpr=gdpr();
+  const r=dcv.getBoundingClientRect(),dpr=Math.max(.75,gdpr()*DRES);
   dcv.width=Math.round(r.width*dpr);dcv.height=Math.round(r.height*dpr);dx.setTransform(dpr,0,0,dpr,0,0);
   if(D){D.W=r.width;D.H=r.height;D.ayMax=D.H-124;D.ayMin=D.H*.4;D.ay=Math.max(D.ayMin,Math.min(D.ayMax,D.ay||D.ayMax));D.wallY=D.H-56;placeUnits()}
 }
@@ -681,7 +686,7 @@ function dDraw(){
 function dLoop(now){
   if(!D)return;
   if(D.over){D=null;return}
-  const dt=Math.max(0,Math.min(.05,(now-dLast)/1000));dLast=now;
+  const raw=Math.max(0,(now-dLast)/1000),dt=Math.max(0,Math.min(.05,raw));dLast=now;if(!D.paused&&raw<.5)dResTick(raw);
   if(!D.paused){try{for(let k=0;k<gSpd()&&D&&!D.over&&!D.paused;k++)dUpdate(dt)}catch(e){console.error(e)}}
   if(D&&!D.over)dDraw();
   requestAnimationFrame(dLoop);

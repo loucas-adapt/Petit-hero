@@ -1060,6 +1060,16 @@ function lvlLegend(){return `<div class="lvlleg">${LVLN.slice(1).map((n,i)=>{con
 const ptMat=new Map();
 function partTint(o,tc){o.traverse(m=>{if(!m.isMesh||!m.material)return;const k=m.material.uuid+'|'+tc;
   if(!ptMat.has(k)){const nm=m.material.clone();nm.userData={keep:1};if(Array.isArray(tc))nm.color.setRGB(nm.color.r*tc[0],nm.color.g*tc[1],nm.color.b*tc[2]);else{nm.color.setHex(tc);if(nm.emissive)nm.emissive.setHex(tc).multiplyScalar(.35)}ptMat.set(k,nm)}m.material=ptMat.get(k)})}
+/* one building = as few drawings as possible: its pieces that share a material are merged into one mesh
+   (the building stays its own group, so popping up, shaking and falling down still work) */
+function v3Merge(g){const T=V3.T;g.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert(),by=new Map();
+  g.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||Array.isArray(o.material)||!o.geometry||!o.geometry.attributes.position||o.geometry.morphAttributes&&Object.keys(o.geometry.morphAttributes).length)return;const k=o.material.uuid;if(!by.has(k))by.set(k,[]);by.get(k).push(o)});
+  for(const L of by.values()){if(L.length<2)continue;const sig=o=>Object.keys(o.geometry.attributes).sort().join();if(L.some(o=>sig(o)!==sig(L[0])))continue;
+    const geos=L.map(o=>{const gg=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();gg.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld));return gg});
+    const out=new T.BufferGeometry();for(const nm of Object.keys(geos[0].attributes)){const a0=geos[0].attributes[nm];let tot=0;for(const gg of geos)tot+=gg.attributes[nm].array.length;const arr=new a0.array.constructor(tot);let off=0;for(const gg of geos){arr.set(gg.attributes[nm].array,off);off+=gg.attributes[nm].array.length}out.setAttribute(nm,new T.BufferAttribute(arr,a0.itemSize,a0.normalized))}
+    geos.forEach(gg=>gg.dispose());out.computeBoundingSphere();
+    const mm=new T.Mesh(out,L[0].material);mm.castShadow=L.some(o=>o.castShadow);mm.receiveShadow=L.some(o=>o.receiveShadow);
+    for(const o of L)o.parent.remove(o);g.add(mm);mm.updateMatrix();mm.matrixAutoUpdate=false}}
 function tintLvl(o,lv){
   if(!LVLCOL[lv])return;
   o.traverse(m=>{if(!m.isMesh||!m.material||!m.material.map||!m.material.map.image)return;const k=m.material.uuid+'_'+lv;
@@ -1106,7 +1116,7 @@ function syncV3(){
       if(typeof rot==='string'&&rot[0]==='e'){const o=NB6[+rot.slice(1)],[nx,nz]=hx(o[0],o[1]);m.rotation.y=Math.atan2(nx,nz)+Math.PI/2}
       else if(rot==='tan')m.rotation.y=snap(a);else if(typeof rot==='string'&&rot.startsWith('out'))m.rotation.y=snap(a+Math.PI/2)+(rot==='out-'?-Math.PI/3:rot==='out+'?Math.PI/3:0);
       else if(b.t!=='wall')m.rotation.y=snap(a+Math.PI)-Math.PI/6*0;
-      if(ox!==undefined)m.position.set(ox,0,oz);if(/^q_(xmas_tree|snowman)$/.test(n))m.scale.setScalar(fitScale(m,s));else if(BLD[b.t]&&BLD[b.t].deco&&!b.bt)m.scale.setScalar(fitScale(m,s||1.2));else if(b.t==='wall'&&s)m.scale.set(1,s,1);else if(s)m.scale.setScalar(s);if(b.t!=='wall'&&!isDeco(b.t)&&!b.bt&&!/^q_(xmas_tree|snowman)$/.test(n))tintLvl(m,b.sk==='xmas'||b.sk==='hiver'?'x':b.l);if(py)m.position.y=py;if(tc!=null)partTint(m,tc);g.add(m);v3Static(m);V3.shDirty=true})).then(()=>{if(pop)vPop(g)});
+      if(ox!==undefined)m.position.set(ox,0,oz);if(/^q_(xmas_tree|snowman)$/.test(n))m.scale.setScalar(fitScale(m,s));else if(BLD[b.t]&&BLD[b.t].deco&&!b.bt)m.scale.setScalar(fitScale(m,s||1.2));else if(b.t==='wall'&&s)m.scale.set(1,s,1);else if(s)m.scale.setScalar(s);if(b.t!=='wall'&&!isDeco(b.t)&&!b.bt&&!/^q_(xmas_tree|snowman)$/.test(n))tintLvl(m,b.sk==='xmas'||b.sk==='hiver'?'x':b.l);if(py)m.position.y=py;if(tc!=null)partTint(m,tc);g.add(m);v3Static(m);V3.shDirty=true})).then(()=>{try{v3Merge(g)}catch(e){console.warn(e)}if(pop)vPop(g)});
   }
   V3.first=false;roadSync().catch(e=>console.error(e));
   V3.ui.children.filter(c=>c.userData.free).forEach(c=>V3.ui.remove(c));
