@@ -343,7 +343,8 @@ const decS=async s=>{const url=URL.createObjectURL(s.b),im=new Image();im.src=ur
 async function encMap(o){const r={};for(const k in o)r[k]=await encS(o[k]);return r}
 async function decMap(o){const r={};await Promise.all(Object.keys(o).map(async k=>{r[k]=await decS(o[k])}));return r}
 const TST=new Set();
-function tstep(k){TST.add(k);const e=$('tload');if(e&&e.style.display!=='none')e.textContent=`${firstBake?'Première préparation des modèles 3D':'Chargement'}… ${Math.min(99,Math.round(TST.size/6*100))} %`;bootTick()}
+const BOOTK=['hth','icn','spr','bg','xth','hero'];
+function tstep(k){TST.add(k);if(BOOTK.every(x=>TST.has(x)))setTimeout(bootDone,150);const e=$('tload');if(e&&e.style.display!=='none')e.textContent=`${firstBake?'Première préparation des modèles 3D':'Chargement'}… ${Math.min(99,Math.round(TST.size/6*100))} %`;bootTick()}
 /* loading screen at start: real progress (with a slow creep so it never looks frozen), tips, then a fade to the title */
 const BTIPS=['Astuce : « Tout améliorer » lance autant de chantiers que tu as d\'ouvriers libres.','Astuce : dans les Tours, appelle la vague plus tôt pour gagner de l\'or de siège.','Astuce : les tirs magiques traversent l\'armure, mais les spectres y résistent.','Astuce : les camps d\'entraînement agrandissent ton armée d\'attaque.','Astuce : le laboratoire rend chaque troupe plus forte.','Astuce : glisse ton doigt sur l\'écran pour déchirer un paquet de cartes.','Astuce : ton château renforce toutes les tours de défense.','Astuce : les cartes de ton deck donnent des bonus dans chaque mode.'];
 let BOOT={t0:Date.now(),p:0,done:false,tip:Math.floor(Math.random()*BTIPS.length),tt:0};
@@ -351,7 +352,7 @@ function bootTick(){const b=$('boot');if(!b||BOOT.done)return;const real=Math.mi
   $('bbarf').style.width=Math.round(BOOT.p*100)+'%';$('btxt').textContent=`${firstBake?'Première préparation des modèles 3D (une seule fois)':'Chargement'}… ${Math.round(BOOT.p*100)} %`;
   if(Date.now()-BOOT.tt>3500){BOOT.tt=Date.now();BOOT.tip=(BOOT.tip+1)%BTIPS.length;const t=$('btip');t.classList.remove('in');void t.offsetWidth;t.textContent=BTIPS[BOOT.tip];t.classList.add('in')}}
 function bootDone(){if(BOOT.done)return;BOOT.done=true;const b=$('boot');if(!b)return;$('bbarf').style.width='100%';$('btxt').textContent='Prêt !';setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),600)},250)}
-{const loop=()=>{if(BOOT.done)return;bootTick();if(Date.now()-BOOT.t0>20000){bootDone();return}setTimeout(loop,200)};setTimeout(loop,50)}
+{const loop=()=>{if(BOOT.done)return;bootTick();if(Date.now()-BOOT.t0>30000){bootDone();return}setTimeout(loop,200)};setTimeout(loop,50)}
 let SPR=null,sprP=null;
 const SPRDEF={
   sk_min:['Skeleton_Minion','Walking_D_Skeletons',0],sk_war:['Skeleton_Warrior','Walking_D_Skeletons',0],sk_rog:['Skeleton_Rogue','Running_C',0],sk_mag:['Skeleton_Mage','Walking_A',0],
@@ -437,7 +438,7 @@ function bakeBackdrops(){
       R.render(sc,cam);out[bi]=R.domElement.toDataURL('image/jpeg',.86);
     }
     R.dispose();cset('bg',out)}
-    BGI=out;tstep('bg');setTimeout(()=>three().catch(()=>{}),2500);applyBiome();$('title').style.background=`url(${out[0]}) 50% 100%/cover`;$('tload').style.display='none';bootDone();return out;
+    BGI=out;tstep('bg');setTimeout(()=>three().catch(()=>{}),2500);applyBiome();$('title').style.background=`url(${out[0]}) 50% 100%/cover`;$('tload').style.display='none';return out;
   })().catch(e=>{console.error(e);bgP=null});
   return bgP;
 }
@@ -554,7 +555,10 @@ function bakeHero(){
 function bakeHeroThumbs(){
   if(htP)return htP;
   htP=(async()=>{
-    const ch=await cget('hth3');if(ch)Object.assign(HTH,ch);const miss=Object.keys(HERO3D).filter(id=>!HTH[id]);if(miss.length){
+    const ch=await cget('hth3');if(ch)Object.assign(HTH,ch);let miss=Object.keys(HERO3D).filter(id=>!HTH[id]);
+    /* a form added by an update: its picture comes ready-made with the game (pre/), so nothing is rendered while loading */
+    if(miss.length&&ch){const pre=await preGet('hth3');if(pre){for(const id of miss)if(pre[id])HTH[id]=pre[id];miss=miss.filter(id=>!HTH[id]);if(!miss.length)cset('hth3',{...HTH})}}
+    if(miss.length){
     await three();const T=G3.T,{R,sc}=heroRig(T);R.setSize(200,220);
     const cam=new T.PerspectiveCamera(28,200/220,.1,50);cam.position.set(0,1.75,6.4);cam.lookAt(0,1.1,0);
     for(const id of miss){
@@ -563,7 +567,7 @@ function bakeHeroThumbs(){
       R.render(sc,cam);HTH[id]=R.domElement.toDataURL('image/png');sc.remove(holder);
     }
     R.dispose();cset('hth3',{...HTH})}
-    tstep('hth');$('tart').innerHTML=heroImg(curForm());full=true;bakeIcons().then(()=>bakeSprites()).then(()=>bakeBackdrops()).then(()=>bakeExtraThumbs()).then(()=>bakeCreatures());return HTH;
+    tstep('hth');$('tart').innerHTML=heroImg(curForm());full=true;Promise.all([bakeIcons(),bakeSprites(),bakeBackdrops(),bakeExtraThumbs(),bakeCreatures()].map(p=>Promise.resolve(p).catch(e=>console.error(e))));return HTH;
   })().catch(e=>{console.error(e);htP=null});
   return htP;
 }
