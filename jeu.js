@@ -1496,7 +1496,7 @@ function settings(){sfx('page');
   const t=(k,n)=>`<div class="opt">${n}<button class="tog ${S.opt[k]?'on':''}" data-opt="${k}">${S.opt[k]?'Oui':'Non'}</button></div>`,bk=bakInfo();
   showModal(`<h2>Réglages</h2>
   <details class="sset" open><summary>Son et vibrations</summary>${t('sfx','Effets sonores')}${t('mix','Garder ma musique (Spotify…) : le jeu ne la coupe plus')}${S.opt.mix?'':t('mus','Ambiance sonore du jeu')}<p class="note" style="margin:-2px 0 8px;text-align:left">${S.opt.mix?'Les effets du jeu se mélangent à ta musique ; l\'ambiance du jeu est coupée. Sur iPhone, le bouton silencieux coupe aussi les effets.':'Le jeu joue son ambiance et met en pause la musique des autres applis.'}</p>${t('vib','Vibrations')}<button class="vb2" data-sndreset style="margin:6px 0 2px">Le son ne marche pas ? Relancer le son</button></details>
-  <details class="sset"><summary>Affichage</summary>${t('lite','Mode économie (graphismes allégés, pour les vieux téléphones)')}${t('lowfx','Effets réduits (moins de fumées, de textes et de secousses)')}${t('fps','Afficher les images par seconde')}${t('big','Grand texte')}${'Notification' in window?t('notif','Notifications (constructions, raids)'):''}</details>
+  <details class="sset"><summary>Affichage</summary>${t('lite','Mode économie (graphismes allégés, pour les vieux téléphones)')}${t('lowfx','Effets réduits (moins de fumées, de textes et de secousses)')}${t('fps','Afficher les images par seconde')}${t('dark','Mode sombre (le soir, économise la batterie)')}${t('big','Grand texte')}${'Notification' in window?t('notif','Notifications (constructions, raids)'):''}</details>
   <details class="sset"><summary>Compte et sauvegarde</summary>${saveHtml()}
     <div class="bakbox"><b>Copie de secours</b><small>${bk&&bk.raw?`Ta partie telle qu'elle était au premier lancement du jour (${new Date(bk.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}). Si un problème abîme ta partie, tu peux y revenir.`:'Une copie de ta partie est faite chaque jour au premier lancement.'}</small>${bk&&bk.raw?'<button class="vb2" data-bakask>Revenir à cette copie</button>':''}</div>
     <button class="big alt" data-reset style="font-size:17px;margin:10px 0 4px">Recommencer la partie</button></details>
@@ -4009,7 +4009,7 @@ function raidFrame(dt){
   if(R.war){const cnt=R.bl.filter(x=>x.t!=='wall'),pc=Math.round(cnt.filter(x=>x.dead).length/Math.max(1,cnt.length)*100),dep=R.en.filter(e=>e.t0===Infinity&&!e.hero).length;warUI();if(R.scout){const n=t=>R.bl.filter(b=>b.t===t&&!b.dead).length,d=[['archer','archers'],['mage','mages'],['cata','catapultes'],['frost','glace'],['ballista','balistes'],['storm','foudre'],['trap','pièges']].filter(([t])=>n(t)).map(([t,w])=>n(t)+' '+w).join(' · ');setH($('vraidhud'),`<b>Éclaireur : ${R.foe} · temps arrêté</b><span class="hscout">${d||'aucune défense'}</span>`);$('vraidhud').classList.add('scout');return}$('vraidhud').classList.remove('scout');setH($('vraidhud'),R.over?'':`<b>Guerre : ${R.foe}</b><span>${pc} %</span><span>${dep?dep+' à envoyer':'Tous envoyés'}</span><span>${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}</span>`);return}
   setH($('vraidhud'),R.over?'':`<b>${R.king?'Raid du Roi':'Raid niveau '+R.L}</b><span>${left} squelette${left>1?'s':''}</span><span>${R.wait?'Ils arrivent…':`${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}`}</span>`);
 }
-function raidBtn(){const R=raidState();if(!R)return;const b=$('vraidb');for(const id of ['vwarb','vdgb','vstb','vptb','vtdb'])$(id).style.display=raidLive()||vMode?'none':'';$('vupall').style.display=$('vcolall').style.display=$('vnext').style.display=raidLive()||vMode||vSheet?'none':'';if(raidLive()||vMode){b.style.display='none';return}b.style.display='';
+function raidBtn(){const R=raidState();if(!R)return;const b=$('vraidb');for(const id of ['vwarb','vdgb','vstb','vptb','vtdb','vmodeb'])$(id).style.display=raidLive()||vMode?'none':'';$('vupall').style.display=$('vcolall').style.display=$('vnext').style.display=raidLive()||vMode||vSheet?'none':'';if(raidLive()||vMode){b.style.display='none';return}b.style.display='';
   {const s=Math.max(0,(R.next-Date.now())/1000),tt=s>=3600?Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.max(1,Math.floor(s/60))+' min',h=`${i3('vb_raid','')}<span>Raid<br><b>${tt}</b></span>`;b.classList.toggle('soon',s<600);if(b._h!==h){b._h=h;b.innerHTML=h}return}
   const s=Math.max(0,(R.next-Date.now())/1000);const t=`Raid niv ${R.lvl} dans ${fmtT(s)} · Défendre maintenant`;if(b.textContent!==t)b.textContent=t}
 function vLight(){
@@ -5483,6 +5483,24 @@ requestAnimationFrame(loop);
 /* images per second (Settings > Affichage): to see where the phone struggles */
 {let n=0,t0=performance.now();const el=document.createElement('div');el.id='fpsc';document.body.appendChild(el);
   const f=now=>{n++;if(now-t0>=1000){const v=Math.round(n*1000/(now-t0));n=0;t0=now;const on=!!(S&&S.opt&&S.opt.fps);el.style.display=on?'block':'none';if(on)el.textContent=v+' i/s'+(v<25?' ⚠':'')}requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+/* 1.12: the village's adventure buttons are gathered behind one "Aventures" button (the right column was a wall of six) */
+function modesShow(){const it=[['vstb','Histoire','Libère les villages du Roi d\'os'],['vdgb','Donjon','Salles et trésors, 3 entrées par jour'],['vptb','Portail','Les Terres sauvages'],['vtdb','Tours','Vagues sans fin, record à battre']];
+  showModal(`<h2>Aventures</h2><div class="mgrid">${it.map(([id,n,d])=>{const e=$(id),ic=e?e.querySelector('svg').outerHTML:'';return `<button class="mgb" data-mgo="${id}">${ic}<b>${n}</b><small>${d}</small></button>`}).join('')}
+    <button class="mgb" data-mgo="dj">${$('vwarb')?$('vwarb').querySelector('svg').outerHTML:''}<b>Défi du jour</b><small>Même village pour tous</small></button>
+    <button class="mgb" data-mgo="exp"><span class="mgi">🧭</span><b>Expéditions</b><small>Tes compagnons explorent</small></button></div><button class="big alt" data-close style="margin-top:8px">Fermer</button>`);sfx('ui')}
+$('vmodeb').addEventListener('click',e=>{e.stopPropagation();modesShow()});
+$('mbox').addEventListener('click',e=>{const b=e.target.closest('[data-mgo]');if(!b)return;const k=b.dataset.mgo;$('modal').classList.remove('on');
+  if(k==='dj'){if(!S.acct){vSheet='war';vRender();return}djStart();return}
+  if(k==='exp'){document.querySelector('#tabs [data-t=comp]').click();setTimeout(()=>{const x=$('explist');if(x)x.scrollIntoView({behavior:'smooth'})},300);return}
+  const t=$(k);if(t)t.click()});
+/* 9: bottom sheets have a handle: drag it down to close */
+{const sh=$('vsheet');let y0=null;sh.addEventListener('pointerdown',e=>{const r=sh.getBoundingClientRect();y0=(e.clientY-r.top<34||e.target.closest('.vs-h'))&&!e.target.closest('button')&&sh.scrollTop<=0?e.clientY:null});
+  sh.addEventListener('pointermove',e=>{if(y0===null)return;const dy=e.clientY-y0;sh.style.transform=dy>0?`translateY(${dy}px)`:'';if(dy>80){y0=null;sh.style.transform='';vSheet='';vSel=-1;vMode=null;vRender();sfx('ui')}});
+  const end=()=>{y0=null;sh.style.transform=''};sh.addEventListener('pointerup',end);sh.addEventListener('pointercancel',end)}
+/* 14: dark mode */
+function darkApply(){document.body.classList.toggle('dark',!!(S&&S.opt&&S.opt.dark))}
+setInterval(darkApply,1500);setTimeout(darkApply,300);
 /* ---------- live attacks (1.10): the attacker sends the fight about 3 times a second on a Supabase Realtime channel named after
    the defender (no database change needed); a defender who has the game open is told and can watch it in his own village.
    Only positions are sent: the result still comes from the attack recorded on the server ---------- */

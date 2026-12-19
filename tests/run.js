@@ -260,5 +260,10 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     const r13=await p.evaluate(()=>__t2.q13());check('Expéditions : 3 destinations du jour, départ, retour et butin',r13.every(Boolean),r13);
     const r14=await p.evaluate(()=>__t2.q14());check('Nouvelles régions : Marais sauvage (zones 101-110) et Vallée des Tyrans (111-120) avec leurs créatures et décors',r14.every(Boolean),r14);
     await ctx.close()}
+  {const {p,ctx}=await game(base({tutos:{vil:1},stoneTip:1}));
+    await p.evaluate(()=>document.querySelector('#tabs [data-t=vil]').click());await p.waitForTimeout(3500);await p.evaluate(()=>document.querySelectorAll('[data-close]').forEach(b=>b.click()));
+    const r=await p.evaluate(async()=>{const vis=id=>getComputedStyle(document.getElementById(id)).display!=='none';const a=[vis('vmodeb'),!vis('vdgb')&&!vis('vstb')];document.getElementById('vmodeb').click();await new Promise(f=>setTimeout(f,400));
+      a.push(document.querySelectorAll('#mbox [data-mgo]').length===6);document.querySelectorAll('[data-close]').forEach(b=>b.click());__t.S().opt.dark=true;await new Promise(f=>setTimeout(f,1700));a.push(document.body.classList.contains('dark'));__t.S().opt.dark=false;await new Promise(f=>setTimeout(f,1700));a.push(!document.body.classList.contains('dark'));return a});
+    check('Interface : un seul bouton « Aventures » (6 choix) au lieu de quatre, mode sombre qui s\'active et se retire',r.every(Boolean),r);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();

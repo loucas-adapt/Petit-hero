@@ -51,6 +51,12 @@ le rouvrir, pour charger la nouvelle version.
 - [ ] Amis : « Défi du jour » se lance, le score s'affiche à la fin.
 - [ ] Zones 101 à 120 : Marais sauvage puis Vallée des Tyrans, avec les créatures (crapaud, raptor, Tyran).
 
+## 9. Interface 1.12
+- [ ] Village : à droite seulement Raid, Amis, Aventures ; « Aventures » ouvre les 6 choix.
+- [ ] Un panneau du bas (Construire) se ferme en le tirant vers le bas par sa poignée.
+- [ ] Réglages > Affichage > « Mode sombre » : panneaux sombres, images et boutons normaux.
+- [ ] Défense à l'horizontale : l'en-tête tient sur deux lignes fines.
+
 ## Si quelque chose ne va pas
 Faire une capture d'écran et noter **à quel moment exact** le problème arrive (et l'heure, et le niveau de batterie).
 Dans Réglages > Journal technique : « Copier le journal » et me l'envoyer.

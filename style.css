@@ -820,11 +820,11 @@ body.cardsfull #scene>*:not(.bg){visibility:hidden}
 .stn{text-align:left;border:3px solid var(--ink);border-radius:12px;background:#fff3d6;padding:6px 8px;font-family:inherit;box-shadow:0 3px 0 var(--ink)}.stn b{display:block;font-size:13px;line-height:1.15}.stn small{display:block;font-weight:800;font-size:12px;color:#b07d10;margin-top:2px}
 .stn.done{background:#dff5d8}.stn.boss{border-color:#a8262f;background:#ffe2dc}.stn.boss.done{background:#e6f7d9}.stn.off{filter:grayscale(1);opacity:.55}
 /* ---------- village side buttons: wooden tiles like the rest of the game, 3D icon + name ---------- */
-#vwarb,#vdgb,#vstb,#vptb,#vtdb{position:absolute;right:8px;left:auto;z-index:3;width:60px;height:62px;padding:3px 0 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+#vwarb,#vdgb,#vstb,#vptb,#vtdb,#vmodeb{position:absolute;right:8px;left:auto;z-index:3;width:60px;height:62px;padding:3px 0 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
   background:var(--grain),var(--wood);border:3px solid var(--ink);border-radius:14px;color:#fff;font:400 11px 'Luckiest Guy',sans-serif;letter-spacing:.03em;text-shadow:0 2px 0 var(--ink);
   box-shadow:inset 0 2px 0 var(--woodl),inset 0 -5px 0 var(--acc,#ffc93c),0 4px 0 var(--ink);animation:none;cursor:pointer}
-#vwarb svg,#vdgb svg,#vstb svg,#vptb svg,#vtdb svg{width:32px;height:32px;filter:drop-shadow(0 2px 0 #24122e88)}
-#vwarb:active,#vdgb:active,#vstb:active,#vptb:active,#vtdb:active{transform:translateY(3px);box-shadow:inset 0 2px 0 var(--woodl),inset 0 -5px 0 var(--acc,#ffc93c),0 1px 0 var(--ink)}
+#vwarb svg,#vdgb svg,#vstb svg,#vptb svg,#vtdb svg,#vmodeb svg{width:32px;height:32px;filter:drop-shadow(0 2px 0 #24122e88)}
+#vwarb:active,#vdgb:active,#vstb:active,#vptb:active,#vtdb:active,#vmodeb:active{transform:translateY(3px);box-shadow:inset 0 2px 0 var(--woodl),inset 0 -5px 0 var(--acc,#ffc93c),0 1px 0 var(--ink)}
 #vwarb{top:58px;--acc:#ffc93c}#vdgb{top:126px;--acc:#b06bff}#vstb{top:194px;--acc:#ff5b5b}#vptb{top:262px;--acc:#4fe3ff}
 #vraidb{right:8px;top:8px;height:auto;min-width:60px;padding:3px 8px 3px 4px;gap:4px;background:var(--grain),var(--wood);border:3px solid var(--ink);border-radius:12px;color:#fff;font:400 10px 'Luckiest Guy',sans-serif;letter-spacing:.03em;line-height:1.05;text-shadow:0 2px 0 var(--ink);box-shadow:inset 0 2px 0 var(--woodl),0 3px 0 var(--ink)}
 #vraidb .i3d,#vraidb svg{width:24px;height:24px}#vraidb b{font-weight:400;color:#ffd23f}
@@ -1048,3 +1048,49 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 .expb{margin:6px 0 10px;padding:8px;border:3px solid var(--ink);border-radius:14px;background:linear-gradient(#e9f7ff,#cfe9ff);display:flex;flex-direction:column;gap:6px}.expb .eh{display:flex;flex-direction:column}.expb small{font-size:.75rem;opacity:.8}.expb .bar{height:10px;border-radius:6px;background:#24122e33;overflow:hidden}.expb .bar i{display:block;height:100%;background:linear-gradient(90deg,#4fd0ff,#7c5cff)}
 .expr{display:flex;gap:8px;align-items:center;padding:6px;border-radius:10px;background:#ffffffa0}.expr>div:first-child{flex:1}.expr small{line-height:1.25}.exbtn{display:flex;flex-direction:column;gap:4px}.exbtn .risk{background:linear-gradient(#ff8a6b,#e8433f);color:#fff}
 .expr small{display:block}
+
+/* ===== 1.12 visual pass ===== */
+/* 6. one family of buttons and windows */
+:root{--r:14px;--tap:44px}
+.vb2,.claim{min-height:40px;border-radius:12px}
+.buy{min-height:44px;border-radius:12px}
+#mbox h2{text-align:center}
+#modal.on #mbox{animation:mbIn .2s ease-out}
+@keyframes mbIn{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+/* 13. readability: darker small texts, no tiny grey on beige */
+.note{color:#4f341c}
+#mbox small,#vsheet small,#panel small{opacity:1}
+/* 7. the Aventures menu */
+#vdgb,#vstb,#vptb,#vtdb{display:none!important}
+#vmodeb{position:absolute;right:8px;left:auto;top:126px;z-index:3;width:60px;height:62px;padding:3px 0 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;--acc:#4fe3ff}
+#vmodeb svg{width:32px;height:32px;filter:drop-shadow(0 2px 0 #24122e88)}
+#vill.raid #vmodeb,#vill.warm #vmodeb{display:none!important}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mgb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border:3px solid var(--ink);border-radius:16px;background:linear-gradient(#fff6dc,#f3dca6);box-shadow:0 4px 0 var(--ink);color:var(--ink)}
+.mgb svg{width:46px;height:46px}.mgb .mgi{font-size:34px;line-height:46px}.mgb b{font-family:'Luckiest Guy';font-weight:400;font-size:17px;letter-spacing:.02em}.mgb small{font-size:11.5px;line-height:1.15;text-align:center}
+.mgb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+/* 9. sheet handle */
+#vsheet::before{content:'';display:block;width:46px;height:5px;border-radius:3px;background:#24122e55;margin:0 auto 6px}
+#vsheet{transition:transform .12s}
+/* 10. result windows: same layout everywhere */
+#mbox:has(.rstars) h2{font-size:30px;margin-bottom:2px}#mbox:has(.rstars) .chips{justify-content:center}
+/* 11. short transitions between modes */
+#def.on,#open.on{animation:pgIn .25s ease-out}
+#vill.on{animation:pgIn .22s ease-out}
+@keyframes pgIn{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#def.on,#open.on,#vill.on,#modal.on #mbox{animation:none}}
+/* 8. top bars: long numbers shrink instead of pushing the rest */
+.res b{font-size:clamp(13px,4.2vw,18px);white-space:nowrap}
+/* 12. landscape: compact defense header, windows that scroll */
+@media (orientation:landscape) and (max-height:500px){
+  #dbar{padding:3px 8px}#dbar h3{font-size:15px;line-height:1.1}#dspd,#dquit{min-height:30px;height:30px;width:auto;padding:0 10px}
+  #dinfo{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;padding:3px 8px;font-size:12px}
+  #dinfo .hp{flex:3 1 160px;height:9px;margin:0}#dprogw{flex:1 1 90px;height:6px;margin:0}#dboost{flex:1 1 100%;font-size:11px;-webkit-line-clamp:1;line-clamp:1;margin:0}
+  #mbox{max-height:calc(100dvh - 16px);overflow-y:auto}
+  #vmodeb{width:50px;height:52px;top:110px}#vmodeb svg{width:26px;height:26px}
+}
+/* 14. dark mode: panels, windows and sheets turned dark, pictures and buttons kept as they are */
+body.dark :is(#panel,#mbox,#vsheet){filter:invert(1) hue-rotate(180deg)}
+body.dark :is(#panel,#mbox,#vsheet) :is(img,canvas,video,svg,button,.ic,.vpic,.rstars,.mgb,.djbox,.expb .bar,.hp,.bar):not(button *):not(.mgb *){filter:invert(1) hue-rotate(180deg)}
+body.dark #app{background:#1d1626}body.dark{background:#120d18}
+#vmodeb span{font-size:10px;letter-spacing:0}

@@ -72,3 +72,21 @@ requestAnimationFrame(loop);
 /* images per second (Settings > Affichage): to see where the phone struggles */
 {let n=0,t0=performance.now();const el=document.createElement('div');el.id='fpsc';document.body.appendChild(el);
   const f=now=>{n++;if(now-t0>=1000){const v=Math.round(n*1000/(now-t0));n=0;t0=now;const on=!!(S&&S.opt&&S.opt.fps);el.style.display=on?'block':'none';if(on)el.textContent=v+' i/s'+(v<25?' ⚠':'')}requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+/* 1.12: the village's adventure buttons are gathered behind one "Aventures" button (the right column was a wall of six) */
+function modesShow(){const it=[['vstb','Histoire','Libère les villages du Roi d\'os'],['vdgb','Donjon','Salles et trésors, 3 entrées par jour'],['vptb','Portail','Les Terres sauvages'],['vtdb','Tours','Vagues sans fin, record à battre']];
+  showModal(`<h2>Aventures</h2><div class="mgrid">${it.map(([id,n,d])=>{const e=$(id),ic=e?e.querySelector('svg').outerHTML:'';return `<button class="mgb" data-mgo="${id}">${ic}<b>${n}</b><small>${d}</small></button>`}).join('')}
+    <button class="mgb" data-mgo="dj">${$('vwarb')?$('vwarb').querySelector('svg').outerHTML:''}<b>Défi du jour</b><small>Même village pour tous</small></button>
+    <button class="mgb" data-mgo="exp"><span class="mgi">🧭</span><b>Expéditions</b><small>Tes compagnons explorent</small></button></div><button class="big alt" data-close style="margin-top:8px">Fermer</button>`);sfx('ui')}
+$('vmodeb').addEventListener('click',e=>{e.stopPropagation();modesShow()});
+$('mbox').addEventListener('click',e=>{const b=e.target.closest('[data-mgo]');if(!b)return;const k=b.dataset.mgo;$('modal').classList.remove('on');
+  if(k==='dj'){if(!S.acct){vSheet='war';vRender();return}djStart();return}
+  if(k==='exp'){document.querySelector('#tabs [data-t=comp]').click();setTimeout(()=>{const x=$('explist');if(x)x.scrollIntoView({behavior:'smooth'})},300);return}
+  const t=$(k);if(t)t.click()});
+/* 9: bottom sheets have a handle: drag it down to close */
+{const sh=$('vsheet');let y0=null;sh.addEventListener('pointerdown',e=>{const r=sh.getBoundingClientRect();y0=(e.clientY-r.top<34||e.target.closest('.vs-h'))&&!e.target.closest('button')&&sh.scrollTop<=0?e.clientY:null});
+  sh.addEventListener('pointermove',e=>{if(y0===null)return;const dy=e.clientY-y0;sh.style.transform=dy>0?`translateY(${dy}px)`:'';if(dy>80){y0=null;sh.style.transform='';vSheet='';vSel=-1;vMode=null;vRender();sfx('ui')}});
+  const end=()=>{y0=null;sh.style.transform=''};sh.addEventListener('pointerup',end);sh.addEventListener('pointercancel',end)}
+/* 14: dark mode */
+function darkApply(){document.body.classList.toggle('dark',!!(S&&S.opt&&S.opt.dark))}
+setInterval(darkApply,1500);setTimeout(darkApply,300);
