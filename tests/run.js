@@ -5,7 +5,7 @@ const {chromium}=require('playwright');const fs=require('fs'),path=require('path
 const ROOT=path.join(__dirname,'..');
 const HOOKS2=';'+fs.readFileSync(path.join(__dirname,'hooks2.js'),'utf8');
 const day=(d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate())(new Date());
-const base=o=>Object.assign({v:2,path:['egg','lumi','guerrier'],zone:22,maxZone:22,lvl:50,stars:30,gold:1e9,tut:99,seenVer:'1.5',dch:{last:day,streak:1},savedAt:Date.now(),
+const base=o=>Object.assign({v:2,path:['egg','lumi','guerrier'],zone:22,maxZone:22,lvl:50,stars:30,gold:1e9,tut:99,seenVer:'1.5',dch:{last:day,streak:1},hint:{tour:1,deck:1,slot:1,slots:9,sets:{},setsMsg:1},wevSeen:Math.floor((Date.now()/864e5+3)/7),savedAt:Date.now(),
   vil:{hex:1,b:[{t:'hall',q:0,r:0,l:3}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0,wk:Math.floor((Date.now()/864e5+3)/7)}}},o);
 let browser,fails=0;
 async function game(save){
