@@ -126,12 +126,12 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     check('Gains d\'absence : rien sur l\'écran titre, la fenêtre « Bon retour » arrive après « Jouer »',!before&&after,[before,after]);await ctx.close()}
   {const {p,ctx}=await game(base({cards:{}}));
     await p.evaluate(()=>{const S=__t.S();S.cards=S.cards||{}});
-    const r=await p.evaluate(async()=>{document.querySelector('#tabs [data-t="best"]').click();for(let k=0;k<40&&!document.body.classList.contains('cardsfull');k++)await new Promise(x=>setTimeout(x,100));await new Promise(x=>setTimeout(x,200));
+    const r=await p.evaluate(async()=>{for(let k=0;k<40&&!document.body.classList.contains('cardsfull');k++){document.querySelectorAll('#modal [data-close]').forEach(b=>b.click());if(k%5===0)document.querySelector('#tabs [data-t="best"]').click();await new Promise(x=>setTimeout(x,100))}await new Promise(x=>setTimeout(x,200));
       const first=document.querySelector('.cfview .on').dataset.cv;document.querySelector('.cfview [data-cv="col"]').click();await new Promise(x=>setTimeout(x,200));
-      const full=document.body.classList.contains('cardsfull')&&first==='packs',all=document.querySelectorAll('#bestlist .cgrid > *').length;
+      window.__cfdbg=[document.body.classList.contains('cardsfull'),first,document.getElementById('modal').classList.contains('on')&&document.getElementById('mbox').innerText.slice(0,60)];const full=document.body.classList.contains('cardsfull')&&first==='packs',all=document.querySelectorAll('#bestlist .cgrid > *').length;
       const s=document.getElementById('csearch');s.value='mythique';s.dispatchEvent(new Event('input'));const my=document.querySelectorAll('#bestlist .cgrid > *').length;
       document.getElementById('cfclose').click();await new Promise(x=>setTimeout(x,200));return [full,all,my,document.body.classList.contains('cardsfull')]});
-    check('Cartes : l\'onglet s\'ouvre en plein écran sur les paquets, la recherche filtre (mythique), la croix referme',r[0]&&r[1]>100&&r[2]>0&&r[2]<r[1]&&!r[3],r);await ctx.close()}
+    check('Cartes : l\'onglet s\'ouvre en plein écran sur les paquets, la recherche filtre (mythique), la croix referme',r[0]&&r[1]>100&&r[2]>0&&r[2]<r[1]&&!r[3],r.concat([await p.evaluate(()=>window.__cfdbg)]));await ctx.close()}
   {const {p,ctx}=await game(base({vil:{hex:1,b:[{t:'hall',q:0,r:0,l:4},{t:'mine',q:2,r:0,l:3,st:5e12}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0}}}));
     const r=await p.evaluate(()=>__t.stone());const st=await p.evaluate(()=>__t.S().vil.b.find(b=>b.t==='mine').st);
     check('Pierre : une ancienne sauvegarde reçoit un stock de départ, l\'or des mines est vidé, les prix restent petits, l\'échange or → pierre est limité',r[0]>150&&r[1]&&r[2]>0&&r[3]&&st<1e6,[r,st]);await ctx.close()}
