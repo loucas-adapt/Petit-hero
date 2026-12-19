@@ -992,3 +992,5 @@ body.invfull #scene>*:not(.bg){visibility:hidden}
 #opack.ripped .pkfan i:nth-child(3){transform:translate(16%,-46%) rotate(12deg);transition-delay:.35s}
 #opack.ripped .pkb.bst{z-index:3}
 #opack.ripped .pkt{animation:pkfly .6s cubic-bezier(.3,.6,.4,1) forwards}
+.tdmaps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.tdmap{display:flex;flex-direction:column;gap:3px;text-align:left;padding:8px 9px;border:3px solid var(--ink);border-radius:12px;background:linear-gradient(180deg,var(--mc),#ffffff 140%);box-shadow:0 3px 0 var(--ink);cursor:pointer}
+.tdmap b{font:400 17px 'Luckiest Guy',sans-serif;letter-spacing:.03em;color:var(--ink)}.tdmap small{font-weight:700;font-size:11px;color:#24122e;line-height:1.2}.tdw1{display:flex;gap:6px;align-items:center;font-weight:700;font-size:13px;margin:6px 0;text-align:left}

@@ -39,7 +39,9 @@ const TDTYPES=['fury','spectre','split','banner','frost','heal'];
 ETY.mag.mr=.6;ETY.liche.mr=.6;ETY.heal.mr=.7;ETY.brute.arm=.75;ETY.boss.arm=.8;
 /* towers whose shots are magic: they go through armour, but spectres, bone mages and liches resist them */
 const TDMAG={mage:1,tdecl:1,tdfeu:1,tdgivre:1};
-function pickTdType(w){const ok=TDTYPES.filter(k=>(ETY[k].td||8)<=w);return ok.length?ok[Math.floor(Math.random()*ok.length)]:'min'}
+function pickTdType(w){const fav=RS&&RS.td&&TDMAPS[RS.mp]?TDMAPS[RS.mp].fav:[];const ok=TDTYPES.filter(k=>(ETY[k].td||8)-(fav.includes(k)?4:0)<=w);if(!ok.length)return 'min';
+  /* the map's favourite enemies come three times as often */
+  const L=ok.flatMap(k=>fav.includes(k)?[k,k,k]:[k]);return L[Math.floor(Math.random()*L.length)]}
 const tdGhost=(e,R)=>ETY[e.ty].ghost&&((R.t+e.t0*1.7)%4)<1.2;
 function pickRaidType(L){const w=RTYPES.filter(k=>ETY[k].u<=L).map(k=>[k,ETY[k].wt]);let t=Math.random()*w.reduce((a,x)=>a+x[1],0);for(const [k,v] of w){if((t-=v)<0)return k}return 'min'}
 const bHp=b=>(b.t==='wall'?100:b.t==='hall'?420:130)*1.55**(Math.max(1,b.l)-1);
