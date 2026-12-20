@@ -1292,3 +1292,6 @@ body.dark #sndpop{background:#2d2238;color:#fff}
 @media(min-width:980px){#cdjoy{display:none}#cdjoy.on{display:block}.cds{width:64px;height:64px}}
 #cdg::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 45%,#0006 75%,#000b 100%)}
 #cdbars,#cdfx,.cdtop,#cdmsg,#cdjoy,.cdbot,.cdact{z-index:2}
+/* 1.19 dungeon: recommended power, timer */
+.cdrec{margin:4px 0;padding:5px 8px;border-radius:10px;font-size:13px;font-weight:700}.cdrec.ok{background:#7cff9a33}.cdrec.mid{background:#ffd23f33}.cdrec.hard{background:#ff5b6d33}
+.cdmid{flex:1;text-align:center}#cdtime{font-size:12px;font-weight:800;text-shadow:0 1px 2px #000;opacity:.9}#cdtime.late{color:#ff8a8a}

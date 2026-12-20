@@ -21,24 +21,30 @@ const CD={st:'',lob:null,room:null,host:false,mem:[],id:'',seekT:0,annT:0,open:{
 let CG=null;
 const cdId=()=>{try{return dMyId()}catch(e){return CD.id||(CD.id='g'+Math.random().toString(36).slice(2,12))}};
 const cdName=()=>{try{return dMyName()}catch(e){return 'Lumi'}};
+/* each level has a recommended power, like an item level: stronger heroes clear it faster, weaker ones struggle */
+const cdRec=L=>Math.round(15+6*(L-1));
+const cdRecCls=(p,L)=>p>=cdRec(L)*1.15?'ok':p>=cdRec(L)*.85?'mid':'hard';
 function cdGet(){const d=dayKey();if(!S.cdg)S.cdg={best:0,runs:0,day:d};if(S.cdg.day!==d){S.cdg.day=d;S.cdg.runs=0}return S.cdg}
 const cdCls=()=>S.path[2]||'base';
 function cdProf(){return{id:cdId(),n:cdName(),f:curForm(),p:duelPow(),c:cdCls(),a:(S.eqg&&S.eqg.arm)||0}}
 function cdOkProf(o){if(!o||typeof o!=='object'||typeof o.id!=='string'||!FORMS[o.f])return null;return{id:o.id.slice(0,40),n:String(o.n||'Joueur').replace(/[<>&"]/g,'').slice(0,16),f:o.f,p:Math.max(1,Math.min(9999,+o.p||10)),c:DCLS[o.c]?o.c:'base',a:Math.max(0,Math.min(20,o.a|0))}}
 /* ===== lobby: solo, create a group, join an open group, invite friends ===== */
-function cdMenu(){if(CG)return;try{dvListen()}catch(e){}cdListen();const g=cdGet(),L=Math.max(1,Math.min(g.best+1,CD.L||g.best+1));CD.L=L;
+function cdMenu(){if(CG)return;try{dvListen()}catch(e){}cdListen();const g=cdGet(),P=duelPow();let auto=1;while(auto<g.best+1&&cdRec(auto+1)<=P)auto++;const L=Math.max(1,Math.min(g.best+1,CD.L||auto));CD.L=L;
   const open=Object.values(CD.open).filter(o=>Date.now()-o.t<6000);
   showModal(`<h2>Donjon en groupe</h2><p class="note">Avance salle après salle jusqu'au Roi d'os. Seul ou jusqu'à 4 joueurs en direct : plus vous êtes, plus le donjon est facile.</p>
   <div class="cdlv"><button class="vb2" data-cdl="-1">−</button><span>Niveau <b>${L}</b><small>Record : ${g.best||0}</small></span><button class="vb2" data-cdl="1" ${L>g.best?'disabled':''}>+</button></div>
+  <p class="cdrec ${cdRecCls(P,L)}">Puissance conseillée <b>${cdRec(L)}</b> · la tienne <b>${P}</b>${cdRecCls(P,L)==='hard'?' · trop difficile seul : joue en groupe !':cdRecCls(P,L)==='ok'?' · tu es prêt':''}</p><p class="note">Chrono à battre : <b>${cdTime(L)}</b> → coffre bonus.</p>
   <button class="big" data-cdsolo>Jouer seul</button><div class="vbtns"><button class="vb2" data-cdnew>Créer un groupe</button><button class="vb2" data-close>Fermer</button></div>
   <h4 style="margin:10px 0 4px">Groupes ouverts</h4><div id="cdopen">${cdOpenHtml(open)}</div>
   <details class="dvhow"><summary>Comment jouer ?</summary><div class="dvrules"><div><i>🕹️</i><span><b>Déplace-toi</b> avec le joystick (ou les flèches / ZQSD sur ordinateur).</span></div><div><i>⚔️</i><span>Ton héros frappe tout seul ; <b>tape « Frapper »</b> pour des coups en plus.</span></div><div><i>🃏</i><span>Tes <b>cartes du deck</b> sont tes sorts, elles coûtent de l'énergie ⚡.</span></div><div><i>❤️</i><span>À terre ? Un coéquipier près de toi te relève. Seul, tu te relèves une fois.</span></div></div></details>`);sfx('ui')}
+const cdTimeS=L=>200+5*Math.min(10,L);const cdTime=L=>{const s=cdTimeS(L);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function cdOpenHtml(open){return open.length?open.map(o=>`<div class="drow"><span><b>${esc(o.n)}</b> · niveau ${o.L} · ${o.c}/${CDMAX}</span><button class="vb2" data-cdjoin="${esc(o.room)}">Rejoindre</button></div>`).join(''):'<p class="note">Aucun groupe ouvert pour l\'instant. Crée le tien : les joueurs connectés le verront.</p>'}
 function cdListen(){if(CD.lob||typeof WebSocket==='undefined'||!navigator.onLine)return;CD.lob=lvJoin('dgl',(ev,p)=>{if(ev!=='open'||!p||typeof p.room!=='string'||!/^cg[a-z0-9]{4,20}$/.test(p.room))return;
   if(p.id===cdId())return;CD.open[p.room]={room:p.room,n:String(p.n||'Joueur').replace(/[<>&"]/g,'').slice(0,16),L:Math.max(1,p.L|0),c:Math.max(1,Math.min(CDMAX,p.c|0)),t:Date.now()};
   const el=$('cdopen');if(el&&!CD.st)el.innerHTML=cdOpenHtml(Object.values(CD.open).filter(o=>Date.now()-o.t<6000))})}
 function cdLobbyUI(){const host=CD.host,m=CD.mem;
-  showModal(`<h2>Groupe · niveau ${CD.L}</h2><div class="cdmem">${m.map(x=>`<div><b>${esc(x.n)}</b><small>${DCLS[x.c]?DCLS[x.c].n:''} · puissance ${x.p}${x.id===cdId()?' · toi':''}</small></div>`).join('')}${Array.from({length:CDMAX-m.length},()=>'<div class="free">Place libre</div>').join('')}</div>
+  const avg=Math.round(m.reduce((a,x)=>a+x.p,0)/Math.max(1,m.length));
+  showModal(`<h2>Groupe · niveau ${CD.L}</h2><p class="cdrec ${cdRecCls(avg*(1+.25*(m.length-1)),CD.L)}">Puissance conseillée <b>${cdRec(CD.L)}</b> · moyenne du groupe <b>${avg}</b></p><div class="cdmem">${m.map(x=>`<div><b>${esc(x.n)}</b><small>${DCLS[x.c]?DCLS[x.c].n:''} · puissance ${x.p}${x.id===cdId()?' · toi':''}</small></div>`).join('')}${Array.from({length:CDMAX-m.length},()=>'<div class="free">Place libre</div>').join('')}</div>
   <p class="note">${host?'Les joueurs connectés voient ton groupe. Tu peux aussi inviter des amis.':'En attente du chef du groupe…'}</p>
   ${host?`<button class="big" data-cdgo>Lancer le donjon (${m.length} joueur${m.length>1?'s':''})</button>${cdFriendsHtml()}`:''}<button class="vb2" data-cdquit>Quitter le groupe</button>`)}
 function cdFriendsHtml(){let fr=[];try{fr=frGet().filter(id=>!S.acct||id!==S.acct.id).slice(0,6)}catch(e){}if(!fr.length)return '';
@@ -109,7 +115,7 @@ function cdStart(mem,L,th,net,hostId,seed){if(CG)return;if(DU||playBusy()){toast
   cdBuildUI(G);cdBuild(G).then(()=>{if(CG!==G)return;G.last=performance.now();requestAnimationFrame(cdLoop);sfx('mstory');cdSay(G.th.n,'')}).catch(e=>{console.error(e);cdEnd(false,'Le donjon n\'a pas pu se charger.')})}
 function cdBuildUI(G){const d=document.createElement('div');d.id='cdg';const pc=matchMedia('(pointer:fine)').matches;
   d.innerHTML=`<div id="cdcv"></div><div id="cdbars"></div><div id="cdfx"></div>
-  <div class="cdtop"><div id="cdteam"></div><div id="cdroom">${G.th.n}</div><div class="cdtr"><button id="cdx" aria-label="Quitter">✕</button><div id="cdmap"></div></div></div>
+  <div class="cdtop"><div id="cdteam"></div><div class="cdmid"><div id="cdroom">${G.th.n}</div><div id="cdtime"></div></div><div class="cdtr"><button id="cdx" aria-label="Quitter">✕</button><div id="cdmap"></div></div></div>
   <div id="cdmsg"></div><div id="cdjoy"><i></i></div>
   <div class="cdbot"><div id="cdcards">${G.deck.map((c,j)=>`<button class="cdc" data-cdc="${j}"><b>${CDSP[c.k].n}</b><small>⚡${CEF[c.k]?CEF[c.k].c:3}</small>${pc?`<kbd>${j+4}</kbd>`:''}</button>`).join('')}</div>
   <div class="cdnrg"><i id="cdnrg"></i><span id="cdnrgt">⚡ 4</span></div></div>
@@ -136,7 +142,7 @@ async function cdBuild(G){await three();const T=G3.T;const host=$('cdcv'),lite=!
       for(const t of [-5,-3,-1,1,3,5]){if(door&&Math.abs(t)<2)continue;const wx=sx?cx+sx*6.2:cx+t,wz=sz?cz+sz*6.2:cz+t,ry=sx?Math.PI/2:0;(door&&Math.abs(t)===3?ar:wa).push([wx,wz,ry])}
       if(!door){to.push([sx?cx+sx*5.9:cx-2,sz?cz+sz*5.9:cz-2,sx===1?-Math.PI/2:sx===-1?Math.PI/2:sz===1?Math.PI:0,1.3]);G.r.tpos.push([sx?cx+sx*5.3:cx-2,sz?cz+sz*5.3:cz-2])}}
     for(const [x,z] of [[-4.4,-4.4],[4.4,-4.4],[-4.4,4.4],[4.4,4.4]])co.push([cx+x,cz+z]);
-    const pr=['dg_barrel_large','dg_box_stacked','dg_keg','dg_candle_triple','dg_table','dg_rubble','dg_shelf_candles','dg_candle_lit','dg_spikes'];
+    const pr=['dg_barrel_large','dg_box_stacked','dg_keg','dg_candle_triple','dg_table','dg_rubble','dg_shelf_candles','dg_candle_lit'];
     if(o.t!=='start')for(let k=0;k<5;k++){const a=rn()*Math.PI*2,rr=3.6+rn()*1.3;props.push([pr[Math.floor(rn()*pr.length)],cx+Math.cos(a)*rr,cz+Math.sin(a)*rr,rn()*6])}
     if(o.t==='boss')props.push(['hw_ribcage',cx-2.5,cz-3.5,.4],['hw_skull_candle',cx+2.6,cz-3.6,0],['hw_skull_candle',cx-3.4,cz+2.6,0],['dg_banner_patternA_red',cx-1.6,cz-5.95,0],['dg_banner_patternA_red',cx+1.6,cz-5.95,0]);
     else props.push([i%2?'dg_banner_patternA_red':'dg_banner_shield_blue',cx+3.2,cz-5.95,0])});
@@ -147,6 +153,9 @@ async function cdBuild(G){await three();const T=G3.T;const host=$('cdcv'),lite=!
   G.r.gates=[];for(const e of M.edges){const g=await model('dg_gate');g.scale.set(CDSC*1.05,CDSC,CDSC);g.position.set(e.x,0,e.z);if(!e.ns)g.rotation.y=Math.PI/2;sc.add(g);G.r.gates.push(g)}
   /* chests in the side rooms */
   G.r.chests={};for(let i=0;i<M.rooms.length;i++)if(M.rooms[i].t==='side'){const c=await model('dg_chest_gold');c.scale.setScalar(CDSC*1.3);c.position.set(cdRX(M.rooms[i]),0,cdRZ(M.rooms[i])-2);c.visible=false;sc.add(c);G.r.chests[i]=c}
+  /* spike traps: they come out of the floor every few seconds and hurt whoever stands on them, heroes and monsters alike */
+  G.spk=[];M.rooms.forEach((o,i)=>{if(o.t==='start')return;const n=o.t==='boss'?3:2;for(let k=0;k<n;k++){const a=rn()*Math.PI*2,rr=1.8+rn()*2.4;G.spk.push({x:cdRX(o)+Math.cos(a)*rr,z:cdRZ(o)+Math.sin(a)*rr,ph:rn()*3.6,room:i,cy:{},o:null})}});
+  for(const sp of G.spk){const m=await model('dg_spikes');m.scale.setScalar(CDSC*.9);m.position.set(sp.x,-.6,sp.z);sc.add(m);sp.o=m}
   for(let k=0;k<4;k++){const L2=new T.PointLight(G.th.l,2.2,10,1.6);sc.add(L2);G.r.torch.push(L2)}
   /* flames on the torches and dust floating in the light */
   const fm=new T.SpriteMaterial({map:G.r.glow,color:G.th.l,blending:T.AdditiveBlending,depthWrite:false,transparent:true});G.r.flames=to.map(([x,z,ry])=>{const s=new T.Sprite(fm);const off=.35;s.position.set(x+Math.sin(ry)*off,1.95,z+Math.cos(ry)*off);s.scale.setScalar(.7);sc.add(s);return s});
@@ -157,7 +166,7 @@ async function cdBuild(G){await three();const T=G3.T;const host=$('cdcv'),lite=!
   cdResize();window.addEventListener('resize',cdResize)}
 function cdResize(){const G=CG;if(!G||!G.r)return;const el=$('cdcv'),w=el.clientWidth||innerWidth,h=el.clientHeight||innerHeight;G.r.R.setSize(w,h,false);G.r.R.domElement.style.width='100%';G.r.R.domElement.style.height='100%';G.r.cam.aspect=w/h;G.r.cam.updateProjectionMatrix()}
 function cdAnim(v,n){if(!v||!v.acts)return;const a=v.acts[n]||v.acts.Idle||v.acts.Idle_Combat;if(!a||v.cur===a)return;a.reset().fadeIn(.15).play();if(v.cur)v.cur.fadeOut(.15);v.cur=a}
-function cdHeroVis(G,h){const H3=HERO3D[h.f]||HERO3D.lumi;(h.me?heroModel(h.f):charModel(H3)).then(g=>{if(CG!==G){freeObj(g.scene);return}g.scene.scale.setScalar(.5);g.scene.traverse(o=>{if(o.isMesh)o.castShadow=true});G.r.sc.add(g.scene);
+function cdHeroVis(G,h){const H3=HERO3D[h.f]||HERO3D.lumi;charModel(H3).then(g=>{if(CG!==G){freeObj(g.scene);return}g.scene.scale.setScalar(.5);g.scene.traverse(o=>{if(o.isMesh)o.castShadow=true});G.r.sc.add(g.scene);
   const mx=new G.r.T.AnimationMixer(g.scene),acts={};for(const a of g.animations)acts[a.name]=mx.clipAction(a);const atk=acts[H3.atk]?H3.atk:Object.keys(acts).find(k=>/Attack|Shoot|Spellcast_Shoot/.test(k));
   if(acts[atk]){acts[atk].setLoop(G.r.T.LoopOnce);acts[atk].clampWhenFinished=false}h.vis={o:g.scene,mx,acts,cur:null,atk};cdAnim(h.vis,'Idle');
   const T=G.r.T,au=new T.Sprite(new T.SpriteMaterial({map:G.r.glow,color:0xffffff,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));au.scale.set(1.8,1.8,1);au.position.y=.15;g.scene.add(au);h.vis.aura=au;
@@ -169,11 +178,11 @@ function cdMonVis(G,m){const E=CDMON[m.ty];loadChar(E.m).then(g=>{if(CG!==G||m.d
 /* host: the monsters of a room, tougher with the level and the group (but less than the group's strength) */
 function cdRoomSpawn(G,i){if(G.spawned[i])return;G.spawned[i]=1;const o=G.map.rooms[i],cx=cdRX(o),cz=cdRZ(o),r=rng(G.sd+i*7),boss=o.t==='boss',side=o.t==='side';
   let list=[];if(boss)list=['boss','min','mag','war'];else if(side)list=['war*','min','rog'];else{const n=Math.min(7,2+Math.min(3,o.d)+Math.floor(G.L/3));const pool=o.d<2?['min','min','rog']:o.d<3?['min','rog','mag']:['min','rog','war','mag','war'];for(let k=0;k<n;k++)list.push(pool[Math.floor(r()*pool.length)])}
-  const hpB=55*(1+G.avg/25)*1.16**(G.L-1)*(1+.5*(G.n-1))*(1+.05*o.d),dmB=7*(1+G.avg/40)*1.12**(G.L-1)*(1+.03*o.d);
+  const rp=cdRec(G.L),hpB=55*(1+rp/25)*1.05**(G.L-1)*(1+.5*(G.n-1))*(1+.05*o.d),dmB=7*(1+rp/40)*1.05**(G.L-1)*(1+.03*o.d);
   list.forEach((t0,k)=>{const el=t0.endsWith('*'),ty=t0.replace('*',''),E=CDMON[ty],a=r()*Math.PI*2,rr=k===0&&(boss||el)?0:1.5+r()*3;
     const m={id:G.mid++,ty,el,room:i,x:cx+Math.cos(a)*rr,z:cz+Math.sin(a)*rr,hp:hpB*E.hp*(el?4.5:1),max:hpB*E.hp*(el?4.5:1),dmg:dmB*E.dmg*(el?1.6:1),cd:1+r(),fz:0,dead:false,sl:E.boss?5:el?6:0,sum:0};m.rx=m.x;m.rz=m.z;G.mon.push(m);cdMonVis(G,m)});
   if(boss)cdSay('Le Roi d\'os se réveille !','bad');else if(side)cdSay('Un champion garde ce trésor','bad');sfx('boss')}
-function cdDmgMon(G,id,d,by){const m=G.mon.find(x=>x.id===id);if(!m||m.dead||!(d>0))return;m.hp-=d;if(m.hp<=0){m.hp=0;m.dead=true;m.dieT=0;G.kills++;cdCoin(G,m.x,m.z);if(G.host)cdRoomCheck(G,m.room)}}
+function cdDmgMon(G,id,d,by){const m=G.mon.find(x=>x.id===id);if(!m||m.dead||!(d>0))return;m.hp-=d;if(by&&G.heroes[by]){m.thr=m.thr||{};m.thr[by]=(m.thr[by]||0)+d*(G.heroes[by].c==='guerrier'?2.5:1)}if(m.hp<=0){m.hp=0;m.dead=true;m.dieT=0;G.kills++;cdCoin(G,m.x,m.z);if(G.host)cdRoomCheck(G,m.room)}}
 function cdRoomCheck(G,i){if(G.clr[i]||!G.spawned[i])return;if(G.mon.some(m=>!m.dead&&m.room===i))return;G.clr[i]=1;const o=G.map.rooms[i];
   if(o.t==='boss'){if(G.net)lvCast(G.net,'end',{win:1});setTimeout(()=>cdEnd(true,''),900);cdSay('Le Roi d\'os est vaincu !','good');return}
   cdSay(o.t==='side'?'Le trésor est à toi !':'Les portes s\'ouvrent !','good');sfx('door')}
@@ -270,7 +279,7 @@ function cdDropHero(G,id){const h=G.heroes[id];if(!h)return;if(h.vis)freeObj(h.v
 function cdHostStep(G,dt){const hs=Object.values(G.heroes).filter(h=>!h.down);if(G.decoy){G.decoy.t-=dt;if(G.decoy.t<=0)G.decoy=null}
   for(const h of hs){const ri=cdRoomAt(G,h.x,h.z,5.2);if(ri>=0){G.seen[ri]=1;if(!G.spawned[ri])cdRoomSpawn(G,ri)}}
   for(const m of G.mon){if(m.dead)continue;const E=CDMON[m.ty];m.chg=0;if(m.fz>0){m.fz-=dt;continue}
-    let tg=null,bd=1e9;if(G.decoy&&(G.decoy.x-m.x)**2+(G.decoy.z-m.z)**2<64)tg={x:G.decoy.x,z:G.decoy.z,decoy:1};else for(const h of hs){const d=(h.x-m.x)**2+(h.z-m.z)**2;if(d<bd&&d<14*14&&cdRoomAt(G,h.x,h.z,7)===m.room){bd=d;tg=h}}
+    let tg=null,bd=1e9;if(G.decoy&&(G.decoy.x-m.x)**2+(G.decoy.z-m.z)**2<64)tg={x:G.decoy.x,z:G.decoy.z,decoy:1};else{let bt=-1;for(const h of hs){const d=(h.x-m.x)**2+(h.z-m.z)**2;if(d>=14*14||cdRoomAt(G,h.x,h.z,7)!==m.room)continue;const th=(m.thr&&m.thr[h.id]||0)+(h.c==='guerrier'?1:0)-d*.01;if(th>bt){bt=th;bd=d;tg=h}}}
     for(const a of G.allies)if(a.t>0){const d=(a.x-m.x)**2+(a.z-m.z)**2;if(d<bd&&d<4){bd=d;tg={x:a.x,z:a.z,ally:a}}}
     m.mv=false;if(!tg)continue;const dx=tg.x-m.x,dz=tg.z-m.z,d=Math.hypot(dx,dz);m.ry=Math.atan2(dx,dz);
     /* slam: the boss (and the side-room champion) marks the ground under a hero, then strikes */
@@ -282,6 +291,7 @@ function cdHostStep(G,dt){const hs=Object.values(G.heroes).filter(h=>!h.down);if
       if(E.bolt)cdProj(G,m.x,m.z,tg.x,tg.z,E.bolt,null);if(tg.id===cdId())setTimeout(()=>cdHurt(dmg,m.id),E.bolt?250:120);else if(G.net)lvCast(G.net,'hit',{to:tg.id,d:Math.round(dmg),m:m.id})}}
   for(let i=G.tele.length-1;i>=0;i--){const tl=G.tele[i];tl.t+=dt;if(tl.t>=tl.d){for(const h of Object.values(G.heroes))if(!h.down&&(h.x-tl.x)**2+(h.z-tl.z)**2<tl.r*tl.r){if(h.me)cdHurt(tl.dmg,0,1);else if(G.net)lvCast(G.net,'hit',{to:h.id,d:Math.round(tl.dmg),k:1})}tl.done=1;cdTeleBoom(G,tl);G.tele.splice(i,1)}}
   const L=G.mon.filter(m=>!m.dead);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz),mn=CDMON[a.ty].boss||CDMON[b.ty].boss?1.4:.8;if(d<mn&&d>.001){const p=(mn-d)/2/d;a.x-=dx*p;a.z-=dz*p;b.x+=dx*p;b.z+=dz*p}}
+  if(G.spk)for(const sp of G.spk){const ph=(G.t+sp.ph)%3.6,cyc=Math.floor((G.t+sp.ph)/3.6);if(ph<=2.9)continue;for(const m of G.mon)if(!m.dead&&(sp.x-m.x)**2+(sp.z-m.z)**2<1.1&&m.spk!==cyc+sp.x){m.spk=cyc+sp.x;cdDmgMon(G,m.id,m.max*.1,'')}}
   for(const i in G.spawned)cdRoomCheck(G,+i);
   if(!hs.length&&(G.n>1||G.selfRev<=0)){if(G.net)lvCast(G.net,'end',{win:0});cdEnd(false,'Toute l\'équipe est tombée…')}}
 function cdLoop(now){const G=CG;if(!G||G.over)return;const dt=Math.min(.05,(now-G.last)/1000);G.last=now;G.t+=dt;const me=cdMine(G);G.stun=Math.max(0,(G.stun||0)-dt);
@@ -291,6 +301,7 @@ function cdLoop(now){const G=CG;if(!G||G.over)return;const dt=Math.min(.05,(now-
     if(!G.mon.some(m=>!m.dead&&(m.rx-me.x)**2+(m.rz-me.z)**2<144)&&me.hp<me.max){me.hp=Math.min(me.max,me.hp+me.max*.06*dt);G.ooc=1}else G.ooc=0;
     me.atkCd-=dt*(G.buf.spd>0?1.5:1);if(me.atkCd<=0){const m=cdNear(G,me.x,me.z,me.rng);if(m){me.atkCd=me.c==='guerrier'?.8:.95;cdStrike(G,false)}}
     for(const [ri,c] of Object.entries(G.r&&G.r.chests||{}))if(c.visible&&!G.chest[ri]&&(c.position.x-me.x)**2+(c.position.z-me.z)**2<2.2){G.chest[ri]=1;G.e=G.em;me.hp=Math.min(me.max,me.hp+me.max*.3);G.loot++;cdSay('Trésor : énergie pleine, +30 % de vie, butin bonus !','good');sfx('chest');cdBurst(G,c.position.x,1,c.position.z,0xffd23f,26,5)}}
+  if(me&&!me.down&&G.spk)for(const sp of G.spk){const ph=(G.t+sp.ph)%3.6,cyc=Math.floor((G.t+sp.ph)/3.6);if(ph>2.9&&(sp.x-me.x)**2+(sp.z-me.z)**2<1.1&&sp.cy.me!==cyc){sp.cy.me=cyc;cdHurt(me.max*.12,0,1);cdSay('Aïe, des piques !','bad');sfx('crit')}}
   if(me&&me.down){G.downT+=dt;let near=false;for(const h of Object.values(G.heroes))if(!h.me&&!h.down&&(h.x-me.x)**2+(h.z-me.z)**2<2.4)near=true;
     if(near)G.revT+=dt;const solo=G.n===1;if(G.revT>=2.5||(solo&&G.selfRev>0&&G.downT>6)){if(!(G.revT>=2.5))G.selfRev--;me.down=false;me.hp=me.max*.4;cdSay('Tu te relèves !','good');sfx('claim');cdVfx('holy',me.x,me.z)}
     else if(solo&&G.selfRev<=0&&!G.net&&G.downT>1.5){cdEnd(false,'Ton héros est tombé…');return}}
@@ -337,6 +348,7 @@ function cdDraw(G,dt){const r=G.r;if(!r)return;const me=cdMine(G),T=r.T;
   /* nearest torches light the scene and flicker */
   if(me){const tp=r.tpos.map(p=>[p,(p[0]-me.x)**2+(p[1]-me.z)**2]).sort((a,b)=>a[1]-b[1]).slice(0,r.torch.length);r.torch.forEach((L,i)=>{const p=tp[i];if(!p){L.intensity=0;return}L.position.set(p[0][0],2,p[0][1]);L.intensity=2.2+Math.sin(G.t*11+i*3)*.25+Math.sin(G.t*23+i)*.12})}
   for(const f of r.flames){f.scale.setScalar(.62+Math.sin(G.t*13+f.position.x)*.08)}
+  if(G.spk)for(const sp of G.spk){if(!sp.o)continue;const ph=(G.t+sp.ph)%3.6;sp.o.position.y=ph>2.9?Math.min(0,sp.o.position.y+dt*9):ph>2.3?-.42+Math.sin(G.t*60)*.03:Math.max(-.6,sp.o.position.y-dt*2)}
   r.impact.intensity=Math.max(0,r.impact.intensity-dt*10);
   if(r.dust&&me){r.dust.position.set(me.x,0,me.z);r.dust.rotation.y+=dt*.03}
   if(me){const cx=me.x,cz=me.z;r.cam.position.x+=(cx-r.cam.position.x)*Math.min(1,dt*5);const ch=r.cam.aspect<1?8.6:7.2,cd=ch*.72;r.cam.position.y=ch;r.cam.position.z+=(cz+cd-r.cam.position.z)*Math.min(1,dt*5);r.cam.lookAt(r.cam.position.x,.6,r.cam.position.z-cd);
@@ -351,7 +363,7 @@ function cdDraw(G,dt){const r=G.r;if(!r)return;const me=cdMine(G),T=r.T;
     $('cdnrg').style.transform=`scaleX(${G.e/G.em})`;$('cdnrgt').textContent='⚡ '+Math.floor(G.e);
     document.querySelectorAll('#cdcards .cdc').forEach((b,j)=>{const c=G.deck[j],cost=CEF[c.k]?CEF[c.k].c:3;b.disabled=G.e<cost||(G.cast[j]||0)>0||(me&&me.down);b.classList.toggle('rdy',!b.disabled)});
     document.querySelectorAll('.cdact .cds').forEach((b,j)=>{const s=G.cls[j];b.style.setProperty('--p',G.ccd[j]/s.cd);b.classList.toggle('rdy',G.ccd[j]<=0);b.dataset.cd=G.ccd[j]>0?Math.ceil(G.ccd[j]):''});
-    $('cdhit').classList.toggle('off',!!(me&&me.down));const bf=$('cdcv');bf.classList.toggle('rage',G.buf.dmg>0||G.buf.cri>0);bf.classList.toggle('shd',G.buf.shd>0||G.buf.ab>0);cdMapDraw(G,ri)}}
+    $('cdhit').classList.toggle('off',!!(me&&me.down));const bf=$('cdcv');bf.classList.toggle('rage',G.buf.dmg>0||G.buf.cri>0);bf.classList.toggle('shd',G.buf.shd>0||G.buf.ab>0);cdMapDraw(G,ri);const lim=cdTimeS(G.L),s2=Math.floor(G.t),f=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');const te=$('cdtime');te.textContent=`⏱ ${f(s2)} / ${f(lim)}`;te.classList.toggle('late',s2>lim)}}
 /* minimap: rooms you have seen, the one you are in, the boss and the chests */
 function cdMapDraw(G,ri){const el=$('cdmap');if(!el)return;const R=G.map.rooms;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;R.forEach(o=>{x0=Math.min(x0,o.gx);x1=Math.max(x1,o.gx);z0=Math.min(z0,o.gz);z1=Math.max(z1,o.gz)});
   const c=14,W=(x1-x0+1)*c,H=(z1-z0+1)*c,key=ri+'|'+Object.keys(G.seen).join()+'|'+Object.keys(G.clr).join();if(el.dataset.k===key)return;el.dataset.k=key;
@@ -360,9 +372,9 @@ function cdMapDraw(G,ri){const el=$('cdmap');if(!el)return;const R=G.map.rooms;l
   R.forEach((o,i)=>{if(!vis(i))return;const fill=i===ri?'#ffd23f':G.clr[i]?'#7cff9a55':G.seen[i]?'#ff5b6d88':'#fff2',st=o.t==='boss'?'#ff3b2e':o.t==='side'?'#ffd23f':'#fff8';h+=`<rect x="${(o.gx-x0)*c+2}" y="${(z1-o.gz)*c+2}" width="${c-4}" height="${c-4}" rx="2" fill="${fill}" stroke="${st}" stroke-width="1.4"/>`});
   el.innerHTML=h+'</svg>'}
 function cdEnd(win,why){const G=CG;if(!G||G.over)return;G.over=true;window.removeEventListener('resize',cdResize);
-  const g=cdGet(),L=G.L;let rw='';if(win){g.runs++;const k=g.runs<=3?1:.25,gold=Math.round(goldOf(Math.max(5,S.maxZone))*goldMult()*40*(1+L*.3)*(1+.25*G.loot)*k),st=Math.round((4+L+G.loot)*k),du=Math.round((40+10*L+15*G.loot)*k);
+  const g=cdGet(),L=G.L;let rw='';const fast=win&&G.t<=cdTimeS(L);if(win){g.runs++;const k=(g.runs<=3?1:.25)*(fast?1.5:1),gold=Math.round(goldOf(Math.max(5,S.maxZone))*goldMult()*40*(1+L*.3)*(1+.25*G.loot)*k),st=Math.round((4+L+G.loot)*k),du=Math.round((40+10*L+15*G.loot)*k);
     S.gold+=gold;S.stats.earned+=gold;S.stars+=st;S.dust=(S.dust||0)+du;if(L>g.best){g.best=L;S.packs=(S.packs||0)+1}if(G.n>1)S.stats.cdco=(S.stats.cdco||0)+1;S.stats.cdw=(S.stats.cdw||0)+1;try{seaAdd(10)}catch(e){}
-    rw=`<div class="chips" style="justify-content:center"><span>${COIN}+${fmt(gold)}</span><span>${STAR}+${st}</span><span>+${du} poussière</span>${L===g.best&&k===1?`<span>${mpk()}1</span>`:''}</div>${G.loot?`<p class="note">${G.loot} trésor${G.loot>1?'s':''} ouvert${G.loot>1?'s':''} : butin augmenté.</p>`:''}${k<1?'<p class="note">Récompenses réduites après 3 victoires dans la journée.</p>':''}`}
+    rw=`<div class="chips" style="justify-content:center"><span>${COIN}+${fmt(gold)}</span><span>${STAR}+${st}</span><span>+${du} poussière</span>${L===g.best&&k===1?`<span>${mpk()}1</span>`:''}</div>${fast?'<p class="note"><b>Chrono battu !</b> Coffre bonus : récompenses ×1,5.</p>':''}${G.loot?`<p class="note">${G.loot} trésor${G.loot>1?'s':''} ouvert${G.loot>1?'s':''} : butin augmenté.</p>`:''}${k<1?'<p class="note">Récompenses réduites après 3 victoires dans la journée.</p>':''}`}
   save();sfx(win?'win':'fail');
   setTimeout(()=>{const d=$('cdg');if(d){if(G.r){for(const h of Object.values(G.heroes))if(h.vis)freeObj(h.vis.o);for(const m of G.mon)if(m.vis)freeObj(m.vis.o);G.r.R.dispose()}d.remove()}
     CG=null;if(G.net){cdLeave()}CD.st='';
