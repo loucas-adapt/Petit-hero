@@ -41,6 +41,7 @@ const LS={on:false,n:'',f:null,last:0,watch:false};
 function lvMine(){try{lvClanSub()}catch(e){}if(!S.acct||!S.acct.id||LS.sub===S.acct.id)return;LS.sub=S.acct.id;lvJoin(S.acct.id,lvOnAtk)}
 function lvOnAtk(ev,p){
   if(ev==='duel'){dvInvited(p);return}
+  if(ev==='dgi'){cdInvited(p);return}
   if(ev==='start'){LS.on=true;LS.rev=null;LS.id=typeof p.id==='string'?p.id.slice(0,64):null;LS.n=String(p.n||'Un joueur').replace(/</g,'').slice(0,16);LS.f=null;LS.last=Date.now();lvBanner();sfx('boss');vib(80);return}
   if(!LS.on)return;LS.last=Date.now();
   if(ev==='f'){LS.f=p;if(LS.watch)lvApply(p);lvBanner();return}

@@ -224,6 +224,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     const mo=await p.evaluate(()=>__t2.monsters());check('Nouveaux monstres : yéti (pas ralenti), spectre (seules les tours le touchent), boss Jumeau',mo.every(Boolean),mo);
     const wk=await p.evaluate(()=>__t2.wkst());check('Statistiques de la semaine envoyées : défenses, meilleur palier infini, quête de clan',wk.every(Boolean),wk);
     const dv=await p.evaluate(()=>__t2.dvnet());check('Duel en direct : profil adverse nettoyé, dégâts reçus appliqués et plafonnés, esquive (contre ×2), garde (-70 %), essoufflement, bouclier allié, ultime visée, abandon adverse = victoire',dv.every(Boolean),dv);
+    const cg=await p.evaluate(()=>__t2.cdg());check('Donjon en groupe : salle, porte fermée puis ouverte, bouclier, soin d\'équipe, sort du deck, sortie propre',cg.every(Boolean),cg);
     const vo=await p.evaluate(()=>__t2.vol());check('Son : volume général, effets et ambiance réglables séparément',vo.every(Boolean),vo);
     const er=await p.evaluate(()=>__t2.errs());check('Journal technique : les erreurs sont gardées et regroupées',er[0]===2&&er[1]===2,er);
     const snd=await p.evaluate(()=>fetch('kk/sfx.json').then(r=>r.json()).then(j=>['jvil','jdef','jstory','jtd','jatk'].every(k=>j[k]&&j[k].startsWith('data:audio/mpeg'))));check('Jingles des modes présents (MP3, lisibles sur iPhone)',snd);
@@ -265,7 +266,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
   {const {p,ctx}=await game(base({tutos:{vil:1},stoneTip:1}));
     await p.evaluate(()=>document.querySelector('#tabs [data-t=vil]').click());await p.waitForTimeout(3500);await p.evaluate(()=>document.querySelectorAll('[data-close]').forEach(b=>b.click()));
     const r=await p.evaluate(async()=>{const vis=id=>getComputedStyle(document.getElementById(id)).display!=='none';const a=[vis('vmodeb'),!vis('vdgb')&&!vis('vstb')];document.getElementById('vmodeb').click();await new Promise(f=>setTimeout(f,400));
-      a.push(document.querySelectorAll('#mbox [data-mgo]').length===7);document.querySelectorAll('[data-close]').forEach(b=>b.click());__t.S().opt.dark=true;await new Promise(f=>setTimeout(f,1700));a.push(document.body.classList.contains('dark'));__t.S().opt.dark=false;await new Promise(f=>setTimeout(f,1700));a.push(!document.body.classList.contains('dark'));return a});
-    check('Interface : un seul bouton « Aventures » (7 choix dont le duel 1v1) au lieu de quatre, mode sombre qui s\'active et se retire',r.every(Boolean),r);await ctx.close()}
+      a.push(document.querySelectorAll('#mbox [data-mgo]').length===8);document.querySelectorAll('[data-close]').forEach(b=>b.click());__t.S().opt.dark=true;await new Promise(f=>setTimeout(f,1700));a.push(document.body.classList.contains('dark'));__t.S().opt.dark=false;await new Promise(f=>setTimeout(f,1700));a.push(!document.body.classList.contains('dark'));return a});
+    check('Interface : un seul bouton « Aventures » (8 choix dont le duel 1v1 et le donjon en groupe) au lieu de quatre, mode sombre qui s\'active et se retire',r.every(Boolean),r);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();

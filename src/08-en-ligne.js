@@ -394,8 +394,9 @@ const CEF={
   belier:{n:'Bélier',d:'Les remparts de la zone sont détruits',c:3,z:1},
   sort:{n:'Sort',d:'Lance le sort de cette capacité',c:4,z:1},
   mythe:{n:'Pouvoir mythique',d:'Toutes tes troupes frappent ×2 et sont soignées',c:7}};
-const CFAM={m:['rage','hate'],h:['galva','saut'],a:['renf','leurre'],w:['fleches','perce'],r:['bouclier','soin','gel'],v:['bombe','belier'],s:['sort'],x:['mythe']};
-function cdEff(c){const L=CFAM[c.cat]||['rage'];let h=0;for(const ch of String(c.id))h=(h*31+ch.charCodeAt(0))>>>0;return L[h%L.length]}
+/* monsters are most of the collection: they draw from a wide pool so a deck is never all the same effect; bosses (legendary) get the strongest ones */
+const CFAM={m:['rage','hate','bouclier','gel','fleches','soin','leurre','renf'],mb:['bombe','rage','gel','perce','belier','bouclier'],h:['galva','saut'],a:['renf','leurre'],w:['fleches','perce'],r:['bouclier','soin','gel'],v:['bombe','belier'],s:['sort'],x:['mythe']};
+function cdEff(c){const L=(c.cat==='m'&&c.r>=2?CFAM.mb:CFAM[c.cat])||['rage'];let h=0;for(const ch of String(c.id))h=(h*31+ch.charCodeAt(0))>>>0;return L[h%L.length]}
 const CDECK=5,NRG0=4,NRGMAX=10,NRGS=.5;
 /* kept for the older screens that name a card by its family */
 const CDK=Object.fromEntries(Object.entries(CFAM).map(([k,L])=>[k,[CEF[L[0]].n,CEF[L[0]].d]]));
