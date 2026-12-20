@@ -35,11 +35,11 @@ function cdOkProf(o){if(!o||typeof o!=='object'||typeof o.id!=='string'||!FORMS[
 const cdMaxL=()=>Math.max(cdGet().best+1,cdLvP(duelPow()));
 function cdMenu(){if(CG)return;try{dvListen()}catch(e){}cdListen();const g=cdGet(),P=duelPow();const L=Math.max(1,Math.min(cdMaxL(),CD.L||cdLvP(P)));CD.L=L;CD.D=CD.D||0;
   const open=Object.values(CD.open).filter(o=>Date.now()-o.t<6000);
-  showModal(`<h2>Donjon en groupe</h2><p class="note">Avance salle après salle jusqu'au Roi d'os. Seul ou jusqu'à 4 joueurs en direct : plus vous êtes, plus le donjon est facile.</p>
+  showModal(`<h2>Donjon en groupe</h2><p class="note cdintro">Avance salle après salle jusqu'au Roi d'os. Seul ou jusqu'à 4 joueurs en direct : plus vous êtes, plus le donjon est facile.</p>
   <div class="cdlv"><button class="vb2" data-cdl="-1">−</button><span>Niveau <b>${L}</b><small>Record : ${g.best||0}</small></span><button class="vb2" data-cdl="1" ${L>=cdMaxL()?'disabled':''}>+</button></div>
   <div class="cddif">${CDDIF.map((d,i)=>`<button class="${i===CD.D?'on':''}" data-cdd="${i}"><b>${d.n}</b><small>${i?'butin ×'+String(d.rw).replace('.',','):'standard'}</small></button>`).join('')}</div>
-  <p class="cdrec ${cdRecCls(P,L)}">Puissance conseillée <b>${cdRec(L)}</b> · la tienne <b>${P}</b>${cdRecCls(P,L)==='hard'?' · trop difficile seul : joue en groupe !':cdRecCls(P,L)==='ok'?' · tu es prêt':''}</p><p class="note">Chrono à battre : <b>${cdTime(L)}</b> → coffre bonus.</p>
-  <button class="big" data-cdsolo>Jouer seul</button><div class="vbtns"><button class="vb2" data-cdnew>Créer un groupe</button><button class="vb2" data-close>Fermer</button></div>
+  <p class="cdrec ${cdRecCls(P,L)}">Puissance conseillée <b>${cdRec(L)}</b> · la tienne <b>${P}</b>${cdRecCls(P,L)==='hard'?' · trop difficile seul : joue en groupe !':cdRecCls(P,L)==='ok'?' · tu es prêt':''}</p><p class="note cdchr">Chrono à battre : <b>${cdTime(L)}</b> → coffre bonus.</p>
+  <div class="cdbtns"><button class="big" data-cdsolo>Jouer seul</button><div class="vbtns"><button class="vb2" data-cdnew>Créer un groupe</button><button class="vb2" data-close>Fermer</button></div></div>
   <h4 style="margin:10px 0 4px">Groupes ouverts</h4><div id="cdopen">${cdOpenHtml(open)}</div>
   <details class="dvhow"><summary>Comment jouer ?</summary><div class="dvrules"><div><i>🕹️</i><span><b>Déplace-toi</b> avec le joystick (ou les flèches / ZQSD sur ordinateur).</span></div><div><i>⚔️</i><span>Ton héros frappe tout seul ; <b>tape « Frapper »</b> pour des coups en plus.</span></div><div><i>🃏</i><span>Tes <b>cartes du deck</b> sont tes sorts, elles coûtent de l'énergie ⚡.</span></div><div><i>❤️</i><span>À terre ? Un coéquipier près de toi te relève. Seul, tu te relèves une fois.</span></div></div></details>`);sfx('ui')}
 const cdTimeS=L=>150+4*Math.min(10,L);const cdTime=L=>{const s=cdTimeS(L);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -389,7 +389,7 @@ function cdDraw(G,dt){const r=G.r;if(!r)return;const me=cdMine(G),T=r.T;
   if(G.spk)for(const sp of G.spk){if(!sp.o)continue;const ph=(G.t+sp.ph)%3.6;sp.o.position.y=ph>2.9?Math.min(0,sp.o.position.y+dt*9):ph>2.3?-.42+Math.sin(G.t*60)*.03:Math.max(-.6,sp.o.position.y-dt*2)}
   r.impact.intensity=Math.max(0,r.impact.intensity-dt*10);
   if(r.dust&&me){r.dust.position.set(me.x,0,me.z);r.dust.rotation.y+=dt*.03}
-  if(me){const cx=me.x,cz=me.z;r.cam.position.x+=(cx-r.cam.position.x)*Math.min(1,dt*5);const ch=r.cam.aspect<1?8.6:7.2,cd=ch*.72;r.cam.position.y=ch;r.cam.position.z+=(cz+cd-r.cam.position.z)*Math.min(1,dt*5);r.cam.lookAt(r.cam.position.x,.6,r.cam.position.z-cd);
+  if(me){const cx=me.x,cz=me.z;r.cam.position.x+=(cx-r.cam.position.x)*Math.min(1,dt*5);const ch=r.cam.aspect<1?8.6:r.cam.aspect>1.7?6.3:7.2,cd=ch*.72;r.cam.position.y=ch;r.cam.position.z+=(cz+cd-r.cam.position.z)*Math.min(1,dt*5);r.cam.lookAt(r.cam.position.x,.6,r.cam.position.z-cd);
     r.sun.position.set(me.x+4,12,me.z+6);r.sun.target.position.set(me.x,0,me.z);r.sun.target.updateMatrixWorld()}
   r.R.render(r.sc,r.cam);
   const W=r.R.domElement.clientWidth,H=r.R.domElement.clientHeight,v3=new T.Vector3(),pr=(x,y,z)=>{v3.set(x,y,z).project(r.cam);return[(v3.x+1)/2*W,(1-v3.y)/2*H,v3.z<1]};
