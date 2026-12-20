@@ -95,5 +95,12 @@ window.__t2={
     G.e=9;const db2=[G.heroes[cdId()].down,G.stun,G.deck.length,JSON.stringify(G.cast)].join('/');cdCast(0);r.push(G.e<9||db2);cdEnd(false,'test');await w(900);r.push(CG===null&&!document.getElementById('cdg'));document.querySelectorAll('[data-close]').forEach(b=>b.click());return r},
   cov:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const g0=S.gold;let n=0;const h0=window.hud;const cnt=()=>n++;
     const a=[!advCovered()];$('duel').classList.add('on');a.push(advCovered());await w(1500);const g1=S.gold;$('duel').classList.remove('on');a.push(g1>=g0);return a},
+  ved:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));S.vil.b.push({t:'archer',q:1,r:0,l:2},{t:'mine',q:-1,r:0,l:1,st:0,ts:Date.now()});const n1=S.vil.b.length,p1=JSON.stringify(S.vil.b.map(b=>[b.t,b.q,b.r]));
+    vEdStart();const r=[S.vil.b.length===1&&VED.box.length===n1-1&&!!S.vil.ebox];
+    const free=HEXES.find(([q,r2])=>hexFreeFor(q,r2,'archer')&&!(q===1&&r2===0));VED.sel='archer';vEdTap(-1,free[0],free[1]);const a=S.vil.b.find(b=>b.t==='archer');r.push(!!a&&a.q===free[0]&&a.r===free[1]&&a.l===2);
+    vEdTap(-1,free[0],free[1]);r.push(!S.vil.b.some(b=>b.t==='archer')&&VED.box.some(b=>b.t==='archer'));
+    vEdCancel();r.push(JSON.stringify(S.vil.b.map(b=>[b.t,b.q,b.r]))===p1&&!VED&&!S.vil.ebox);
+    vEdStart();vEdDone();r.push(S.vil.b.length===n1&&!S.vil.ebox&&!VED&&!$('vill').classList.contains('editing'));
+    const x=S.vil.b.pop();S.vil.ebox=[x];await w(2300);r.push(S.vil.b.length===n1&&!S.vil.ebox);return r},
   perf2:()=>{const i=V3.renderer.info;return [i.render.calls,i.memory.textures,i.memory.geometries]}
 };

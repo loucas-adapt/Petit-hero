@@ -1009,6 +1009,7 @@ function wallUndo(){const l=wallUndoList(),c=(S.vil.wu&&S.vil.wu.c)||0;if(!l.len
 function wallRing(){
   placeWalls(landEdge())}
 function vTapHex(idx,q,r){
+  if(vMode&&vMode.k==='edit'){vEdTap(idx,q,r);return}
   if(vMode&&vMode.k==='expand'){buyParcel(q,r);vRender();return}
   if(vMode&&vMode.k==='wall'){
     if(!inLand(q,r)){sfx('miss');return}

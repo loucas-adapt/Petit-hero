@@ -2876,6 +2876,7 @@ function wallUndo(){const l=wallUndoList(),c=(S.vil.wu&&S.vil.wu.c)||0;if(!l.len
 function wallRing(){
   placeWalls(landEdge())}
 function vTapHex(idx,q,r){
+  if(vMode&&vMode.k==='edit'){vEdTap(idx,q,r);return}
   if(vMode&&vMode.k==='expand'){buyParcel(q,r);vRender();return}
   if(vMode&&vMode.k==='wall'){
     if(!inLand(q,r)){sfx('miss');return}
@@ -3648,7 +3649,7 @@ async function onlRegister(name){
   finally{ONL.busy=false;vRender()}
 }
 async function onlUpload(force){
-  if(!S.acct||WAR||(RS&&RS.war))return;if(!force&&Date.now()-ONL.lastUp<60000)return;ONL.lastUp=Date.now();
+  if(!S.acct||WAR||(RS&&RS.war)||VED)return;if(!force&&Date.now()-ONL.lastUp<60000)return;ONL.lastUp=Date.now();
   try{await sbRpc('save_village',{p_id:S.acct.id,p_secret:S.acct.secret,p_village:myVillageObj(),p_power:Math.max(0,Math.round(duelPow()))})}catch(e){ONL.err=e.message}
   if(ONL.v15)try{await sbRpc('save_stats',{p_id:S.acct.id,p_secret:S.acct.secret,p_stats:myStats()})}catch(e){}
 }
@@ -3872,7 +3873,7 @@ function raidReport(r){
   <p class="note">${r.stars>=2?'Le prochain raid sera plus fort. Améliore tes tours et tes remparts !':'Les squelettes ont pillé tes mines. Construis des remparts autour du village et améliore tes tours d\'archer, de mage et à catapulte.'}</p>
   <button class="big alt" data-rplay style="margin-bottom:8px">Revoir le raid</button><button class="big" data-close>D'accord</button>`);
 }
-function raidCheck(){
+function raidCheck(){if(VED)return;
   const R=raidState();if(!R||!tabOpen('vil')||RS)return;
   const now=Date.now();
   if(R.report&&!$('modal').classList.contains('on')&&$('title').classList.contains('off')){const r=R.report;delete R.report;raidReport(r);return}
@@ -4069,6 +4070,7 @@ function vRender(){
   $('vring').style.display='none';$('vcancel').style.display=vMode&&vMode.k==='wall'?'none':'';
   if(vMode&&vMode.k==='wall'){const tl=vMode.tool;$('vhintt').textContent=tl==='erase'?'Touche un rempart (en rouge) pour le retirer : la moitié du prix est rendue.':tl==='one'?'Touche une case libre pour y poser un rempart.':!vMode.a?'Ligne : touche la case de départ.':!vMode.prev?'Ligne : touche maintenant la case d\'arrivée.':`Le tracé est en jaune : appuie sur « Construire » en bas.`}
   else if(vMode&&vMode.k==='expand'){$('vhintt').textContent=`Touche l'eau en jaune pour acheter une parcelle de 7 cases (${fmt(pcCost())} pierres)`}
+  else if(vMode&&vMode.k==='edit'){$('vhintt').textContent=VED&&VED.sel?'Touche une case libre : '+(BLD[VED.sel]?BLD[VED.sel].n:''):'Touche un bâtiment pour le reprendre'}
   else if(vMode){$('vhintt').textContent=vMode.k==='place'?`Touche une case libre pour placer : ${BLD[vMode.t].n} (${fmt(bCost(vMode.t,1))} pierres)`:'Touche une case libre pour déplacer le bâtiment'}
   $('vdefn').textContent='Vague '+S.def.lvl+(isWE()?' · ×2':'');$('vdef').classList.toggle('we',isWE());
   syncV3();vBubbles();vSheetRender();try{raidBtn()}catch(e){}
@@ -4085,7 +4087,7 @@ function planApply(i){const P=S.vil.plans&&S.vil.plans[i];if(!P)return;const key
   for(const b of later){if(!cl.has(k0(b))){cl.add(k0(b));continue}const h=HEXES.find(([q,r])=>!cl.has(key(q,r,b.t==='wall')));if(h){b.q=h[0];b.r=h[1];cl.add(k0(b))}}
   dirty=true;save();sfx('build');vib(20);vToast('Plan '+(i+1)+' appliqué'+(later.length?` (${later.length} bâtiment${later.length>1?'s':''} gardé${later.length>1?'s':''} ailleurs)`:''));vSheet='';vRender()}
 function plansHtml(){const L=S.vil.plans||[];return `<div class="vs-h"><div><h3>Plans du village</h3><span class="lv">${PLANN} dispositions</span></div><button class="vx" data-vclose aria-label="Fermer">✕</button></div>
-  <p class="note">Enregistre la place de tous tes bâtiments, essaie autre chose, puis reviens à ton plan en un geste. Gratuit.</p>
+  <p class="note">Enregistre la place de tous tes bâtiments, essaie autre chose, puis reviens à ton plan en un geste. Gratuit.</p><button class="vb2" data-vedit style="width:100%;margin-bottom:8px">Éditer le village : tout retirer puis replacer</button>
   ${[...Array(PLANN)].map((_,i)=>{const p=L[i];return `<div class="plrow"><div><b>Plan ${i+1}</b><small>${p?`${agoTxt(p.t)} · ${Object.keys(p.pos).length} bâtiments`:'Vide'}</small></div><button class="vb2" data-plsave="${i}">${p?'Remplacer':'Enregistrer'}</button>${p?`<button class="buy" data-plgo="${i}"><span>Appliquer</span></button>`:''}</div>`}).join('')}`}
 function tresHtml(){return `<div class="tres"><b>Trésor du roi</b><small>Dépense ton or contre des bonus permanents.</small>${Object.entries(TRES).map(([k,T])=>{const l=trL(k),c=trCost(k);return `<div class="plrow"><div><b>${T.n} · niv ${l}</b><small>${T.d} : +${T.p*l} %${l<TRMAX?` → +${T.p*(l+1)} %`:''}</small></div>${l<TRMAX?`<button class="buy" data-tres="${k}" ${S.gold<c?'disabled':''}><span>${COIN}${fmt(c)}</span></button>`:'<span class="ok">Max</span>'}</div>`}).join('')}</div>`}
 let vShopTab='b';
@@ -4096,8 +4098,9 @@ function wallLinkHtml(b){const E=wallEdges(b);
     <button class="vb2" data-wnl>${b.nl?'Rangée séparée · relier':'Rangée reliée · séparer'}</button><button class="vb2" data-wedring>Pareil pour toute l'enceinte</button>${(()=>{const R=wallRingOf(b),up=R.filter(x=>x.l<bCap('wall')),c=up.reduce((a,x)=>a+bCost('wall',x.l+1),0);
       return `<div class="wring"><b>Toute l'enceinte : ${R.length} rempart${R.length>1?'s':''}</b>${up.length?`<button class="buy" data-wringup data-c="${c}"><small>Améliorer les ${up.length}</small><span>${STONE}${fmt(c)}</span></button>`:''}<button class="vb2" data-wringdel>Retirer l'enceinte (+${fmt(R.reduce((a,x)=>a+refundOf(x),0))} or)</button></div>`})()}${b.ed!==undefined?'<button class="vb2" data-wedauto>Revenir en automatique</button>':'<small>Réglage automatique</small>'}</div>`}
 function vSheetRender(){
-  let h='';
-  if(vSheet==='plans'){h=plansHtml()}
+  let h='';if(VED)vSheet='edit';
+  if(vSheet==='edit'&&VED){h=vEdHtml()}
+  else if(vSheet==='plans'){h=plansHtml()}
   else if(vSheet==='info'&&S.vil.b[vSel]){
     const b=S.vil.b[vSel],B=BLD[b.t],cap=bCap(b.t),c=bCost(b.t,b.l+1),hw=b.t==='hall'?hallWait():[],canUp=!b.bt&&b.l<cap&&!hw.length;
     h=`<div class="vs-h"><div><h3>${B.n}</h3><span class="lv">niv ${b.l}${b.t!=='wall'&&!isDeco(b.t)&&LVLN[b.l]?' · '+LVLN[b.l]:''}</span></div><button class="vx" data-vclose aria-label="Fermer">✕</button></div><p class="note">${B.d}</p>
@@ -4135,7 +4138,7 @@ function vSheetRender(){
     <button class="big" data-vraidgo style="margin-top:8px">Défendre maintenant</button>`;
   }else if(vSheet==='shop'){
     const ex=S.vil.ex||0,ec=exCost(ex);
-    h=`<div class="vs-h"><h3>Construire</h3><button class="vb2 vplanb" data-vplans>Plans du village</button><button class="vx" data-vclose aria-label="Fermer">✕</button></div><div class="vexp"><div><b>Agrandir le terrain</b><small>Choisis où : une parcelle de 7 cases à la fois, sans limite. Chaque parcelle peut cacher une surprise ! (${HEXES.length} cases)</small></div><button class="buy" data-vexp data-c="${pcCost()}"><span>${STONE}${fmt(pcCost())}</span></button></div>${xchHtml()}<div class="seg" style="margin:6px 0"><button class="${vShopTab!=='d'?'on':''}" data-vstab="b">Bâtiments</button><button class="${vShopTab==='d'?'on':''}" data-vstab="d">Décorations (${vDeco()})</button></div>${vShopTab==='d'?'<p class="note">Chaque décoration donne +0,5 % d\'or dans l\'aventure (40 au maximum). Construites tout de suite, sans ouvrier.</p>':''}<div class="shop">`+BKEYS.filter(t=>t!=='hall'&&(vShopTab==='d'?isDeco(t):!isDeco(t))).map(t=>{
+    h=`<div class="vs-h"><h3>Construire</h3><button class="vb2 vplanb" data-vedit>Éditer le village</button><button class="vb2 vplanb" data-vplans>Plans</button><button class="vx" data-vclose aria-label="Fermer">✕</button></div><div class="vexp"><div><b>Agrandir le terrain</b><small>Choisis où : une parcelle de 7 cases à la fois, sans limite. Chaque parcelle peut cacher une surprise ! (${HEXES.length} cases)</small></div><button class="buy" data-vexp data-c="${pcCost()}"><span>${STONE}${fmt(pcCost())}</span></button></div>${xchHtml()}<div class="seg" style="margin:6px 0"><button class="${vShopTab!=='d'?'on':''}" data-vstab="b">Bâtiments</button><button class="${vShopTab==='d'?'on':''}" data-vstab="d">Décorations (${vDeco()})</button></div>${vShopTab==='d'?'<p class="note">Chaque décoration donne +0,5 % d\'or dans l\'aventure (40 au maximum). Construites tout de suite, sans ouvrier.</p>':''}<div class="shop">`+BKEYS.filter(t=>t!=='hall'&&(vShopTab==='d'?isDeco(t):!isDeco(t))).map(t=>{
       const B=BLD[t],mx=bMax(t),n=bCount(t),lock=mx<=0,full2=n>=mx,c=bCost(t,1);
       return `<button class="sh ${lock||full2?'off':''}" data-vbuy="${t}" ${lock||full2||S.stone<c?'disabled':''}>${V3&&V3.thumbs[t]?`<img src="${V3.thumbs[t]}" alt="">`:icon(B.i,'#ffc93c')}<b>${B.n}</b><small>${lock?`Château niv ${bUnlock(t)}`:`${n} / ${mx}${!isDeco(t)&&t!=='wall'?' · ⏱ '+fmtT(bTime(t,1)):' · immédiat'}`}</small><span>${STONE}${fmt(c)}</span></button>`}).join('')+`</div><p class="note">Améliore le Château de Lumi pour construire plus de bâtiments et monter leur niveau.</p>${lvlLegend()}`;
   }else if(vSheet==='arm'){
@@ -4159,7 +4162,7 @@ let vilJ=0;function openVillage(){
   if(!S.stoneTip){S.stoneTip=1;setTimeout(()=>{helpModal(`<h2>La pierre</h2><p>Le village a sa propre monnaie : la <b>pierre</b> ${STONE}. Elle paie les bâtiments, les remparts, le laboratoire et les parcelles, et elle n'est pas perdue à la Renaissance.</p><p class="note" style="text-align:left">Pour en gagner : récolte tes <b>carrières</b>, défends le village, repousse les raids et attaque d'autres villages. Tu peux aussi échanger un peu d'or chaque jour (menu Construire).</p><button class="big" data-close>Compris</button>`)},900)}
   initV3().then(()=>{if(V3&&$('vill').classList.contains('on')){V3.renderer.setAnimationLoop(v3Frame);vRender()}});vRender();
 }
-function closeVillage(){if(raidLive()){vToast(RS&&RS.war?'Termine ton attaque d\'abord !':'Impossible de partir pendant un raid !');sfx('miss');return}amb(false);$('vill').classList.remove('on');if(V3)V3.renderer.setAnimationLoop(null)}
+function closeVillage(){if(VED)vEdDone();if(raidLive()){vToast(RS&&RS.war?'Termine ton attaque d\'abord !':'Impossible de partir pendant un raid !');sfx('miss');return}amb(false);$('vill').classList.remove('on');if(V3)V3.renderer.setAnimationLoop(null)}
 function vCollect(b){
   if(b.t==='mine'){const g=Math.floor(b.st||0);if(g<1)return;S.stone=(S.stone||0)+g;b.st=0;sfx('coin');vToast('+'+fmt(g)+' pierres')}
   else{const n=Math.floor(b.st||0);if(n<1)return;const el=biome(S.maxZone).el;S.ess[el]+=n;S.stats.essG+=n;b.st-=n;sfx('chest');vToast(`+${n} essence ${EL[el].n}`)}
@@ -4169,6 +4172,7 @@ function vToast(t){const d=document.createElement('div');d.className='toast';d.t
 $('vill').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b||b.disabled)return;
   if(b.closest('#warui')){if(b.dataset.wm)warMode(b.dataset.wm);return}
+  if(VED&&!b.closest('#vsheet')&&b.id!=='vadv'){vToast('Termine d\'abord l\'édition du village');sfx('miss');return}
   if(raidLive()&&b.id!=='vadv'){if(b.id!=='vraidb')vToast(RS&&RS.war?'Termine ton attaque d\'abord !':'Défends ton village d\'abord !');return}
   if(b.dataset.vclose!==undefined){vSheet='';vSel=-1;if(vMode&&vMode.k==='wall')vMode=null}
   else if(b.id==='vadv'){closeVillage();sfx('ui');full=true;return}
@@ -6284,6 +6288,46 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dvs],[data
   else if(b.dataset.dvok!==undefined){const p=DM.pend;DM.pend=null;$('modal').classList.remove('on');if(!p||Date.now()-p.t>55000){toast('Ce défi a expiré','');return}if(!dvCan())return;dvStop();DM.inv=null;dvListen();dvRoom(p.room,`Connexion au duel contre <b>${esc(p.n)}</b>…`)}
   else if(b.dataset.dvno!==undefined){const p=DM.pend;DM.pend=null;$('modal').classList.remove('on');if(p){const t=lvJoin(p.room,()=>{});lvCast(t,'no',{});setTimeout(()=>lvLeave(t),2000)}}});
 setTimeout(dvListen,4000);window.addEventListener('online',()=>setTimeout(dvListen,1000));
+/* ---------- village editor (v1.22): everything except the castle goes into a box, then you place it back where you like ----------
+   Nothing is lost: the buildings keep their level, timers and stock. "Cancel" puts everything back where it was, "Done" places
+   whatever is left in the box automatically. The box is saved, so closing the game in the middle loses nothing. */
+let VED=null;
+function vEdKey(q,r,w){return q+','+r+','+(w?1:0)}
+function vEdStart(){if(raidLive()||RS||VED)return;if(!S.vil||!S.vil.b)return;
+  const snap=S.vil.b.map(b=>[b,b.q,b.r]),box=S.vil.b.filter(b=>b.t!=='hall');if(!box.length){vToast('Rien à déplacer pour l\'instant');return}
+  S.vil.b=S.vil.b.filter(b=>b.t==='hall');S.vil.ebox=box;VED={snap,box,sel:box[0].t};vMode={k:'edit'};vSheet='edit';vSel=-1;
+  $('vill').classList.add('editing');dirty=true;save();sfx('build');vib(20);vToast('Village vidé : replace tes bâtiments où tu veux');vRender()}
+/* put the buildings still in the box on their old place if it is free, otherwise on the nearest free tile */
+function vEdAuto(){if(!VED)return 0;const old=new Map(VED.snap.map(([b,q,r])=>[b,[q,r]])),used=new Set(S.vil.b.map(b=>vEdKey(b.q,b.r,b.t==='wall')));let n=0;
+  for(const b of VED.box.slice()){const w=b.t==='wall',o=old.get(b);let h=o&&inLand(o[0],o[1])&&!used.has(vEdKey(o[0],o[1],w))?o:null;
+    if(!h)h=HEXES.find(([q,r])=>inLand(q,r)&&!used.has(vEdKey(q,r,w)));if(!h)continue;b.q=h[0];b.r=h[1];used.add(vEdKey(b.q,b.r,w));S.vil.b.push(b);VED.box.splice(VED.box.indexOf(b),1);n++}
+  if(!VED.box.some(b=>b.t===VED.sel))VED.sel=VED.box.length?VED.box[0].t:null;return n}
+function vEdEnd(){VED=null;delete S.vil.ebox;vMode=null;vSheet='';$('vill').classList.remove('editing');dirty=true;save();try{onlUpload(true)}catch(e){}vRender()}
+function vEdDone(){if(!VED)return;const n=VED.box.length?vEdAuto():0;vEdEnd();sfx('claim');vToast(n?`Village enregistré (${n} bâtiment${n>1?'s':''} placé${n>1?'s':''} automatiquement)`:'Village enregistré !')}
+function vEdCancel(){if(!VED)return;S.vil.b=VED.snap.map(([b,q,r])=>{b.q=q;b.r=r;return b});vEdEnd();sfx('miss');vToast('Modifications annulées')}
+function vEdTap(idx,q,r){if(!VED)return;
+  const here=S.vil.b.findIndex(b=>b.q===q&&b.r===r&&(VED.sel==='wall'?b.t==='wall':b.t!=='wall'));
+  if(VED.sel&&VED.box.some(b=>b.t===VED.sel)){const b=VED.box.find(x=>x.t===VED.sel);
+    if(hexFreeFor(q,r,b.t)){b.q=q;b.r=r;S.vil.b.push(b);VED.box.splice(VED.box.indexOf(b),1);V3&&(V3.popKey=bKey(b));sfx('build');vib(8);
+      if(!VED.box.some(x=>x.t===VED.sel))VED.sel=VED.box.length?VED.box[0].t:null;vRender();return}}
+  /* tapping a building already placed puts it back in the box */
+  const i=idx>=0&&S.vil.b[idx]&&S.vil.b[idx].q===q&&S.vil.b[idx].r===r?idx:here>=0?here:S.vil.b.findIndex(b=>b.q===q&&b.r===r);
+  if(i>=0){const b=S.vil.b[i];if(b.t==='hall'){vToast('Le château reste au centre');sfx('miss');return}S.vil.b.splice(i,1);VED.box.unshift(b);VED.sel=b.t;sfx('ui');vRender();return}
+  sfx('miss');if(VED.sel)vToast('Cette case est prise : choisis une case libre')}
+function vEdHtml(){const by={};for(const b of VED.box){(by[b.t]=by[b.t]||[]).push(b)}const ks=Object.keys(by);
+  return `<div class="vs-h"><div><h3>Éditer le village</h3><span class="lv">${VED.box.length?VED.box.length+' à replacer':'Tout est placé'}</span></div></div>
+  <p class="note">Choisis un bâtiment puis touche une case libre. Touche un bâtiment déjà posé pour le reprendre.</p>
+  <div class="vedbox">${ks.length?ks.map(t=>`<button class="vedi${VED.sel===t?' on':''}" data-vedt="${t}"><span class="vedim">${V3&&V3.thumbs&&V3.thumbs[t]?`<img src="${V3.thumbs[t]}" alt="">`:''}</span><b>${BLD[t]?BLD[t].n:t}</b><small>×${by[t].length}</small></button>`).join(''):'<p class="note" style="grid-column:1/-1">Ton village est prêt. Appuie sur « Terminer ».</p>'}</div>
+  <div class="vbtns vedbtn"><button class="vb2" data-vedcancel>Annuler</button>${VED.box.length?'<button class="vb2" data-vedauto>Tout replacer</button>':''}<button class="buy" data-veddone>Terminer</button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vedit],[data-vedt],[data-vedauto],[data-veddone],[data-vedcancel]');if(!b)return;e.stopPropagation();
+  if(b.dataset.vedit!==undefined){vEdStart();return}
+  if(!VED)return;
+  if(b.dataset.vedt){VED.sel=b.dataset.vedt;sfx('ui');vRender()}
+  else if(b.dataset.vedauto!==undefined){const n=vEdAuto();sfx('build');vToast(n+' bâtiment'+(n>1?'s':'')+' replacé'+(n>1?'s':''));vRender()}
+  else if(b.dataset.veddone!==undefined)vEdDone();
+  else if(b.dataset.vedcancel!==undefined)vEdCancel()},true);
+/* the game was closed while editing: the boxed buildings come back on the map */
+setInterval(()=>{try{if(!VED&&S&&S.vil&&Array.isArray(S.vil.ebox)&&S.vil.ebox.length){const box=S.vil.ebox;VED={snap:box.map(b=>[b,b.q,b.r]),box:box.slice(),sel:null};vEdAuto();VED=null;delete S.vil.ebox;dirty=true;save();if($('vill').classList.contains('on'))vRender()}}catch(e){}},2000);
 /* ---------- expeditions (1.11): Lumi's companions leave on an expedition while you play or are away.
    Three destinations a day; a safe route always brings its reward, a risky one brings more but can go wrong
    (decided when they leave, so closing the game changes nothing) ---------- */
