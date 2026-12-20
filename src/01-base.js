@@ -405,7 +405,7 @@ function playSmp(k,vol,rate=1){const b=SMP&&SMP[k];if(!b)return false;const s=ac
    and leaves its own ambience out so the two do not clash */
 const musOn=()=>!!S.opt.mus&&!S.opt.mix;
 function amb(on){
-  if(!on||!musOn()||!audio()){if(ambSrc){try{ambSrc.stop()}catch(e){}ambSrc=null}return}
+  if(!on||!musOn()||!audio()||(()=>{try{return !!CG}catch(e){return false}})()){if(ambSrc){try{ambSrc.stop()}catch(e){}ambSrc=null}return}
   if(ambSrc)return;
   if(!ambBuf){if(!ambP)ambP=fetch('kk/amb.json').then(r=>r.json()).then(j=>decA(b64buf(j.amb))).then(b=>{ambBuf=b;amb(musOn())}).catch(()=>{});return}
   const s=ac.createBufferSource(),g=ac.createGain();s.buffer=ambBuf;s.loop=true;g.gain.value=.45;s.connect(g);g.connect(musG);s.start();ambSrc=s;

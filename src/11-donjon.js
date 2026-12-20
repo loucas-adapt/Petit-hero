@@ -17,41 +17,46 @@ const CDSP={rage:{n:'Rage',d:'Toute l\'équipe frappe ×2 (8 s)',team:1},hate:{n
   gel:{n:'Gel',d:'Les monstres proches sont gelés (4 s)'},bombe:{n:'Bombardement',d:'Grosse explosion autour de la cible'},
   belier:{n:'Bélier',d:'Repousse et blesse les monstres devant toi'},sort:{n:'Sort',d:'Ton sort de classe frappe tout autour de toi'},
   mythe:{n:'Pouvoir mythique',d:'L\'équipe frappe ×2 et se soigne de 50 %',team:1}};
-const CD={st:'',lob:null,room:null,host:false,mem:[],id:'',seekT:0,annT:0,open:{},pend:null,L:1,inv:null};
+const CD={st:'',lob:null,room:null,host:false,mem:[],id:'',seekT:0,annT:0,open:{},pend:null,L:0,inv:null};
 let CG=null;
 const cdId=()=>{try{return dMyId()}catch(e){return CD.id||(CD.id='g'+Math.random().toString(36).slice(2,12))}};
 const cdName=()=>{try{return dMyName()}catch(e){return 'Lumi'}};
 /* each level has a recommended power, like an item level: stronger heroes clear it faster, weaker ones struggle */
 const cdRec=L=>Math.round(15+6*(L-1));
+const cdLvP=P=>{let L=1;while(L<200&&cdRec(L+1)<=P)L++;return L};
+const CDDIF=[{n:'Normal',hp:1,dmg:1,rw:1},{n:'Héroïque',hp:1.75,dmg:1.45,rw:1.6},{n:'Mythique',hp:2.8,dmg:1.9,rw:2.6,aff:1}];
 const cdRecCls=(p,L)=>p>=cdRec(L)*1.15?'ok':p>=cdRec(L)*.85?'mid':'hard';
 function cdGet(){const d=dayKey();if(!S.cdg)S.cdg={best:0,runs:0,day:d};if(S.cdg.day!==d){S.cdg.day=d;S.cdg.runs=0}return S.cdg}
 const cdCls=()=>S.path[2]||'base';
-function cdProf(){return{id:cdId(),n:cdName(),f:curForm(),p:duelPow(),c:cdCls(),a:(S.eqg&&S.eqg.arm)||0}}
-function cdOkProf(o){if(!o||typeof o!=='object'||typeof o.id!=='string'||!FORMS[o.f])return null;return{id:o.id.slice(0,40),n:String(o.n||'Joueur').replace(/[<>&"]/g,'').slice(0,16),f:o.f,p:Math.max(1,Math.min(9999,+o.p||10)),c:DCLS[o.c]?o.c:'base',a:Math.max(0,Math.min(20,o.a|0))}}
+function cdProf(){gearInit();const off=S.eqg.off&&OFFH.find(o=>o.k===S.eqg.off);return{id:cdId(),n:cdName(),f:curForm(),p:duelPow(),c:cdCls(),a:(S.eqg&&S.eqg.arm)||0,w:(WMOD[eqW().k]||[])[0]||'',oh:off?off.m:'',k:S.color}}
+let CDWM=null;const cdWOk=n=>{if(!CDWM)CDWM=new Set(Object.values(WMOD).map(v=>v[0]).concat(OFFH.map(o=>o.m)));return typeof n==='string'&&CDWM.has(n)?n:''};
+function cdOkProf(o){if(!o||typeof o!=='object'||typeof o.id!=='string'||!FORMS[o.f])return null;return{id:o.id.slice(0,40),n:String(o.n||'Joueur').replace(/[<>&"]/g,'').slice(0,16),f:o.f,p:Math.max(1,Math.min(9999,+o.p||10)),c:DCLS[o.c]?o.c:'base',a:Math.max(0,Math.min(20,o.a|0)),w:cdWOk(o.w),oh:cdWOk(o.oh),k:COLORS[o.k]?o.k:''}}
 /* ===== lobby: solo, create a group, join an open group, invite friends ===== */
-function cdMenu(){if(CG)return;try{dvListen()}catch(e){}cdListen();const g=cdGet(),P=duelPow();let auto=1;while(auto<g.best+1&&cdRec(auto+1)<=P)auto++;const L=Math.max(1,Math.min(g.best+1,CD.L||auto));CD.L=L;
+const cdMaxL=()=>Math.max(cdGet().best+1,cdLvP(duelPow()));
+function cdMenu(){if(CG)return;try{dvListen()}catch(e){}cdListen();const g=cdGet(),P=duelPow();const L=Math.max(1,Math.min(cdMaxL(),CD.L||cdLvP(P)));CD.L=L;CD.D=CD.D||0;
   const open=Object.values(CD.open).filter(o=>Date.now()-o.t<6000);
   showModal(`<h2>Donjon en groupe</h2><p class="note">Avance salle après salle jusqu'au Roi d'os. Seul ou jusqu'à 4 joueurs en direct : plus vous êtes, plus le donjon est facile.</p>
-  <div class="cdlv"><button class="vb2" data-cdl="-1">−</button><span>Niveau <b>${L}</b><small>Record : ${g.best||0}</small></span><button class="vb2" data-cdl="1" ${L>g.best?'disabled':''}>+</button></div>
+  <div class="cdlv"><button class="vb2" data-cdl="-1">−</button><span>Niveau <b>${L}</b><small>Record : ${g.best||0}</small></span><button class="vb2" data-cdl="1" ${L>=cdMaxL()?'disabled':''}>+</button></div>
+  <div class="cddif">${CDDIF.map((d,i)=>`<button class="${i===CD.D?'on':''}" data-cdd="${i}"><b>${d.n}</b><small>${i?'butin ×'+String(d.rw).replace('.',','):'standard'}</small></button>`).join('')}</div>
   <p class="cdrec ${cdRecCls(P,L)}">Puissance conseillée <b>${cdRec(L)}</b> · la tienne <b>${P}</b>${cdRecCls(P,L)==='hard'?' · trop difficile seul : joue en groupe !':cdRecCls(P,L)==='ok'?' · tu es prêt':''}</p><p class="note">Chrono à battre : <b>${cdTime(L)}</b> → coffre bonus.</p>
   <button class="big" data-cdsolo>Jouer seul</button><div class="vbtns"><button class="vb2" data-cdnew>Créer un groupe</button><button class="vb2" data-close>Fermer</button></div>
   <h4 style="margin:10px 0 4px">Groupes ouverts</h4><div id="cdopen">${cdOpenHtml(open)}</div>
   <details class="dvhow"><summary>Comment jouer ?</summary><div class="dvrules"><div><i>🕹️</i><span><b>Déplace-toi</b> avec le joystick (ou les flèches / ZQSD sur ordinateur).</span></div><div><i>⚔️</i><span>Ton héros frappe tout seul ; <b>tape « Frapper »</b> pour des coups en plus.</span></div><div><i>🃏</i><span>Tes <b>cartes du deck</b> sont tes sorts, elles coûtent de l'énergie ⚡.</span></div><div><i>❤️</i><span>À terre ? Un coéquipier près de toi te relève. Seul, tu te relèves une fois.</span></div></div></details>`);sfx('ui')}
-const cdTimeS=L=>200+5*Math.min(10,L);const cdTime=L=>{const s=cdTimeS(L);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const cdTimeS=L=>150+4*Math.min(10,L);const cdTime=L=>{const s=cdTimeS(L);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function cdOpenHtml(open){return open.length?open.map(o=>`<div class="drow"><span><b>${esc(o.n)}</b> · niveau ${o.L} · ${o.c}/${CDMAX}</span><button class="vb2" data-cdjoin="${esc(o.room)}">Rejoindre</button></div>`).join(''):'<p class="note">Aucun groupe ouvert pour l\'instant. Crée le tien : les joueurs connectés le verront.</p>'}
 function cdListen(){if(CD.lob||typeof WebSocket==='undefined'||!navigator.onLine)return;CD.lob=lvJoin('dgl',(ev,p)=>{if(ev!=='open'||!p||typeof p.room!=='string'||!/^cg[a-z0-9]{4,20}$/.test(p.room))return;
   if(p.id===cdId())return;CD.open[p.room]={room:p.room,n:String(p.n||'Joueur').replace(/[<>&"]/g,'').slice(0,16),L:Math.max(1,p.L|0),c:Math.max(1,Math.min(CDMAX,p.c|0)),t:Date.now()};
   const el=$('cdopen');if(el&&!CD.st)el.innerHTML=cdOpenHtml(Object.values(CD.open).filter(o=>Date.now()-o.t<6000))})}
 function cdLobbyUI(){const host=CD.host,m=CD.mem;
   const avg=Math.round(m.reduce((a,x)=>a+x.p,0)/Math.max(1,m.length));
-  showModal(`<h2>Groupe · niveau ${CD.L}</h2><p class="cdrec ${cdRecCls(avg*(1+.25*(m.length-1)),CD.L)}">Puissance conseillée <b>${cdRec(CD.L)}</b> · moyenne du groupe <b>${avg}</b></p><div class="cdmem">${m.map(x=>`<div><b>${esc(x.n)}</b><small>${DCLS[x.c]?DCLS[x.c].n:''} · puissance ${x.p}${x.id===cdId()?' · toi':''}</small></div>`).join('')}${Array.from({length:CDMAX-m.length},()=>'<div class="free">Place libre</div>').join('')}</div>
+  showModal(`<h2>Groupe · niveau ${CD.L} · ${CDDIF[CD.D||0].n}</h2><p class="cdrec ${cdRecCls(avg*(1+.25*(m.length-1)),CD.L)}">Puissance conseillée <b>${cdRec(CD.L)}</b> · moyenne du groupe <b>${avg}</b></p><div class="cdmem">${m.map(x=>`<div><b>${esc(x.n)}</b><small>${DCLS[x.c]?DCLS[x.c].n:''} · puissance ${x.p}${x.id===cdId()?' · toi':''}</small></div>`).join('')}${Array.from({length:CDMAX-m.length},()=>'<div class="free">Place libre</div>').join('')}</div>
   <p class="note">${host?'Les joueurs connectés voient ton groupe. Tu peux aussi inviter des amis.':'En attente du chef du groupe…'}</p>
   ${host?`<button class="big" data-cdgo>Lancer le donjon (${m.length} joueur${m.length>1?'s':''})</button>${cdFriendsHtml()}`:''}<button class="vb2" data-cdquit>Quitter le groupe</button>`)}
 function cdFriendsHtml(){let fr=[];try{fr=frGet().filter(id=>!S.acct||id!==S.acct.id).slice(0,6)}catch(e){}if(!fr.length)return '';
   return `<div class="dvfr">${fr.map(id=>`<div class="drow"><span>${esc(pName(id))}</span><button class="vb2" data-cdinv="${esc(id)}">Inviter</button></div>`).join('')}</div>`}
 function cdCreate(){if(!navigator.onLine||typeof WebSocket==='undefined'){toast('Il faut une connexion internet pour jouer en groupe','');return}
   cdLeave();CD.host=true;CD.st='lobby';CD.mem=[cdProf()];const room='cg'+Math.random().toString(36).slice(2,10);CD.room=lvJoin(room,cdMsg);CD.rid=room;cdListen();
-  clearInterval(CD.annT);CD.annT=setInterval(()=>{if(CD.st!=='lobby'||!CD.host){clearInterval(CD.annT);return}lvCast(CD.lob,'open',{room,id:cdId(),n:cdName(),L:CD.L,c:CD.mem.length});lvCast(CD.room,'ros',{m:CD.mem,L:CD.L});
+  clearInterval(CD.annT);CD.annT=setInterval(()=>{if(CD.st!=='lobby'||!CD.host){clearInterval(CD.annT);return}lvCast(CD.lob,'open',{room,id:cdId(),n:cdName(),L:CD.L,c:CD.mem.length});lvCast(CD.room,'ros',{m:CD.mem,L:CD.L,D:CD.D||0});
     const now=Date.now();CD.mem=CD.mem.filter(x=>x.id===cdId()||now-(x.t||now)<8000)},1500);cdLobbyUI()}
 function cdJoin(room){if(!/^cg[a-z0-9]{4,20}$/.test(room))return;cdLeave();CD.host=false;CD.st='lobby';CD.rid=room;CD.room=lvJoin(room,cdMsg);CD.mem=[];CD.jt=Date.now();
   clearInterval(CD.annT);CD.annT=setInterval(()=>{if(CD.st!=='lobby'||CD.host){clearInterval(CD.annT);return}lvCast(CD.room,'join',cdProf());
@@ -64,10 +69,10 @@ function cdInvited(p){if(!p||typeof p.room!=='string'||!/^cg[a-z0-9]{4,20}$/.tes
 /* messages of the group room */
 function cdMsg(ev,p){if(!p||typeof p!=='object')return;
   if(CD.st==='lobby'){
-    if(ev==='join'&&CD.host){const o=cdOkProf(p);if(!o)return;const e=CD.mem.find(x=>x.id===o.id);if(e){e.t=Date.now();return}if(CD.mem.length>=CDMAX)return;o.t=Date.now();CD.mem.push(o);sfx('claim');cdLobbyUI();lvCast(CD.room,'ros',{m:CD.mem,L:CD.L});return}
+    if(ev==='join'&&CD.host){const o=cdOkProf(p);if(!o)return;const e=CD.mem.find(x=>x.id===o.id);if(e){e.t=Date.now();return}if(CD.mem.length>=CDMAX)return;o.t=Date.now();CD.mem.push(o);sfx('claim');cdLobbyUI();lvCast(CD.room,'ros',{m:CD.mem,L:CD.L,D:CD.D||0});return}
     if(ev==='bye'&&CD.host){CD.mem=CD.mem.filter(x=>x.id!==p.id);cdLobbyUI();return}
-    if(ev==='ros'&&!CD.host&&Array.isArray(p.m)){CD.rt=Date.now();const m=p.m.map(cdOkProf).filter(Boolean).slice(0,CDMAX);if(!m.some(x=>x.id===cdId()))return;const ch=JSON.stringify(m.map(x=>x.id))!==JSON.stringify(CD.mem.map(x=>x.id));CD.mem=m;CD.L=Math.max(1,p.L|0);if(ch)cdLobbyUI();return}
-    if(ev==='go'&&!CD.host&&Array.isArray(p.m)){const m=p.m.map(cdOkProf).filter(Boolean);if(!m.some(x=>x.id===cdId()))return;CD.mem=m;CD.L=Math.max(1,p.L|0);cdStart(m,CD.L,+p.th|0,CD.room,p.host,p.sd>>>0);return}
+    if(ev==='ros'&&!CD.host&&Array.isArray(p.m)){CD.rt=Date.now();const m=p.m.map(cdOkProf).filter(Boolean).slice(0,CDMAX);if(!m.some(x=>x.id===cdId()))return;const ch=JSON.stringify(m.map(x=>x.id))!==JSON.stringify(CD.mem.map(x=>x.id));CD.mem=m;CD.L=Math.max(1,p.L|0);const dch=CD.D!==(p.D|0);CD.D=Math.max(0,Math.min(2,p.D|0));if(ch||dch)cdLobbyUI();return}
+    if(ev==='go'&&!CD.host&&Array.isArray(p.m)){const m=p.m.map(cdOkProf).filter(Boolean);if(!m.some(x=>x.id===cdId()))return;CD.mem=m;CD.L=Math.max(1,p.L|0);CD.D=Math.max(0,Math.min(2,p.D|0));cdStart(m,CD.L,+p.th|0,CD.room,p.host,p.sd>>>0);return}
     return}
   if(!CG||CG.net!==CD.room||CG.over)return;const G=CG;
   if(ev==='p'){const h=G.heroes[p.id];if(!h||p.id===cdId())return;h.seen=Date.now();h.tx=+p.x||0;h.tz=+p.z||0;h.ry=+p.r||0;h.hpF=Math.max(0,Math.min(1,+p.h||0));h.down=!!p.dn;h.mv=!!p.mv;if(p.a)h.atkT=.35;h.bf=p.b|0;return}
@@ -100,19 +105,40 @@ const CDCL={guerrier:[{k:'charge',n:'Charge',cd:8,ic:'➶',d:'Fonce sur un ennem
   rodeur:[{k:'multi',n:'Tir multiple',cd:5,ic:'➹',d:'Touche 3 ennemis'},{k:'piege',n:'Piège de glace',cd:13,ic:'⛓',d:'Immobilise les ennemis sur la cible'},{k:'volee',n:'Volée',cd:16,ic:'🏹',d:'Pluie de flèches sur la zone'}],
   base:[{k:'frappe',n:'Frappe héroïque',cd:5,ic:'⚔',d:'Un coup très puissant'},{k:'egide',n:'Égide',cd:16,ic:'🛡',d:'Absorbe les dégâts (6 s)'},{k:'lumiere',n:'Lumière',cd:22,ic:'✚',d:'Soigne l\'équipe de 25 %'}]};
 const CDSP2={cri:{n:'Cri de guerre'},lumiere:{n:'Lumière'}};
+/* ===== horror ambience made live (no recording): deep drone, cold wind, creaks, distant whispers and thuds, a heartbeat when health is low ===== */
+const CDA={on:false};
+function cdHorror(on){if(!on){clearTimeout(CDA.t);if(CDA.nodes)for(const n of CDA.nodes)try{n.stop()}catch(e){}if(CDA.out&&ac)try{CDA.out.gain.setTargetAtTime(0,ac.currentTime,.3);const o=CDA.out;setTimeout(()=>{try{o.disconnect()}catch(e){}},1500)}catch(e){}CDA.nodes=null;CDA.on=false;CDA.boss=0;return}
+  const a=audio();if(!a||CDA.on||!S.opt.sfx)return;CDA.on=true;amb(false);
+  const out=a.createGain();out.gain.value=0;out.gain.setTargetAtTime(1,a.currentTime,1.5);out.connect(musG);CDA.out=out;const N=[];
+  const drone=(f,t,v)=>{const o=a.createOscillator();o.type=t;o.frequency.value=f;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=170;const g=a.createGain();g.gain.value=v;o.connect(lp);lp.connect(g);g.connect(out);o.start();N.push(o);return g};
+  drone(43.65,'sawtooth',.07);drone(44.2,'sawtooth',.07);drone(65.4,'sine',.14);
+  const nb=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;CDA.nb=nb;
+  const ns=a.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=420;bp.Q.value=.9;const wg=a.createGain();wg.gain.value=.05;ns.connect(bp);bp.connect(wg);wg.connect(out);ns.start();N.push(ns);
+  const lfo=(f,amt,par)=>{const o=a.createOscillator();o.frequency.value=f;const g=a.createGain();g.gain.value=amt;o.connect(g);g.connect(par);o.start();N.push(o)};lfo(.07,260,bp.frequency);lfo(.11,.035,wg.gain);
+  const ir=a.createBuffer(2,a.sampleRate*2.6,a.sampleRate);for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,2.4)}
+  const cv=a.createConvolver();cv.buffer=ir;cv.connect(out);CDA.rv=cv;CDA.nodes=N;
+  const shot=()=>{if(!CDA.on)return;const t=a.currentTime,r=Math.random();
+    if(r<.38){const o=a.createOscillator(),f0=pick([311,370,415,466,554]);o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*.7,t+3);const v=a.createOscillator();v.frequency.value=5.5;const vg=a.createGain();vg.gain.value=7;v.connect(vg);vg.connect(o.frequency);
+      const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.9);g.gain.linearRampToValueAtTime(0,t+3);o.connect(g);g.connect(cv);o.start(t);v.start(t);o.stop(t+3.1);v.stop(t+3.1)}
+    else if(r<.72){const sN=a.createBufferSource();sN.buffer=nb;const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=14;f.frequency.setValueAtTime(240,t);f.frequency.linearRampToValueAtTime(110,t+1);const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.6,t+.12);g.gain.linearRampToValueAtTime(0,t+1);sN.connect(f);f.connect(g);g.connect(cv);sN.start(t,Math.random());sN.stop(t+1.1)}
+    else{const o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(32,t+1.3);const g=a.createGain();g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(g);g.connect(cv);o.start(t);o.stop(t+1.5)}
+    CDA.t=setTimeout(shot,4000+Math.random()*7000)};CDA.t=setTimeout(shot,2500)}
+/* the boss room: a dissonant note joins the drone */
+function cdHorrorBoss(){if(!CDA.on||CDA.boss||!ac)return;CDA.boss=1;const a=ac,o=a.createOscillator();o.type='sawtooth';o.frequency.value=46.25;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=220;const g=a.createGain();g.gain.value=0;g.gain.setTargetAtTime(.09,a.currentTime,2);o.connect(lp);lp.connect(g);g.connect(CDA.out);o.start();CDA.nodes.push(o)}
+function cdBeat(){const a=ac;if(!a||!CDA.on)return;const t=a.currentTime;for(const [dt,v] of [[0,.55],[.22,.38]]){const o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(62,t+dt);o.frequency.exponentialRampToValueAtTime(38,t+dt+.18);const g=a.createGain();g.gain.setValueAtTime(v,t+dt);g.gain.exponentialRampToValueAtTime(.001,t+dt+.26);o.connect(g);g.connect(CDA.out);o.start(t+dt);o.stop(t+dt+.3)}}
 /* ===== the game ===== */
 function cdStart(mem,L,th,net,hostId,seed){if(CG)return;if(DU||playBusy()){toast('Termine d\'abord ta partie','');return}
   try{if($('vill').classList.contains('on'))closeVillage()}catch(e){}
   $('modal').classList.remove('on');clearInterval(CD.annT);CD.st='game';
   const host=!net||CD.host,n=mem.length,avg=mem.reduce((a,m)=>a+m.p,0)/n,sd=seed||(Math.random()*1e9>>>0);
-  const G=CG={net:net||null,host,hostId:hostId||(host?cdId():''),L,th:CDTH[th%CDTH.length],thi:th,n,avg,mem,map:cdGen(sd),sd,heroes:{},mon:[],mid:1,clr:{0:1},spawned:{0:1},seen:{0:1},tele:[],tid:1,t:0,over:false,
+  const G=CG={dif:CDDIF[CD.D||0],net:net||null,host,hostId:hostId||(host?cdId():''),L,th:CDTH[th%CDTH.length],thi:th,n,avg,mem,map:cdGen(sd),sd,heroes:{},mon:[],mid:1,clr:{0:1},spawned:{0:1},seen:{0:1},tele:[],tid:1,t:0,over:false,
     e:4,em:10,deck:[],buf:{dmg:0,spd:0,shd:0,cri:0,ab:0},abT:0,dq:[],dqT:0,pT:0,sT:0,joy:null,keys:{},tapCd:0,revT:0,selfRev:1,downT:0,fx:[],pops:[],allies:[],decoy:null,kills:0,cast:{},ccd:[0,0,0],dots:[],chest:{},loot:0,coins:[]};
   G.cls=CDCL[cdCls()]||CDCL.base;
   G.deck=cdeckGet().map(id=>({id,k:cdEff(CBYID[id])})).filter(c=>CDSP[c.k]);if(!G.deck.length)G.deck=[{id:'',k:'rage'},{id:'',k:'soin'},{id:'',k:'bombe'}];
-  for(const [i,m] of mem.entries()){const me=m.id===cdId(),pw=m.p,x0=(i-(n-1)/2)*1.4,z0=2.5;G.heroes[m.id]={id:m.id,n:m.n,f:m.f,c:m.c,me,x:x0,z:z0,tx:x0,tz:z0,ry:Math.PI,hpF:1,
+  for(const [i,m] of mem.entries()){const me=m.id===cdId(),pw=m.p,x0=(i-(n-1)/2)*1.4,z0=2.5;G.heroes[m.id]={id:m.id,n:m.n,f:m.f,c:m.c,w:cdWOk(m.w),oh:cdWOk(m.oh),k:m.k,a:m.a|0,me,x:x0,z:z0,tx:x0,tz:z0,ry:Math.PI,hpF:1,
     max:Math.round(400*(1+pw/40)*(1+.1*m.a)*(m.c==='guerrier'?1.3:1)),dmg:10*(1+pw/25),rng:m.c==='mage'?6:m.c==='rodeur'?7:1.6,atkCd:0,down:false,seen:Date.now(),vis:null}}
   const me=G.heroes[cdId()];me.hp=me.max;
-  cdBuildUI(G);cdBuild(G).then(()=>{if(CG!==G)return;G.last=performance.now();requestAnimationFrame(cdLoop);sfx('mstory');cdSay(G.th.n,'')}).catch(e=>{console.error(e);cdEnd(false,'Le donjon n\'a pas pu se charger.')})}
+  cdBuildUI(G);cdBuild(G).then(()=>{if(CG!==G)return;G.last=performance.now();requestAnimationFrame(cdLoop);cdHorror(true);sfx('boss');cdSay(G.th.n,'')}).catch(e=>{console.error(e);cdEnd(false,'Le donjon n\'a pas pu se charger.')})}
 function cdBuildUI(G){const d=document.createElement('div');d.id='cdg';const pc=matchMedia('(pointer:fine)').matches;
   d.innerHTML=`<div id="cdcv"></div><div id="cdbars"></div><div id="cdfx"></div>
   <div class="cdtop"><div id="cdteam"></div><div class="cdmid"><div id="cdroom">${G.th.n}</div><div id="cdtime"></div></div><div class="cdtr"><button id="cdx" aria-label="Quitter">✕</button><div id="cdmap"></div></div></div>
@@ -166,10 +192,18 @@ async function cdBuild(G){await three();const T=G3.T;const host=$('cdcv'),lite=!
   cdResize();window.addEventListener('resize',cdResize)}
 function cdResize(){const G=CG;if(!G||!G.r)return;const el=$('cdcv'),w=el.clientWidth||innerWidth,h=el.clientHeight||innerHeight;G.r.R.setSize(w,h,false);G.r.R.domElement.style.width='100%';G.r.R.domElement.style.height='100%';G.r.cam.aspect=w/h;G.r.cam.updateProjectionMatrix()}
 function cdAnim(v,n){if(!v||!v.acts)return;const a=v.acts[n]||v.acts.Idle||v.acts.Idle_Combat;if(!a||v.cur===a)return;a.reset().fadeIn(.15).play();if(v.cur)v.cur.fadeOut(.15);v.cur=a}
-function cdHeroVis(G,h){const H3=HERO3D[h.f]||HERO3D.lumi;charModel(H3).then(g=>{if(CG!==G){freeObj(g.scene);return}g.scene.scale.setScalar(.5);g.scene.traverse(o=>{if(o.isMesh)o.castShadow=true});G.r.sc.add(g.scene);
+async function cdArm(g,h){let hr=null,hl=null;g.scene.traverse(o=>{if(/handslot/i.test(o.name)){const n=o.name.toLowerCase();if(n.endsWith('r'))hr=hr||o;if(n.endsWith('l'))hl=hl||o}});
+  if(h.w&&hr){g.scene.traverse(o=>{if(PROPS.includes(o.name)&&!/Offhand|Shield|Spellbook|Mug/.test(o.name))o.visible=false});try{const m=await model(h.w);hr.add(m)}catch(e){}}
+  if(h.oh&&hl){g.scene.traverse(o=>{if(/Offhand|Shield|Spellbook/.test(o.name))o.visible=false});try{const m=await model(h.oh);hl.add(m)}catch(e){}}
+  /* armour: cape, helmet and colour of the equipped armour, as on the adventure hero */
+  const A=ARM[h.a||0]||ARM[0];g.scene.traverse(o=>{if(/_Cape$/.test(o.name)&&A.cape)o.visible=true;if(o.name==='Knight_Helmet'&&A.helm)o.visible=true});
+  if(A.tint){const done=new Set();g.scene.traverse(o=>{if(/_(ArmLeft|ArmRight|Body|LegLeft|LegRight|Cape|Helmet)/.test(o.name))o.traverse(m=>{if(m.isMesh&&!done.has(m)){done.add(m);m.material=m.material.clone();m.material.color.setRGB(m.material.color.r*A.tint[0],m.material.color.g*A.tint[1],m.material.color.b*A.tint[2])}})})}}
+function cdHeroVis(G,h){const H3=HERO3D[h.f]||HERO3D.lumi;charModel(H3).then(async g=>{await cdArm(g,h);if(CG!==G){freeObj(g.scene);return}g.scene.scale.setScalar(.5);g.scene.traverse(o=>{if(o.isMesh)o.castShadow=true});G.r.sc.add(g.scene);
   const mx=new G.r.T.AnimationMixer(g.scene),acts={};for(const a of g.animations)acts[a.name]=mx.clipAction(a);const atk=acts[H3.atk]?H3.atk:Object.keys(acts).find(k=>/Attack|Shoot|Spellcast_Shoot/.test(k));
   if(acts[atk]){acts[atk].setLoop(G.r.T.LoopOnce);acts[atk].clampWhenFinished=false}h.vis={o:g.scene,mx,acts,cur:null,atk};cdAnim(h.vis,'Idle');
   const T=G.r.T,au=new T.Sprite(new T.SpriteMaterial({map:G.r.glow,color:0xffffff,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));au.scale.set(1.8,1.8,1);au.position.y=.15;g.scene.add(au);h.vis.aura=au;
+  const kc=COLORS[h.k]?COLORS[h.k].c:null;if(kc){const c=new T.Color(kc),ha=new T.Sprite(new T.SpriteMaterial({map:G.r.glow,color:c,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.42}));ha.scale.set(3.4,4.4,1);ha.position.y=1.6;g.scene.add(ha);
+    const rg=new T.Mesh(new T.RingGeometry(.9,1.25,40),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.55,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}));rg.rotation.x=-Math.PI/2;rg.position.y=.06;g.scene.add(rg);h.vis.halo=ha;h.vis.ring=rg}
   const b=document.createElement('div');b.className='cdbar hero'+(h.me?' me':'');b.innerHTML=`<em>${esc(h.n)}</em><i></i>`;$('cdbars').appendChild(b);h.bar=b}).catch(e=>console.error(e))}
 function cdMonVis(G,m){const E=CDMON[m.ty];loadChar(E.m).then(g=>{if(CG!==G||m.dead){freeObj(g.scene);return}if(E.tint||m.el)raidTint(g.scene,m.el?[1.6,.7,.5]:E.tint);g.scene.scale.setScalar(E.sc*(m.el?1.35:1));g.scene.position.set(m.x,0,m.z);G.r.sc.add(g.scene);
   const mx=new G.r.T.AnimationMixer(g.scene),acts={};for(const a of g.animations)acts[a.name]=mx.clipAction(a);m.vis={o:g.scene,mx,acts,cur:null,w:E.w};cdAnim(m.vis,'Idle_Combat');
@@ -177,8 +211,8 @@ function cdMonVis(G,m){const E=CDMON[m.ty];loadChar(E.m).then(g=>{if(CG!==G||m.d
   const b=document.createElement('div');b.className='cdbar'+(E.boss?' boss':m.el?' elite':'');b.innerHTML=E.boss||m.el?`<em>${m.el?'Champion d\'os':E.n}</em><i></i>`:'<i></i>';$('cdbars').appendChild(b);m.bar=b}).catch(()=>{})}
 /* host: the monsters of a room, tougher with the level and the group (but less than the group's strength) */
 function cdRoomSpawn(G,i){if(G.spawned[i])return;G.spawned[i]=1;const o=G.map.rooms[i],cx=cdRX(o),cz=cdRZ(o),r=rng(G.sd+i*7),boss=o.t==='boss',side=o.t==='side';
-  let list=[];if(boss)list=['boss','min','mag','war'];else if(side)list=['war*','min','rog'];else{const n=Math.min(7,2+Math.min(3,o.d)+Math.floor(G.L/3));const pool=o.d<2?['min','min','rog']:o.d<3?['min','rog','mag']:['min','rog','war','mag','war'];for(let k=0;k<n;k++)list.push(pool[Math.floor(r()*pool.length)])}
-  const rp=cdRec(G.L),hpB=55*(1+rp/25)*1.05**(G.L-1)*(1+.5*(G.n-1))*(1+.05*o.d),dmB=7*(1+rp/40)*1.05**(G.L-1)*(1+.03*o.d);
+  let list=[];if(boss)list=['boss','min','mag','war'];else if(side)list=['war*','min','rog'];else{const n=Math.min(8,2+Math.min(3,o.d)+Math.floor(G.L/4)+(G.dif.aff?1:0));const pool=o.d<2?['min','min','rog']:o.d<3?['min','rog','mag']:['min','rog','war','mag','war'];for(let k=0;k<n;k++)list.push(pool[Math.floor(r()*pool.length)])}
+  const rp=cdRec(G.L),hpB=55*(1+rp/25)*1.05**(G.L-1)*(1+.5*(G.n-1))*(1+.05*o.d)*G.dif.hp,dmB=7*(1+rp/40)*1.05**(G.L-1)*(1+.03*o.d)*G.dif.dmg;
   list.forEach((t0,k)=>{const el=t0.endsWith('*'),ty=t0.replace('*',''),E=CDMON[ty],a=r()*Math.PI*2,rr=k===0&&(boss||el)?0:1.5+r()*3;
     const m={id:G.mid++,ty,el,room:i,x:cx+Math.cos(a)*rr,z:cz+Math.sin(a)*rr,hp:hpB*E.hp*(el?4.5:1),max:hpB*E.hp*(el?4.5:1),dmg:dmB*E.dmg*(el?1.6:1),cd:1+r(),fz:0,dead:false,sl:E.boss?5:el?6:0,sum:0};m.rx=m.x;m.rz=m.z;G.mon.push(m);cdMonVis(G,m)});
   if(boss)cdSay('Le Roi d\'os se réveille !','bad');else if(side)cdSay('Un champion garde ce trésor','bad');sfx('boss')}
@@ -289,6 +323,7 @@ function cdHostStep(G,dt){const hs=Object.values(G.heroes).filter(h=>!h.down);if
     if(d>E.rng*.9){const s=sp*dt/Math.max(.01,d),nx=m.x+dx*s,nz=m.z+dz*s;if(cdWalk(nx,nz,G)){m.x=nx;m.z=nz}else if(cdWalk(nx,m.z,G))m.x=nx;else if(cdWalk(m.x,nz,G))m.z=nz;m.mv=true}
     m.cd-=dt;if(d<=E.rng&&m.cd<=0){m.cd=E.boss?1.6:1.3+Math.random()*.4;m.atk=1;if(tg.decoy||tg.ally)continue;const dmg=m.dmg*(.85+Math.random()*.3);
       if(E.bolt)cdProj(G,m.x,m.z,tg.x,tg.z,E.bolt,null);if(tg.id===cdId())setTimeout(()=>cdHurt(dmg,m.id),E.bolt?250:120);else if(G.net)lvCast(G.net,'hit',{to:tg.id,d:Math.round(dmg),m:m.id})}}
+  if(G.dif.aff){G.volT=(G.volT??8)-dt;if(G.volT<=0){G.volT=7+Math.random()*3;for(const h of hs){const ri=cdRoomAt(G,h.x,h.z,5.5);if(ri<0||G.clr[ri])continue;const tl={id:G.tid++,x:h.x,z:h.z,r:1.6,t:0,d:1.6,dmg:h.max*.18};G.tele.push(tl);cdTeleVis(G,tl)}}}
   for(let i=G.tele.length-1;i>=0;i--){const tl=G.tele[i];tl.t+=dt;if(tl.t>=tl.d){for(const h of Object.values(G.heroes))if(!h.down&&(h.x-tl.x)**2+(h.z-tl.z)**2<tl.r*tl.r){if(h.me)cdHurt(tl.dmg,0,1);else if(G.net)lvCast(G.net,'hit',{to:h.id,d:Math.round(tl.dmg),k:1})}tl.done=1;cdTeleBoom(G,tl);G.tele.splice(i,1)}}
   const L=G.mon.filter(m=>!m.dead);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz),mn=CDMON[a.ty].boss||CDMON[b.ty].boss?1.4:.8;if(d<mn&&d>.001){const p=(mn-d)/2/d;a.x-=dx*p;a.z-=dz*p;b.x+=dx*p;b.z+=dz*p}}
   if(G.spk)for(const sp of G.spk){const ph=(G.t+sp.ph)%3.6,cyc=Math.floor((G.t+sp.ph)/3.6);if(ph<=2.9)continue;for(const m of G.mon)if(!m.dead&&(sp.x-m.x)**2+(sp.z-m.z)**2<1.1&&m.spk!==cyc+sp.x){m.spk=cyc+sp.x;cdDmgMon(G,m.id,m.max*.1,'')}}
@@ -302,6 +337,8 @@ function cdLoop(now){const G=CG;if(!G||G.over)return;const dt=Math.min(.05,(now-
     me.atkCd-=dt*(G.buf.spd>0?1.5:1);if(me.atkCd<=0){const m=cdNear(G,me.x,me.z,me.rng);if(m){me.atkCd=me.c==='guerrier'?.8:.95;cdStrike(G,false)}}
     for(const [ri,c] of Object.entries(G.r&&G.r.chests||{}))if(c.visible&&!G.chest[ri]&&(c.position.x-me.x)**2+(c.position.z-me.z)**2<2.2){G.chest[ri]=1;G.e=G.em;me.hp=Math.min(me.max,me.hp+me.max*.3);G.loot++;cdSay('Trésor : énergie pleine, +30 % de vie, butin bonus !','good');sfx('chest');cdBurst(G,c.position.x,1,c.position.z,0xffd23f,26,5)}}
   if(me&&!me.down&&G.spk)for(const sp of G.spk){const ph=(G.t+sp.ph)%3.6,cyc=Math.floor((G.t+sp.ph)/3.6);if(ph>2.9&&(sp.x-me.x)**2+(sp.z-me.z)**2<1.1&&sp.cy.me!==cyc){sp.cy.me=cyc;cdHurt(me.max*.12,0,1);cdSay('Aïe, des piques !','bad');sfx('crit')}}
+  if(me&&!me.down&&me.hp<me.max*.4){G.hbT=(G.hbT||0)-dt;if(G.hbT<=0){G.hbT=me.hp<me.max*.2?.6:.9;cdBeat()}}
+  if(me){const ri2=cdRoomAt(G,me.x,me.z,5.5);if(ri2>=0&&G.map.rooms[ri2].t==='boss')cdHorrorBoss()}
   if(me&&me.down){G.downT+=dt;let near=false;for(const h of Object.values(G.heroes))if(!h.me&&!h.down&&(h.x-me.x)**2+(h.z-me.z)**2<2.4)near=true;
     if(near)G.revT+=dt;const solo=G.n===1;if(G.revT>=2.5||(solo&&G.selfRev>0&&G.downT>6)){if(!(G.revT>=2.5))G.selfRev--;me.down=false;me.hp=me.max*.4;cdSay('Tu te relèves !','good');sfx('claim');cdVfx('holy',me.x,me.z)}
     else if(solo&&G.selfRev<=0&&!G.net&&G.downT>1.5){cdEnd(false,'Ton héros est tombé…');return}}
@@ -324,6 +361,7 @@ function cdDraw(G,dt){const r=G.r;if(!r)return;const me=cdMine(G),T=r.T;
   for(const h of Object.values(G.heroes)){if(!h.me){const k=Math.min(1,dt*10);h.x+=(h.tx-h.x)*k;h.z+=(h.tz-h.z)*k}const v=h.vis;if(!v)continue;v.o.position.set(h.x,0,h.z);
     const spin=h.me&&G.spin>0;v.o.rotation.y=spin?v.o.rotation.y+dt*28:v.o.rotation.y+((h.ry-v.o.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*12);v.o.rotation.z=h.down?Math.PI/2:0;v.o.position.y=h.down?.3:0;
     h.atkT=Math.max(0,(h.atkT||0)-dt);cdAnim(v,h.down?'Idle':h.atkT>0&&v.atk?v.atk:h.mv?'Walking_A':'Idle');v.mx.update(dt*(G.buf.spd>0&&h.me?1.4:1));
+    if(v.halo){v.halo.material.opacity=.32+.12*Math.sin(G.t*2.4+h.x);v.ring.rotation.z+=dt*.8;v.ring.material.opacity=.4+.15*Math.sin(G.t*3)}
     if(v.aura){const b=h.me?(G.buf.dmg>0||G.buf.cri>0?1:0)|(G.buf.shd>0||G.buf.ab>0?2:0)|(G.buf.spd>0?4:0):h.bf|0;v.aura.material.opacity=b?.55+.15*Math.sin(G.t*6):0;v.aura.material.color.setHex(b&1?0xff5b3b:b&2?0x7ce8ff:0xffd23f)}}
   for(const m of G.mon){if(!G.host){const k=Math.min(1,dt*9);const ox=m.rx,oz=m.rz;m.rx+=(m.x-m.rx)*k;m.rz+=(m.z-m.rz)*k;m.mv=Math.hypot(m.rx-ox,m.rz-oz)>dt*.3}else{m.rx=m.x;m.rz=m.z}
     const v=m.vis;if(!v)continue;if(m.dead){m.dieT=(m.dieT||0)+dt;v.o.scale.setScalar(CDMON[m.ty].sc*(m.el?1.35:1)*Math.max(0,1-m.dieT*2.5));v.o.position.y=-m.dieT;if(m.dieT>.45){freeObj(v.o);m.vis=null;if(m.bar){m.bar.remove();m.bar=null}}continue}
@@ -371,21 +409,22 @@ function cdMapDraw(G,ri){const el=$('cdmap');if(!el)return;const R=G.map.rooms;l
   let h=`<svg viewBox="-2 -2 ${W+4} ${H+4}" width="${W+4}" height="${H+4}">`;for(const e of G.map.edges){const A=R[e.a],B=R[e.b];if(!vis(e.a)||!vis(e.b))continue;h+=`<line x1="${(A.gx-x0)*c+c/2}" y1="${(z1-A.gz)*c+c/2}" x2="${(B.gx-x0)*c+c/2}" y2="${(z1-B.gz)*c+c/2}" stroke="#fff8" stroke-width="2"/>`}
   R.forEach((o,i)=>{if(!vis(i))return;const fill=i===ri?'#ffd23f':G.clr[i]?'#7cff9a55':G.seen[i]?'#ff5b6d88':'#fff2',st=o.t==='boss'?'#ff3b2e':o.t==='side'?'#ffd23f':'#fff8';h+=`<rect x="${(o.gx-x0)*c+2}" y="${(z1-o.gz)*c+2}" width="${c-4}" height="${c-4}" rx="2" fill="${fill}" stroke="${st}" stroke-width="1.4"/>`});
   el.innerHTML=h+'</svg>'}
-function cdEnd(win,why){const G=CG;if(!G||G.over)return;G.over=true;window.removeEventListener('resize',cdResize);
-  const g=cdGet(),L=G.L;let rw='';const fast=win&&G.t<=cdTimeS(L);if(win){g.runs++;const k=(g.runs<=3?1:.25)*(fast?1.5:1),gold=Math.round(goldOf(Math.max(5,S.maxZone))*goldMult()*40*(1+L*.3)*(1+.25*G.loot)*k),st=Math.round((4+L+G.loot)*k),du=Math.round((40+10*L+15*G.loot)*k);
+function cdEnd(win,why){const G=CG;if(!G||G.over)return;G.over=true;cdHorror(false);window.removeEventListener('resize',cdResize);
+  const g=cdGet(),L=G.L;let rw='';const fast=win&&G.t<=cdTimeS(L);if(win){g.runs++;const k=(g.runs<=3?1:.25)*(fast?1.5:1)*G.dif.rw,gold=Math.round(goldOf(Math.max(5,S.maxZone))*goldMult()*40*(1+L*.3)*(1+.25*G.loot)*k),st=Math.round((4+L+G.loot)*k),du=Math.round((40+10*L+15*G.loot)*k);
     S.gold+=gold;S.stats.earned+=gold;S.stars+=st;S.dust=(S.dust||0)+du;if(L>g.best){g.best=L;S.packs=(S.packs||0)+1}if(G.n>1)S.stats.cdco=(S.stats.cdco||0)+1;S.stats.cdw=(S.stats.cdw||0)+1;try{seaAdd(10)}catch(e){}
     rw=`<div class="chips" style="justify-content:center"><span>${COIN}+${fmt(gold)}</span><span>${STAR}+${st}</span><span>+${du} poussière</span>${L===g.best&&k===1?`<span>${mpk()}1</span>`:''}</div>${fast?'<p class="note"><b>Chrono battu !</b> Coffre bonus : récompenses ×1,5.</p>':''}${G.loot?`<p class="note">${G.loot} trésor${G.loot>1?'s':''} ouvert${G.loot>1?'s':''} : butin augmenté.</p>`:''}${k<1?'<p class="note">Récompenses réduites après 3 victoires dans la journée.</p>':''}`}
   save();sfx(win?'win':'fail');
   setTimeout(()=>{const d=$('cdg');if(d){if(G.r){for(const h of Object.values(G.heroes))if(h.vis)freeObj(h.vis.o);for(const m of G.mon)if(m.vis)freeObj(m.vis.o);G.r.R.dispose()}d.remove()}
     CG=null;if(G.net){cdLeave()}CD.st='';
-    showModal(`<h2>${win?'Donjon terminé !':'Défaite…'}</h2><p>${win?`Le Roi d'os du niveau ${L} est vaincu${G.n>1?' grâce à ton équipe':''} !`:why||'Le donjon a eu raison de toi.'}</p>${rw}<p class="note">${G.kills} monstres vaincus</p><div class="vbtns"><button class="big" data-cdmenu>Rejouer</button><button class="vb2" data-close>Fermer</button></div>`)},win?1200:600)}
+    showModal(`<h2>${win?'Donjon terminé !':'Défaite…'}</h2><p>${win?`Le Roi d'os du niveau ${L} (${G.dif.n}) est vaincu${G.n>1?' grâce à ton équipe':''} !`:why||'Le donjon a eu raison de toi.'}</p>${rw}<p class="note">${G.kills} monstres vaincus</p><div class="vbtns"><button class="big" data-cdmenu>Rejouer</button><button class="vb2" data-close>Fermer</button></div>`)},win?1200:600)}
 /* ===== controls ===== */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cdsolo],[data-cdnew],[data-cdjoin],[data-cdgo],[data-cdquit],[data-cdinv],[data-cdacc],[data-cdmenu],[data-cdl]');if(!b)return;
-  if(b.dataset.cdl){const g=cdGet();CD.L=Math.max(1,Math.min(g.best+1,(CD.L||1)+(+b.dataset.cdl)));cdMenu();return}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cdd],[data-cdsolo],[data-cdnew],[data-cdjoin],[data-cdgo],[data-cdquit],[data-cdinv],[data-cdacc],[data-cdmenu],[data-cdl]');if(!b)return;
+  if(b.dataset.cdl){CD.L=Math.max(1,Math.min(cdMaxL(),(CD.L||1)+(+b.dataset.cdl)));cdMenu();return}
+  if(b.dataset.cdd){CD.D=+b.dataset.cdd|0;cdMenu();return}
   if(b.dataset.cdsolo!==undefined){const L=CD.L||1;cdStart([cdProf()],L,Math.floor(Math.random()*CDTH.length),null);return}
   if(b.dataset.cdnew!==undefined){cdCreate();return}
   if(b.dataset.cdjoin){cdJoin(b.dataset.cdjoin);return}
-  if(b.dataset.cdgo!==undefined&&CD.host){const th=Math.floor(Math.random()*CDTH.length),sd=Math.random()*1e9>>>0;lvCast(CD.room,'go',{m:CD.mem,L:CD.L,th,host:cdId(),sd});cdStart(CD.mem.slice(),CD.L,th,CD.room,cdId(),sd);return}
+  if(b.dataset.cdgo!==undefined&&CD.host){const th=Math.floor(Math.random()*CDTH.length),sd=Math.random()*1e9>>>0;lvCast(CD.room,'go',{m:CD.mem,L:CD.L,th,host:cdId(),sd,D:CD.D||0});cdStart(CD.mem.slice(),CD.L,th,CD.room,cdId(),sd);return}
   if(b.dataset.cdquit!==undefined){cdLeave();$('modal').classList.remove('on');return}
   if(b.dataset.cdinv){cdInvite(b.dataset.cdinv);return}
   if(b.dataset.cdacc!==undefined){const p=CD.pend;CD.pend=null;if(p&&Date.now()-p.t<60000)cdJoin(p.room);else{toast('Cette invitation a expiré','');$('modal').classList.remove('on')}return}
