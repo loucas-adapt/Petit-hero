@@ -1312,3 +1312,10 @@ body.dark #sndpop{background:#2d2238;color:#fff}
   .cdact{right:calc(6px + env(safe-area-inset-right));bottom:calc(4px + env(safe-area-inset-bottom))}
   #cdmsg{top:16%;font-size:18px}
 }
+/* 1.21 potions */
+#cdpot{position:absolute;z-index:3;left:calc(10px + env(safe-area-inset-left));bottom:calc(220px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,#ff7a8a,#8a1a2a);color:#fff;padding:0;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 3px 0 #0008}
+#cdpot em{font-style:normal;font-size:26px;filter:drop-shadow(0 1px 1px #000)}#cdpot b{position:absolute;right:6px;bottom:3px;font-family:"Luckiest Guy";font-size:16px;text-shadow:0 2px 0 #000}
+#cdpot::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(#000a calc(var(--p)*360deg),#0000 0);pointer-events:none}
+#cdpot.empty{filter:grayscale(1);opacity:.55}#cdpot.low{animation:potlow .6s ease-in-out infinite alternate}@keyframes potlow{to{box-shadow:0 0 18px #ff5b6d,0 3px 0 #0008;transform:scale(1.08)}}
+#cdpot kbd{position:absolute;top:2px;left:6px;font:700 9px/1 system-ui;background:#000a;border-radius:4px;padding:1px 3px}
+@media (orientation:landscape) and (max-height:560px){#cdpot{bottom:auto;top:calc(120px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));width:50px;height:50px}#cdpot em{font-size:22px}}
