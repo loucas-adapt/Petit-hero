@@ -102,5 +102,7 @@ window.__t2={
     vEdCancel();r.push(JSON.stringify(S.vil.b.map(b=>[b.t,b.q,b.r]))===p1&&!VED&&!S.vil.ebox);
     vEdStart();vEdDone();r.push(S.vil.b.length===n1&&!S.vil.ebox&&!VED&&!$('vill').classList.contains('editing'));
     const x=S.vil.b.pop();S.vil.ebox=[x];await w(2300);r.push(S.vil.b.length===n1&&!S.vil.ebox);return r},
+  pkb:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const b=$('pkbadge'),r=[];S.packs=2;S.epacks=0;full=true;await w(700);r.push(b.textContent==='2');
+    S.packs=0;S.colObj=S.colObj||{};full=true;await w(700);const ex=COBJ.some(o=>!S.colObj[o.k]&&o.ok())||deckFree();r.push(ex?b.textContent==='!':b.style.display==='none');return r},
   perf2:()=>{const i=V3.renderer.info;return [i.render.calls,i.memory.textures,i.memory.geometries]}
 };

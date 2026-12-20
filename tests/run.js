@@ -227,6 +227,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     const cg=await p.evaluate(()=>__t2.cdg());check('Donjon en groupe : salle, porte fermée puis ouverte, bouclier, soin d\'équipe, sort du deck, sortie propre',cg.every(Boolean),cg);
     const cv=await p.evaluate(()=>__t2.cov());check('Batterie : l\'aventure cachée par un autre écran ralentit mais continue de rapporter',cv.every(Boolean),cv);
     const ve=await p.evaluate(()=>__t2.ved());check('Éditer le village : tout retirer, replacer, reprendre, annuler, terminer, rien perdu si on ferme',ve.every(Boolean),ve);
+    const pk=await p.evaluate(()=>__t2.pkb());check('Badge des cartes : le chiffre ne compte que les paquets, un « ! » pour le reste',pk.every(Boolean),pk);
     const vo=await p.evaluate(()=>__t2.vol());check('Son : volume général, effets et ambiance réglables séparément',vo.every(Boolean),vo);
     const er=await p.evaluate(()=>__t2.errs());check('Journal technique : les erreurs sont gardées et regroupées',er[0]===2&&er[1]===2,er);
     const snd=await p.evaluate(()=>fetch('kk/sfx.json').then(r=>r.json()).then(j=>['jvil','jdef','jstory','jtd','jatk'].every(k=>j[k]&&j[k].startsWith('data:audio/mpeg'))));check('Jingles des modes présents (MP3, lisibles sur iPhone)',snd);

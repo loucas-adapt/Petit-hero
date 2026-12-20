@@ -24,7 +24,8 @@ function hud(){
   $('dbtn').classList.toggle('on',chestReady()&&(S.tut>=99||S.tut>=4));
   $('misbadge').style.display=ready?'block':'none';$('misbadge').textContent=ready;
   {const R=S.vil&&S.vil.raid,w=R&&R.warn&&!RS;const vb=document.querySelector('#tabs [data-t=vil]');if(vb)vb.classList.toggle('alert',!!w)}
-  {const np=(S.packs||0)+(S.epacks||0)+(S.colObj?COBJ.filter(o=>!S.colObj[o.k]&&o.ok()).length:0)+(deckFree()?1:0);$('pkbadge').style.display=np?'block':'none';$('pkbadge').textContent=np}
+  /* the number counts only the packs to open; a collection goal to claim or a free deck slot shows a "!" */
+  {const np=(S.packs||0)+(S.epacks||0),ex=(S.colObj?COBJ.some(o=>!S.colObj[o.k]&&o.ok()):false)||deckFree();const bd=$('pkbadge');bd.style.display=np||ex?'block':'none';bd.textContent=np||'!';bd.title=np?np+' paquet'+(np>1?'s':'')+' à ouvrir':'Objectif de collection à réclamer ou place libre dans le deck'}
   $('evobadge').style.display=kids(curForm()).some(reqOk)||rebGood()?'block':'none';
   $('dmgsum').textContent='Dégâts par coup : '+fmt(tapDmg());
   $('dpssum').textContent='Ils attaquent tout seuls : '+fmt(dps())+' / s';
