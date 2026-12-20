@@ -1272,3 +1272,23 @@ body.dark #sndpop{background:#2d2238;color:#fff}
 .cdlv{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0}.cdlv span{text-align:center}.cdlv b{font-size:22px}.cdlv small{display:block;font-size:11px;opacity:.75}.cdlv .vb2{width:44px}
 .cdmem{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.cdmem div{border:2px solid var(--ink);border-radius:10px;padding:6px;text-align:left;background:#fff6}.cdmem small{display:block;font-size:11px;opacity:.8}.cdmem .free{opacity:.45;border-style:dashed;text-align:center}
 @media(min-width:980px){.cdc{min-width:96px;max-width:120px}.cdc b{font-size:13px}}
+/* 1.18 dungeon: action cluster, minimap, joystick always visible */
+#cdjoy{display:block;left:84px;top:auto;bottom:calc(150px + env(safe-area-inset-bottom));margin:-55px;opacity:.55;transition:opacity .15s}#cdjoy.on{opacity:1;bottom:auto}
+#cdjoy::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px dashed #fff3}
+.cdbot{right:150px}
+.cdact{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:170px;height:170px;pointer-events:none}
+.cdact #cdhit{right:0;bottom:0;width:92px;height:92px;font-size:16px;pointer-events:auto}
+.cds{position:absolute;width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,#6b4fa8,#24163c);color:#fff;padding:0;pointer-events:auto;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 0 #0008}
+.cds em{font-style:normal;font-size:22px;line-height:1;filter:drop-shadow(0 1px 1px #000)}.cds small{font-size:7.5px;font-weight:800;line-height:1;margin-top:2px;max-width:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cds::after{content:attr(data-cd);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Luckiest Guy";font-size:20px;background:conic-gradient(#000a calc(var(--p)*360deg),#0000 0);border-radius:50%}
+.cds.rdy{border-color:#ffd23f;box-shadow:0 0 12px #ffd23f88,0 3px 0 #0008}
+.cds0{right:98px;bottom:2px}.cds1{right:86px;bottom:70px}.cds2{right:22px;bottom:100px}
+#cdhit kbd,.cds kbd,.cdc kbd{position:absolute;bottom:2px;right:6px;font:700 9px/1 system-ui;background:#000a;border-radius:4px;padding:1px 3px;color:#fff}
+.cdc{position:relative}.cdc.rdy{border-color:#ffd23f}
+.cdtr{display:flex;flex-direction:column;align-items:flex-end;gap:6px}#cdmap{background:#0009;border:2px solid #fff4;border-radius:8px;padding:2px;line-height:0;max-width:120px;max-height:120px;overflow:hidden}#cdmap svg{max-width:112px;max-height:112px;width:auto;height:auto}
+#cdcv.hurt::before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 70px #ff1a1aaa;animation:cdhurt .35s ease-out forwards;pointer-events:none}@keyframes cdhurt{to{opacity:0}}
+.cdnum.burn{color:#ff9a40;font-size:13px}.cdbar.elite{width:84px;margin-left:-42px}.cdbar.elite em{color:#ffb060}.cdbar.boss em{color:#ff6b5b;font-size:12px}
+@media (orientation:landscape) and (max-height:560px){#cdjoy{left:90px;bottom:110px}.cdbot{right:180px}.cdact{transform:scale(.85);transform-origin:bottom right}}
+@media(min-width:980px){#cdjoy{display:none}#cdjoy.on{display:block}.cds{width:64px;height:64px}}
+#cdg::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 45%,#0006 75%,#000b 100%)}
+#cdbars,#cdfx,.cdtop,#cdmsg,#cdjoy,.cdbot,.cdact{z-index:2}

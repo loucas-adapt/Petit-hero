@@ -64,9 +64,13 @@ function offline(from){
 }
 
 /* ---------- loop ---------- */
-let dirty=true,full=true,last=performance.now(),saveT=0,panelT=0,vT=0;
+let dirty=true,full=true,last=performance.now(),saveT=0,panelT=0,vT=0,covAcc=0;
+/* the adventure is covered by another screen (village, defense, duel, group dungeon, cards, pack): it keeps earning, but is computed
+   only 4 times a second and nothing of it is drawn, so the screen in front gets the phone's power (battery, smoothness) */
+const advCovered=()=>$('vill').classList.contains('on')||$('def').classList.contains('on')||$('open').classList.contains('on')||$('duel').classList.contains('on')||!!document.getElementById('cdg')||document.body.classList.contains('cardsfull');
 function loop(now){
-  const raw=Math.min(1,(now-last)/1000);last=now;
+  const cov=advCovered();let raw=Math.min(1,(now-last)/1000);last=now;
+  if(cov){covAcc+=raw;if(covAcc<.25){requestAnimationFrame(loop);return}raw=Math.min(2,covAcc);covAcc=0}else covAcc=0;
   /* test mode, only on the copy used for testing (the page sets PH_TEST): gold, stars and dust never run out */
   if(window.PH_TEST&&S){S.gold=Math.max(S.gold,1e300);S.stars=Math.max(S.stars,1e6);S.dust=Math.max(S.dust||0,1e6);S.stone=Math.max(S.stone||0,1e9)}
   const dt=raw*(buff('boucle')?3:1);
@@ -89,11 +93,10 @@ function loop(now){
     if(CH){const tl=Math.max(0,Math.ceil(CH.c.boss&&M?M.t:CH.t)),h=`<b>${CH.c.n}</b><span>${CH.kills} / ${CH.c.need}</span><span>${tl} s</span><button id="chquit">Abandonner</button>`;if($('chbar')._h!==h){$('chbar')._h=h;$('chbar').innerHTML=h}}
     if(!chestEl&&(chestQ>0||t>nextChest)&&S.maxZone>=2){if(chestQ>0)chestQ--;spawnChest();nextChest=t+rnd(45000,95000)/chestMult()}
     /* the adventure is not drawn while something covers it (village, defense, cards, pack): the fight goes on, only the drawing stops (battery) */
-    const covered=$('vill').classList.contains('on')||$('def').classList.contains('on')||$('open').classList.contains('on')||document.body.classList.contains('cardsfull');
-    if(!covered){monFrame();heroFrame();petFrame(performance.now())}hud();tutTick();
+    const covered=cov;
+    if(!covered){monFrame();heroFrame();petFrame(performance.now());tutTick()}hud();
     panelT+=raw;
-    if(full){renderPanel();full=false;panelT=0}
-    else if(panelT>(covered?2:.5)){panelT=0;renderPanel()}
+    if(!covered){if(full){renderPanel();full=false;panelT=0}else if(panelT>.5){panelT=0;renderPanel()}}
     saveT+=raw;if(saveT>5){saveT=0;save();cloudSave()}
   }catch(e){console.error(e)}
   requestAnimationFrame(loop);

@@ -89,9 +89,11 @@ window.__t2={
     dvMsg('ko',{q:1});const over=DU.over;return [dodge,blk,exh,shd,ult,bad===null,o.n==='bZed/b'&&o.c==='base'&&o.al.length===3,h.includes('data-dvs'),m===DU.max[0]&&a===500,cap,over]},
   vol:()=>{audio();if(!ac)return [false];S.opt.vg=.4;S.opt.vs=.5;S.opt.va=0;audVol(true);const r=[Math.abs(mstG.gain.value-.88)<.01,Math.abs(sfxG.gain.value-.25)<.01,musG.gain.value===0];
     const h=volHtml();r.push(h.includes('data-vol="vg"')&&h.includes('40 %'));S.opt.vg=.8;S.opt.vs=1;S.opt.va=1;audVol(true);return r},
-  cdg:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));for(let i=0;i<30&&DU;i++)await w(100);const pb=[!!DU,!!RS,!!D,!!CH,$('open').classList.contains('on')];cdStart([cdProf()],1,0,null);for(let i=0;i<80&&!(CG&&CG.mon.length);i++)await w(250);const G=CG;if(!G)return [false,'busy',...pb];if(!G.mon.length)return [false,'nomon',!!G.r];
-    const r=[G.mon.length>=3,!cdWalk(0,cdZ(0)-8,G)];for(const m of G.mon.slice())if(m.room===0)cdDmgMon(G,m.id,1e12,cdId());r.push(!!G.gate[0]&&G.act===1&&cdWalk(0,cdZ(0)-8,G));
+  cdg:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));for(let i=0;i<30&&DU;i++)await w(100);const pb=[!!DU,!!RS,!!D,!!CH,$('open').classList.contains('on')];cdStart([cdProf()],1,0,null);for(let i=0;i<80&&!(CG&&CG.r&&CG.r.gates);i++)await w(250);const G=CG;if(!G)return [false,'busy',...pb];if(!G.r||!G.r.gates){cdEnd(false,'');await w(800);return [false,'nobuild']}
+    const e0=G.map.edges[0],o1=G.map.rooms[e0.b],cx=cdRX(o1),cz=cdRZ(o1);const r=[G.map.rooms.length>=7&&G.map.rooms.some(o=>o.t==='side')&&G.map.rooms.some(o=>o.t==='boss')];G.heroes[cdId()].x=cx;G.heroes[cdId()].z=cz;for(let i=0;i<40&&!G.spawned[e0.b];i++)await w(50);r.push(G.mon.some(m=>m.room===e0.b),!cdOpen(G,G.map.edges[1]));for(const m of G.mon.slice())if(m.room===e0.b)cdDmgMon(G,m.id,1e12,cdId());r.push(!!G.clr[e0.b]&&cdOpen(G,G.map.edges[1]));G.ccd=[0,0,0];cdClass(2);r.push(G.ccd[2]>0);
     const h=G.heroes[cdId()],h0=h.hp;G.buf.shd=5;cdHurt(100);r.push(Math.round(h0-h.hp)===50);G.buf.shd=0;cdTeamFx('soin',cdId());r.push(h.hp===h.max);
-    const e0=G.e;G.e=9;cdCast(0);r.push(G.e<9);cdEnd(false,'test');await w(900);r.push(CG===null&&!document.getElementById('cdg'));document.querySelectorAll('[data-close]').forEach(b=>b.click());return r},
+    G.e=9;cdCast(0);r.push(G.e<9);cdEnd(false,'test');await w(900);r.push(CG===null&&!document.getElementById('cdg'));document.querySelectorAll('[data-close]').forEach(b=>b.click());return r},
+  cov:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const g0=S.gold;let n=0;const h0=window.hud;const cnt=()=>n++;
+    const a=[!advCovered()];$('duel').classList.add('on');a.push(advCovered());await w(1500);const g1=S.gold;$('duel').classList.remove('on');a.push(g1>=g0);return a},
   perf2:()=>{const i=V3.renderer.info;return [i.render.calls,i.memory.textures,i.memory.geometries]}
 };
