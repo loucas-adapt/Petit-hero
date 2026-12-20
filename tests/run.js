@@ -224,6 +224,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     const mo=await p.evaluate(()=>__t2.monsters());check('Nouveaux monstres : yéti (pas ralenti), spectre (seules les tours le touchent), boss Jumeau',mo.every(Boolean),mo);
     const wk=await p.evaluate(()=>__t2.wkst());check('Statistiques de la semaine envoyées : défenses, meilleur palier infini, quête de clan',wk.every(Boolean),wk);
     const dv=await p.evaluate(()=>__t2.dvnet());check('Duel en direct : profil adverse nettoyé, dégâts reçus appliqués et plafonnés, esquive (contre ×2), garde (-70 %), essoufflement, bouclier allié, ultime visée, abandon adverse = victoire',dv.every(Boolean),dv);
+    const vo=await p.evaluate(()=>__t2.vol());check('Son : volume général, effets et ambiance réglables séparément',vo.every(Boolean),vo);
     const er=await p.evaluate(()=>__t2.errs());check('Journal technique : les erreurs sont gardées et regroupées',er[0]===2&&er[1]===2,er);
     const snd=await p.evaluate(()=>fetch('kk/sfx.json').then(r=>r.json()).then(j=>['jvil','jdef','jstory','jtd','jatk'].every(k=>j[k]&&j[k].startsWith('data:audio/mpeg'))));check('Jingles des modes présents (MP3, lisibles sur iPhone)',snd);
     await ctx.close()}

@@ -16,9 +16,24 @@ function unlockAudio(){
 ['click','touchend','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){try{silentEl&&silentEl.pause()}catch(e){}}else if(ac&&ac.state!=='running'){ac.resume().catch(()=>{})}});
 window.addEventListener('pageshow',()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{})});
-function sndIcon(){const on=S.opt.sfx||S.opt.mus;$('snd').classList.toggle('off',!on);
-  $('snd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff" stroke="#24122e" stroke-width="2" stroke-linejoin="round"/>${on?'<path d="M16 8q3 4 0 8M18.5 5q5.5 7 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M16 9l5 6M21 9l-5 6" stroke="#ff8a7e" stroke-width="2.8" stroke-linecap="round"/>'}</svg>`}
-$('snd').onclick=()=>{const on=!(S.opt.sfx||S.opt.mus);S.opt.sfx=on;S.opt.mus=on;unlockAudio();if(on)sfx('claim');sndIcon();dirty=true};
+function sndIcon(){const on=(S.opt.sfx||S.opt.mus)&&volOf('vg')>0,lo=volOf('vg')<.45;$('snd').classList.toggle('off',!on);
+  $('snd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff" stroke="#24122e" stroke-width="2" stroke-linejoin="round"/>${on?(lo?'<path d="M16 8q3 4 0 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M16 8q3 4 0 8M18.5 5q5.5 7 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'):'<path d="M16 9l5 6M21 9l-5 6" stroke="#ff8a7e" stroke-width="2.8" stroke-linecap="round"/>'}</svg>`}
+/* volume panel: overall, effects and ambience sliders, plus a quick mute */
+function volHtml(){const sl=(k,n,ic)=>`<label class="vrow"><span>${ic} ${n}</span><input type="range" min="0" max="100" step="5" value="${Math.round(volOf(k)*100)}" data-vol="${k}"><b>${Math.round(volOf(k)*100)} %</b></label>`,muted=!(S.opt.sfx||S.opt.mus);
+  return `<div class="vols${muted?' muted':''}">${sl('vg','Volume général','🔊')}${sl('vs','Effets','💥')}${S.opt.mix?'':sl('va','Ambiance','🎵')}</div>`}
+function volPop(){let p=$('sndpop');if(p&&p.classList.contains('on')){p.classList.remove('on');return}unlockAudio();
+  if(!p){p=document.createElement('div');p.id='sndpop';document.getElementById('app').appendChild(p)}
+  const muted=!(S.opt.sfx||S.opt.mus);p.innerHTML=`${volHtml()}<div class="vbtns"><button class="vb2" data-vmute>${muted?'Remettre le son':'Couper le son'}</button><button class="vb2" data-vset>Plus de réglages</button></div>`;p.classList.add('on');sfx('ui')}
+$('snd').onclick=e=>{e.stopPropagation();volPop()};
+document.addEventListener('pointerdown',e=>{const p=$('sndpop');if(p&&p.classList.contains('on')&&!e.target.closest('#sndpop,#snd'))p.classList.remove('on')},true);
+document.addEventListener('input',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.vol;if(!k)return;const v=Math.max(0,Math.min(100,+e.target.value||0))/100;S.opt[k]=v;
+  if(v>0&&(k==='vg'||k==='vs'))S.opt.sfx=true;if(v>0&&k==='va')S.opt.mus=true;
+  const b=e.target.parentNode.querySelector('b');if(b)b.textContent=Math.round(v*100)+' %';e.target.closest('.vols')&&e.target.closest('.vols').classList.remove('muted');
+  audio();audVol();sndIcon();dirty=true});
+document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.vol;if(k&&k!=='va')sfx('coin')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vmute],[data-vset]');if(!b)return;
+  if(b.dataset.vset!==undefined){$('sndpop').classList.remove('on');settings();return}
+  const on=!(S.opt.sfx||S.opt.mus);S.opt.sfx=on;S.opt.mus=on;if(on&&volOf('vg')===0)S.opt.vg=.8;unlockAudio();audVol();if(on)sfx('claim');sndIcon();dirty=true;$('sndpop').classList.remove('on');volPop()});
 /* the 3D hero (three.js and the character model, ~1.3 MB) is prepared once the loading screen is gone, so it does not slow the first images down */
 cget0('icn4').then(v=>{if(!v)['hth3','icn4','spr','bg'].forEach(preFetch)});orientBtn();
 $('tart').innerHTML=heroImg(curForm());prefetchModels();bakeHeroThumbs();

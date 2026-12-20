@@ -369,20 +369,24 @@ const maxN=(b,r,l,g)=>Math.max(0,Math.floor(Math.log(g*(r-1)/(b*r**l)+1)/Math.lo
 const mySkills=()=>[...new Set(S.path.map(id=>FORMS[id].sk).filter(Boolean).concat(S.eqg&&S.eqg.spl&&SKILLS[S.eqg.spl]?[S.eqg.spl]:[]))];
 
 /* ---------- sound ---------- */
-let ac=null,sfxG,musG,nbuf,lastHitS=0;
+let ac=null,sfxG,musG,mstG,nbuf,lastHitS=0;
 function audio(){
   if(!ac){
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
-    try{ac=new AC();const m=ac.createGain();m.connect(ac.destination);
+    try{ac=new AC();const m=mstG=ac.createGain();m.connect(ac.destination);
       sfxG=ac.createGain();sfxG.gain.value=.5;sfxG.connect(m);
       musG=ac.createGain();musG.gain.value=.55;musG.connect(m);
-      nbuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+      audVol(true);nbuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     }catch(e){ac=null;return null}
   }
   if(ac.state==='closed'){ac=null;return audio()}
   if(ac.state!=='running')ac.resume().catch(()=>{});
   return ac;
 }
+/* volumes chosen by the player (0..1): overall, effects, ambience; the gains glide to avoid clicks */
+const volOf=k=>{const v=S.opt[k];return typeof v==='number'&&isFinite(v)?Math.max(0,Math.min(1,v)):k==='vg'?.8:1};
+function audVol(now){if(!ac||!mstG)return;const t=ac.currentTime,set=(g,v)=>{try{if(now)g.gain.value=v;else g.gain.setTargetAtTime(v,t,.04)}catch(e){g.gain.value=v}};
+  set(mstG,volOf('vg')*1.25);set(sfxG,.5*volOf('vs'));set(musG,.5*volOf('va'))}
 /* recorded sounds (Kenney starter kits, MIT) layered over the synth effects */
 let SMP=null,smpP=null,ambSrc=null,ambBuf=null,ambP=null;
 const SMAP={coin:['coin',.55],xmas:['jxmas',.6],coins:['coins',.6],door:['door',.6],ui:['ui',.7],buy:['buy',.8],chest:['latch',.7],shot:['shot',.22],hit:['hurt',.22],crit:['slice',.5,0,1.1],weak:['brk',.5,0,1.3],miss:['tog',.35,0,.8],
@@ -402,7 +406,7 @@ function amb(on){
   if(!on||!musOn()||!audio()){if(ambSrc){try{ambSrc.stop()}catch(e){}ambSrc=null}return}
   if(ambSrc)return;
   if(!ambBuf){if(!ambP)ambP=fetch('kk/amb.json').then(r=>r.json()).then(j=>decA(b64buf(j.amb))).then(b=>{ambBuf=b;amb(musOn())}).catch(()=>{});return}
-  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=ambBuf;s.loop=true;g.gain.value=.45;s.connect(g);g.connect(sfxG);s.start();ambSrc=s;
+  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=ambBuf;s.loop=true;g.gain.value=.45;s.connect(g);g.connect(musG);s.start();ambSrc=s;
 }
 function sfx(n){
   if(!S.opt.sfx||!audio())return;
