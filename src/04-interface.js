@@ -229,66 +229,6 @@ function duelHtml(){
   ${list.length?`<p class="note">${list.map(([n,r])=>`${n} : ${r.w} victoire${r.w>1?'s':''}, ${r.l} défaite${r.l>1?'s':''}`).join(' · ')}</p>`:''}</div>`;
 }
 let DU=null;
-function duelStart(o,net){
-  if(!o){toast('Code de duel invalide','');sfx('miss');return}
-  gearInit();const me=myDuel();
-  const ratio=1.08**(me.p-o.p);
-  DU={o,me,hp:[duelHp(me.a,me.o,me.ol),duelHp(o.a,o.o,o.ol)],t:45,atk:[60*Math.min(4,Math.max(.25,ratio)),60/Math.min(4,Math.max(.25,ratio))],ch:[0,0],cd:0,auto:[1.4,1.1],warn:0,over:false,mark:0,last:performance.now()};
-  DU.max=DU.hp.slice();if(net){DU.net=net;DU.cdn=3;DU.hp=DU.hp.map(h=>h*3);DU.max=DU.hp.slice();DU.auto=[1.2,1e9];const k=Math.min(4,Math.max(.25,ratio));DU.atk=[60*k,60/k];DU.seen=Date.now();DU.fin=null}
-  $('duel').classList.add('on');
-  $('duel').innerHTML=`<div class="dtop"><div class="dside"><b>${me.n}</b><small>Puissance ${me.p}</small><div class="dhp"><i id="dh0"></i></div></div><div id="dtime">45</div><div class="dside r"><b>${String(o.n).replace(/</g,'')}</b><small>Puissance ${o.p}</small><div class="dhp"><i id="dh1"></i></div></div></div>
-  <div class="darena"><div class="dfig" id="df0">${HB&&HB.cv?'<canvas id="dcv" width="220" height="240"></canvas>':heroImg(curForm())}</div><div class="dfig r" id="df1">${heroImg(o.f)}</div><div id="dfx"></div><div id="dwarn">Attaque spéciale ! Pare !</div>${net?`<div class="dal">${dAllies(dMyAl())}</div><div class="dal r">${dAllies(o.al)}</div><div id="dcd">3</div><div class="dlive">● En direct</div>`:''}</div>
-  <div class="dbar"><div class="dgauge"><i id="dmark"></i><span class="dzone"></span></div>
-  <div class="dbtns"><button id="dhit" class="big">Frapper</button><button id="dpar" class="big alt">Parer</button><button id="dsp" class="big epic">${DCLS[me.c].n}<i id="dspc"></i></button></div>
-  <button id="dquit" class="vb2">Abandonner</button></div>`;
-  $('df1').querySelector('img,svg')&&($('df1').style.filter=`drop-shadow(0 0 8px ${COLORS[o.k]?COLORS[o.k].c:'#fff'})`);
-  sfx('boss');vib(40);requestAnimationFrame(duelLoop);
-}
-function dFloat(side,txt,cls){const d=document.createElement('div');d.className='dnum '+(cls||'');d.textContent=txt;d.style.left=(side?68:22)+'%';$('dfx').appendChild(d);setTimeout(()=>d.remove(),900)}
-function dHit(from,mult,label){
-  if(!DU||DU.over)return;const to=1-from;let d=DU.atk[from]*mult*(0.9+Math.random()*.2);
-  const offTo=OFFH.find(x=>x.k===(to?DU.o.o:DU.me.o));
-  if(DU.net){if(from)return;DU.hp[1]=Math.max(1,DU.hp[1]-d);lvCast(DU.net,'hit',{d:Math.round(d),l:label||'',b:mult>=2?1:0})}else DU.hp[to]=Math.max(0,DU.hp[to]-d);dFloat(to,(label?label+' ':'')+Math.round(d),mult>=2?'big':'');
-  if(offTo&&offTo.thorn&&!DU.net){DU.hp[from]=Math.max(0,DU.hp[from]-d*offTo.thorn)}
-  const f=$('df'+from);f.classList.remove('lunge');void f.offsetWidth;f.classList.add('lunge');const g=$('df'+to);g.classList.remove('ouch');void g.offsetWidth;g.classList.add('ouch');
-  DU.ch[from]=Math.min(1,DU.ch[from]+.12*mult);sfx(mult>=2?'crit':'hit');
-  if(!DU.net&&DU.hp[to]<=0)duelEnd(from===0);
-}
-function duelLoop(now){
-  if(!DU||DU.over)return;const dt=Math.min(.1,(now-DU.last)/1000);DU.last=now;
-  if(DU.net&&dNetStep(dt))return requestAnimationFrame(duelLoop);
-  DU.t-=dt;
-  DU.mark=(DU.mark+dt*1.3)%2;const mk=DU.mark<1?DU.mark:2-DU.mark;$('dmark').style.left=(mk*100)+'%';
-  DU.auto[0]-=dt;if(DU.auto[0]<=0){DU.auto[0]=DU.net?1.2:1.5;dHit(0,DU.net?dAlMult():.6,DU.net?'Alliés':'')}
-  DU.auto[1]-=dt;if(DU.auto[1]<=0){DU.auto[1]=1.1;dHit(1,Math.random()<.5?2:1)}
-  if(DU.net){if(DU.warn>0){DU.warn-=dt;if(DU.warn<=0){$('dwarn').classList.remove('on');if(!DU.parried)dRecv(DU.wd,DU.wn,1);DU.parried=false}}}
-  else if(DU.warn>0){DU.warn-=dt;if(DU.warn<=0){$('dwarn').classList.remove('on');if(!DU.parried)dHit(1,DCLS[DU.o.c]?DCLS[DU.o.c].m:2.5,DCLS[DU.o.c]?DCLS[DU.o.c].n:'');DU.parried=false;DU.ch[1]=0}}
-  else if(DU.ch[1]>=1&&!DU.over){DU.warn=.9;DU.parried=false;$('dwarn').classList.add('on');sfx('boss')}
-  DU.cd=Math.max(0,DU.cd-dt);
-  $('dh0').style.width=DU.hp[0]/DU.max[0]*100+'%';$('dh1').style.width=DU.hp[1]/DU.max[1]*100+'%';$('dtime').textContent=Math.max(0,Math.ceil(DU.t));
-  $('dspc').style.width=DU.ch[0]*100+'%';$('dsp').disabled=DU.ch[0]<1;$('dhit').disabled=DU.cd>0;
-  if(HB&&HB.cv&&$('dcv')){const c=$('dcv').getContext('2d'),s2=HB.idle,f=Math.floor(now/110)%s2.n;c.clearRect(0,0,220,240);c.drawImage(s2.cv,f*s2.fw,0,s2.fw,s2.fh,0,0,s2.fw,s2.fh)}
-  if(DU.t<=0){if(DU.net){dNetFin();return requestAnimationFrame(duelLoop)}duelEnd(DU.hp[0]/DU.max[0]>=DU.hp[1]/DU.max[1]);return}
-  requestAnimationFrame(duelLoop);
-}
-function duelEnd(win,why){
-  if(!DU||DU.over)return;DU.over=true;const o=DU.o,n=String(o.n).slice(0,16),net=DU.net;if(net)dNetEnd(win,why);if(!S.duels)S.duels={};const r=S.duels[n]||{w:0,l:0,day:''};
-  let rw='';const today=dayKey();
-  if(win){r.w++;if(r.day!==today){r.day=today;S.stars+=5;S.dust=(S.dust||0)+50;rw=`<span class="chips" style="justify-content:center"><span>${STAR}+5</span><span>+50 poussière</span></span><br><small>1re victoire du jour contre ${n}</small>`}}else{r.l++;S.stars+=1;rw=`<span class="chips" style="justify-content:center"><span>${STAR}+1</span></span><br><small>pour l'effort</small>`}
-  S.duels[n]=r;if(net&&win)S.stats.dvw=(S.stats.dvw||0)+1;save();sfx(win?'evolve':'fail');vib(win?[60,40,120]:80);
-  setTimeout(()=>{$('duel').classList.remove('on');$('duel').innerHTML='';DU=null;
-    showModal(`<h2>${win?'Victoire !':'Défaite…'}</h2><p>${win?`Tu as battu <b>${n}</b> !`:`<b>${n}</b> t'a battu.`}<br>Bilan : ${r.w} victoire${r.w>1?'s':''}, ${r.l} défaite${r.l>1?'s':''}</p><p>${rw}</p>${net?`<p class="note">${why||'Tu as abandonné le duel.'}</p><div class="vbtns"><button class="big" data-dvs>Nouveau duel en direct</button><button class="vb2" data-close>Fermer</button></div>`:`<p class="note">${win?'Envoie-lui ton code pour qu\'il tente sa revanche !':'Améliore ton héros et ton équipement, puis retente ta chance.'}</p><button class="big" data-close>D'accord</button>`}`);full=true},700);
-}
-$('duel').addEventListener('click',e=>{
-  if(!DU||DU.over)return;const b=e.target.closest('button');if(!b)return;
-  if(b.id==='dquit'){duelEnd(false);return}
-  if(b.id==='dhit'&&DU.cd<=0){const mk=DU.mark<1?DU.mark:2-DU.mark,perfect=mk>.42&&mk<.58,good=mk>.3&&mk<.7;DU.cd=.8;dHit(0,perfect?2.4:good?1.4:.8,perfect?'Parfait !':'')}
-  if(DU.net&&DU.cdn>0)return;
-  if(b.id==='dpar'&&DU.net){if(DU.warn>0){DU.parried=true;DU.warn=.01;$('dwarn').classList.remove('on');lvCast(DU.net,'par',{});dFloat(0,'Paré !','big');sfx('claim');dHit(0,1.2,'Riposte')}else{DU.cd=Math.max(DU.cd,.8);dFloat(0,'Raté','')}return}
-  if(b.id==='dsp'&&DU.net){if(DU.ch[0]>=1){DU.ch[0]=0;const m=DCLS[DU.me.c].m,d=Math.round(DU.atk[0]*m*(0.9+Math.random()*.2));lvCast(DU.net,'sp',{d,n:DCLS[DU.me.c].n});dFloat(1,DCLS[DU.me.c].n+' !','big');sfx('boss');shake()}return}
-  if(b.id==='dpar'){if(DU.warn>0){DU.parried=true;dFloat(0,'Paré !','big');sfx('claim');DU.warn=.01;dHit(0,1.2,'Riposte')}else{DU.cd=Math.max(DU.cd,.8);dFloat(0,'Raté','')}}
-  if(b.id==='dsp'&&DU.ch[0]>=1){DU.ch[0]=0;dHit(0,DCLS[DU.me.c].m,DCLS[DU.me.c].n);shake()}
-});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='fsearch'){frQ=e.target.value;const q=frQ.trim().toLowerCase();document.querySelectorAll('.frlist [data-fname]').forEach(r=>r.hidden=!!q&&!r.dataset.fname.includes(q))}if(e.target&&e.target.id==='pname'){S.pname=e.target.value.slice(0,16);dirty=true}if(e.target&&e.target.id==='dcode')window.__dcode=e.target.value;if(e.target&&e.target.id==='wcode')window.__wcode=e.target.value});
 async function duelShare(){
   const t=duelLink(),msg=`Affronte mon héros dans Lumi et l'Étoile ! ${/^https?:/.test(t)?t:'Code : '+t}`;

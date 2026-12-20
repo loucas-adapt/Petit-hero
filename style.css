@@ -1105,3 +1105,65 @@ body.dark #app{background:#1d1626}body.dark{background:#120d18}
 .dvspin{width:34px;height:34px;margin:10px auto;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:#ffd23f;animation:dvsp 1s linear infinite}
 @keyframes dvsp{to{transform:rotate(360deg)}}
 .dvfr{display:flex;flex-direction:column;gap:6px;margin-top:8px}.dvfr .drow span{display:flex;align-items:center;gap:6px}
+/* 1.14 duel redesign */
+#pvpb{position:absolute;right:62px;bottom:10px;width:50px;height:46px;border-radius:12px;z-index:6;background:linear-gradient(#e8434f,#a8262f);border:3px solid var(--ink);box-shadow:inset 0 2px 0 #ffffff44,0 3px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;color:#fff;animation:pvpg 2.4s ease-in-out infinite}
+#pvpb svg{width:20px;height:20px}#pvpb b{font-family:"Luckiest Guy";font-size:12px;line-height:1;margin-top:1px;text-shadow:0 1px 0 var(--ink)}
+@keyframes pvpg{50%{box-shadow:inset 0 2px 0 #ffffff44,0 3px 0 var(--ink),0 0 12px #ff5b6d}}
+#duel{touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:hidden}
+#duel .dhp{position:relative;height:14px}#duel .dhp i,#duel .dhp s{position:absolute;inset:0;width:auto;transform-origin:left;transition:transform .08s linear}
+#duel .dhp s{background:#ff5b6d;transition:transform .5s ease .35s}#duel .dhp i{z-index:1}
+#duel .dside.r .dhp i,#duel .dside.r .dhp s{transform-origin:right;margin:0}
+#dtime.low{color:#ff5b6d;animation:pulse .5s infinite}
+#duel .darena{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#duel .dfig{will-change:transform}#duel .dfig.r .dfi{transform:none}.dfi{will-change:transform}
+#duel .dnum{animation:dup2 .8s ease-out forwards;pointer-events:none;will-change:transform,opacity}
+#duel .dnum.crit{color:#ffd23f;font-size:26px}#duel .dnum.al{color:#9ff4ff;font-size:16px}#duel .dnum.big{color:#ff8a3d;font-size:28px}
+#duel .dnum.ult{font-size:46px;color:#fff;text-shadow:0 0 12px var(--uc,#ffd23f),0 3px 0 #000;animation:dult 1.1s ease-out forwards;z-index:9}
+@keyframes dup2{from{transform:translate(-50%,0) scale(1.25);opacity:1}to{transform:translate(-50%,-56px) scale(.9);opacity:0}}
+@keyframes dult{0%{transform:translate(-50%,0) scale(2.4);opacity:0}15%{transform:translate(-50%,0) scale(1);opacity:1}100%{transform:translate(-50%,-70px) scale(1);opacity:0}}
+.dspk{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #fff;pointer-events:none;animation:dspk .32s ease-out forwards;z-index:4}.dspk.big{border-color:#ffd23f;width:40px;height:40px;margin:-20px 0 0 -20px}
+@keyframes dspk{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+#dtap{position:absolute;bottom:22%;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:3;transition:opacity .4s}#dtap b{display:block;font-family:"Luckiest Guy";font-size:30px;color:#ffd23f;text-shadow:0 3px 0 #000;animation:pulse .7s infinite}#dtap small{font-weight:800;opacity:.85}#dtap.off{opacity:0}
+#dcd.pop{animation:dcdp .6s ease-out}
+.dlive.tr{color:#9ff4ff}
+#dquit{position:absolute;top:calc(64px + env(safe-area-inset-top));left:8px;width:32px;height:32px;border-radius:50%;border:2px solid #fff6;background:#0006;color:#fff;font-size:14px;z-index:8;padding:0}
+.dult{display:flex;gap:8px;align-items:center;padding-top:6px}
+.dug{flex:1;position:relative;height:30px;background:#24122e;border:3px solid #fff;border-radius:15px;overflow:hidden}
+.dug i{position:absolute;inset:0;background:linear-gradient(90deg,var(--uc),#fff);transform-origin:left;transform:scaleX(0);transition:transform .1s}
+.dug span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Luckiest Guy";font-size:15px;text-shadow:0 2px 0 #000;z-index:1}
+#dub{min-height:56px;min-width:118px;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:4px 10px}#dub small{font-size:11px;opacity:.9;margin-top:2px}
+#dub:disabled{filter:grayscale(.8) brightness(.7)}#dub.ready:not(:disabled){animation:dubr .6s ease-in-out infinite alternate}
+@keyframes dubr{from{transform:scale(1);box-shadow:0 0 0 var(--uc)}to{transform:scale(1.07);box-shadow:0 0 22px var(--uc)}}
+#dqte{position:absolute;inset:0;z-index:20;display:none;background:radial-gradient(circle,#0000 30%,#000b 80%)}#dqte.on{display:block}
+.dqt,.dqr{position:absolute;left:50%;top:45%;width:120px;height:120px;border-radius:50%;transform:translate(-50%,-50%)}
+.dqt{border:6px solid var(--uc);box-shadow:0 0 18px var(--uc),inset 0 0 18px var(--uc);background:radial-gradient(circle,#ffffff22,#0000 70%)}
+.dqr{border:4px solid #fff;box-shadow:0 0 10px #fff;transform:translate(-50%,-50%) scale(2.6)}
+#dqte b{position:absolute;left:0;right:0;top:calc(45% + 90px);text-align:center;font-family:"Luckiest Guy";font-size:18px;text-shadow:0 2px 0 #000}
+#dufx{position:absolute;inset:0;pointer-events:none;z-index:15}
+.duo{position:absolute;inset:0;overflow:hidden}
+.duv{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#0000 30%,color-mix(in srgb,var(--uc) 22%,transparent) 55%,#000a 100%);animation:duv 1.45s ease-out forwards}
+@keyframes duv{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
+.dut{position:absolute;left:0;right:0;top:20%;text-align:center;animation:dut 1.45s ease-out forwards}
+.dut b{display:block;font-family:"Luckiest Guy";font-size:38px;color:#fff;text-shadow:0 0 16px var(--uc),0 4px 0 #000;letter-spacing:.04em}
+.dut small{display:inline-block;margin-top:4px;font-family:"Luckiest Guy";font-size:20px;padding:2px 12px;border-radius:10px;background:#000a}.dut .pf{color:#ffd23f}.dut .ok{color:#7cff9a}.dut .ko{color:#ff8a8a}
+@keyframes dut{0%{transform:scale(3);opacity:0}14%{transform:scale(1);opacity:1}75%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:0}}
+.dum{position:absolute;inset:0}.duo.r .dum{transform:scaleX(-1)}
+.dum i{position:absolute;display:block}
+.u-mage .dum i{left:22%;top:46%;width:60px;height:60px;margin:-30px;border-radius:50%;background:radial-gradient(circle,#fff,var(--uc) 45%,#0000 70%);box-shadow:0 0 30px var(--uc);animation:dufly .45s .25s ease-in forwards;opacity:0}
+.u-rodeur .dum i{left:22%;width:70px;height:4px;border-radius:2px;background:linear-gradient(90deg,#0000,var(--uc),#fff);box-shadow:0 0 8px var(--uc);opacity:0;animation:dufly .38s ease-in forwards}
+.u-rodeur .dum i:nth-child(1){top:40%;animation-delay:.25s}.u-rodeur .dum i:nth-child(2){top:46%;animation-delay:.3s}.u-rodeur .dum i:nth-child(3){top:52%;animation-delay:.35s}.u-rodeur .dum i:nth-child(4){top:43%;animation-delay:.4s}.u-rodeur .dum i:nth-child(5){top:49%;animation-delay:.45s}
+@keyframes dufly{0%{opacity:1;transform:translateX(0) scale(.6)}100%{opacity:1;transform:translateX(calc(50vw)) scale(1.2)}}
+.u-guerrier .dum i{left:24%;top:58%;width:50px;height:50px;margin:-25px;border-radius:50%;border:6px solid var(--uc);box-shadow:0 0 18px var(--uc);opacity:0;animation:dushk .5s .25s ease-out forwards}.u-guerrier .dum i:nth-child(2){animation-delay:.36s}
+@keyframes dushk{0%{opacity:1;transform:translateX(0) scale(.5,.3)}100%{opacity:.2;transform:translateX(50vw) scale(2.6,1.2)}}
+.u-base .dum i{left:72%;top:45%;width:150px;height:8px;margin:-4px -75px;border-radius:4px;background:linear-gradient(90deg,#0000,#fff,var(--uc),#0000);box-shadow:0 0 14px var(--uc);opacity:0;animation:duslash .25s ease-out forwards}
+.u-base .dum i:nth-child(1){transform:rotate(35deg);animation-delay:.45s}.u-base .dum i:nth-child(2){transform:rotate(-35deg);animation-delay:.55s}.u-base .dum i:nth-child(3){transform:rotate(90deg);animation-delay:.62s}
+@keyframes duslash{0%{opacity:0;clip-path:inset(0 100% 0 0)}50%{opacity:1}100%{opacity:0;clip-path:inset(0 0 0 0)}}
+.dui{position:absolute;left:72%;top:45%;width:40px;height:40px;margin:-20px;border-radius:50%;background:radial-gradient(circle,#fff,var(--uc) 50%,#0000 72%);opacity:0}.duo.r .dui{left:28%}
+.duo.hit .dui{animation:duimp .6s ease-out forwards}@keyframes duimp{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(7)}}
+.duo.hit::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 72% 45%,#fffc,color-mix(in srgb,var(--uc) 60%,transparent) 18%,#0000 45%);animation:dufl .45s ease-out forwards}.duo.r.hit::after{background:radial-gradient(circle at 28% 45%,#fffc,color-mix(in srgb,var(--uc) 60%,transparent) 18%,#0000 45%)}
+@keyframes dufl{from{opacity:1}to{opacity:0}}
+#duel.dshk{animation:dshk .4s}@keyframes dshk{20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-4px,3px)}80%{transform:translate(3px,-2px)}}
+#duel.dwin .darena{animation:dwin .9s}#duel.dlose{filter:grayscale(.7)}@keyframes dwin{50%{filter:brightness(1.6)}}
+#dvad{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-160%);z-index:60;display:flex;align-items:center;gap:8px;background:linear-gradient(#5b3d8a,#2d1c44);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 8px 6px 12px;box-shadow:0 4px 0 var(--ink);transition:transform .35s cubic-bezier(.2,1.4,.4,1);max-width:94vw;font-size:14px}
+#dvad.on{transform:translate(-50%,0)}#dvad .big{min-height:36px;padding:0 12px;font-size:14px}.dvadx{background:none;border:0;color:#fff;font-size:16px;padding:4px}
+.dvrules{display:flex;flex-direction:column;gap:6px;text-align:left;margin:6px 0}.dvrules div{display:flex;gap:10px;align-items:center;background:#0000000d;border-radius:10px;padding:6px 8px}.dvrules i{font-style:normal;font-size:22px}

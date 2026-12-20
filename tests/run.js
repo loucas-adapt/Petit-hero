@@ -45,7 +45,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
   {const {p,ctx}=await game(base({vil:{hex:1,b:[{t:'hall',q:0,r:0,l:3},{t:'wall',q:2,r:0,l:3},{t:'wall',q:3,r:0,l:3}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0,wk:0}}}));
     const r=await p.evaluate(()=>__t.S().vil.b.filter(b=>b.t==='wall').map(b=>__t.parts(b).map(x=>x[1]).join(',')));check('Murs collés : la rangée est reliée, sans palissade entre les deux murs',!r[0].includes('e0')&&!r[1].includes('e3')&&r[0].split(',').length===2&&r[1].split(',').length===2&&r[0]===r[1],r);await ctx.close()}
   {const {p,ctx}=await game(base({}));await p.waitForTimeout(4000);
-    const n=await p.evaluate(()=>[...document.querySelectorAll('svg')].filter(s=>!s.classList.contains('ph3')&&!s.classList.contains('i3s')&&!s.dataset.ic&&!s.closest('#tabs,#vbar,#gear,#snd,#hudb,#vwarb,#vraidb,#tgoogle')).length);
+    const n=await p.evaluate(()=>[...document.querySelectorAll('svg')].filter(s=>!s.classList.contains('ph3')&&!s.classList.contains('i3s')&&!s.dataset.ic&&!s.closest('#tabs,#vbar,#gear,#snd,#hudb,#pvpb,#vwarb,#vraidb,#tgoogle')).length);
     check('Aucun dessin 2D à l\'écran (hors pictogrammes de l\'interface)',n===0,n);await ctx.close()}
   {const {p,ctx}=await game(base({gold:1000,tap:0}));
     await p.click('#tabs [data-t=hero]');await p.waitForTimeout(300);
@@ -223,7 +223,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     const wi=await p.evaluate(()=>__t2.winter());check('Festival d\'hiver : du 7 janvier à fin février, décors enneigés gardés, sapin de Noël seulement à Noël',JSON.stringify(wi)==='[false,true,true,false,true,true]',wi);
     const mo=await p.evaluate(()=>__t2.monsters());check('Nouveaux monstres : yéti (pas ralenti), spectre (seules les tours le touchent), boss Jumeau',mo.every(Boolean),mo);
     const wk=await p.evaluate(()=>__t2.wkst());check('Statistiques de la semaine envoyées : défenses, meilleur palier infini, quête de clan',wk.every(Boolean),wk);
-    const dv=await p.evaluate(()=>__t2.dvnet());check('Duel en direct : profil adverse nettoyé, dégâts reçus appliqués et plafonnés, abandon adverse = victoire',dv.every(Boolean),dv);
+    const dv=await p.evaluate(()=>__t2.dvnet());check('Duel en direct : profil adverse nettoyé, dégâts reçus appliqués et plafonnés, ultime visée au bon moment, abandon adverse = victoire',dv.every(Boolean),dv);
     const er=await p.evaluate(()=>__t2.errs());check('Journal technique : les erreurs sont gardées et regroupées',er[0]===2&&er[1]===2,er);
     const snd=await p.evaluate(()=>fetch('kk/sfx.json').then(r=>r.json()).then(j=>['jvil','jdef','jstory','jtd','jatk'].every(k=>j[k]&&j[k].startsWith('data:audio/mpeg'))));check('Jingles des modes présents (MP3, lisibles sur iPhone)',snd);
     await ctx.close()}
@@ -264,7 +264,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
   {const {p,ctx}=await game(base({tutos:{vil:1},stoneTip:1}));
     await p.evaluate(()=>document.querySelector('#tabs [data-t=vil]').click());await p.waitForTimeout(3500);await p.evaluate(()=>document.querySelectorAll('[data-close]').forEach(b=>b.click()));
     const r=await p.evaluate(async()=>{const vis=id=>getComputedStyle(document.getElementById(id)).display!=='none';const a=[vis('vmodeb'),!vis('vdgb')&&!vis('vstb')];document.getElementById('vmodeb').click();await new Promise(f=>setTimeout(f,400));
-      a.push(document.querySelectorAll('#mbox [data-mgo]').length===6);document.querySelectorAll('[data-close]').forEach(b=>b.click());__t.S().opt.dark=true;await new Promise(f=>setTimeout(f,1700));a.push(document.body.classList.contains('dark'));__t.S().opt.dark=false;await new Promise(f=>setTimeout(f,1700));a.push(!document.body.classList.contains('dark'));return a});
-    check('Interface : un seul bouton « Aventures » (6 choix) au lieu de quatre, mode sombre qui s\'active et se retire',r.every(Boolean),r);await ctx.close()}
+      a.push(document.querySelectorAll('#mbox [data-mgo]').length===7);document.querySelectorAll('[data-close]').forEach(b=>b.click());__t.S().opt.dark=true;await new Promise(f=>setTimeout(f,1700));a.push(document.body.classList.contains('dark'));__t.S().opt.dark=false;await new Promise(f=>setTimeout(f,1700));a.push(!document.body.classList.contains('dark'));return a});
+    check('Interface : un seul bouton « Aventures » (7 choix dont le duel 1v1) au lieu de quatre, mode sombre qui s\'active et se retire',r.every(Boolean),r);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();
