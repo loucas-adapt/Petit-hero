@@ -200,7 +200,8 @@ function dEvent(e){
   if(e.k==='log')D.logs.push({side:Math.random()<.5?0:1,y:-40,hp:D.eh*6,max:D.eh*6,rot:0});
   if(e.k==='bonus')D.pk.push({u:rnd(-.7,.7),y:-20,k:pick(['double','gel','bombe','repar']),ph:Math.random()*6});
   if(e.k==='chief'){spawnEnemy(pick(b.mons),rnd(-.4,.4),-30,'chief');for(let i=0;i<6;i++)spawnEnemy(pick(b.mons),rnd(-.6,.6),-40-rnd(0,60),pickType());sfx('boss');dTxt('Un chef de horde !',D.W/2,D.H*.32,'#ffc93c',22)}
-  if(e.k==='crate')D.crates.push({u:rnd(-.65,.65),y:-40,hp:D.eh*10,max:D.eh*10});
+  /* a crate stands about 1.2 s of the troop's fire (never more than 4 monsters): it can always be opened by standing under it */
+  if(e.k==='crate'){const h=Math.max(D.eh*1.5,Math.min(D.eh*4,dpsTotal()*1.2));D.crates.push({u:rnd(-.65,.65),y:-40,hp:h,max:h})}
   if(e.k==='barrel')D.barrels.push({u:rnd(-.7,.7),y:-30,hp:D.eh*1.5});
   if(e.k==='spike')D.spikes.push({y:-30,side:Math.random()<.5?0:1});
   if(e.k==='cage')D.cages.push({u:rnd(-.65,.65),y:-30,hp:D.eh*5,max:D.eh*5,n:3+Math.floor(L/2)});
@@ -220,6 +221,8 @@ function fire(){
   let tg=null,best=-1e9;
   for(const e of D.en){if(e.y<y0-20&&e.y>18&&!e.burrow){const s2=e.y-Math.abs(e.u-u0)*220+Math.random()*90+(e.type==='archer'||e.type==='healer'?120:0);if(s2>best){best=s2;tg=e}}}
   if(!tg)for(const c of D.crates.concat(D.cages))if(c.y<y0&&c.y>-20)tg=c;
+  /* a crate or a cage right above the troop comes first: standing under it is how you open it */
+  {let ct=null;for(const c of D.crates.concat(D.cages))if(c.hp>0&&c.y>20&&c.y<y0-30&&Math.abs(c.u-u0)<.35&&(!ct||c.y>ct.y))ct=c;if(ct)tg=ct}
   if(!tg||Math.random()<.15)for(const c of D.barrels)if(c.y<y0-30&&c.y>0){tg=c;break}
   /* a gate just ahead: the troop shoots straight into it (that is how its number goes up), then back to the monsters */
   const gAhead=D.gates.some(g=>!g.done&&g.y>D.ay-320&&g.y<D.ay-30);
