@@ -81,7 +81,11 @@ window.__t2={
   perf1:()=>{if(!V3)return null;warStart(storyVillage(14));warMode('go');const R=RS;const tys=[...new Set(R.en.filter(e=>!e.hero).map(e=>e.ty))];let n=0;for(const ty of tys){const c=R.en.filter(e=>e.ty===ty&&e.t0===Infinity).length;for(let j=0;j<c;j++){const [q,r]=BORDER[(n++*5)%BORDER.length];R.mode='t:'+ty;warTap(...hx(q,r))}}return R.en.length},
   dvnet:()=>{const bad=dOk({f:'x',p:1}),o=dOk({f:curForm(),p:50,n:'<b>Zed</b>',c:'??',al:[1,2,3,4,5]});const h=dvHtml();
     DM.room='realtime:atk-dvtest';duelStart(o,DM.room);DU.cdn=0;const m=DU.max[0];dvMsg('hit',{d:500,l:'Coup'});const a=Math.round(m-DU.hp[0]);dvMsg('hit',{d:1e12});const cap=DU.hp[0]>0;
+    const h0=DU.hp[0];dHvIn(300);dSwipe('l');const dodge=DU.cnt===2&&DU.hp[0]===h0&&!DU.hv;
+    DU.gd=1;dHvIn(300);DU.grd=true;dHvEnd('block');const blk=Math.round(h0-DU.hp[0])===90;DU.grd=false;
+    DU.sta=.04;DU.lastTap=0;dTap();const exh=DU.exh>0;DU.exh=0;DU.sta=1;
+    const hh=DU.hp[0];DU.ab=[{i:0,k:'bouclier',cd:0}];dAbil(0);dvMsg('hit',{d:100});const shd=DU.hp[0]===hh;
     DU.ch=1;dUltOpen();const op=!!DU.qte;DU.qte.t=DU.qte.d*.8;dUltHit();const ult=op&&!DU.qte&&DU.ch===0&&DU.busy>0;
-    dvMsg('ko',{q:1});const over=DU.over;return [ult,bad===null,o.n==='bZed/b'&&o.c==='base'&&o.al.length===3,h.includes('data-dvs'),m===DU.max[0]&&a===500,cap,over]},
+    dvMsg('ko',{q:1});const over=DU.over;return [dodge,blk,exh,shd,ult,bad===null,o.n==='bZed/b'&&o.c==='base'&&o.al.length===3,h.includes('data-dvs'),m===DU.max[0]&&a===500,cap,over]},
   perf2:()=>{const i=V3.renderer.info;return [i.render.calls,i.memory.textures,i.memory.geometries]}
 };
