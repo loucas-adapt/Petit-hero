@@ -373,7 +373,9 @@ let ac=null,sfxG,musG,mstG,nbuf,lastHitS=0;
 function audio(){
   if(!ac){
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
-    try{ac=new AC();const m=mstG=ac.createGain();m.connect(ac.destination);
+    try{ac=new AC();const m=mstG=ac.createGain();
+      /* a limiter lets the game be louder on phone speakers without crackling */
+      try{const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=8;c.ratio.value=6;c.attack.value=.003;c.release.value=.18;m.connect(c);c.connect(ac.destination)}catch(e){m.connect(ac.destination)}
       sfxG=ac.createGain();sfxG.gain.value=.5;sfxG.connect(m);
       musG=ac.createGain();musG.gain.value=.55;musG.connect(m);
       audVol(true);nbuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -386,7 +388,7 @@ function audio(){
 /* volumes chosen by the player (0..1): overall, effects, ambience; the gains glide to avoid clicks */
 const volOf=k=>{const v=S.opt[k];return typeof v==='number'&&isFinite(v)?Math.max(0,Math.min(1,v)):k==='vg'?.8:1};
 function audVol(now){if(!ac||!mstG)return;const t=ac.currentTime,set=(g,v)=>{try{if(now)g.gain.value=v;else g.gain.setTargetAtTime(v,t,.04)}catch(e){g.gain.value=v}};
-  set(mstG,volOf('vg')*1.25);set(sfxG,.5*volOf('vs'));set(musG,.5*volOf('va'))}
+  set(mstG,volOf('vg')*2.2);set(sfxG,.5*volOf('vs'));set(musG,.5*volOf('va'))}
 /* recorded sounds (Kenney starter kits, MIT) layered over the synth effects */
 let SMP=null,smpP=null,ambSrc=null,ambBuf=null,ambP=null;
 const SMAP={coin:['coin',.55],xmas:['jxmas',.6],coins:['coins',.6],door:['door',.6],ui:['ui',.7],buy:['buy',.8],chest:['latch',.7],shot:['shot',.22],hit:['hurt',.22],crit:['slice',.5,0,1.1],weak:['brk',.5,0,1.3],miss:['tog',.35,0,.8],

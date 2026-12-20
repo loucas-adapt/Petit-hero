@@ -375,7 +375,9 @@ let ac=null,sfxG,musG,mstG,nbuf,lastHitS=0;
 function audio(){
   if(!ac){
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
-    try{ac=new AC();const m=mstG=ac.createGain();m.connect(ac.destination);
+    try{ac=new AC();const m=mstG=ac.createGain();
+      /* a limiter lets the game be louder on phone speakers without crackling */
+      try{const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=8;c.ratio.value=6;c.attack.value=.003;c.release.value=.18;m.connect(c);c.connect(ac.destination)}catch(e){m.connect(ac.destination)}
       sfxG=ac.createGain();sfxG.gain.value=.5;sfxG.connect(m);
       musG=ac.createGain();musG.gain.value=.55;musG.connect(m);
       audVol(true);nbuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -388,7 +390,7 @@ function audio(){
 /* volumes chosen by the player (0..1): overall, effects, ambience; the gains glide to avoid clicks */
 const volOf=k=>{const v=S.opt[k];return typeof v==='number'&&isFinite(v)?Math.max(0,Math.min(1,v)):k==='vg'?.8:1};
 function audVol(now){if(!ac||!mstG)return;const t=ac.currentTime,set=(g,v)=>{try{if(now)g.gain.value=v;else g.gain.setTargetAtTime(v,t,.04)}catch(e){g.gain.value=v}};
-  set(mstG,volOf('vg')*1.25);set(sfxG,.5*volOf('vs'));set(musG,.5*volOf('va'))}
+  set(mstG,volOf('vg')*2.2);set(sfxG,.5*volOf('vs'));set(musG,.5*volOf('va'))}
 /* recorded sounds (Kenney starter kits, MIT) layered over the synth effects */
 let SMP=null,smpP=null,ambSrc=null,ambBuf=null,ambP=null;
 const SMAP={coin:['coin',.55],xmas:['jxmas',.6],coins:['coins',.6],door:['door',.6],ui:['ui',.7],buy:['buy',.8],chest:['latch',.7],shot:['shot',.22],hit:['hurt',.22],crit:['slice',.5,0,1.1],weak:['brk',.5,0,1.3],miss:['tog',.35,0,.8],
@@ -5387,7 +5389,8 @@ function volHtml(){const sl=(k,n,ic)=>`<label class="vrow"><span>${ic} ${n}</spa
   return `<div class="vols${muted?' muted':''}">${sl('vg','Volume général','🔊')}${sl('vs','Effets','💥')}${S.opt.mix?'':sl('va','Ambiance','🎵')}</div>`}
 function volPop(){let p=$('sndpop');if(p&&p.classList.contains('on')){p.classList.remove('on');return}unlockAudio();
   if(!p){p=document.createElement('div');p.id='sndpop';document.getElementById('app').appendChild(p)}
-  const muted=!(S.opt.sfx||S.opt.mus);p.innerHTML=`${volHtml()}<div class="vbtns"><button class="vb2" data-vmute>${muted?'Remettre le son':'Couper le son'}</button><button class="vb2" data-vset>Plus de réglages</button></div>`;p.classList.add('on');sfx('ui')}
+  const muted=!(S.opt.sfx||S.opt.mus);const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  p.innerHTML=`${volHtml()}<div class="vbtns"><button class="vb2" data-vmute>${muted?'Remettre le son':'Couper le son'}</button><button class="vb2" data-vset>Plus de réglages</button></div><button class="vfix" data-vfix>Le son ne marche pas ?</button>${ios&&S.opt.mix?'<p class="vnote">Sur iPhone, le bouton silencieux coupe le son du jeu tant que « Garder ma musique » est activé.</p>':''}<p class="vnote" id="vmsg"></p>`;p.classList.add('on');sfx('ui')}
 $('snd').onclick=e=>{e.stopPropagation();volPop()};
 document.addEventListener('pointerdown',e=>{const p=$('sndpop');if(p&&p.classList.contains('on')&&!e.target.closest('#sndpop,#snd'))p.classList.remove('on')},true);
 document.addEventListener('input',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.vol;if(!k)return;const v=Math.max(0,Math.min(100,+e.target.value||0))/100;S.opt[k]=v;
@@ -5395,6 +5398,11 @@ document.addEventListener('input',e=>{const k=e.target&&e.target.dataset&&e.targ
   const b=e.target.parentNode.querySelector('b');if(b)b.textContent=Math.round(v*100)+' %';e.target.closest('.vols')&&e.target.closest('.vols').classList.remove('muted');
   audio();audVol();sndIcon();dirty=true});
 document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.vol;if(k&&k!=='va')sfx('coin')});
+/* sound repair: restart the audio in game mode (heard even with the iPhone silent switch; other apps' music pauses) and play a test sound */
+function sndFix(){S.opt.mix=false;S.opt.sfx=true;S.opt.mus=true;if(volOf('vg')<.5)S.opt.vg=.8;if(volOf('vs')<.5)S.opt.vs=1;dirty=true;save();resetAudio();
+  let n=0;const go=()=>{const a=audio();if(a&&a.state==='running'){sfx('claim');setTimeout(()=>sfx('coin'),350);sndIcon();const m=$('vmsg');if(m)m.textContent='Son relancé en mode jeu : il passe même en mode silencieux. Si tu n\'entends toujours rien, monte le volume du téléphone (touches sur le côté).';return}
+    if(++n<8)setTimeout(go,150);else{const m=$('vmsg');if(m)m.textContent='Le téléphone bloque encore le son : touche l\'écran une fois, puis réessaie.'}};go()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vfix]');if(!b)return;unlockAudio();sndFix()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vmute],[data-vset]');if(!b)return;
   if(b.dataset.vset!==undefined){$('sndpop').classList.remove('on');settings();return}
   const on=!(S.opt.sfx||S.opt.mus);S.opt.sfx=on;S.opt.mus=on;if(on&&volOf('vg')===0)S.opt.vg=.8;unlockAudio();audVol();if(on)sfx('claim');sndIcon();dirty=true;$('sndpop').classList.remove('on');volPop()});

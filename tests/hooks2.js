@@ -87,7 +87,7 @@ window.__t2={
     const hh=DU.hp[0];DU.ab=[{i:0,k:'bouclier',cd:0}];dAbil(0);dvMsg('hit',{d:100});const shd=DU.hp[0]===hh;
     DU.ch=1;dUltOpen();const op=!!DU.qte;DU.qte.t=DU.qte.d*.8;dUltHit();const ult=op&&!DU.qte&&DU.ch===0&&DU.busy>0;
     dvMsg('ko',{q:1});const over=DU.over;return [dodge,blk,exh,shd,ult,bad===null,o.n==='bZed/b'&&o.c==='base'&&o.al.length===3,h.includes('data-dvs'),m===DU.max[0]&&a===500,cap,over]},
-  vol:()=>{audio();if(!ac)return [false];S.opt.vg=.4;S.opt.vs=.5;S.opt.va=0;audVol(true);const r=[Math.abs(mstG.gain.value-.5)<.01,Math.abs(sfxG.gain.value-.25)<.01,musG.gain.value===0];
+  vol:()=>{audio();if(!ac)return [false];S.opt.vg=.4;S.opt.vs=.5;S.opt.va=0;audVol(true);const r=[Math.abs(mstG.gain.value-.88)<.01,Math.abs(sfxG.gain.value-.25)<.01,musG.gain.value===0];
     const h=volHtml();r.push(h.includes('data-vol="vg"')&&h.includes('40 %'));S.opt.vg=.8;S.opt.vs=1;S.opt.va=1;audVol(true);return r},
   perf2:()=>{const i=V3.renderer.info;return [i.render.calls,i.memory.textures,i.memory.geometries]}
 };

@@ -1250,3 +1250,4 @@ body.dark #app{background:#1d1626}body.dark{background:#120d18}
 .vrow span{grid-area:n}.vrow b{grid-area:p;font-size:13px;min-width:44px;text-align:right}
 .vrow input{grid-area:s;width:100%;height:28px;margin:0;accent-color:#e8434f;cursor:pointer}
 body.dark #sndpop{background:#2d2238;color:#fff}
+.vfix{width:100%;margin-top:6px;background:none;border:2px dashed var(--ink);border-radius:10px;padding:6px;font-weight:800;color:inherit;cursor:pointer}.vnote{font-size:12px;margin:6px 0 0;text-align:left;opacity:.85}.vnote:empty{display:none}
