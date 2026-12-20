@@ -1094,3 +1094,14 @@ body.dark :is(#panel,#mbox,#vsheet){filter:invert(1) hue-rotate(180deg)}
 body.dark :is(#panel,#mbox,#vsheet) :is(img,canvas,video,svg,button,.ic,.vpic,.rstars,.mgb,.djbox,.expb .bar,.hp,.bar):not(button *):not(.mgb *){filter:invert(1) hue-rotate(180deg)}
 body.dark #app{background:#1d1626}body.dark{background:#120d18}
 #vmodeb span{font-size:10px;letter-spacing:0}
+/* 1.13 live duels */
+.dal{position:absolute;bottom:4px;left:4%;display:flex;gap:4px;z-index:2}.dal.r{left:auto;right:4%}
+.dal span{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);overflow:hidden;display:block;animation:dalb 1.2s ease-in-out infinite alternate}
+.dal span:nth-child(2){animation-delay:.3s}.dal span:nth-child(3){animation-delay:.6s}.dal img{width:100%;height:100%;object-fit:contain}
+@keyframes dalb{to{transform:translateY(-4px)}}
+#dcd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 64px/1 inherit;color:#ffd23f;text-shadow:0 4px 0 #0008;z-index:5;pointer-events:none;animation:dcdp 1s ease-out infinite}
+@keyframes dcdp{from{transform:scale(1.3);opacity:.6}to{transform:scale(1);opacity:1}}
+.dlive{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:800;color:#ff5b6d;background:#0007;border-radius:10px;padding:2px 8px;z-index:3}
+.dvspin{width:34px;height:34px;margin:10px auto;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:#ffd23f;animation:dvsp 1s linear infinite}
+@keyframes dvsp{to{transform:rotate(360deg)}}
+.dvfr{display:flex;flex-direction:column;gap:6px;margin-top:8px}.dvfr .drow span{display:flex;align-items:center;gap:6px}

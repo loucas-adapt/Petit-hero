@@ -1031,7 +1031,7 @@ function bestHtml(){
 let tabNow='hero',bestT=0;
 function setH(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
 function renderPanel(){
-  if(tabNow==='hero'){setH($('gearbox'),gearHtml());setH($('fambox'),famHtml());setH($('duelbox'),`<div class="ph"><div><h2>Guerre entre amis</h2><p>Attaque le village de ton ami, il attaque le tien : rendez-vous au village, bouton « Amis ».</p></div></div><button class="big" data-gowar>Aller au village</button>`);setH($('herolist'),heroRows());setH($('skilllist'),skillRows());setH($('relics'),relicHtml());statsHtml()}
+  if(tabNow==='hero'){setH($('gearbox'),gearHtml());setH($('fambox'),famHtml());setH($('duelbox'),dvHtml()+`<div class="ph"><div><h2>Guerre entre amis</h2><p>Attaque le village de ton ami, il attaque le tien : rendez-vous au village, bouton « Amis ».</p></div></div><button class="big" data-gowar>Aller au village</button>`);setH($('herolist'),heroRows());setH($('skilllist'),skillRows());setH($('relics'),relicHtml());statsHtml()}
   if(tabNow==='comp'){setH($('explist'),expHtml());setH($('complist'),compRows())}
   if(tabNow==='mis'){setH($('xmlist'),xmasHtml());setH($('ptlist'),ptHtml());setH($('dglist'),dgHtml());setH($('sealist'),seaHtml());setH($('achlist'),achHtml());setH($('chlist'),chHtml());setH($('dlylist'),dailyHtml());setH($('mislist'),misRows());$('misdone').textContent=S.mdone+' missions réussies'}
   if(tabNow==='evo'){evoHtml();setH($('reb'),rebHtml())}
@@ -1825,15 +1825,15 @@ function duelHtml(){
   ${list.length?`<p class="note">${list.map(([n,r])=>`${n} : ${r.w} victoire${r.w>1?'s':''}, ${r.l} défaite${r.l>1?'s':''}`).join(' · ')}</p>`:''}</div>`;
 }
 let DU=null;
-function duelStart(o){
+function duelStart(o,net){
   if(!o){toast('Code de duel invalide','');sfx('miss');return}
   gearInit();const me=myDuel();
   const ratio=1.08**(me.p-o.p);
   DU={o,me,hp:[duelHp(me.a,me.o,me.ol),duelHp(o.a,o.o,o.ol)],t:45,atk:[60*Math.min(4,Math.max(.25,ratio)),60/Math.min(4,Math.max(.25,ratio))],ch:[0,0],cd:0,auto:[1.4,1.1],warn:0,over:false,mark:0,last:performance.now()};
-  DU.max=DU.hp.slice();
+  DU.max=DU.hp.slice();if(net){DU.net=net;DU.cdn=3;DU.hp=DU.hp.map(h=>h*3);DU.max=DU.hp.slice();DU.auto=[1.2,1e9];const k=Math.min(4,Math.max(.25,ratio));DU.atk=[60*k,60/k];DU.seen=Date.now();DU.fin=null}
   $('duel').classList.add('on');
   $('duel').innerHTML=`<div class="dtop"><div class="dside"><b>${me.n}</b><small>Puissance ${me.p}</small><div class="dhp"><i id="dh0"></i></div></div><div id="dtime">45</div><div class="dside r"><b>${String(o.n).replace(/</g,'')}</b><small>Puissance ${o.p}</small><div class="dhp"><i id="dh1"></i></div></div></div>
-  <div class="darena"><div class="dfig" id="df0">${HB&&HB.cv?'<canvas id="dcv" width="220" height="240"></canvas>':heroImg(curForm())}</div><div class="dfig r" id="df1">${heroImg(o.f)}</div><div id="dfx"></div><div id="dwarn">Attaque spéciale ! Pare !</div></div>
+  <div class="darena"><div class="dfig" id="df0">${HB&&HB.cv?'<canvas id="dcv" width="220" height="240"></canvas>':heroImg(curForm())}</div><div class="dfig r" id="df1">${heroImg(o.f)}</div><div id="dfx"></div><div id="dwarn">Attaque spéciale ! Pare !</div>${net?`<div class="dal">${dAllies(dMyAl())}</div><div class="dal r">${dAllies(o.al)}</div><div id="dcd">3</div><div class="dlive">● En direct</div>`:''}</div>
   <div class="dbar"><div class="dgauge"><i id="dmark"></i><span class="dzone"></span></div>
   <div class="dbtns"><button id="dhit" class="big">Frapper</button><button id="dpar" class="big alt">Parer</button><button id="dsp" class="big epic">${DCLS[me.c].n}<i id="dspc"></i></button></div>
   <button id="dquit" class="vb2">Abandonner</button></div>`;
@@ -1844,38 +1844,44 @@ function dFloat(side,txt,cls){const d=document.createElement('div');d.className=
 function dHit(from,mult,label){
   if(!DU||DU.over)return;const to=1-from;let d=DU.atk[from]*mult*(0.9+Math.random()*.2);
   const offTo=OFFH.find(x=>x.k===(to?DU.o.o:DU.me.o));
-  DU.hp[to]=Math.max(0,DU.hp[to]-d);dFloat(to,(label?label+' ':'')+Math.round(d),mult>=2?'big':'');
-  if(offTo&&offTo.thorn){DU.hp[from]=Math.max(0,DU.hp[from]-d*offTo.thorn)}
+  if(DU.net){if(from)return;DU.hp[1]=Math.max(1,DU.hp[1]-d);lvCast(DU.net,'hit',{d:Math.round(d),l:label||'',b:mult>=2?1:0})}else DU.hp[to]=Math.max(0,DU.hp[to]-d);dFloat(to,(label?label+' ':'')+Math.round(d),mult>=2?'big':'');
+  if(offTo&&offTo.thorn&&!DU.net){DU.hp[from]=Math.max(0,DU.hp[from]-d*offTo.thorn)}
   const f=$('df'+from);f.classList.remove('lunge');void f.offsetWidth;f.classList.add('lunge');const g=$('df'+to);g.classList.remove('ouch');void g.offsetWidth;g.classList.add('ouch');
   DU.ch[from]=Math.min(1,DU.ch[from]+.12*mult);sfx(mult>=2?'crit':'hit');
-  if(DU.hp[to]<=0)duelEnd(from===0);
+  if(!DU.net&&DU.hp[to]<=0)duelEnd(from===0);
 }
 function duelLoop(now){
-  if(!DU||DU.over)return;const dt=Math.min(.1,(now-DU.last)/1000);DU.last=now;DU.t-=dt;
+  if(!DU||DU.over)return;const dt=Math.min(.1,(now-DU.last)/1000);DU.last=now;
+  if(DU.net&&dNetStep(dt))return requestAnimationFrame(duelLoop);
+  DU.t-=dt;
   DU.mark=(DU.mark+dt*1.3)%2;const mk=DU.mark<1?DU.mark:2-DU.mark;$('dmark').style.left=(mk*100)+'%';
-  DU.auto[0]-=dt;if(DU.auto[0]<=0){DU.auto[0]=1.5;dHit(0,.6)}
+  DU.auto[0]-=dt;if(DU.auto[0]<=0){DU.auto[0]=DU.net?1.2:1.5;dHit(0,DU.net?dAlMult():.6,DU.net?'Alliés':'')}
   DU.auto[1]-=dt;if(DU.auto[1]<=0){DU.auto[1]=1.1;dHit(1,Math.random()<.5?2:1)}
-  if(DU.warn>0){DU.warn-=dt;if(DU.warn<=0){$('dwarn').classList.remove('on');if(!DU.parried)dHit(1,DCLS[DU.o.c]?DCLS[DU.o.c].m:2.5,DCLS[DU.o.c]?DCLS[DU.o.c].n:'');DU.parried=false;DU.ch[1]=0}}
+  if(DU.net){if(DU.warn>0){DU.warn-=dt;if(DU.warn<=0){$('dwarn').classList.remove('on');if(!DU.parried)dRecv(DU.wd,DU.wn,1);DU.parried=false}}}
+  else if(DU.warn>0){DU.warn-=dt;if(DU.warn<=0){$('dwarn').classList.remove('on');if(!DU.parried)dHit(1,DCLS[DU.o.c]?DCLS[DU.o.c].m:2.5,DCLS[DU.o.c]?DCLS[DU.o.c].n:'');DU.parried=false;DU.ch[1]=0}}
   else if(DU.ch[1]>=1&&!DU.over){DU.warn=.9;DU.parried=false;$('dwarn').classList.add('on');sfx('boss')}
   DU.cd=Math.max(0,DU.cd-dt);
   $('dh0').style.width=DU.hp[0]/DU.max[0]*100+'%';$('dh1').style.width=DU.hp[1]/DU.max[1]*100+'%';$('dtime').textContent=Math.max(0,Math.ceil(DU.t));
   $('dspc').style.width=DU.ch[0]*100+'%';$('dsp').disabled=DU.ch[0]<1;$('dhit').disabled=DU.cd>0;
   if(HB&&HB.cv&&$('dcv')){const c=$('dcv').getContext('2d'),s2=HB.idle,f=Math.floor(now/110)%s2.n;c.clearRect(0,0,220,240);c.drawImage(s2.cv,f*s2.fw,0,s2.fw,s2.fh,0,0,s2.fw,s2.fh)}
-  if(DU.t<=0){duelEnd(DU.hp[0]/DU.max[0]>=DU.hp[1]/DU.max[1]);return}
+  if(DU.t<=0){if(DU.net){dNetFin();return requestAnimationFrame(duelLoop)}duelEnd(DU.hp[0]/DU.max[0]>=DU.hp[1]/DU.max[1]);return}
   requestAnimationFrame(duelLoop);
 }
-function duelEnd(win){
-  if(!DU||DU.over)return;DU.over=true;const o=DU.o,n=String(o.n).slice(0,16);if(!S.duels)S.duels={};const r=S.duels[n]||{w:0,l:0,day:''};
+function duelEnd(win,why){
+  if(!DU||DU.over)return;DU.over=true;const o=DU.o,n=String(o.n).slice(0,16),net=DU.net;if(net)dNetEnd(win,why);if(!S.duels)S.duels={};const r=S.duels[n]||{w:0,l:0,day:''};
   let rw='';const today=dayKey();
   if(win){r.w++;if(r.day!==today){r.day=today;S.stars+=5;S.dust=(S.dust||0)+50;rw=`<span class="chips" style="justify-content:center"><span>${STAR}+5</span><span>+50 poussière</span></span><br><small>1re victoire du jour contre ${n}</small>`}}else{r.l++;S.stars+=1;rw=`<span class="chips" style="justify-content:center"><span>${STAR}+1</span></span><br><small>pour l'effort</small>`}
-  S.duels[n]=r;save();sfx(win?'evolve':'fail');vib(win?[60,40,120]:80);
+  S.duels[n]=r;if(net&&win)S.stats.dvw=(S.stats.dvw||0)+1;save();sfx(win?'evolve':'fail');vib(win?[60,40,120]:80);
   setTimeout(()=>{$('duel').classList.remove('on');$('duel').innerHTML='';DU=null;
-    showModal(`<h2>${win?'Victoire !':'Défaite…'}</h2><p>${win?`Tu as battu <b>${n}</b> !`:`<b>${n}</b> t'a battu.`}<br>Bilan : ${r.w} victoire${r.w>1?'s':''}, ${r.l} défaite${r.l>1?'s':''}</p><p>${rw}</p><p class="note">${win?'Envoie-lui ton code pour qu\'il tente sa revanche !':'Améliore ton héros et ton équipement, puis retente ta chance.'}</p><button class="big" data-close>D'accord</button>`);full=true},700);
+    showModal(`<h2>${win?'Victoire !':'Défaite…'}</h2><p>${win?`Tu as battu <b>${n}</b> !`:`<b>${n}</b> t'a battu.`}<br>Bilan : ${r.w} victoire${r.w>1?'s':''}, ${r.l} défaite${r.l>1?'s':''}</p><p>${rw}</p>${net?`<p class="note">${why||'Tu as abandonné le duel.'}</p><div class="vbtns"><button class="big" data-dvs>Nouveau duel en direct</button><button class="vb2" data-close>Fermer</button></div>`:`<p class="note">${win?'Envoie-lui ton code pour qu\'il tente sa revanche !':'Améliore ton héros et ton équipement, puis retente ta chance.'}</p><button class="big" data-close>D'accord</button>`}`);full=true},700);
 }
 $('duel').addEventListener('click',e=>{
   if(!DU||DU.over)return;const b=e.target.closest('button');if(!b)return;
   if(b.id==='dquit'){duelEnd(false);return}
   if(b.id==='dhit'&&DU.cd<=0){const mk=DU.mark<1?DU.mark:2-DU.mark,perfect=mk>.42&&mk<.58,good=mk>.3&&mk<.7;DU.cd=.8;dHit(0,perfect?2.4:good?1.4:.8,perfect?'Parfait !':'')}
+  if(DU.net&&DU.cdn>0)return;
+  if(b.id==='dpar'&&DU.net){if(DU.warn>0){DU.parried=true;DU.warn=.01;$('dwarn').classList.remove('on');lvCast(DU.net,'par',{});dFloat(0,'Paré !','big');sfx('claim');dHit(0,1.2,'Riposte')}else{DU.cd=Math.max(DU.cd,.8);dFloat(0,'Raté','')}return}
+  if(b.id==='dsp'&&DU.net){if(DU.ch[0]>=1){DU.ch[0]=0;const m=DCLS[DU.me.c].m,d=Math.round(DU.atk[0]*m*(0.9+Math.random()*.2));lvCast(DU.net,'sp',{d,n:DCLS[DU.me.c].n});dFloat(1,DCLS[DU.me.c].n+' !','big');sfx('boss');shake()}return}
   if(b.id==='dpar'){if(DU.warn>0){DU.parried=true;dFloat(0,'Paré !','big');sfx('claim');DU.warn=.01;dHit(0,1.2,'Riposte')}else{DU.cd=Math.max(DU.cd,.8);dFloat(0,'Raté','')}}
   if(b.id==='dsp'&&DU.ch[0]>=1){DU.ch[0]=0;dHit(0,DCLS[DU.me.c].m,DCLS[DU.me.c].n);shake()}
 });
@@ -5546,6 +5552,7 @@ function lcHtml(){const now=Date.now(),L=Object.values(LC.live).filter(x=>now-x.
 const LS={on:false,n:'',f:null,last:0,watch:false};
 function lvMine(){try{lvClanSub()}catch(e){}if(!S.acct||!S.acct.id||LS.sub===S.acct.id)return;LS.sub=S.acct.id;lvJoin(S.acct.id,lvOnAtk)}
 function lvOnAtk(ev,p){
+  if(ev==='duel'){dvInvited(p);return}
   if(ev==='start'){LS.on=true;LS.rev=null;LS.id=typeof p.id==='string'?p.id.slice(0,64):null;LS.n=String(p.n||'Un joueur').replace(/</g,'').slice(0,16);LS.f=null;LS.last=Date.now();lvBanner();sfx('boss');vib(80);return}
   if(!LS.on)return;LS.last=Date.now();
   if(ev==='f'){LS.f=p;if(LS.watch)lvApply(p);lvBanner();return}
@@ -5574,6 +5581,88 @@ function lvStop(){if(!LS.watch)return;LS.watch=false;const R=RS;if(R&&R.spect){r
   if(V3)for(const g of V3.groups.values())if(g.userData.ruin){delete g.userData.ruin;g.scale.set(1,1,1);g.rotation.z=0}vRender()}lvBanner()}
 /* back in the game: the phone may have closed the connection in the background; reconnecting joins the channels again */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&S.acct){if(!LV.open)lvConn();lvMine()}});
+/* ---------- live 1v1 duels (v1.13): your hero and allies against a real player, clicker style, over Supabase Realtime ----------
+   Each player owns their own health: the attacker sends the damage, the defender applies it and sends back its health.
+   Lobby topic atk-duel pairs two players who search at the same time; a friend can also be invited on their own atk-<id> topic. */
+const DM={st:'',lob:null,room:null,id:'',to:0,seekT:0,hiT:0,inv:null,peer:null,pend:null,lastHi:0};
+const dMyId=()=>S.acct&&S.acct.id?String(S.acct.id).slice(0,40):(DM.id||(DM.id='g'+Math.random().toString(36).slice(2,12)));
+const dAlN=()=>(S.comp||[]).filter(x=>x>0).length;
+const dAlMult=()=>.35+.05*Math.min(8,dAlN());
+const dMyAl=()=>COMPS.map((_,i)=>i).filter(i=>S.comp[i]>0).sort((a,b)=>compDps(b)-compDps(a)).slice(0,3);
+function dAllies(a){return (Array.isArray(a)?a:[]).filter(i=>COMPS[i|0]).slice(0,3).map(i=>`<span>${compImg(i|0)}</span>`).join('')}
+function dProf(){const o=myDuel();if(S.acct&&S.acct.name)o.n=String(S.acct.name).slice(0,16);o.al=dMyAl();return o}
+function dOk(o){if(!o||typeof o!=='object'||!FORMS[o.f]||typeof o.p!=='number'||!isFinite(o.p))return null;
+  return{v:1,n:String(o.n||'Joueur').replace(/[<>&"]/g,'').slice(0,16),f:o.f,p:Math.max(0,Math.min(9999,o.p)),a:Math.max(0,Math.min(20,o.a|0)),o:OFFH.find(x=>x.k===o.o)?o.o:'',ol:Math.max(0,Math.min(10,o.ol|0)),c:DCLS[o.c]?o.c:'base',k:COLORS[o.k]?o.k:S.color,l:o.l|0,al:Array.isArray(o.al)?o.al.slice(0,3).map(x=>x|0):[]}}
+const dRoomId=()=>'dv'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+function dvUI(txt){showModal(`<h2>Duel en direct</h2><p class="dvst">${txt}</p><div class="dvspin"></div><button class="vb2" data-dvx>Annuler</button>`)}
+function dvStop(){clearInterval(DM.seekT);clearInterval(DM.hiT);if(DM.lob){lvLeave(DM.lob);DM.lob=null}if(DM.room&&!DU){lvLeave(DM.room);DM.room=null}DM.st='';DM.pair=null;DM.peer=null;DM.inv=null}
+function dvCancel(msg){dvStop();if(msg)showModal(`<h2>Duel en direct</h2><p>${msg}</p><div class="vbtns"><button class="big" data-dvs>Réessayer</button><button class="vb2" data-close>Fermer</button></div>`);else $('modal').classList.remove('on')}
+function dvCan(){if(typeof WebSocket==='undefined'||!navigator.onLine){toast('Il faut une connexion internet pour un duel en direct','');sfx('miss');return false}
+  if(DU||playBusy()){toast('Termine d\'abord ta partie','');return false}return true}
+/* matchmaking: everyone searching sends "seek"; the smaller id picks the room and sends "pair" */
+function dvSeek(again){if(!again){if(!dvCan())return;dvStop();DM.to=Date.now()+60000}
+  DM.st='seek';DM.lob=lvJoin('duel',dvLobby);dvUI('Recherche d\'un adversaire en direct…');
+  const ping=()=>lvCast(DM.lob,'seek',{id:dMyId(),p:duelPow()});ping();
+  clearInterval(DM.seekT);DM.seekT=setInterval(()=>{if(DM.st!=='seek'){clearInterval(DM.seekT);return}
+    if(Date.now()>DM.to){dvCancel('Personne n\'est disponible pour le moment. Réessaie un peu plus tard ou défie un ami.');return}ping()},1500)}
+function dvLobby(ev,p){if(DM.st!=='seek'||!p)return;if(ev==='pair'){if(p.to===dMyId()&&typeof p.room==='string'&&/^dv[a-z0-9]{4,20}$/.test(p.room))dvRoom(p.room);return}if(typeof p.id!=='string'||p.id===dMyId())return;
+  if(ev==='seek'&&dMyId()<p.id){const room=dRoomId();DM.pair={to:p.id,from:dMyId(),room};lvCast(DM.lob,'pair',DM.pair);dvRoom(room)}}
+/* both players greet each other in the room with their profile, then the fight starts */
+function dvRoom(room,txt){clearInterval(DM.seekT);if(DM.lob&&!DM.pair){lvLeave(DM.lob);DM.lob=null}
+  DM.st='room';DM.peer=null;DM.room=lvJoin(room,dvMsg);DM.rt=Date.now();dvUI(txt||'Adversaire trouvé ! Connexion…');
+  const hi=()=>lvCast(DM.room,'hi',{id:dMyId(),pf:dProf()});hi();
+  clearInterval(DM.hiT);DM.hiT=setInterval(()=>{if(DM.st!=='room'){clearInterval(DM.hiT);return}
+    if(Date.now()-DM.rt>(DM.inv?60000:7000)){if(DM.inv){dvCancel(`${esc(DM.inv.n)} n'a pas répondu à ton défi.`);return}clearInterval(DM.hiT);lvLeave(DM.room);DM.room=null;DM.pair=null;dvSeek(true);return}hi();if(DM.pair&&DM.lob)lvCast(DM.lob,'pair',DM.pair)},1000)}
+function dvGo(){DM.st='fight';clearInterval(DM.hiT);if(DM.lob){lvLeave(DM.lob);DM.lob=null}DM.pair=null;$('modal').classList.remove('on');DM.inv=null;duelStart(DM.peer.o,DM.room)}
+function dvMsg(ev,p){if(!p||typeof p!=='object')return;
+  if(ev==='hi'){if(typeof p.id!=='string'||p.id===dMyId())return;
+    if(DM.st==='room'&&!DM.peer){const o=dOk(p.pf);if(!o)return;DM.peer={id:p.id.slice(0,40),o};DM.lastHi=Date.now();lvCast(DM.room,'hi',{id:dMyId(),pf:dProf()});dvGo()}
+    else if(DM.peer&&p.id===DM.peer.id&&DU&&DU.cdn>0&&Date.now()-DM.lastHi>800){DM.lastHi=Date.now();lvCast(DM.room,'hi',{id:dMyId(),pf:dProf()})}return}
+  if(ev==='no'&&DM.st==='room'){dvCancel(`${esc(DM.inv?DM.inv.n:'Ton ami')} a refusé le duel.`);return}
+  if(!DU||!DU.net||DU.net!==DM.room||DU.over)return;
+  DU.seen=Date.now();const n=DU.o.n;
+  if(ev==='hit')dRecv(+p.d,p.l,p.b);
+  else if(ev==='hp'){const f=+p.f;if(f>=0&&f<=1)DU.hp[1]=f*DU.max[1]}
+  else if(ev==='sp'){if(DU.cdn<=0&&DU.warn<=0&&DU.t>0){DU.warn=1.1;DU.wd=+p.d;DU.wn=String(p.n||'').slice(0,20);DU.parried=false;$('dwarn').classList.add('on');sfx('boss');vib(40)}else dRecv(+p.d,p.n,1)}
+  else if(ev==='par'){dFloat(1,'Paré !','big');sfx('miss')}
+  else if(ev==='ko')duelEnd(true,p.q?`${n} a abandonné.`:`Tu as vaincu ${n} en direct !`);
+  else if(ev==='fin'){const f=+p.f;if(f>=0&&f<=1)DU.fin=f}}
+/* damage sent by the other player lands on my own health, which I own and report */
+function dRecv(d,l,b){if(!DU||DU.over||DU.t<=0||!(d>0))return;d=Math.min(d,DU.max[0]*.4);
+  DU.hp[0]=Math.max(0,DU.hp[0]-d);dFloat(0,(l?String(l).replace(/[<>&]/g,'').slice(0,20)+' ':'')+Math.round(d),b?'big':'');
+  const f=$('df1'),g=$('df0');if(f&&g){f.classList.remove('lunge');void f.offsetWidth;f.classList.add('lunge');g.classList.remove('ouch');void g.offsetWidth;g.classList.add('ouch')}
+  sfx(b?'crit':'hit');const now=Date.now();if(now-(DU.hpT||0)>250||DU.hp[0]<=0){DU.hpT=now;lvCast(DU.net,'hp',{f:DU.hp[0]/DU.max[0]})}
+  if(DU.hp[0]<=0)duelEnd(false,`${DU.o.n} t'a vaincu en direct.`)}
+/* called each frame by duelLoop: countdown, keep-alive, opponent lost, end of time. Returns true to skip the normal step */
+function dNetStep(dt){const n=DU.o.n;
+  $('dh0').style.width=DU.hp[0]/DU.max[0]*100+'%';$('dh1').style.width=DU.hp[1]/DU.max[1]*100+'%';
+  if(DU.cdn>0){DU.cdn-=dt;DU.seen=Date.now();const e=$('dcd');if(e){e.textContent=DU.cdn>0?Math.ceil(DU.cdn):'Combat !';if(DU.cdn<=0)setTimeout(()=>e.remove(),700)}return DU.cdn>0}
+  if(Date.now()-DU.seen>10000){duelEnd(true,`${n} s'est déconnecté : victoire par forfait.`);return true}
+  DU.pg=(DU.pg||0)+dt;if(DU.pg>2){DU.pg=0;lvCast(DU.net,'hp',{f:DU.hp[0]/DU.max[0]})}
+  if(DU.t<=0){dNetFin();return true}return false}
+function dNetFin(){if(DU.over)return;if(!DU.finS){DU.finS=Date.now();DU.myF=DU.hp[0]/DU.max[0];lvCast(DU.net,'fin',{f:DU.myF});$('dtime').textContent='0'}
+  if(DU.fin==null&&Date.now()-DU.finS<3000)return;const th=DU.fin!=null?DU.fin:DU.hp[1]/DU.max[1],me=DU.myF;
+  duelEnd(me>th||(me===th&&DM.peer&&dMyId()<DM.peer.id),'Temps écoulé : le héros avec le plus de vie l\'emporte.')}
+function dNetEnd(win,why){const t=DU.net;if(!win&&!DU.finS)lvCast(t,'ko',why?{}:{q:1});DM.st='';DM.peer=null;setTimeout(()=>{lvLeave(t);if(DM.room===t)DM.room=null},1500)}
+/* invitations between friends */
+function dvInvite(fid){if(!S.acct||!S.acct.id){toast('Crée ton compte en ligne pour défier un ami','');return}if(fid===S.acct.id||!dvCan())return;
+  dvStop();const room=dRoomId(),t=lvJoin(fid,()=>{});lvCast(t,'duel',{id:dMyId(),n:String(S.acct.name||S.pname||'Un joueur').slice(0,16),room});setTimeout(()=>lvLeave(t),4000);
+  DM.inv={id:fid,n:pName(fid)};dvRoom(room,`Défi envoyé à <b>${esc(DM.inv.n)}</b>. En attente de sa réponse…`)}
+function dvInvited(p){if(!p||typeof p.room!=='string'||!/^dv[a-z0-9]{4,20}$/.test(p.room))return;const n=String(p.n||'Un joueur').replace(/[<>&"]/g,'').slice(0,16);
+  if(DU||DM.st||playBusy())return;
+  DM.pend={room:p.room,n,t:Date.now()};sfx('boss');vib([60,40,60]);
+  showModal(`<h2>Duel en direct !</h2><p><b>${n}</b> te défie en 1 contre 1 : ton héros et tes alliés contre les siens.</p><div class="vbtns"><button class="big" data-dvok>Accepter</button><button class="vb2" data-dvno>Refuser</button></div>`)}
+function dvHtml(){const fr=frGet().filter(id=>!S.acct||id!==S.acct.id).slice(0,8),pl=ONL.players||[];
+  return `<div class="ph"><div><h2>Duel en direct</h2><p>Affronte un vrai joueur en 1 contre 1 avec ton héros et tes alliés. Frappe au bon moment, pare ses attaques spéciales !</p></div></div>
+  <div class="duelb"><div class="drow"><span>Puissance <b>${duelPow()}</b> · Alliés <b>${dAlN()}</b></span><button class="big" data-dvs>Trouver un adversaire</button></div>
+  ${fr.length?`<div class="dvfr">${fr.map(id=>{const q=pl.find(x=>x.id===id),on=q&&Date.now()-Date.parse(q.updated_at||0)<6e5;return `<div class="drow"><span>${on?'<i class="ondot" title="en ligne"></i>':''}${esc(pName(id))}</span><button class="vb2" data-dvf="${esc(id)}">Défier</button></div>`}).join('')}</div>`:`<p class="note">Ajoute des amis dans l'onglet Alliés pour les défier directement.</p>`}
+  ${S.stats.dvw?`<p class="note">Victoires en direct : ${S.stats.dvw}</p>`:''}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dvs],[data-dvf],[data-dvx],[data-dvok],[data-dvno]');if(!b)return;
+  if(b.dataset.dvs!==undefined){$('modal').classList.remove('on');dvSeek()}
+  else if(b.dataset.dvf)dvInvite(b.dataset.dvf);
+  else if(b.dataset.dvx!==undefined)dvCancel();
+  else if(b.dataset.dvok!==undefined){const p=DM.pend;DM.pend=null;$('modal').classList.remove('on');if(!p||Date.now()-p.t>55000){toast('Ce défi a expiré','');return}if(!dvCan())return;dvStop();DM.inv=null;dvRoom(p.room,`Connexion au duel contre <b>${esc(p.n)}</b>…`)}
+  else if(b.dataset.dvno!==undefined){const p=DM.pend;DM.pend=null;$('modal').classList.remove('on');if(p){const t=lvJoin(p.room,()=>{});lvCast(t,'no',{});setTimeout(()=>lvLeave(t),2000)}}});
 /* ---------- expeditions (1.11): Lumi's companions leave on an expedition while you play or are away.
    Three destinations a day; a safe route always brings its reward, a risky one brings more but can go wrong
    (decided when they leave, so closing the game changes nothing) ---------- */

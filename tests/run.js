@@ -223,6 +223,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     const wi=await p.evaluate(()=>__t2.winter());check('Festival d\'hiver : du 7 janvier à fin février, décors enneigés gardés, sapin de Noël seulement à Noël',JSON.stringify(wi)==='[false,true,true,false,true,true]',wi);
     const mo=await p.evaluate(()=>__t2.monsters());check('Nouveaux monstres : yéti (pas ralenti), spectre (seules les tours le touchent), boss Jumeau',mo.every(Boolean),mo);
     const wk=await p.evaluate(()=>__t2.wkst());check('Statistiques de la semaine envoyées : défenses, meilleur palier infini, quête de clan',wk.every(Boolean),wk);
+    const dv=await p.evaluate(()=>__t2.dvnet());check('Duel en direct : profil adverse nettoyé, dégâts reçus appliqués et plafonnés, abandon adverse = victoire',dv.every(Boolean),dv);
     const er=await p.evaluate(()=>__t2.errs());check('Journal technique : les erreurs sont gardées et regroupées',er[0]===2&&er[1]===2,er);
     const snd=await p.evaluate(()=>fetch('kk/sfx.json').then(r=>r.json()).then(j=>['jvil','jdef','jstory','jtd','jatk'].every(k=>j[k]&&j[k].startsWith('data:audio/mpeg'))));check('Jingles des modes présents (MP3, lisibles sur iPhone)',snd);
     await ctx.close()}
