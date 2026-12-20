@@ -4172,6 +4172,7 @@ function vToast(t){const d=document.createElement('div');d.className='toast';d.t
 $('vill').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b||b.disabled)return;
   if(b.closest('#warui')){if(b.dataset.wm)warMode(b.dataset.wm);return}
+  if(VED&&b.id==='vcancel'){vEdCancel();return}
   if(VED&&!b.closest('#vsheet')&&b.id!=='vadv'){vToast('Termine d\'abord l\'édition du village');sfx('miss');return}
   if(raidLive()&&b.id!=='vadv'){if(b.id!=='vraidb')vToast(RS&&RS.war?'Termine ton attaque d\'abord !':'Défends ton village d\'abord !');return}
   if(b.dataset.vclose!==undefined){vSheet='';vSel=-1;if(vMode&&vMode.k==='wall')vMode=null}
@@ -5615,9 +5616,16 @@ function cdLobbyUI(){const host=CD.host,m=CD.mem;
   showModal(`<h2>Groupe · niveau ${CD.L} · ${CDDIF[CD.D||0].n}</h2><p class="cdrec ${cdRecCls(avg*(1+.25*(m.length-1)),CD.L)}">Puissance conseillée <b>${cdRec(CD.L)}</b> · moyenne du groupe <b>${avg}</b></p><div class="cdmem">${m.map(x=>`<div><b>${esc(x.n)}</b><small>${DCLS[x.c]?DCLS[x.c].n:''} · puissance ${x.p}${x.id===cdId()?' · toi':''}</small></div>`).join('')}${Array.from({length:CDMAX-m.length},()=>'<div class="free">Place libre</div>').join('')}</div>
   <p class="note">${host?'Les joueurs connectés voient ton groupe. Tu peux aussi inviter des amis.':'En attente du chef du groupe…'}</p>
   ${host?`<button class="big" data-cdgo>Lancer le donjon (${m.length} joueur${m.length>1?'s':''})</button>${cdFriendsHtml()}`:''}<button class="vb2" data-cdquit>Quitter le groupe</button>`)}
-function cdFriendsHtml(){let fr=[];try{fr=frGet().filter(id=>!S.acct||id!==S.acct.id).slice(0,6)}catch(e){}if(!fr.length)return '';
-  return `<div class="dvfr">${fr.map(id=>`<div class="drow"><span>${esc(pName(id))}</span><button class="vb2" data-cdinv="${esc(id)}">Inviter</button></div>`).join('')}</div>`}
+/* invite list: every player of the game (friends first, then those online), with a search box */
+function cdFriendsHtml(){if(!S.acct)return '<p class="note">Crée ton compte en ligne (onglet Village → Amis) pour inviter des joueurs.</p>';
+  try{if(!ONL.players&&!ONL.busy)onlRefresh().then(()=>{if(CD.st==='lobby'&&CD.host)cdLobbyUI()})}catch(e){}
+  const fr=new Set(frGet()),now=Date.now(),on=p=>now-Date.parse(p.updated_at||0)<6e5,inG=new Set(CD.mem.map(m=>m.id));
+  const L=(ONL.players||[]).filter(p=>p.id!==S.acct.id).map(p=>({id:p.id,n:p.name||'?',f:fr.has(p.id),o:on(p)})).sort((a,b)=>(b.f-a.f)||(b.o-a.o)||a.n.localeCompare(b.n));
+  if(!L.length)return `<p class="note">${ONL.players===null?'Chargement des joueurs…':'Aucun autre joueur pour l\'instant.'}</p>`;
+  return `<h4 class="cdinvh">Inviter des joueurs</h4><input id="cdsearch" class="cdsearch" placeholder="Rechercher un joueur…" autocomplete="off"><div class="dvfr cdinv">${L.map(p=>`<div class="drow" data-cdn="${esc(p.n.toLowerCase())}"><span>${p.o?'<i class="ondot" title="en ligne"></i>':''}${esc(p.n)}${p.f?' <small class="cdf">ami</small>':''}</span><button class="vb2" data-cdinv="${esc(p.id)}" ${inG.has(p.id)?'disabled':''}>${inG.has(p.id)?'Dans le groupe':'Inviter'}</button></div>`).join('')}</div>`}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='cdsearch'){const q=e.target.value.trim().toLowerCase();document.querySelectorAll('.cdinv [data-cdn]').forEach(r=>r.hidden=!!q&&!r.dataset.cdn.includes(q))}});
 function cdCreate(){if(!navigator.onLine||typeof WebSocket==='undefined'){toast('Il faut une connexion internet pour jouer en groupe','');return}
+  if(!CD.L)CD.L=Math.max(1,Math.min(cdMaxL(),cdLvP(duelPow())));CD.D=CD.D||0;
   cdLeave();CD.host=true;CD.st='lobby';CD.mem=[cdProf()];const room='cg'+Math.random().toString(36).slice(2,10);CD.room=lvJoin(room,cdMsg);CD.rid=room;cdListen();
   clearInterval(CD.annT);CD.annT=setInterval(()=>{if(CD.st!=='lobby'||!CD.host){clearInterval(CD.annT);return}lvCast(CD.lob,'open',{room,id:cdId(),n:cdName(),L:CD.L,c:CD.mem.length});lvCast(CD.room,'ros',{m:CD.mem,L:CD.L,D:CD.D||0});
     const now=Date.now();CD.mem=CD.mem.filter(x=>x.id===cdId()||now-(x.t||now)<8000)},1500);cdLobbyUI()}
@@ -5626,7 +5634,7 @@ function cdJoin(room){if(!/^cg[a-z0-9]{4,20}$/.test(room))return;cdLeave();CD.ho
     if(Date.now()-(CD.rt||CD.jt)>9000){cdLeave();showModal('<h2>Donjon en groupe</h2><p>Le groupe n\'existe plus.</p><button class="big" data-close>D\'accord</button>')}},1200);
   lvCast(CD.room,'join',cdProf());showModal('<h2>Donjon en groupe</h2><p>Connexion au groupe…</p><div class="dvspin"></div><button class="vb2" data-cdquit>Annuler</button>')}
 function cdLeave(){clearInterval(CD.annT);if(CD.room){if(!CG)lvCast(CD.room,'bye',{id:cdId()});const t=CD.room;setTimeout(()=>lvLeave(t),600)}CD.room=null;CD.st='';CD.host=false;CD.mem=[]}
-function cdInvite(fid){if(!CD.host||!CD.rid)return;const t=lvJoin(fid,()=>{});lvCast(t,'dgi',{id:cdId(),n:cdName(),room:CD.rid,L:CD.L});setTimeout(()=>lvLeave(t),4000);toast('Invitation envoyée','')}
+function cdInvite(fid){if(!CD.host||!CD.rid)return;const t=lvJoin(fid,()=>{});lvCast(t,'dgi',{id:cdId(),n:cdName(),room:CD.rid,L:CD.L});setTimeout(()=>lvLeave(t),4000);toast('Invitation envoyée','');const bt=document.querySelector(`[data-cdinv="${fid}"]`);if(bt){bt.textContent='Invité ✓';bt.disabled=true}}
 function cdInvited(p){if(!p||typeof p.room!=='string'||!/^cg[a-z0-9]{4,20}$/.test(p.room)||CG||CD.st||playBusy())return;CD.pend={room:p.room,t:Date.now()};sfx('boss');vib([40,30,40]);
   showModal(`<h2>Donjon en groupe</h2><p><b>${String(p.n||'Un ami').replace(/[<>&"]/g,'').slice(0,16)}</b> t'invite dans un donjon de niveau ${Math.max(1,p.L|0)}.</p><div class="vbtns"><button class="big" data-cdacc>Rejoindre</button><button class="vb2" data-close>Plus tard</button></div>`)}
 /* messages of the group room */
@@ -6298,8 +6306,8 @@ function vEdStart(){if(raidLive()||RS||VED)return;if(!S.vil||!S.vil.b)return;
   S.vil.b=S.vil.b.filter(b=>b.t==='hall');S.vil.ebox=box;VED={snap,box,sel:box[0].t};vMode={k:'edit'};vSheet='edit';vSel=-1;
   $('vill').classList.add('editing');dirty=true;save();sfx('build');vib(20);vToast('Village vidé : replace tes bâtiments où tu veux');vRender()}
 /* put the buildings still in the box on their old place if it is free, otherwise on the nearest free tile */
-function vEdAuto(){if(!VED)return 0;const old=new Map(VED.snap.map(([b,q,r])=>[b,[q,r]])),used=new Set(S.vil.b.map(b=>vEdKey(b.q,b.r,b.t==='wall')));let n=0;
-  for(const b of VED.box.slice()){const w=b.t==='wall',o=old.get(b);let h=o&&inLand(o[0],o[1])&&!used.has(vEdKey(o[0],o[1],w))?o:null;
+function vEdAuto(only){if(!VED)return 0;const old=new Map(VED.snap.map(([b,q,r])=>[b,[q,r]])),used=new Set(S.vil.b.map(b=>vEdKey(b.q,b.r,b.t==='wall')));let n=0;
+  for(const b of VED.box.slice()){if(only&&b.t!==only)continue;const w=b.t==='wall',o=old.get(b);let h=o&&inLand(o[0],o[1])&&!used.has(vEdKey(o[0],o[1],w))?o:null;
     if(!h)h=HEXES.find(([q,r])=>inLand(q,r)&&!used.has(vEdKey(q,r,w)));if(!h)continue;b.q=h[0];b.r=h[1];used.add(vEdKey(b.q,b.r,w));S.vil.b.push(b);VED.box.splice(VED.box.indexOf(b),1);n++}
   if(!VED.box.some(b=>b.t===VED.sel))VED.sel=VED.box.length?VED.box[0].t:null;return n}
 function vEdEnd(){VED=null;delete S.vil.ebox;vMode=null;vSheet='';$('vill').classList.remove('editing');dirty=true;save();try{onlUpload(true)}catch(e){}vRender()}
@@ -6315,15 +6323,16 @@ function vEdTap(idx,q,r){if(!VED)return;
   if(i>=0){const b=S.vil.b[i];if(b.t==='hall'){vToast('Le château reste au centre');sfx('miss');return}S.vil.b.splice(i,1);VED.box.unshift(b);VED.sel=b.t;sfx('ui');vRender();return}
   sfx('miss');if(VED.sel)vToast('Cette case est prise : choisis une case libre')}
 function vEdHtml(){const by={};for(const b of VED.box){(by[b.t]=by[b.t]||[]).push(b)}const ks=Object.keys(by);
-  return `<div class="vs-h"><div><h3>Éditer le village</h3><span class="lv">${VED.box.length?VED.box.length+' à replacer':'Tout est placé'}</span></div></div>
-  <p class="note">Choisis un bâtiment puis touche une case libre. Touche un bâtiment déjà posé pour le reprendre.</p>
-  <div class="vedbox">${ks.length?ks.map(t=>`<button class="vedi${VED.sel===t?' on':''}" data-vedt="${t}"><span class="vedim">${V3&&V3.thumbs&&V3.thumbs[t]?`<img src="${V3.thumbs[t]}" alt="">`:''}</span><b>${BLD[t]?BLD[t].n:t}</b><small>×${by[t].length}</small></button>`).join(''):'<p class="note" style="grid-column:1/-1">Ton village est prêt. Appuie sur « Terminer ».</p>'}</div>
-  <div class="vbtns vedbtn"><button class="vb2" data-vedcancel>Annuler</button>${VED.box.length?'<button class="vb2" data-vedauto>Tout replacer</button>':''}<button class="buy" data-veddone>Terminer</button></div>`}
+  return `<div class="vs-h vedh"><div><h3>Éditer le village</h3><span class="lv">${VED.box.length?VED.box.length+' à replacer':'Tout est placé'}</span></div></div>
+  <div class="vedbtn"><button class="vb2" data-vedcancel>Annuler</button>${VED.box.length?'<button class="vb2" data-vedauto>Tout replacer</button>':''}<button class="buy" data-veddone>Terminer</button></div>
+  ${by.wall?`<button class="vb2 vedwall" data-vedauto="wall">Remparts : les remettre comme avant (${by.wall.length})</button>`:''}
+  <p class="note vedn">Choisis un bâtiment puis touche une case libre. Touche un bâtiment posé pour le reprendre.</p>
+  <div class="vedbox">${ks.length?ks.map(t=>`<button class="vedi${VED.sel===t?' on':''}" data-vedt="${t}"><span class="vedim">${V3&&V3.thumbs&&V3.thumbs[t]?`<img src="${V3.thumbs[t]}" alt="">`:''}</span><b>${BLD[t]?BLD[t].n:t}</b><small>×${by[t].length}</small></button>`).join(''):'<p class="note" style="grid-column:1/-1">Ton village est prêt. Appuie sur « Terminer ».</p>'}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vedit],[data-vedt],[data-vedauto],[data-veddone],[data-vedcancel]');if(!b)return;e.stopPropagation();
   if(b.dataset.vedit!==undefined){vEdStart();return}
   if(!VED)return;
   if(b.dataset.vedt){VED.sel=b.dataset.vedt;sfx('ui');vRender()}
-  else if(b.dataset.vedauto!==undefined){const n=vEdAuto();sfx('build');vToast(n+' bâtiment'+(n>1?'s':'')+' replacé'+(n>1?'s':''));vRender()}
+  else if(b.dataset.vedauto!==undefined){const n=vEdAuto(b.dataset.vedauto||'');sfx('build');vToast(n+' bâtiment'+(n>1?'s':'')+' replacé'+(n>1?'s':''));vRender()}
   else if(b.dataset.veddone!==undefined)vEdDone();
   else if(b.dataset.vedcancel!==undefined)vEdCancel()},true);
 /* the game was closed while editing: the boxed buildings come back on the map */

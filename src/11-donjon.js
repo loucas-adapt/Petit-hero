@@ -52,9 +52,16 @@ function cdLobbyUI(){const host=CD.host,m=CD.mem;
   showModal(`<h2>Groupe · niveau ${CD.L} · ${CDDIF[CD.D||0].n}</h2><p class="cdrec ${cdRecCls(avg*(1+.25*(m.length-1)),CD.L)}">Puissance conseillée <b>${cdRec(CD.L)}</b> · moyenne du groupe <b>${avg}</b></p><div class="cdmem">${m.map(x=>`<div><b>${esc(x.n)}</b><small>${DCLS[x.c]?DCLS[x.c].n:''} · puissance ${x.p}${x.id===cdId()?' · toi':''}</small></div>`).join('')}${Array.from({length:CDMAX-m.length},()=>'<div class="free">Place libre</div>').join('')}</div>
   <p class="note">${host?'Les joueurs connectés voient ton groupe. Tu peux aussi inviter des amis.':'En attente du chef du groupe…'}</p>
   ${host?`<button class="big" data-cdgo>Lancer le donjon (${m.length} joueur${m.length>1?'s':''})</button>${cdFriendsHtml()}`:''}<button class="vb2" data-cdquit>Quitter le groupe</button>`)}
-function cdFriendsHtml(){let fr=[];try{fr=frGet().filter(id=>!S.acct||id!==S.acct.id).slice(0,6)}catch(e){}if(!fr.length)return '';
-  return `<div class="dvfr">${fr.map(id=>`<div class="drow"><span>${esc(pName(id))}</span><button class="vb2" data-cdinv="${esc(id)}">Inviter</button></div>`).join('')}</div>`}
+/* invite list: every player of the game (friends first, then those online), with a search box */
+function cdFriendsHtml(){if(!S.acct)return '<p class="note">Crée ton compte en ligne (onglet Village → Amis) pour inviter des joueurs.</p>';
+  try{if(!ONL.players&&!ONL.busy)onlRefresh().then(()=>{if(CD.st==='lobby'&&CD.host)cdLobbyUI()})}catch(e){}
+  const fr=new Set(frGet()),now=Date.now(),on=p=>now-Date.parse(p.updated_at||0)<6e5,inG=new Set(CD.mem.map(m=>m.id));
+  const L=(ONL.players||[]).filter(p=>p.id!==S.acct.id).map(p=>({id:p.id,n:p.name||'?',f:fr.has(p.id),o:on(p)})).sort((a,b)=>(b.f-a.f)||(b.o-a.o)||a.n.localeCompare(b.n));
+  if(!L.length)return `<p class="note">${ONL.players===null?'Chargement des joueurs…':'Aucun autre joueur pour l\'instant.'}</p>`;
+  return `<h4 class="cdinvh">Inviter des joueurs</h4><input id="cdsearch" class="cdsearch" placeholder="Rechercher un joueur…" autocomplete="off"><div class="dvfr cdinv">${L.map(p=>`<div class="drow" data-cdn="${esc(p.n.toLowerCase())}"><span>${p.o?'<i class="ondot" title="en ligne"></i>':''}${esc(p.n)}${p.f?' <small class="cdf">ami</small>':''}</span><button class="vb2" data-cdinv="${esc(p.id)}" ${inG.has(p.id)?'disabled':''}>${inG.has(p.id)?'Dans le groupe':'Inviter'}</button></div>`).join('')}</div>`}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='cdsearch'){const q=e.target.value.trim().toLowerCase();document.querySelectorAll('.cdinv [data-cdn]').forEach(r=>r.hidden=!!q&&!r.dataset.cdn.includes(q))}});
 function cdCreate(){if(!navigator.onLine||typeof WebSocket==='undefined'){toast('Il faut une connexion internet pour jouer en groupe','');return}
+  if(!CD.L)CD.L=Math.max(1,Math.min(cdMaxL(),cdLvP(duelPow())));CD.D=CD.D||0;
   cdLeave();CD.host=true;CD.st='lobby';CD.mem=[cdProf()];const room='cg'+Math.random().toString(36).slice(2,10);CD.room=lvJoin(room,cdMsg);CD.rid=room;cdListen();
   clearInterval(CD.annT);CD.annT=setInterval(()=>{if(CD.st!=='lobby'||!CD.host){clearInterval(CD.annT);return}lvCast(CD.lob,'open',{room,id:cdId(),n:cdName(),L:CD.L,c:CD.mem.length});lvCast(CD.room,'ros',{m:CD.mem,L:CD.L,D:CD.D||0});
     const now=Date.now();CD.mem=CD.mem.filter(x=>x.id===cdId()||now-(x.t||now)<8000)},1500);cdLobbyUI()}
@@ -63,7 +70,7 @@ function cdJoin(room){if(!/^cg[a-z0-9]{4,20}$/.test(room))return;cdLeave();CD.ho
     if(Date.now()-(CD.rt||CD.jt)>9000){cdLeave();showModal('<h2>Donjon en groupe</h2><p>Le groupe n\'existe plus.</p><button class="big" data-close>D\'accord</button>')}},1200);
   lvCast(CD.room,'join',cdProf());showModal('<h2>Donjon en groupe</h2><p>Connexion au groupe…</p><div class="dvspin"></div><button class="vb2" data-cdquit>Annuler</button>')}
 function cdLeave(){clearInterval(CD.annT);if(CD.room){if(!CG)lvCast(CD.room,'bye',{id:cdId()});const t=CD.room;setTimeout(()=>lvLeave(t),600)}CD.room=null;CD.st='';CD.host=false;CD.mem=[]}
-function cdInvite(fid){if(!CD.host||!CD.rid)return;const t=lvJoin(fid,()=>{});lvCast(t,'dgi',{id:cdId(),n:cdName(),room:CD.rid,L:CD.L});setTimeout(()=>lvLeave(t),4000);toast('Invitation envoyée','')}
+function cdInvite(fid){if(!CD.host||!CD.rid)return;const t=lvJoin(fid,()=>{});lvCast(t,'dgi',{id:cdId(),n:cdName(),room:CD.rid,L:CD.L});setTimeout(()=>lvLeave(t),4000);toast('Invitation envoyée','');const bt=document.querySelector(`[data-cdinv="${fid}"]`);if(bt){bt.textContent='Invité ✓';bt.disabled=true}}
 function cdInvited(p){if(!p||typeof p.room!=='string'||!/^cg[a-z0-9]{4,20}$/.test(p.room)||CG||CD.st||playBusy())return;CD.pend={room:p.room,t:Date.now()};sfx('boss');vib([40,30,40]);
   showModal(`<h2>Donjon en groupe</h2><p><b>${String(p.n||'Un ami').replace(/[<>&"]/g,'').slice(0,16)}</b> t'invite dans un donjon de niveau ${Math.max(1,p.L|0)}.</p><div class="vbtns"><button class="big" data-cdacc>Rejoindre</button><button class="vb2" data-close>Plus tard</button></div>`)}
 /* messages of the group room */

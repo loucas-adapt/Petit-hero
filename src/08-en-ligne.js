@@ -774,6 +774,7 @@ function vToast(t){const d=document.createElement('div');d.className='toast';d.t
 $('vill').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b||b.disabled)return;
   if(b.closest('#warui')){if(b.dataset.wm)warMode(b.dataset.wm);return}
+  if(VED&&b.id==='vcancel'){vEdCancel();return}
   if(VED&&!b.closest('#vsheet')&&b.id!=='vadv'){vToast('Termine d\'abord l\'édition du village');sfx('miss');return}
   if(raidLive()&&b.id!=='vadv'){if(b.id!=='vraidb')vToast(RS&&RS.war?'Termine ton attaque d\'abord !':'Défends ton village d\'abord !');return}
   if(b.dataset.vclose!==undefined){vSheet='';vSel=-1;if(vMode&&vMode.k==='wall')vMode=null}
