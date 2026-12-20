@@ -1216,3 +1216,29 @@ body.dark #app{background:#1d1626}body.dark{background:#120d18}
 #darname{position:absolute;left:0;right:0;top:20%;text-align:center;font-family:"Luckiest Guy";font-size:24px;color:#fff;text-shadow:0 0 12px #000,0 3px 0 #000;z-index:6;pointer-events:none;animation:darn 3.2s ease-out forwards}
 @keyframes darn{0%{opacity:0;transform:scale(1.4)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 #dcd{font-family:"Luckiest Guy";font-size:72px;font-weight:400;align-items:flex-start;padding-top:34%}#darname{top:31%}
+/* 1.15.1 display: duel menu, landscape duel, 16:9 on computers */
+.dvhow{margin-top:8px;text-align:left}.dvhow summary{cursor:pointer;font-weight:800;padding:6px 4px;list-style:none;text-align:center;border-radius:10px;background:#0000000d}.dvhow summary::-webkit-details-marker{display:none}.dvhow summary::after{content:' ▾'}.dvhow[open] summary::after{content:' ▴'}
+@media (max-height:700px){.dvrules{gap:4px}.dvrules div{padding:4px 6px;font-size:13px}.dvrules i{font-size:18px}}
+@media (orientation:landscape) and (max-height:560px){
+  #duel{padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+  #duel .dtop small{display:none}#dtime{font-size:24px}
+  .dabs{position:absolute;right:12px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:8;padding:0}
+  .dab{width:48px;height:48px}.dab small{display:none}
+  .dult{padding-top:4px}#dub{min-height:44px;min-width:110px;font-size:15px}.dug{height:24px}
+  #duel .dfig{max-width:150px}#dcombo{top:6%;width:60px;height:60px}#dcombo b{font-size:18px}
+  #dhv{top:2%}#dhv b{font-size:18px}#dud b{font-size:60px}#darname{top:24%;font-size:20px}#dcd{padding-top:12%;font-size:56px}
+  #dtap b{font-size:22px}#dtap{bottom:12%}
+  #dquit{top:calc(46px + env(safe-area-inset-top))}
+}
+@media(min-width:980px) and (min-height:560px){
+  #app{width:min(1600px,calc(100vw - 40px),calc((100dvh - 40px) * 16 / 9));height:auto;aspect-ratio:16/9;max-height:calc(100dvh - 40px)}
+  #duel .dtop{max-width:1100px;width:100%;margin:0 auto}
+  #duel .dfig{max-width:none;width:min(28%,calc((100dvh - 380px) * .85))}
+  #duel .dfig canvas,#duel .dfig img,#duel .dfig svg{width:100%;height:auto}
+  #duel .darena{justify-content:space-evenly}
+  .dabs,.dult{width:100%;max-width:760px;margin:0 auto}
+  .dab{width:72px;height:72px}
+  #dcombo{left:10%}.dal{left:12%}.dal.r{right:12%}
+  #dhv{left:25%;right:25%}
+}
+#dub{width:auto;flex:none}.dug{min-width:0}
