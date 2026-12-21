@@ -129,7 +129,9 @@ const WEAP=[
   {k:'arbaos',n:'Arbalète d\'os',i:'crossbow',r:2,dmg:4.5,rate:2.6,pat:'pierce',col:'#e9e2d0'},
   {k:'baguetted',n:'Baguette dorée',i:'crystal-wand',r:2,dmg:3,rate:3.6,pat:'three',col:'#ffd23f'},
   {k:'berserk',n:'Hache du berserker',i:'battle-axe',r:3,dmg:12,rate:2.2,pat:'pierce',col:'#ff4d6d'},
-  {k:'batonastral',n:'Bâton des étoiles',i:'wizard-staff',r:3,dmg:10,rate:3,pat:'three',col:'#c9b8ff'}
+  {k:'batonastral',n:'Bâton des étoiles',i:'wizard-staff',r:3,dmg:10,rate:3,pat:'three',col:'#c9b8ff'},
+  {k:'masse',n:'Masse à crâne',i:'thor-hammer',r:2,dmg:8.5,rate:1.8,pat:'pierce',col:'#e9e2d0'},
+  {k:'lanterne',n:'Lanterne des âmes',i:'flame',r:2,dmg:3.8,rate:3,pat:'two',col:'#9fe0ff'}
 ];
 const TAPW=[.1,.2,.4,.8];
 /* ---------- hero equipment (v1.2): left hand, armour, spell ---------- */

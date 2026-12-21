@@ -544,9 +544,9 @@ async function heroModel(id){const g=await charModel(HERO3D[id]);await applyGear
 /* how each kind of object is held. Orientations are given in the hero's own frame (facing +Z, right side -X)
    and converted into the hand's frame using the Idle pose, so every class (knight, mage, rogue...) holds things the same way */
 const GRIP={up:{t:[0,.033,0],e:[.35,0,.25]},upl:{t:[0,.033,0],e:[.35,0,-.25]},xb:{t:[-.105,-.01,0],e:[.1,0,0]},sh:{t:[0,.017,.156],keep:[0,0,0,1]},
-  bk:{t:[0,.05,0],e:[0,0,-.2]},bko:{t:[0,.08,.05],e:[-.2,-.5,0],s:.8},pot:{t:[0,.02,0],e:[.15,0,-.15],s:.6},torch:{t:[0,.02,0],e:[.25,0,.2],s:.85},back:{bone:'hips',p:[-.36,.12,-.18],e:[-.45,0,.2],s:.8}};
+  bk:{t:[0,.05,0],e:[0,0,-.2]},bko:{t:[0,.08,.05],e:[-.2,-.5,0],s:.8},pot:{t:[0,.02,0],e:[.15,0,-.15],s:.6},torch:{t:[0,.02,0],e:[.25,0,.2],s:.85},back:{bone:'hips',p:[-.36,.12,-.18],e:[-.45,0,.2],s:.8},club:{t:[0,.02,0],e:[.35,0,.25],s:.42}};
 const GRIPOF={wp_crossbow_1handed:'xb',wp_crossbow_2handed:'xb',w_Skeleton_Crossbow:'xb',wp_shield_badge:'sh',wp_shield_spikes_color:'sh',w_Skeleton_Shield_Small_A:'sh',wp_shield_round_color:'sh',
-  wp_spellbook_closed:'bk',wp_spellbook_open:'bko',dg_potion_green:'pot',dg_potion_brown:'pot',dg_torch:'torch',wp_quiver:'back'};
+  wp_spellbook_closed:'bk',wp_spellbook_open:'bko',dg_potion_green:'pot',dg_potion_brown:'pot',dg_torch:'torch',wp_quiver:'back',hw_post_skull:'club',hw_post_lantern:'club'};
 function gripPose(g){const T=G3.T,c=(g.animations||[]).find(a=>a.name==='Idle');if(c){const mx=new T.AnimationMixer(g.scene);mx.clipAction(c).play();mx.setTime(.2)}g.scene.updateMatrixWorld(true)}
 function grip(g,hand,m,name,left){const T=G3.T,G=GRIP[GRIPOF[name]||(left?'upl':'up')];let par=hand;
   if(G.bone)g.scene.traverse(o=>{if(o.name===G.bone)par=o});
@@ -706,7 +706,10 @@ const WMOD={fronde:['wp_sword_1handed','Épée courte',''],dague:['wp_dagger','D
   marteau:['wp_shield_spikes_color','Bouclier du tonnerre','sepia(.35) saturate(1.8)'],sabre:['wp_sword_2handed','Épée longue',''],arctonnerre:['wp_crossbow_2handed','Arbalète tonnerre','sepia(.8) saturate(3) brightness(1.1)'],
   epee:['wp_sword_2handed_color','Épée royale',''],trident:['wp_staff','Bâton des marées','hue-rotate(150deg) saturate(2)'],zeus:['wp_sword_2handed','Épée de Zeus','sepia(.9) saturate(3.5) brightness(1.15) drop-shadow(0 0 5px #ffd23f)'],orbe:['wp_spellbook_open','Grimoire astral','hue-rotate(220deg) saturate(2)'],
   torche:['dg_torch','Torche ardente',''],lameos:['w_Skeleton_Blade','Lame d\'os',''],hacheos:['w_Skeleton_Axe','Hache d\'os',''],batonos:['w_Skeleton_Staff','Bâton d\'os','hue-rotate(250deg) saturate(2)'],
-  arbaos:['w_Skeleton_Crossbow','Arbalète d\'os',''],baguetted:['wp_wand','Baguette dorée','sepia(1) saturate(4) brightness(1.2)'],berserk:['wp_axe_2handed','Hache du berserker','sepia(.6) hue-rotate(-40deg) saturate(3.5)'],batonastral:['wp_staff','Bâton des étoiles','hue-rotate(260deg) saturate(2.5) brightness(1.15)']};
+  arbaos:['w_Skeleton_Crossbow','Arbalète d\'os',''],baguetted:['wp_wand','Baguette dorée','sepia(1) saturate(4) brightness(1.2)'],berserk:['wp_axe_2handed','Hache du berserker','sepia(.6) hue-rotate(-40deg) saturate(3.5)'],batonastral:['wp_staff','Bâton des étoiles','hue-rotate(260deg) saturate(2.5) brightness(1.15)'],
+  masse:['hw_post_skull','Masse à crâne',''],lanterne:['hw_post_lantern','Lanterne des âmes','hue-rotate(160deg) saturate(1.5)']};
+/* big scenery pieces used as weapons are scaled down to fit in the hand */
+const WSC={hw_post_skull:.42,hw_post_lantern:.4};
 WEAP.forEach(w=>{if(WMOD[w.k])w.n=WMOD[w.k][1]});
 const CMOD=[
   {c:'Knight',show:['1H_Sword'],hide:['Knight_Helmet','Knight_Cape'],n:'Écuyer',d:'Fidèle et toujours prêt'},

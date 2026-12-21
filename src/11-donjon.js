@@ -104,7 +104,9 @@ function cdGen(seed){const r=rng(seed||1),rooms=[{gx:0,gz:0,t:'start',d:0}],edge
   return{rooms,edges:E}}
 const cdOpen=(G,e)=>!!(G.clr[e.a]||G.clr[e.b]);
 function cdRoomAt(G,x,z,m){m=m||5.5;for(let i=0;i<G.map.rooms.length;i++){const o=G.map.rooms[i],cx=cdRX(o),cz=cdRZ(o);if(Math.abs(x-cx)<m&&Math.abs(z-cz)<m)return i}return -1}
-function cdWalk(x,z,G){if(cdRoomAt(G,x,z)>=0)return true;for(const e of G.map.edges){if(!cdOpen(G,e))continue;
+/* objects in the rooms (columns, barrels, tables...) are solid: nobody walks through them */
+function cdHit(x,z,G){const L=G.obs;if(!L)return false;for(let i=0;i<L.length;i++){const o=L[i],dx=x-o[0],dz=z-o[1];if(dx*dx+dz*dz<o[2]*o[2])return true}return false}
+function cdWalk(x,z,G,ig){if(!ig&&cdHit(x,z,G))return false;if(cdRoomAt(G,x,z)>=0)return true;for(const e of G.map.edges){if(!cdOpen(G,e))continue;
   if(e.ns?(Math.abs(x-e.x)<1.5&&Math.abs(z-e.z)<6.8):(Math.abs(z-e.z)<1.5&&Math.abs(x-e.x)<6.8))return true}return false}
 /* ===== class spells (cooldowns), next to the deck cards (energy) ===== */
 const CDCL={guerrier:[{k:'charge',n:'Charge',cd:8,ic:'➶',d:'Fonce sur un ennemi et l\'étourdit'},{k:'tourb',n:'Tourbillon',cd:9,ic:'🌀',d:'Frappe tout autour de toi'},{k:'cri',n:'Cri de guerre',cd:22,ic:'📯',d:'L\'équipe frappe +40 % (10 s)'}],
@@ -181,6 +183,8 @@ async function cdBuild(G){await three();const T=G3.T;const host=$('cdcv'),lite=!
     if(o.t==='boss')props.push(['hw_ribcage',cx-2.5,cz-3.5,.4],['hw_skull_candle',cx+2.6,cz-3.6,0],['hw_skull_candle',cx-3.4,cz+2.6,0],['dg_banner_patternA_red',cx-1.6,cz-5.95,0],['dg_banner_patternA_red',cx+1.6,cz-5.95,0]);
     else props.push([i%2?'dg_banner_patternA_red':'dg_banner_shield_blue',cx+3.2,cz-5.95,0])});
   for(const e of M.edges){for(const t of [-2,0,2]){const a=t;if(e.ns){fl.push([e.x-1,e.z+a],[e.x+1,e.z+a]);wa.push([e.x-2.2,e.z+a,Math.PI/2],[e.x+2.2,e.z+a,Math.PI/2])}else{fl.push([e.x+a,e.z-1],[e.x+a,e.z+1]);wa.push([e.x+a,e.z-2.2,0],[e.x+a,e.z+2.2,0])}}}
+  const OBR={dg_barrel_large:.55,dg_box_stacked:.6,dg_keg:.5,dg_table:.7,dg_rubble:.45,dg_shelf_candles:.45,hw_ribcage:.7};
+  G.obs=co.map(([x,z])=>[x,z,.45]).concat(props.filter(p=>OBR[p[0]]).map(([n,x,z])=>[x,z,OBR[n]]));
   const byN={};for(const [n,x,z,ry] of props)(byN[n]=byN[n]||[]).push([x,z,ry]);
   await Promise.all([inst('dg_floor',fl,0),inst('dg_wall',wa,1),inst('dg_wall_arched',ar,1),inst('dg_column',co,1),inst('dg_torch_mounted',to,0),...Object.entries(byN).map(([n,l])=>inst(n,l,1,n.startsWith('hw_')?1.2:1))]);
   /* gates in the corridors, raised when one of the two rooms is cleared */
@@ -201,7 +205,7 @@ async function cdBuild(G){await three();const T=G3.T;const host=$('cdcv'),lite=!
 function cdResize(){const G=CG;if(!G||!G.r)return;const el=$('cdcv'),w=el.clientWidth||innerWidth,h=el.clientHeight||innerHeight;G.r.R.setSize(w,h,false);G.r.R.domElement.style.width='100%';G.r.R.domElement.style.height='100%';G.r.cam.aspect=w/h;G.r.cam.updateProjectionMatrix()}
 function cdAnim(v,n){if(!v||!v.acts)return;const a=v.acts[n]||v.acts.Idle||v.acts.Idle_Combat;if(!a||v.cur===a)return;a.reset().fadeIn(.15).play();if(v.cur)v.cur.fadeOut(.15);v.cur=a}
 async function cdArm(g,h){let hr=null,hl=null;g.scene.traverse(o=>{if(/handslot/i.test(o.name)){const n=o.name.toLowerCase();if(n.endsWith('r'))hr=hr||o;if(n.endsWith('l'))hl=hl||o}});
-  if(h.w&&hr){g.scene.traverse(o=>{if(PROPS.includes(o.name)&&!/Offhand|Shield|Spellbook|Mug/.test(o.name))o.visible=false});try{const m=await model(h.w);hr.add(m)}catch(e){}}
+  if(h.w&&hr){g.scene.traverse(o=>{if(PROPS.includes(o.name)&&!/Offhand|Shield|Spellbook|Mug/.test(o.name))o.visible=false});try{const m=await model(h.w);if(WSC[h.w])m.scale.setScalar(WSC[h.w]);hr.add(m)}catch(e){}}
   if(h.oh&&hl){g.scene.traverse(o=>{if(/Offhand|Shield|Spellbook/.test(o.name))o.visible=false});try{const m=await model(h.oh);hl.add(m)}catch(e){}}
   /* armour: cape, helmet and colour of the equipped armour, as on the adventure hero */
   const A=ARM[h.a||0]||ARM[0];g.scene.traverse(o=>{if(/_Cape$/.test(o.name)&&A.cape)o.visible=true;if(o.name==='Knight_Helmet'&&A.helm)o.visible=true});
@@ -227,7 +231,7 @@ function cdRoomSpawn(G,i){if(G.spawned[i])return;G.spawned[i]=1;const o=G.map.ro
   let list=[];if(boss)list=['boss','min','mag','war'];else if(side)list=['war*','min','rog'];else{const n=Math.min(8,2+Math.min(3,o.d)+Math.floor(G.L/4)+(G.dif.aff?1:0));const pool=o.d<2?['min','min','rog']:o.d<3?['min','rog','mag']:['min','rog','war','mag','war'];for(let k=0;k<n;k++)list.push(pool[Math.floor(r()*pool.length)])}
   const rp=cdRec(G.L),hpB=55*(1+rp/25)*1.05**(G.L-1)*(1+.5*(G.n-1))*(1+.05*o.d)*G.dif.hp,dmB=6*(1+rp/40)*1.05**(G.L-1)*(1+.03*o.d)*G.dif.dmg;
   list.forEach((t0,k)=>{const el=t0.endsWith('*'),ty=t0.replace('*',''),E=CDMON[ty],a=r()*Math.PI*2,rr=k===0&&(boss||el)?0:1.5+r()*3;
-    const m={id:G.mid++,ty,el,room:i,x:cx+Math.cos(a)*rr,z:cz+Math.sin(a)*rr,hp:hpB*E.hp*(el?4.5:1),max:hpB*E.hp*(el?4.5:1),dmg:dmB*E.dmg*(el?1.6:1),cd:1+r(),fz:0,dead:false,sl:E.boss?5:el?6:0,sum:0};m.rx=m.x;m.rz=m.z;G.mon.push(m);cdMonVis(G,m)});
+    const m={id:G.mid++,ty,el,room:i,x:cx+Math.cos(a)*rr,z:cz+Math.sin(a)*rr,hp:hpB*E.hp*(el?4.5:1),max:hpB*E.hp*(el?4.5:1),dmg:dmB*E.dmg*(el?1.6:1),cd:1+r(),fz:0,dead:false,sl:E.boss?5:el?6:0,sum:0};for(let t=0;t<12&&cdHit(m.x,m.z,G);t++){m.x=cx+(r()*7-3.5);m.z=cz+(r()*7-3.5)}m.rx=m.x;m.rz=m.z;G.mon.push(m);cdMonVis(G,m)});
   if(boss)cdSay('Le Roi d\'os se réveille !','bad');else if(side)cdSay('Un champion garde ce trésor','bad');sfx('boss')}
 function cdDmgMon(G,id,d,by){const m=G.mon.find(x=>x.id===id);if(!m||m.dead||!(d>0))return;m.hp-=d;if(by&&G.heroes[by]){m.thr=m.thr||{};m.thr[by]=(m.thr[by]||0)+d*(G.heroes[by].c==='guerrier'?2.5:1)}if(m.hp<=0){m.hp=0;m.dead=true;m.dieT=0;G.kills++;cdCoin(G,m.x,m.z);cdDrop(G,m.x,m.z,m.el||CDMON[m.ty].boss);if(G.host)cdRoomCheck(G,m.room)}}
 function cdRoomCheck(G,i){if(G.clr[i]||!G.spawned[i])return;if(G.mon.some(m=>!m.dead&&m.room===i))return;G.clr[i]=1;const o=G.map.rooms[i];
@@ -338,7 +342,7 @@ function cdHostStep(G,dt){const hs=Object.values(G.heroes).filter(h=>!h.down);if
     if(m.sl&&!tg.decoy&&!tg.ally){m.slT=(m.slT??m.sl)-dt;if(m.slT<=0){m.slT=m.sl*(m.hp<m.max*.3?.65:1);const r=E.boss?2.8:2.1;G.tele.push({id:G.tid++,x:tg.x,z:tg.z,r,t:0,d:1.6,dmg:m.dmg*2.6});cdTeleVis(G,G.tele[G.tele.length-1]);m.chg=1}}
     if(E.boss&&!m.sum&&m.hp<m.max*.5){m.sum=1;cdSay('Le Roi d\'os appelle ses gardes !','bad');for(let k=0;k<3;k++){const a=k*2.1,mm={id:G.mid++,ty:k?'min':'mag',room:m.room,x:m.x+Math.cos(a)*2.5,z:m.z+Math.sin(a)*2.5,hp:m.max*.08,max:m.max*.08,dmg:m.dmg*.45,cd:1.5,fz:0,dead:false,sl:0};mm.rx=mm.x;mm.rz=mm.z;if(cdWalk(mm.x,mm.z,G)){G.mon.push(mm);cdMonVis(G,mm)}}}
     const sp=E.sp*(E.boss&&m.hp<m.max*.25?1.35:1);
-    if(d>E.rng*.9){const s=sp*dt/Math.max(.01,d),nx=m.x+dx*s,nz=m.z+dz*s;if(cdWalk(nx,nz,G)){m.x=nx;m.z=nz}else if(cdWalk(nx,m.z,G))m.x=nx;else if(cdWalk(m.x,nz,G))m.z=nz;m.mv=true}
+    if(d>E.rng*.9){const s=sp*dt/Math.max(.01,d),nx=m.x+dx*s,nz=m.z+dz*s;const ig=cdHit(m.x,m.z,G);if(cdWalk(nx,nz,G,ig)){m.x=nx;m.z=nz}else if(cdWalk(nx,m.z,G,ig))m.x=nx;else if(cdWalk(m.x,nz,G,ig))m.z=nz;else{const a=Math.random()*6.28,sx=m.x+Math.cos(a)*.15,sz=m.z+Math.sin(a)*.15;if(cdWalk(sx,sz,G,ig)){m.x=sx;m.z=sz}}m.mv=true}
     m.cd-=dt;if(d<=E.rng&&m.cd<=0){m.cd=E.boss?1.6:1.3+Math.random()*.4;m.atk=1;if(tg.decoy||tg.ally)continue;const dmg=m.dmg*(.85+Math.random()*.3);
       if(E.bolt)cdProj(G,m.x,m.z,tg.x,tg.z,E.bolt,null);if(tg.id===cdId())setTimeout(()=>cdHurt(dmg,m.id),E.bolt?250:120);else if(G.net)lvCast(G.net,'hit',{to:tg.id,d:Math.round(dmg),m:m.id})}}
   if(G.dif.aff){G.volT=(G.volT??8)-dt;if(G.volT<=0){G.volT=7+Math.random()*3;for(const h of hs){const ri=cdRoomAt(G,h.x,h.z,5.5);if(ri<0||G.clr[ri])continue;const tl={id:G.tid++,x:h.x,z:h.z,r:1.6,t:0,d:1.6,dmg:h.max*.18};G.tele.push(tl);cdTeleVis(G,tl)}}}
@@ -350,7 +354,7 @@ function cdHostStep(G,dt){const hs=Object.values(G.heroes).filter(h=>!h.down);if
 function cdLoop(now){const G=CG;if(!G||G.over)return;const dt=Math.min(.05,(now-G.last)/1000);G.last=now;G.t+=dt;const me=cdMine(G);G.stun=Math.max(0,(G.stun||0)-dt);
   if(me&&!me.down){let ix=0,iz=0;if(G.joy){ix=G.joy.x;iz=G.joy.y}const K=G.keys;if(K.l)ix-=1;if(K.r)ix+=1;if(K.u)iz-=1;if(K.d)iz+=1;const il=Math.hypot(ix,iz);
     me.mv=il>.15;if(me.mv){const sp=3.8*(G.buf.spd>0?1.6:1)*Math.min(1,il)*dt;ix/=Math.max(1,il);iz/=Math.max(1,il);const nx=me.x+ix*sp,nz=me.z+iz*sp;
-      if(cdWalk(nx,nz,G)){me.x=nx;me.z=nz}else if(cdWalk(nx,me.z,G))me.x=nx;else if(cdWalk(me.x,nz,G))me.z=nz;me.ry=Math.atan2(ix,iz)}
+      const ig=cdHit(me.x,me.z,G);if(cdWalk(nx,nz,G,ig)){me.x=nx;me.z=nz}else if(cdWalk(nx,me.z,G,ig))me.x=nx;else if(cdWalk(me.x,nz,G,ig))me.z=nz;me.ry=Math.atan2(ix,iz)}
     if(!G.mon.some(m=>!m.dead&&(m.rx-me.x)**2+(m.rz-me.z)**2<144)&&me.hp<me.max){me.hp=Math.min(me.max,me.hp+me.max*.06*dt);G.ooc=1}else G.ooc=0;
     me.atkCd-=dt*(G.buf.spd>0?1.5:1);if(me.atkCd<=0){const m=cdNear(G,me.x,me.z,me.rng);if(m){me.atkCd=me.c==='guerrier'?.8:.95;cdStrike(G,false)}}
     for(const [ri,c] of Object.entries(G.r&&G.r.chests||{}))if(c.visible&&!G.chest[ri]&&(c.position.x-me.x)**2+(c.position.z-me.z)**2<2.2){G.chest[ri]=1;G.e=G.em;me.hp=Math.min(me.max,me.hp+me.max*.3);G.loot++;G.pot=Math.min(5,G.pot+2);cdSay('Trésor : +2 potions, énergie pleine, butin bonus !','good');sfx('chest');cdBurst(G,c.position.x,1,c.position.z,0xffd23f,26,5)}}
