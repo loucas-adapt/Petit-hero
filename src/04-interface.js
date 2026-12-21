@@ -97,7 +97,8 @@ function loop(now){
     const covered=cov;
     if(!covered){monFrame();heroFrame();petFrame(performance.now());tutTick()}hud();
     panelT+=raw;
-    if(!covered){if(full){renderPanel();full=false;panelT=0}else if(panelT>.5){panelT=0;renderPanel()}}
+    /* the cards window is the panel itself, shown full screen: it is always kept up to date */
+    if(!covered||document.body.classList.contains('cardsfull')){if(full){renderPanel();full=false;panelT=0}else if(panelT>.5){panelT=0;renderPanel()}}
     saveT+=raw;if(saveT>5){saveT=0;save();cloudSave()}
   }catch(e){console.error(e)}
   requestAnimationFrame(loop);
