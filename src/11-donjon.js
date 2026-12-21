@@ -213,8 +213,13 @@ function cdHeroVis(G,h){const H3=HERO3D[h.f]||HERO3D.lumi;charModel(H3).then(asy
   const kc=COLORS[h.k]?COLORS[h.k].c:null;if(kc){const c=new T.Color(kc),ha=new T.Sprite(new T.SpriteMaterial({map:G.r.glow,color:c,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.42}));ha.scale.set(3.4,4.4,1);ha.position.y=1.6;g.scene.add(ha);
     const rg=new T.Mesh(new T.RingGeometry(.9,1.25,40),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.55,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}));rg.rotation.x=-Math.PI/2;rg.position.y=.06;g.scene.add(rg);h.vis.halo=ha;h.vis.ring=rg}
   const b=document.createElement('div');b.className='cdbar hero'+(h.me?' me':'');b.innerHTML=`<em>${esc(h.n)}</em><i></i>`;$('cdbars').appendChild(b);h.bar=b}).catch(e=>console.error(e))}
-function cdMonVis(G,m){const E=CDMON[m.ty];loadChar(E.m).then(g=>{if(CG!==G||m.dead){freeObj(g.scene);return}if(E.tint||m.el)raidTint(g.scene,m.el?[1.6,.7,.5]:E.tint);g.scene.scale.setScalar(E.sc*(m.el?1.35:1));g.scene.position.set(m.x,0,m.z);G.r.sc.add(g.scene);
-  const mx=new G.r.T.AnimationMixer(g.scene),acts={};for(const a of g.animations)acts[a.name]=mx.clipAction(a);m.vis={o:g.scene,mx,acts,cur:null,w:E.w};cdAnim(m.vis,'Idle_Combat');
+/* the skeletons only ship walking and guard clips: they borrow the adventurers' attack and spell clips (same KayKit rig) */
+let CDCLIPS=null;function cdClips(){if(!CDCLIPS)CDCLIPS=Promise.all([loadChar('Knight'),loadChar('Mage'),loadChar('Barbarian')]).then(([k,m,b])=>{const f=(g,n)=>g.animations.find(a=>a.name===n);
+  return{atk:f(k,'1H_Melee_Attack_Chop'),atk2:f(b,'2H_Melee_Attack_Chop'),cast:f(m,'Spellcast_Shoot'),idle:f(b,'Idle'),cheer:f(b,'Cheer')}}).catch(()=>({}));return CDCLIPS}
+function cdMonVis(G,m){const E=CDMON[m.ty];Promise.all([loadChar(E.m),cdClips()]).then(([g,C])=>{if(CG!==G||m.dead){freeObj(g.scene);return}if(E.tint||m.el)raidTint(g.scene,m.el?[1.6,.7,.5]:E.tint);g.scene.scale.setScalar(E.sc*(m.el?1.35:1));g.scene.position.set(m.x,0,m.z);G.r.sc.add(g.scene);
+  const mx=new G.r.T.AnimationMixer(g.scene),acts={};for(const a of g.animations)acts[a.name]=mx.clipAction(a);
+  const T0=G.r.T,ak=E.bolt?C.cast:(E.boss||m.ty==='war'?C.atk2:C.atk);if(ak){acts.Atk=mx.clipAction(ak);acts.Atk.setLoop(T0.LoopOnce);acts.Atk.clampWhenFinished=false;acts.Atk.timeScale=1.5}if(C.idle)acts.Idle=mx.clipAction(C.idle);if(C.cheer){acts.Cheer=mx.clipAction(C.cheer)}
+  m.vis={o:g.scene,mx,acts,cur:null,w:E.w,sp:0};cdAnim(m.vis,'Idle_Combat');m.riseY=-1.2;cdBurst(G,m.x,.2,m.z,0x8a7a6a,8,2);
   const T=G.r.T,ey=new T.Sprite(new T.SpriteMaterial({map:G.r.glow,color:E.boss||m.el?0xff3b2e:0x9fe0ff,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.7}));ey.scale.setScalar(E.boss?.9:.45);ey.position.y=E.boss?1.9:1.05;ey.position.z=.15;g.scene.add(ey);
   const b=document.createElement('div');b.className='cdbar'+(E.boss?' boss':m.el?' elite':'');b.innerHTML=E.boss||m.el?`<em>${m.el?'Champion d\'os':E.n}</em><i></i>`:'<i></i>';$('cdbars').appendChild(b);m.bar=b}).catch(()=>{})}
 /* host: the monsters of a room, tougher with the level and the group (but less than the group's strength) */
@@ -381,9 +386,13 @@ function cdDraw(G,dt){const r=G.r;if(!r)return;const me=cdMine(G),T=r.T;
     if(v.halo){v.halo.material.opacity=.32+.12*Math.sin(G.t*2.4+h.x);v.ring.rotation.z+=dt*.8;v.ring.material.opacity=.4+.15*Math.sin(G.t*3)}
     if(v.aura){const b=h.me?(G.buf.dmg>0||G.buf.cri>0?1:0)|(G.buf.shd>0||G.buf.ab>0?2:0)|(G.buf.spd>0?4:0):h.bf|0;v.aura.material.opacity=b?.55+.15*Math.sin(G.t*6):0;v.aura.material.color.setHex(b&1?0xff5b3b:b&2?0x7ce8ff:0xffd23f)}}
   for(const m of G.mon){if(!G.host){const k=Math.min(1,dt*9);const ox=m.rx,oz=m.rz;m.rx+=(m.x-m.rx)*k;m.rz+=(m.z-m.rz)*k;m.mv=Math.hypot(m.rx-ox,m.rz-oz)>dt*.3}else{m.rx=m.x;m.rz=m.z}
-    const v=m.vis;if(!v)continue;if(m.dead){m.dieT=(m.dieT||0)+dt;v.o.scale.setScalar(CDMON[m.ty].sc*(m.el?1.35:1)*Math.max(0,1-m.dieT*2.5));v.o.position.y=-m.dieT;if(m.dieT>.45){freeObj(v.o);m.vis=null;if(m.bar){m.bar.remove();m.bar=null}}continue}
+    const v=m.vis;if(!v)continue;if(m.dead){m.dieT=(m.dieT||0)+dt;v.o.rotation.x=-Math.min(1.45,m.dieT*5);v.o.position.y=Math.max(-1.2,-(m.dieT-.35)*2.4)*(m.dieT>.35?1:0);if(m.dieT<.05)cdBurst(G,m.rx,.6,m.rz,0xd8d0c0,10,3);if(m.dieT>.9){freeObj(v.o);m.vis=null;if(m.bar){m.bar.remove();m.bar=null}}continue}
     v.o.position.set(m.rx,0,m.rz);if(m.ry!=null&&G.host)v.o.rotation.y=m.ry;else if(me){const ty=Math.atan2(me.x-m.rx,me.z-m.rz);v.o.rotation.y+=((ty-v.o.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*8)}
-    m.atkT=Math.max(0,(m.atkT||0)-dt);if(m.atk&&G.host)m.atkT=.3;v.o.position.y=m.atkT>0?.12:0;cdAnim(v,m.mv?v.w:'Idle_Combat');v.mx.update(m.fz>0?0:dt);
+    if(m.atk&&G.host){m.atkT=.55;if(!G.net)m.atk=0}if(m.atkT>0&&!m.atkS){m.atkS=1;if(v.acts.Atk){v.acts.Atk.reset();v.cur&&v.cur!==v.acts.Atk&&v.cur.fadeOut(.08);v.acts.Atk.fadeIn(.08).play();v.cur=v.acts.Atk}}
+    m.atkT=Math.max(0,(m.atkT||0)-dt);if(m.atkT<=0)m.atkS=0;
+    m.riseY=Math.min(0,(m.riseY??0)+dt*2.6);v.o.position.y=m.riseY;
+    const hf=m.hpF??(m.max?m.hp/m.max:1);if(m.lhp!=null&&hf<m.lhp-.001)m.hitT=.22;m.lhp=hf;m.hitT=Math.max(0,(m.hitT||0)-dt);v.o.rotation.x=m.hitT>0?-.35*m.hitT/.22:0;
+    if(!(m.atkT>0))cdAnim(v,m.mv?v.w:(Math.floor((G.t+m.id)/3.2)%3===2&&v.acts.Idle?'Idle':'Idle_Combat'));v.mx.update(m.fz>0?0:dt);
     if(m.fz>0!==!!m.fzv){m.fzv=m.fz>0;v.o.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){if(!o.userData.fzm){o.material=o.material.clone();o.userData.fzm=1}o.material.emissive.setHex(m.fzv?0x3a7cff:0)}})}}
   for(const a of G.allies){if(!a.vis)continue;a.vis.o.position.set(a.x,0,a.z);a.vis.o.rotation.y=a.ry||0;a.atk=Math.max(0,(a.atk||0)-dt);cdAnim(a.vis,a.atk>0?'1H_Melee_Attack_Chop':a.mv?'Walking_A':'Idle');a.vis.mx.update(dt)}
   for(let i=G.fx.length-1;i>=0;i--){const f=G.fx[i];f.t+=dt;if(f.t<0)continue;const k=Math.min(1,f.t/f.d);

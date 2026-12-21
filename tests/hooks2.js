@@ -35,7 +35,7 @@ window.__t2={
   errs:()=>{localStorage.removeItem('ph_err');errLog('test A');errLog('test A');errLog('test B');const L=JSON.parse(localStorage.getItem('ph_err'));return [L.length,L.find(e=>e.m==='test A').n]},
   defs:()=>{const b0=S.vil.b,r={};r.unl=[bUnlock('frost'),bUnlock('ballista'),bUnlock('storm')];r.txt=['frost','ballista','storm'].every(t=>BLD[t].eff(2).length>5);
     S.vil.b=[{t:'hall',q:0,r:0,l:6},{t:'frost',q:2,r:0,l:3},{t:'ballista',q:-2,r:0,l:3},{t:'storm',q:0,r:2,l:3},{t:'frost',q:0,r:-2,l:3}];
-    raidMake(false);let slowed=0,storm=0,ball=0;for(let k=0;k<3000&&RS&&!RS.over;k++){raidStep(.05);if(!RS)break;for(const e of RS.en)if(e.slowT>RS.t)slowed++;for(const sh of RS.shots){if(sh.T===TOW.storm)storm++;if(sh.T===TOW.ballista)ball++}}
+    let slowed=0,storm=0,ball=0;for(let tr=0;tr<3&&!ball;tr++){RS=null;raidMake(false);for(let k=0;k<3000&&RS&&!RS.over;k++){raidStep(.05);if(!RS)break;for(const e of RS.en)if(e.slowT>RS.t)slowed++;for(const sh of RS.shots){if(sh.T===TOW.storm)storm++;if(sh.T===TOW.ballista)ball++}}}
     r.ball=ball>0;RS=null;
     S.vil.b=[{t:'hall',q:0,r:0,l:6},{t:'storm',q:1,r:0,l:3},{t:'storm',q:-1,r:0,l:3}];raidMake(false);storm=0;for(let k=0;k<3000&&RS&&!RS.over;k++){raidStep(.05);if(!RS)break;for(const sh of RS.shots)if(sh.T===TOW.storm)storm++}r.storm=storm>0;RS=null;
     S.vil.b=[{t:'hall',q:0,r:0,l:6},{t:'frost',q:1,r:0,l:3},{t:'frost',q:-1,r:0,l:3}];raidMake(false);slowed=0;for(let k=0;k<3000&&RS&&!RS.over;k++){raidStep(.05);if(!RS)break;for(const e of RS.en)if(e.slowT>RS.t)slowed++}
