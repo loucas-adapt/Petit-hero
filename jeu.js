@@ -1503,6 +1503,7 @@ function settings(){sfx('page');
   showModal(`<h2>Réglages</h2>
   <details class="sset" open><summary>Son et vibrations</summary>${volHtml()}${t('sfx','Effets sonores')}${t('mix','Garder ma musique (Spotify…) : le jeu ne la coupe plus')}${S.opt.mix?'':t('mus','Ambiance sonore du jeu')}<p class="note" style="margin:-2px 0 8px;text-align:left">${S.opt.mix?'Les effets du jeu se mélangent à ta musique ; l\'ambiance du jeu est coupée. Sur iPhone, le bouton silencieux coupe aussi les effets.':'Le jeu joue son ambiance et met en pause la musique des autres applis.'}</p>${t('vib','Vibrations')}<button class="vb2" data-sndreset style="margin:6px 0 2px">Le son ne marche pas ? Relancer le son</button></details>
   <details class="sset"><summary>Affichage</summary>${t('lite','Mode économie (graphismes allégés, pour les vieux téléphones)')}${t('lowfx','Effets réduits (moins de fumées, de textes et de secousses)')}${t('fps','Afficher les images par seconde')}${t('dark','Mode sombre (le soir, économise la batterie)')}${t('big','Grand texte')}${'Notification' in window?t('notif','Notifications (constructions, raids)'):''}</details>
+  <details class="sset"><summary>Touches du clavier</summary>${keysHtml()}</details>
   <details class="sset"><summary>Compte et sauvegarde</summary>${saveHtml()}
     <div class="bakbox"><b>Copie de secours</b><small>${bk&&bk.raw?`Ta partie telle qu'elle était au premier lancement du jour (${new Date(bk.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}). Si un problème abîme ta partie, tu peux y revenir.`:'Une copie de ta partie est faite chaque jour au premier lancement.'}</small>${bk&&bk.raw?'<button class="vb2" data-bakask>Revenir à cette copie</button>':''}</div>
     <button class="big alt" data-reset style="font-size:17px;margin:10px 0 4px">Recommencer la partie</button></details>
@@ -4443,7 +4444,7 @@ function dTowerTap(e){const r=dcv.getBoundingClientRect(),x=e.clientX-r.left,y=e
 dcv.addEventListener('pointerdown',e=>{if(!D)return;if(!D.paused&&!D.over&&dTowerTap(e)){drag=null;return}drag={x:e.clientX,y:e.clientY,u:D.u,ay:D.ay};try{dcv.setPointerCapture(e.pointerId)}catch(_){}});
 dcv.addEventListener('pointermove',e=>{if(!D||!drag)return;D.u=Math.max(-.85,Math.min(.85,drag.u+(e.clientX-drag.x)*1.3/hw(D.ay)));D.ay=Math.max(D.ayMin,Math.min(D.ayMax,drag.ay+(e.clientY-drag.y)*1.1))});
 const endDrag=()=>{drag=null};dcv.addEventListener('pointerup',endDrag);dcv.addEventListener('pointercancel',endDrag);
-document.addEventListener('keydown',e=>{if(!D||D.over||D.paused)return;if(e.key==='ArrowLeft')D.u=Math.max(-.85,D.u-.15);if(e.key==='ArrowRight')D.u=Math.min(.85,D.u+.15);if(e.key==='ArrowUp')D.ay=Math.max(D.ayMin,D.ay-30);if(e.key==='ArrowDown')D.ay=Math.min(D.ayMax,D.ay+30);if(e.key===' ')heroSkill()});
+document.addEventListener('keydown',e=>{if(!D||D.over||D.paused)return;const a=kAct(e);if(a)e.preventDefault();if(a==='left')D.u=Math.max(-.85,D.u-.15);if(a==='right')D.u=Math.min(.85,D.u+.15);if(a==='up')D.ay=Math.max(D.ayMin,D.ay-30);if(a==='down')D.ay=Math.min(D.ayMax,D.ay+30);if(a==='main'&&!e.repeat)heroSkill()});
 $('dquit').onclick=()=>{if(D&&!D.over)endDef(false)};
 $('dspd').onclick=e=>{e.stopPropagation();spdToggle()};$('vspd').onclick=e=>{e.stopPropagation();spdToggle()};spdBtns();
 $('dsk').addEventListener('pointerdown',e=>e.stopPropagation());
@@ -5635,7 +5636,7 @@ function cdMenu(){if(CG)return;try{dvListen()}catch(e){}cdListen();const g=cdGet
   <div class="cdroles">${Object.entries(CDROLE).map(([k,r])=>`<button class="${k===cdRoleMy()?'on':''}" data-cdrole="${k}"><b>${r.ic} ${r.n}</b><small>${r.d}</small></button>`).join('')}</div>
   <div class="cdbtns"><button class="big" data-cdsolo>Jouer seul</button><div class="vbtns"><button class="vb2" data-cdnew>Créer un groupe</button><button class="vb2" data-close>Fermer</button></div></div>
   <h4 style="margin:10px 0 4px">Groupes ouverts</h4><div id="cdopen">${cdOpenHtml(open)}</div>
-  <details class="dvhow"><summary>Comment jouer ?</summary><div class="dvrules"><div><i>🕹️</i><span><b>Déplace-toi</b> avec le joystick (ou les flèches / ZQSD sur ordinateur).</span></div><div><i>⚔️</i><span>Ton héros frappe tout seul ; <b>tape « Frapper »</b> pour des coups en plus.</span></div><div><i>🃏</i><span>Tes <b>cartes du deck</b> sont tes sorts, elles coûtent de l'énergie ⚡.</span></div><div><i>💠</i><span><b>Paliers</b> : Héroïque et Mythique ont des boss à phases (bouclier et gardes, runes vertes où se placer, enclume à éloigner du groupe). Mythique+ ajoute les affixes de la semaine.</span></div><div><i>✦</i><span><b>Ferveur</b> : frappe en rythme, interromps les incantations, esquive les zones rouges, relève tes alliés. Elle renforce les rôles automatiques ; à 100, lance la <b>Communion</b>.</span></div><div><i>🧪</i><span><b>Potions</b> : bouton rouge (touche E). Les monstres en lâchent, les coffres en donnent.</span></div><div><i>❤️</i><span>À terre ? Un coéquipier près de toi te relève. Seul, tu te relèves une fois.</span></div></div></details>`);sfx('ui')}
+  <details class="dvhow"><summary>Comment jouer ?</summary><div class="dvrules"><div><i>🕹️</i><span><b>Déplace-toi</b> avec le joystick (ou les flèches / ZQSD sur ordinateur, modifiables dans Réglages → Touches du clavier).</span></div><div><i>⚔️</i><span>Ton héros frappe tout seul ; <b>tape « Frapper »</b> pour des coups en plus.</span></div><div><i>🃏</i><span>Tes <b>cartes du deck</b> sont tes sorts, elles coûtent de l'énergie ⚡.</span></div><div><i>💠</i><span><b>Paliers</b> : Héroïque et Mythique ont des boss à phases (bouclier et gardes, runes vertes où se placer, enclume à éloigner du groupe). Mythique+ ajoute les affixes de la semaine.</span></div><div><i>✦</i><span><b>Ferveur</b> : frappe en rythme, interromps les incantations, esquive les zones rouges, relève tes alliés. Elle renforce les rôles automatiques ; à 100, lance la <b>Communion</b>.</span></div><div><i>🧪</i><span><b>Potions</b> : bouton rouge (touche E). Les monstres en lâchent, les coffres en donnent.</span></div><div><i>❤️</i><span>À terre ? Un coéquipier près de toi te relève. Seul, tu te relèves une fois.</span></div></div></details>`);sfx('ui')}
 const cdTimeS=L=>150+4*Math.min(10,L);const cdTime=L=>{const s=cdTimeS(L);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function cdOpenHtml(open){return open.length?open.map(o=>`<div class="drow"><span><b>${esc(o.n)}</b> · niveau ${o.L} · ${o.c}/${CDMAX}</span><button class="vb2" data-cdjoin="${esc(o.room)}">Rejoindre</button></div>`).join(''):'<p class="note">Aucun groupe ouvert pour l\'instant. Crée le tien : les joueurs connectés le verront.</p>'}
 function cdListen(){if(CD.lob||typeof WebSocket==='undefined'||!navigator.onLine)return;CD.lob=lvJoin('dgl',(ev,p)=>{if(ev!=='open'||!p||typeof p.room!=='string'||!/^cg[a-z0-9]{4,20}$/.test(p.room))return;
@@ -6139,8 +6140,10 @@ document.addEventListener('pointermove',e=>{const G=CG,j=G&&G.joy;if(!j||j.id!==
   const k=$('cdjoy').firstElementChild;k.style.transform=`translate(${j.x*R}px,${j.y*R}px)`});
 {const up=e=>{const G=CG;if(G&&G.joy&&G.joy.id===e.pointerId){G.joy=null;cdJoyHome()}};document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);window.addEventListener('blur',()=>{if(CG){CG.joy=null;CG.keys={};cdJoyHome()}})}
 {const KM={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',q:'l',a:'l',d:'r',z:'u',w:'u',s:'d'};
-  document.addEventListener('keydown',e=>{const G=CG;if(!G)return;const k=KM[e.key]||KM[e.key&&e.key.toLowerCase()];if(k){G.keys[k]=1;e.preventDefault()}else if(e.key===' '){e.preventDefault();if(G.tapCd<=0){G.tapCd=.28;cdStrike(G,true)}}else if(/^[1-3]$/.test(e.key))cdClass(+e.key-1);else if(e.key==='e'||e.key==='E')cdPotion();else if(/^[4-8]$/.test(e.key))cdCast(+e.key-4)});
-  document.addEventListener('keyup',e=>{const G=CG;if(!G)return;const k=KM[e.key]||KM[e.key&&e.key.toLowerCase()];if(k)G.keys[k]=0})}
+  const KDIR={up:'u',down:'d',left:'l',right:'r'};
+document.addEventListener('keydown',e=>{const G=CG;if(!G)return;const a=kAct(e);if(!a)return;e.preventDefault();if(KDIR[a]){G.keys[KDIR[a]]=1;return}if(e.repeat&&a!=='main')return;
+  if(a==='main'){if(G.tapCd<=0){G.tapCd=.28;cdStrike(G,true)}}else if(a[0]==='c'&&a.length===2)cdClass(+a[1]-1);else if(a==='pot')cdPotion();else if(a==='com')cdCommunion();else if(a[0]==='d')cdCast(+a[1]-1)});
+  document.addEventListener('keyup',e=>{const G=CG;if(!G)return;const a=kAct(e);if(KDIR[a])G.keys[KDIR[a]]=0})}
 /* ---------- 1v1 duels (v1.14): your hero and allies against a real player, clicker style, over Supabase Realtime ----------
    Tap anywhere to hit (spam allowed), each tap fills the ultimate gauge; when full, the ultimate asks for a well-timed tap.
    Each player owns their own health: the attacker sends the damage, the defender applies it and sends back its health.
@@ -6333,7 +6336,7 @@ $('duel').addEventListener('pointerdown',e=>{if(!DU||DU.over)return;
 $('duel').addEventListener('pointermove',e=>{const p=DU&&DU.pd;if(!p||p.sw||p.id!==e.pointerId)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
   if(Math.hypot(dx,dy)>40){p.sw=true;if(performance.now()-p.t<450){if(DU.grd)dGuard(false);dSwipe(Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u'))}}});
 {const up=e=>{if(DU&&DU.pd&&DU.pd.id===e.pointerId){DU.pd=null;if(DU.grd)dGuard(false)}};$('duel').addEventListener('pointerup',up);$('duel').addEventListener('pointercancel',up)}
-document.addEventListener('keydown',e=>{if(!DU||DU.over)return;const k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'}[e.key];if(k){e.preventDefault();dSwipe(k)}else if(e.key===' '){e.preventDefault();dTap()}});
+document.addEventListener('keydown',e=>{if(!DU||DU.over)return;const a=kAct(e),k={left:'l',right:'r',up:'u',down:'d'}[a];if(k){e.preventDefault();dSwipe(k)}else if(a==='main'){e.preventDefault();dTap()}});
 
 /* ===== matchmaking: everyone online listens to the lobby; searching players send "seek"; the smaller id picks the room ===== */
 function dvListen(){if(DM.lob||typeof WebSocket==='undefined'||!navigator.onLine)return;DM.lob=lvJoin('duel',dvLobby)}
@@ -6480,4 +6483,32 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-expgo],[da
     if(r.ess){const el=biome(S.maxZone).el;S.ess[el]=(S.ess[el]||0)+r.ess}dirty=true;save();sfx(x.risk&&!x.ok?'fail':'relic');
     showModal(`<h2>${x.risk?(x.ok?'Expédition réussie !':'Expédition difficile…'):'Retour d\'expédition'}</h2><p>${x.risk&&!x.ok?'La route risquée a mal tourné : tes compagnons rapportent quand même un peu.':'Tes compagnons rentrent de : <b>'+EXPD[x.di].n+'</b>.'}</p><p><b>${expTxt(r)}</b></p><button class="big" data-close>Super !</button>`);renderPanel()}});
 setInterval(()=>{if(S&&S.exp&&typeof tabNow!=='undefined'&&tabNow==='comp')renderPanel()},30000);
+/* ===== keyboard keys the player can change (Settings → Keyboard keys). Each action keeps one or more keys;
+   the dungeon, the duel and the defence all read them from here. ===== */
+const KACT=[['up','Haut','avancer, viser plus loin'],['down','Bas','reculer, viser plus près'],['left','Gauche',''],['right','Droite',''],['main','Action principale','frapper (donjon), coup (duel), pouvoir (défense)'],
+  ['c1','Sort de classe 1','donjon'],['c2','Sort de classe 2','donjon'],['c3','Sort de classe 3','donjon'],['pot','Potion','donjon'],['com','Communion','donjon'],
+  ['d1','Carte du deck 1','donjon'],['d2','Carte du deck 2','donjon'],['d3','Carte du deck 3','donjon'],['d4','Carte du deck 4','donjon'],['d5','Carte du deck 5','donjon']];
+const KDEF={up:['ArrowUp','z','w'],down:['ArrowDown','s'],left:['ArrowLeft','q','a'],right:['ArrowRight','d'],main:[' '],c1:['1'],c2:['2'],c3:['3'],pot:['e'],com:['r'],d1:['4'],d2:['5'],d3:['6'],d4:['7'],d5:['8']};
+const kNorm=k=>typeof k==='string'&&k.length===1?k.toLowerCase():k;
+let KMAP=null,KCAP=null;
+function kBinds(){const b={};for(const [a] of KACT)b[a]=(S&&S.keyb&&Array.isArray(S.keyb[a])?S.keyb[a]:KDEF[a]).slice(0,4);return b}
+function kMap(){if(!KMAP){KMAP={};const b=kBinds();for(const a in b)for(const k of b[a])KMAP[kNorm(k)]=a}return KMAP}
+/* the action of a key press; digits also work without Shift on AZERTY keyboards */
+function kAct(e){if(!e||e.ctrlKey||e.metaKey||e.altKey)return null;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return null;
+  const m=kMap();return m[kNorm(e.key)]||(/^Digit\d$/.test(e.code||'')?m[e.code.slice(5)]:null)||null}
+const kName=k=>({' ':'Espace',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Enter:'Entrée',Shift:'Maj',Tab:'Tab',Backspace:'Retour',Control:'Ctrl'})[k]||(k.length===1?k.toUpperCase():k);
+function keysHtml(){const b=kBinds();return `<div id="keyset"><p class="note">Clique sur <b>+</b> puis appuie sur une touche. Clique sur une touche pour la retirer. Échap annule.</p>
+  ${KACT.map(([a,n,d])=>`<div class="krow"><span><b>${n}</b>${d?`<small>${d}</small>`:''}</span><div>${b[a].map((k,i)=>`<button class="kkey" data-kdel="${a}" data-ki="${i}" title="Retirer">${esc(kName(k))}</button>`).join('')}${b[a].length<4?`<button class="kkey kadd${KCAP===a?' on':''}" data-kadd="${a}">${KCAP===a?'…':'+'}</button>`:''}</div></div>`).join('')}
+  <button class="vb2" data-kreset>Remettre les touches par défaut</button></div>`}
+function keysRefresh(){const el=document.getElementById('keyset');if(el)el.outerHTML=keysHtml()}
+function kSet(a,list){if(!S.keyb)S.keyb={};S.keyb[a]=list;KMAP=null;dirty=true;try{save()}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kadd],[data-kdel],[data-kreset]');if(!b)return;
+  if(b.dataset.kadd){KCAP=KCAP===b.dataset.kadd?null:b.dataset.kadd;keysRefresh();return}
+  if(b.dataset.kdel){const a=b.dataset.kdel,l=kBinds()[a];l.splice(+b.dataset.ki,1);kSet(a,l);keysRefresh();return}
+  if(b.dataset.kreset!==undefined){S.keyb={};KMAP=null;KCAP=null;dirty=true;keysRefresh();toast('Touches par défaut remises','')}});
+/* while waiting for a key, the press is caught here and reaches nothing else */
+document.addEventListener('keydown',e=>{if(!KCAP)return;e.preventDefault();e.stopImmediatePropagation();const a=KCAP;KCAP=null;
+  if(e.key==='Escape'){keysRefresh();return}if(['Shift','Control','Alt','Meta','CapsLock'].includes(e.key)){KCAP=a;return}
+  const k=kNorm(e.key),b=kBinds();let was='';for(const x in b){const i=b[x].map(kNorm).indexOf(k);if(i>=0&&x!==a){b[x].splice(i,1);kSet(x,b[x]);was=(KACT.find(q=>q[0]===x)||[])[1]}}
+  if(!b[a].map(kNorm).includes(k))kSet(a,b[a].concat([k]));keysRefresh();if(was)toast(`Touche ${kName(k)} retirée de « ${was} »`,'')},true);
 }

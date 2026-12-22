@@ -1410,3 +1410,8 @@ body.dark #sndpop{background:#2d2238;color:#fff}
 }
 /* very wide screens: three columns of cards */
 @media (min-width:1600px) and (min-height:600px){#vill{--panel-w:clamp(480px,30vw,620px)}.shop{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* keyboard keys settings */
+.krow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed #0002}.krow span{display:flex;flex-direction:column;font-size:13px}.krow small{font-size:11px;opacity:.75}.krow>div{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.kkey{min-width:34px;height:30px;padding:0 8px;border:2px solid var(--ink);border-bottom-width:4px;border-radius:7px;background:#fff;font:800 13px "Baloo 2",sans-serif;color:var(--ink);cursor:pointer}.kkey:hover{background:#ffe1e1}
+.kkey.kadd{background:#e8f8de;border-style:dashed}.kkey.kadd:hover{background:#c8f0b0}.kkey.kadd.on{background:#ffd23f;animation:pulse .6s infinite}
+#keyset>.vb2{margin-top:8px}

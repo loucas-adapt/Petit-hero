@@ -89,6 +89,12 @@ window.__t2={
     dvMsg('ko',{q:1});const over=DU.over;return [dodge,blk,exh,shd,ult,bad===null,o.n==='bZed/b'&&o.c==='base'&&o.al.length===3,h.includes('data-dvs'),m===DU.max[0]&&a===500,cap,over]},
   vol:()=>{audio();if(!ac)return [false];S.opt.vg=.4;S.opt.vs=.5;S.opt.va=0;audVol(true);const r=[Math.abs(mstG.gain.value-.88)<.01,Math.abs(sfxG.gain.value-.25)<.01,musG.gain.value===0];
     const h=volHtml();r.push(h.includes('data-vol="vg"')&&h.includes('40 %'));S.opt.vg=.8;S.opt.vs=1;S.opt.va=1;audVol(true);return r},
+  keys:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];settings();await w(300);r.push(!!document.getElementById('keyset'));
+    const kd=(key,code)=>document.dispatchEvent(new KeyboardEvent('keydown',{key,code:code||'',bubbles:true,cancelable:true}));
+    document.querySelector('[data-kadd="main"]').click();kd('x');await w(50);r.push(kAct({key:'x'})==='main'&&kAct({key:' '})==='main');
+    document.querySelector('[data-kadd="main"]').click();kd('z');await w(50);r.push(kAct({key:'Z'})==='main'&&!kBinds().up.includes('z'));
+    r.push(kAct({key:'&',code:'Digit1'})==='c1');
+    document.querySelector('[data-kreset]').click();r.push(kAct({key:'z'})==='up'&&kAct({key:'x'})===null);document.querySelectorAll('[data-close]').forEach(b=>b.click());return r},
   cdph:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];S.maxZone=400;S.cde={os:500,ecl:100};
     CD.D=2;CD.K=0;cdMenu();r.push(CD.K>=1&&!!document.querySelector('.cdaff'));CD.K=4;
     document.querySelector('[data-cdtal]').click();await w(100);document.querySelector('[data-cdtl="dps"]').click();document.querySelector('[data-cdos="f"]').click();r.push(S.cde.t.dps===1&&S.cde.ecl===95&&S.cde.f===1&&cdOsMul()>1);

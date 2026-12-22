@@ -190,7 +190,7 @@ $('duel').addEventListener('pointerdown',e=>{if(!DU||DU.over)return;
 $('duel').addEventListener('pointermove',e=>{const p=DU&&DU.pd;if(!p||p.sw||p.id!==e.pointerId)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
   if(Math.hypot(dx,dy)>40){p.sw=true;if(performance.now()-p.t<450){if(DU.grd)dGuard(false);dSwipe(Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u'))}}});
 {const up=e=>{if(DU&&DU.pd&&DU.pd.id===e.pointerId){DU.pd=null;if(DU.grd)dGuard(false)}};$('duel').addEventListener('pointerup',up);$('duel').addEventListener('pointercancel',up)}
-document.addEventListener('keydown',e=>{if(!DU||DU.over)return;const k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'}[e.key];if(k){e.preventDefault();dSwipe(k)}else if(e.key===' '){e.preventDefault();dTap()}});
+document.addEventListener('keydown',e=>{if(!DU||DU.over)return;const a=kAct(e),k={left:'l',right:'r',up:'u',down:'d'}[a];if(k){e.preventDefault();dSwipe(k)}else if(a==='main'){e.preventDefault();dTap()}});
 
 /* ===== matchmaking: everyone online listens to the lobby; searching players send "seek"; the smaller id picks the room ===== */
 function dvListen(){if(DM.lob||typeof WebSocket==='undefined'||!navigator.onLine)return;DM.lob=lvJoin('duel',dvLobby)}
