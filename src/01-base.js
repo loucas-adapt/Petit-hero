@@ -452,13 +452,13 @@ const mprog=m=>m.k==='zone'?S.maxZone:m.k==='species'?disc():S.stats[m.k]-m.star
 const mdone=m=>mprog(m)>=m.target;
 
 /* ---------- monster ---------- */
-let M=null,weak=null,nextWeak=0,combo=0,lastTap=0,chestEl=null,nextChest=Date.now()+30000,chestQ=0;
+let INTRO_MON=null,M=null,weak=null,nextWeak=0,combo=0,lastTap=0,chestEl=null,nextChest=Date.now()+30000,chestQ=0;
 const fx=$('fx'),scene=$('scene');
 function biome(z=S.zone){return BIOMES[Math.floor((z-1)/10)%BIOMES.length]}
 const AFX=[{k:'armor',n:'Blindé',c:'b',d:'coups ×0,4'},{k:'agile',n:'Agile',c:'a',d:'esquive'},{k:'regen',n:'Régénère',c:'v',d:'se soigne'},{k:'giant',n:'Géant',c:'',d:'PV et or ×3'}];
 function spawn(){
   const z=S.zone,b=biome(z),boss=CH?!!CH.c.boss:isBoss(z);
-  const th=CH&&CH.dg&&CH.dg.th,sp=th&&th.mons?(boss?'dg_'+th.boss+'_b':'dg_'+pick(th.mons)):boss?b.boss[z%10===5?0:1]:pick(b.mons);
+  const th=CH&&CH.dg&&CH.dg.th,sp=INTRO_MON&&!CH?INTRO_MON:th&&th.mons?(boss?'dg_'+th.boss+'_b':'dg_'+pick(th.mons)):boss?b.boss[z%10===5?0:1]:pick(b.mons);
   /* the strength step stays every 100 zones (the two regions of 1.11 did not make the monsters weaker) */
   const tier=Math.floor((z-1)/100);
   const rare=!boss&&z>=3&&Math.random()<.025;

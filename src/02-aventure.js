@@ -626,7 +626,7 @@ let tutLast=-1;
 function tutTick(){
   const b=$('tutb'),r=$('tutr'),hide=()=>{b.classList.remove('on');r.style.display='none'};
   if(S.tut<99&&S.maxZone>=6){S.tut=99;tabsLock();dirty=true}
-  if(S.tut>=99)return hide();
+  if(S.tut>=99||INTRO)return hide();
   if($('modal').classList.contains('on'))return hide();
   let st=TUT[S.tut],adv=false;
   while(st&&st.ok()){S.tut++;st=TUT[S.tut];adv=true}

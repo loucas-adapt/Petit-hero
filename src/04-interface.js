@@ -33,9 +33,9 @@ function hud(){
 
 /* ---------- save ---------- */
 let cloud=null,cloudBusy=false,lastCloud=0,cloudDirty=false;
-function save(){if(restoring)return;S.savedAt=Date.now();S.tmax=Math.max(S.tmax||0,Date.now());try{let o=CH?Object.assign({},S,{zone:CH.prev,auto:CH.prevAuto}):S;if(WAR)o=Object.assign({},o,{vil:WAR.saved});const str=JSON.stringify(o);localStorage.setItem(KEY,str);localStorage.setItem(KEY+'.h',seal(str))}catch(e){}cloudDirty=true}
+function save(){if(restoring||INTRO)return;S.savedAt=Date.now();S.tmax=Math.max(S.tmax||0,Date.now());try{let o=CH?Object.assign({},S,{zone:CH.prev,auto:CH.prevAuto}):S;if(WAR)o=Object.assign({},o,{vil:WAR.saved});const str=JSON.stringify(o);localStorage.setItem(KEY,str);localStorage.setItem(KEY+'.h',seal(str))}catch(e){}cloudDirty=true}
 function seal(t){let h=0x811c9dc5;t='ph-lumi-'+t;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
-async function cloudSave(force){if(restoring)return;
+async function cloudSave(force){if(restoring||INTRO)return;
   if(!cloud||cloudBusy||!cloudDirty)return;
   if(!force&&Date.now()-lastCloud<20000)return;
   cloudBusy=true;cloudDirty=false;lastCloud=Date.now();

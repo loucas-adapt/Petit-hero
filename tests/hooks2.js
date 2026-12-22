@@ -89,6 +89,15 @@ window.__t2={
     dvMsg('ko',{q:1});const over=DU.over;return [dodge,blk,exh,shd,ult,bad===null,o.n==='bZed/b'&&o.c==='base'&&o.al.length===3,h.includes('data-dvs'),m===DU.max[0]&&a===500,cap,over]},
   vol:()=>{audio();if(!ac)return [false];S.opt.vg=.4;S.opt.vs=.5;S.opt.va=0;audVol(true);const r=[Math.abs(mstG.gain.value-.88)<.01,Math.abs(sfxG.gain.value-.25)<.01,musG.gain.value===0];
     const h=volHtml();r.push(h.includes('data-vol="vg"')&&h.includes('40 %'));S.opt.vg=.8;S.opt.vs=1;S.opt.va=1;audVol(true);return r},
+  iq:()=>[!!INTRO,M&&M.sp,S.intro|0,S.tut,(JSON.parse(localStorage.getItem(KEY)||'{}').intro)|0],
+  intro:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];document.querySelectorAll('[data-close]').forEach(b=>b.click());const before=JSON.stringify({p:S.path,z:S.maxZone,pk:S.packs,c:Object.keys(S.cards).length,g:S.gold});
+    let saved=0;const ls=localStorage.setItem.bind(localStorage);localStorage.setItem=(k,v)=>{if(INTRO&&(k===KEY||k===KEY+'.h')){saved++;window.__sk=(window.__sk||'')+k+' '}return ls(k,v)};
+    introStart();r.push(!!INTRO&&$('intro').classList.contains('on'));await w(400);r.push(M&&M.sp==='skeleton');
+    const shots=[];for(let i=0;i<ISTEPS.length-1;i++){await w(250);shots.push(INTRO&&INTRO.i);introNext()}
+    await w(400);r.push(!!document.querySelector('[data-iend]'));document.querySelector('[data-iend]').click();await w(400);
+    const after=JSON.stringify({p:S.path,z:S.maxZone,pk:S.packs,c:Object.keys(S.cards).length,g:S.gold});
+    r.push(INTRO===null&&S.intro===1&&!$('intro').classList.contains('on'),before===after||before+' / '+after,saved===0||'saved '+window.__sk,M.sp!=='skeleton'||'skel');
+    localStorage.setItem=ls;introStart();introEnd(true);r.push(INTRO===null);return r},
   keys:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];settings();await w(300);r.push(!!document.getElementById('keyset'));
     const kd=(key,code)=>document.dispatchEvent(new KeyboardEvent('keydown',{key,code:code||'',bubbles:true,cancelable:true}));
     document.querySelector('[data-kadd="main"]').click();kd('x');await w(50);r.push(kAct({key:'x'})==='main'&&kAct({key:' '})==='main');
