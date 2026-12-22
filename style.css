@@ -1353,3 +1353,60 @@ body.dark #sndpop{background:#2d2238;color:#fff}
 .cdtal button{border:2px solid var(--ink);border-radius:9px;background:#fff8;padding:4px;font-family:inherit;color:inherit;text-align:left;font-size:11px;line-height:1.15}.cdtal button small{display:block;font-size:9.5px;opacity:.85}.cdtal button i{font-style:normal;font-weight:800;font-size:10px}
 .cdtal button.on{background:linear-gradient(#ffe38a,#ffc93f)}.cdtal button:disabled:not(.on){opacity:.55}
 .cdbar.inv{outline:2px solid #ffd23f;box-shadow:0 0 10px #ffd23f}
+/* ===== Village on desktop (≥1024 px): the map on the left, the build / building sheet as a side panel on the right,
+   compact cards in a two-column grid, readable bars and precise buttons. Mobile rules above stay untouched. ===== */
+@media (min-width:1024px) and (min-height:600px){
+  #vill{--village-gap:12px;--panel-w:clamp(380px,32vw,500px);--panel-pad:14px 16px;--btn-padding-pc:6px 14px;--btn-h-pc:44px;--side-w:84px;--side-h:62px;--side-gap:12px;--card-img:52px;--vill-fs:13px}
+  #vill.on{display:grid;grid-template-columns:minmax(0,1fr) var(--panel-w);grid-template-rows:auto minmax(0,1fr) auto}
+  #vtop,#vbar{grid-column:1/-1}
+  #vmapw{grid-column:1/-1;grid-row:2;min-height:0}
+  #vill.on:has(#vsheet.on) #vmapw{grid-column:1}
+  /* top bar: bigger resources, clear title */
+  #vtop{gap:var(--village-gap);padding:8px 16px 10px}
+  #vtop .res{height:34px;padding:1px 14px 1px 30px;margin-left:18px}
+  #vtop .res b{font-size:18px}
+  #vsheet::before{display:none}
+  #vtop h3{font-size:17px;letter-spacing:.02em}
+  /* side panel */
+  #vsheet{grid-column:2;grid-row:2;max-height:none;height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;border-top:0;border-left:4px solid var(--ink);padding:0 16px 16px;scrollbar-width:thin;scrollbar-color:var(--wood) transparent}
+  .vs-h{position:sticky;top:0;z-index:2;margin:0 -16px 10px;padding:12px 16px 10px;background:var(--noise),var(--parch);border-bottom:2px solid #0002;gap:8px}
+  .vs-h h3{font-size:clamp(16px,1.5vw,20px);margin-right:auto;white-space:nowrap}
+  .vs-h .vb2{min-height:34px;padding:4px 12px;font-size:12px}
+  .vexp{padding:8px 10px;gap:10px;margin-bottom:var(--village-gap);border-radius:12px}
+  .vexp b{font-size:15px}.vexp small{font-size:12px;line-height:1.3}
+  /* the long explanations are secondary: shown on hover or keyboard focus */
+  .vexp>div small{display:none}.vexp:hover>div small,.vexp:focus-within>div small{display:block}
+  .vs-h .vb2{white-space:nowrap}
+  .vexp .buy{min-width:76px;padding:4px 10px}
+  #vsheet .seg{margin-bottom:var(--village-gap)}
+  #vsheet .seg button{padding:6px 14px;font-size:13px}
+  /* building cards: compact horizontal cards (picture left, name / info / cost right) on a regular grid */
+  .shop{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+  .sh{display:grid;grid-template-columns:var(--card-img) minmax(0,1fr);grid-auto-rows:auto;align-content:center;column-gap:10px;row-gap:2px;padding:8px 10px;text-align:left;box-shadow:0 3px 0 var(--ink);min-height:76px}
+  .sh>:first-child{grid-row:1/span 4;width:var(--card-img)!important;height:var(--card-img)!important;align-self:center}
+  .sh b{font-size:13px;text-align:left}
+  .sh small{font-size:12px;line-height:1.2}
+  .sh span{font-size:13px;justify-self:start;background:#0000000f;border-radius:99px;padding:1px 8px 1px 4px}
+  /* bottom bar: centred, inline icon + label, a defend button of a sensible size */
+  #vbar{justify-content:center;gap:var(--village-gap);padding:8px 16px}
+  .vbb{flex:0 1 190px;flex-direction:row;justify-content:center;gap:8px;font-size:14px;padding:var(--btn-padding-pc);min-height:var(--btn-h-pc)}
+  .vbb svg{width:22px;height:22px}
+  #vdef{flex:0 1 280px;min-height:var(--btn-h-pc);padding:var(--btn-padding-pc);font-size:18px}
+  /* left shortcuts: one regular column */
+  #vupall,#vcolall,#vnext{left:14px;width:var(--side-w);height:var(--side-h);font-size:11.5px;gap:4px}
+  #vcolall{bottom:16px}
+  #vupall{bottom:calc(16px + var(--side-h) + var(--side-gap))}
+  #vnext{bottom:calc(16px + 2 * (var(--side-h) + var(--side-gap)))}
+  #vraidb{font-size:13px;padding:5px 12px 5px 8px}
+  /* pointer states */
+  #vill button{cursor:pointer}
+  #vill button:disabled{cursor:not-allowed}
+  #vbar button,#vsheet button,#vupall,#vcolall,#vnext,#vraidb,#vill .vside{transition:filter .12s,transform .12s,box-shadow .12s}
+  #vbar button:hover:not(:disabled),#vsheet button:hover:not(:disabled),#vupall:hover,#vcolall:hover,#vnext:hover,#vraidb:hover,#vill .vside:hover{filter:brightness(1.1)}
+  #vsheet .sh:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 0 var(--ink)}
+  #vbar button:active:not(:disabled),#vsheet button:active:not(:disabled),#vupall:active,#vcolall:active,#vnext:active{filter:brightness(.92);transform:translateY(1px)}
+  #vsheet .sh:active:not(:disabled){box-shadow:0 2px 0 var(--ink)}
+  #vill button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+}
+/* very wide screens: three columns of cards */
+@media (min-width:1600px) and (min-height:600px){#vill{--panel-w:clamp(480px,30vw,620px)}.shop{grid-template-columns:repeat(3,minmax(0,1fr))}}
