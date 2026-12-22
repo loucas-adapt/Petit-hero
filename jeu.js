@@ -5599,9 +5599,12 @@ const CDDIF=[{n:'Normal',hp:1,dmg:1,rw:1},{n:'Héroïque',hp:1.75,dmg:1.45,rw:1.
 const cdRecCls=(p,L)=>p>=cdRec(L)*1.15?'ok':p>=cdRec(L)*.85?'mid':'hard';
 function cdGet(){const d=dayKey();if(!S.cdg)S.cdg={best:0,runs:0,day:d};if(S.cdg.day!==d){S.cdg.day=d;S.cdg.runs=0}return S.cdg}
 const cdCls=()=>S.path[2]||'base';
-function cdProf(){gearInit();const off=S.eqg.off&&OFFH.find(o=>o.k===S.eqg.off);return{id:cdId(),n:cdName(),f:curForm(),p:duelPow(),c:cdCls(),a:(S.eqg&&S.eqg.arm)||0,w:(WMOD[eqW().k]||[])[0]||'',oh:off?off.m:'',k:S.color}}
+const CDROLE={tank:{n:'Tank',ic:'🛡',d:'Attire les monstres et encaisse'},heal:{n:'Healer',ic:'✚',d:'Soigne le plus blessé'},dps:{n:'DPS',ic:'⚔',d:'Frappe plus fort'}};
+const cdRoleDef=()=>({guerrier:'tank',base:'heal'})[cdCls()]||'dps';
+const cdRoleMy=()=>CDROLE[S.cdRole]?S.cdRole:cdRoleDef();
+function cdProf(){gearInit();const off=S.eqg.off&&OFFH.find(o=>o.k===S.eqg.off);return{id:cdId(),n:cdName(),f:curForm(),p:duelPow(),c:cdCls(),a:(S.eqg&&S.eqg.arm)||0,w:(WMOD[eqW().k]||[])[0]||'',oh:off?off.m:'',k:S.color,r:cdRoleMy()}}
 let CDWM=null;const cdWOk=n=>{if(!CDWM)CDWM=new Set(Object.values(WMOD).map(v=>v[0]).concat(OFFH.map(o=>o.m)));return typeof n==='string'&&CDWM.has(n)?n:''};
-function cdOkProf(o){if(!o||typeof o!=='object'||typeof o.id!=='string'||!FORMS[o.f])return null;return{id:o.id.slice(0,40),n:String(o.n||'Joueur').replace(/[<>&"]/g,'').slice(0,16),f:o.f,p:Math.max(1,Math.min(9999,+o.p||10)),c:DCLS[o.c]?o.c:'base',a:Math.max(0,Math.min(20,o.a|0)),w:cdWOk(o.w),oh:cdWOk(o.oh),k:COLORS[o.k]?o.k:''}}
+function cdOkProf(o){if(!o||typeof o!=='object'||typeof o.id!=='string'||!FORMS[o.f])return null;return{id:o.id.slice(0,40),n:String(o.n||'Joueur').replace(/[<>&"]/g,'').slice(0,16),f:o.f,p:Math.max(1,Math.min(9999,+o.p||10)),c:DCLS[o.c]?o.c:'base',a:Math.max(0,Math.min(20,o.a|0)),w:cdWOk(o.w),oh:cdWOk(o.oh),k:COLORS[o.k]?o.k:'',r:CDROLE[o.r]?o.r:'dps'}}
 /* ===== lobby: solo, create a group, join an open group, invite friends ===== */
 const cdMaxL=()=>Math.max(cdGet().best+1,cdLvP(duelPow()));
 function cdMenu(){if(CG)return;try{dvListen()}catch(e){}cdListen();const g=cdGet(),P=duelPow();const L=Math.max(1,Math.min(cdMaxL(),CD.L||cdLvP(P)));CD.L=L;CD.D=CD.D||0;
@@ -5610,9 +5613,10 @@ function cdMenu(){if(CG)return;try{dvListen()}catch(e){}cdListen();const g=cdGet
   <div class="cdlv"><button class="vb2" data-cdl="-1">−</button><span>Niveau <b>${L}</b><small>Record : ${g.best||0}</small></span><button class="vb2" data-cdl="1" ${L>=cdMaxL()?'disabled':''}>+</button></div>
   <div class="cddif">${CDDIF.map((d,i)=>`<button class="${i===CD.D?'on':''}" data-cdd="${i}"><b>${d.n}</b><small>${i?'butin ×'+String(d.rw).replace('.',','):'standard'}</small></button>`).join('')}</div>
   <p class="cdrec ${cdRecCls(P,L)}">Puissance conseillée <b>${cdRec(L)}</b> · la tienne <b>${P}</b>${cdRecCls(P,L)==='hard'?' · trop difficile seul : joue en groupe !':cdRecCls(P,L)==='ok'?' · tu es prêt':''}</p><p class="note cdchr">Chrono à battre : <b>${cdTime(L)}</b> → coffre bonus.</p>
+  <div class="cdroles">${Object.entries(CDROLE).map(([k,r])=>`<button class="${k===cdRoleMy()?'on':''}" data-cdrole="${k}"><b>${r.ic} ${r.n}</b><small>${r.d}</small></button>`).join('')}</div>
   <div class="cdbtns"><button class="big" data-cdsolo>Jouer seul</button><div class="vbtns"><button class="vb2" data-cdnew>Créer un groupe</button><button class="vb2" data-close>Fermer</button></div></div>
   <h4 style="margin:10px 0 4px">Groupes ouverts</h4><div id="cdopen">${cdOpenHtml(open)}</div>
-  <details class="dvhow"><summary>Comment jouer ?</summary><div class="dvrules"><div><i>🕹️</i><span><b>Déplace-toi</b> avec le joystick (ou les flèches / ZQSD sur ordinateur).</span></div><div><i>⚔️</i><span>Ton héros frappe tout seul ; <b>tape « Frapper »</b> pour des coups en plus.</span></div><div><i>🃏</i><span>Tes <b>cartes du deck</b> sont tes sorts, elles coûtent de l'énergie ⚡.</span></div><div><i>🧪</i><span><b>Potions</b> : bouton rouge (touche E). Les monstres en lâchent, les coffres en donnent.</span></div><div><i>❤️</i><span>À terre ? Un coéquipier près de toi te relève. Seul, tu te relèves une fois.</span></div></div></details>`);sfx('ui')}
+  <details class="dvhow"><summary>Comment jouer ?</summary><div class="dvrules"><div><i>🕹️</i><span><b>Déplace-toi</b> avec le joystick (ou les flèches / ZQSD sur ordinateur).</span></div><div><i>⚔️</i><span>Ton héros frappe tout seul ; <b>tape « Frapper »</b> pour des coups en plus.</span></div><div><i>🃏</i><span>Tes <b>cartes du deck</b> sont tes sorts, elles coûtent de l'énergie ⚡.</span></div><div><i>✦</i><span><b>Ferveur</b> : frappe en rythme, interromps les incantations, esquive les zones rouges, relève tes alliés. Elle renforce les rôles automatiques ; à 100, lance la <b>Communion</b>.</span></div><div><i>🧪</i><span><b>Potions</b> : bouton rouge (touche E). Les monstres en lâchent, les coffres en donnent.</span></div><div><i>❤️</i><span>À terre ? Un coéquipier près de toi te relève. Seul, tu te relèves une fois.</span></div></div></details>`);sfx('ui')}
 const cdTimeS=L=>150+4*Math.min(10,L);const cdTime=L=>{const s=cdTimeS(L);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function cdOpenHtml(open){return open.length?open.map(o=>`<div class="drow"><span><b>${esc(o.n)}</b> · niveau ${o.L} · ${o.c}/${CDMAX}</span><button class="vb2" data-cdjoin="${esc(o.room)}">Rejoindre</button></div>`).join(''):'<p class="note">Aucun groupe ouvert pour l\'instant. Crée le tien : les joueurs connectés le verront.</p>'}
 function cdListen(){if(CD.lob||typeof WebSocket==='undefined'||!navigator.onLine)return;CD.lob=lvJoin('dgl',(ev,p)=>{if(ev!=='open'||!p||typeof p.room!=='string'||!/^cg[a-z0-9]{4,20}$/.test(p.room))return;
@@ -5659,6 +5663,10 @@ function cdMsg(ev,p){if(!p||typeof p!=='object')return;
   if(ev==='dmg'&&G.host&&Array.isArray(p.l)){for(const [id,d] of p.l.slice(0,40)){const v=Math.min(+d||0,1e15);G.rxd=(G.rxd||0)+v;cdDmgMon(G,id|0,v,p.id)}return}
   if(ev==='cast'&&G.host){cdCastHost(G,String(p.k||''),+p.x||0,+p.z||0,p.id,+p.r||0,+p.rad||0,p.mid|0,+p.t||0);return}
   if(ev==='fx'){cdTeamFx(String(p.k||''),p.id);return}
+  if(ev==='fv'){cdFv(Math.max(0,Math.min(20,+p.a||0)),'',1);return}
+  if(ev==='com'){cdCommunion(1);return}
+  if(ev==='intr'){cdIntr(String(p.n||'').slice(0,16));return}
+  if(ev==='heal'&&p.to===cdId()){const h=cdMine(G);if(h&&!h.down){const v=h.max*Math.min(.25,+p.f||0);h.hp=Math.min(h.max,h.hp+v);cdPop(h.x,h.z,'+'+fmt(Math.round(v)),'heal');cdVfx('heal',h.x,h.z)}return}
   if(ev==='vfx'){cdVfx(String(p.k||''),+p.x||0,+p.z||0,+p.x2,+p.z2,p.c);return}
   if(ev==='end'&&!G.host){cdEnd(!!p.win,p.win?'':'Toute l\'équipe est tombée…');return}
   if(ev==='bye'){const h=G.heroes[p.id];if(h&&p.id!==cdId()){cdDropHero(G,p.id);if(p.id===G.hostId&&!G.host)cdEnd(false,'Le chef du groupe est parti.')}}}
@@ -5712,10 +5720,10 @@ function cdStart(mem,L,th,net,hostId,seed){if(CG)return;if(DU||playBusy()){toast
   $('modal').classList.remove('on');clearInterval(CD.annT);CD.st='game';
   const host=!net||CD.host,n=mem.length,avg=mem.reduce((a,m)=>a+m.p,0)/n,sd=seed||(Math.random()*1e9>>>0);
   const G=CG={dif:CDDIF[CD.D||0],net:net||null,host,hostId:hostId||(host?cdId():''),L,th:CDTH[th%CDTH.length],thi:th,n,avg,mem,map:cdGen(sd),sd,heroes:{},mon:[],mid:1,clr:{0:1},spawned:{0:1},seen:{0:1},tele:[],tid:1,t:0,over:false,
-    e:4,em:10,deck:[],buf:{dmg:0,spd:0,shd:0,cri:0,ab:0},abT:0,dq:[],dqT:0,pT:0,sT:0,joy:null,keys:{},tapCd:0,revT:0,selfRev:1,downT:0,fx:[],pops:[],allies:[],decoy:null,kills:0,cast:{},ccd:[0,0,0],dots:[],chest:{},loot:0,coins:[],pot:3,potCd:0,hot:0,orbs:[]};
+    e:4,em:10,deck:[],buf:{dmg:0,spd:0,shd:0,cri:0,ab:0},abT:0,dq:[],dqT:0,pT:0,sT:0,joy:null,keys:{},tapCd:0,revT:0,selfRev:1,downT:0,fx:[],pops:[],allies:[],decoy:null,kills:0,cast:{},ccd:[0,0,0],dots:[],chest:{},loot:0,coins:[],pot:3,potCd:0,hot:0,orbs:[],fv:0,roleT:1.5};
   G.cls=CDCL[cdCls()]||CDCL.base;
   G.deck=cdeckGet().map(id=>({id,k:cdEff(CBYID[id])})).filter(c=>CDSP[c.k]);if(!G.deck.length)G.deck=[{id:'',k:'rage'},{id:'',k:'soin'},{id:'',k:'bombe'}];
-  for(const [i,m] of mem.entries()){const me=m.id===cdId(),pw=m.p,x0=(i-(n-1)/2)*1.4,z0=2.5;G.heroes[m.id]={id:m.id,n:m.n,f:m.f,c:m.c,w:cdWOk(m.w),oh:cdWOk(m.oh),k:m.k,a:m.a|0,me,x:x0,z:z0,tx:x0,tz:z0,ry:Math.PI,hpF:1,
+  for(const [i,m] of mem.entries()){const me=m.id===cdId(),pw=m.p,x0=(i-(n-1)/2)*1.4,z0=2.5;G.heroes[m.id]={id:m.id,n:m.n,f:m.f,c:m.c,w:cdWOk(m.w),oh:cdWOk(m.oh),k:m.k,a:m.a|0,role:CDROLE[m.r]?m.r:'dps',me,x:x0,z:z0,tx:x0,tz:z0,ry:Math.PI,hpF:1,
     max:Math.round(400*(1+pw/40)*(1+.1*m.a)*(m.c==='guerrier'?1.3:1)),dmg:10*(1+pw/25),rng:m.c==='mage'?6:m.c==='rodeur'?7:1.6,atkCd:0,down:false,seen:Date.now(),vis:null}}
   const me=G.heroes[cdId()];me.hp=me.max;
   cdBuildUI(G);cdBuild(G).then(()=>{if(CG!==G)return;G.last=performance.now();requestAnimationFrame(cdLoop);cdHorror(true);sfx('boss');cdSay(G.th.n,'')}).catch(e=>{console.error(e);cdEnd(false,'Le donjon n\'a pas pu se charger.')})}
@@ -5723,6 +5731,7 @@ function cdBuildUI(G){const d=document.createElement('div');d.id='cdg';const pc=
   d.innerHTML=`<div id="cdcv"></div><div id="cdbars"></div><div id="cdfx"></div>
   <div class="cdtop"><div id="cdteam"></div><div class="cdmid"><div id="cdroom">${G.th.n}</div><div id="cdtime"></div></div><div class="cdtr"><button id="cdx" aria-label="Quitter">✕</button><div id="cdmap"></div></div></div>
   <div id="cdmsg"></div><div id="cdjoy"><i></i></div>
+  <div id="cdfv"><i></i><span>Ferveur 0</span></div><button id="cdcom">✦ Communion ✦</button>
   <div class="cdbot"><div id="cdcards">${G.deck.map((c,j)=>`<button class="cdc" data-cdc="${j}"><b>${CDSP[c.k].n}</b><small>⚡${CEF[c.k]?CEF[c.k].c:3}</small>${pc?`<kbd>${j+4}</kbd>`:''}</button>`).join('')}</div>
   <div class="cdnrg"><i id="cdnrg"></i><span id="cdnrgt">⚡ 4</span></div></div>
   <div class="cdact">${G.cls.map((s,j)=>`<button class="cds cds${j}" data-cds="${j}" style="--p:0"><em>${s.ic}</em><small>${s.n}</small>${pc?`<kbd>${j+1}</kbd>`:''}</button>`).join('')}<button id="cdhit">Frapper${pc?'<kbd>espace</kbd>':''}</button></div>
@@ -5796,7 +5805,7 @@ function cdMonVis(G,m){const E=CDMON[m.ty];Promise.all([loadChar(E.m),cdClips()]
   const T0=G.r.T,ak=E.bolt?C.cast:(E.boss||m.ty==='war'?C.atk2:C.atk);if(ak){acts.Atk=mx.clipAction(ak);acts.Atk.setLoop(T0.LoopOnce);acts.Atk.clampWhenFinished=false;acts.Atk.timeScale=1.5}if(C.idle)acts.Idle=mx.clipAction(C.idle);if(C.cheer){acts.Cheer=mx.clipAction(C.cheer)}
   m.vis={o:g.scene,mx,acts,cur:null,w:E.w,sp:0};cdAnim(m.vis,'Idle_Combat');m.riseY=-1.2;cdBurst(G,m.x,.2,m.z,0x8a7a6a,8,2);
   const T=G.r.T,ey=new T.Sprite(new T.SpriteMaterial({map:G.r.glow,color:E.boss||m.el?0xff3b2e:0x9fe0ff,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.7}));ey.scale.setScalar(E.boss?.9:.45);ey.position.y=E.boss?1.9:1.05;ey.position.z=.15;g.scene.add(ey);
-  const b=document.createElement('div');b.className='cdbar'+(E.boss?' boss':m.el?' elite':'');b.innerHTML=E.boss||m.el?`<em>${m.el?'Champion d\'os':E.n}</em><i></i>`:'<i></i>';$('cdbars').appendChild(b);m.bar=b}).catch(()=>{})}
+  const b=document.createElement('div');b.className='cdbar'+(E.boss?' boss':m.el?' elite':'');if(E.boss||m.el)setTimeout(()=>{if(m.bar)m.bar.insertAdjacentHTML('beforeend','<u class="cdcast"><b></b><span></span></u>')});b.innerHTML=E.boss||m.el?`<em>${m.el?'Champion d\'os':E.n}</em><i></i>`:'<i></i>';$('cdbars').appendChild(b);m.bar=b}).catch(()=>{})}
 /* host: the monsters of a room, tougher with the level and the group (but less than the group's strength) */
 function cdRoomSpawn(G,i){if(G.spawned[i])return;G.spawned[i]=1;const o=G.map.rooms[i],cx=cdRX(o),cz=cdRZ(o),r=rng(G.sd+i*7),boss=o.t==='boss',side=o.t==='side';
   let list=[];if(boss)list=['boss','min','mag','war'];else if(side)list=['war*','min','rog'];else{const n=Math.min(8,2+Math.min(3,o.d)+Math.floor(G.L/4)+(G.dif.aff?1:0));const pool=o.d<2?['min','min','rog']:o.d<3?['min','rog','mag']:['min','rog','war','mag','war'];for(let k=0;k<n;k++)list.push(pool[Math.floor(r()*pool.length)])}
@@ -5809,14 +5818,14 @@ function cdRoomCheck(G,i){if(G.clr[i]||!G.spawned[i])return;if(G.mon.some(m=>!m.
   if(o.t==='boss'){if(G.net)lvCast(G.net,'end',{win:1});setTimeout(()=>cdEnd(true,''),900);cdSay('Le Roi d\'os est vaincu !','good');return}
   cdSay(o.t==='side'?'Le trésor est à toi !':'Les portes s\'ouvrent !','good');sfx('door')}
 function cdApplySnap(G,p){if(Array.isArray(p.c))for(const k of p.c)G.clr[k]=1;if(Array.isArray(p.sp))for(const k of p.sp)G.spawned[k]=1;const seen=new Set();
-  for(const a of (Array.isArray(p.m)?p.m:[]).slice(0,40)){const [id,ty,x,z,hp,st]=a;if(!CDMON[ty])continue;seen.add(id);let m=G.mon.find(q=>q.id===id);
+  for(const a of (Array.isArray(p.m)?p.m:[]).slice(0,40)){const [id,ty,x,z,hp,st,cp]=a;if(!CDMON[ty])continue;seen.add(id);let m=G.mon.find(q=>q.id===id);
     if(!m){m={id,ty,x:x/10,z:z/10,rx:x/10,rz:z/10,hp:1,max:1,dead:false,el:!!(st&4)};G.mon.push(m);cdMonVis(G,m)}
-    m.x=x/10;m.z=z/10;m.hpF=hp/1000;m.fz=st&1?1:0;if(st&2)m.atkT=.3;if(st&8)m.chg=.2}
+    m.cp=cp|0;m.x=x/10;m.z=z/10;m.hpF=hp/1000;m.fz=st&1?1:0;if(st&2)m.atkT=.3;if(st&8)m.chg=.2}
   for(const m of G.mon)if(!m.dead&&!seen.has(m.id)){m.dead=true;m.dieT=0;G.kills++;cdCoin(G,m.rx,m.rz);cdDrop(G,m.rx,m.rz,m.el)}
   if(Array.isArray(p.tl)){const ids=new Set();for(const [id,x,z,r,t,d] of p.tl.slice(0,12)){ids.add(id);let tl=G.tele.find(q=>q.id===id);if(!tl){tl={id,x:x/10,z:z/10,r:r/10,t:t/10,d:d/10};G.tele.push(tl);cdTeleVis(G,tl)}else tl.t=t/10}
     for(const tl of G.tele)if(!ids.has(tl.id)&&!tl.done){tl.done=1;cdTeleBoom(G,tl)}}}
 /* damage to my hero: from the host's monsters (or my own monsters when alone) */
-function cdHurt(d,mid,k){const G=CG,h=G&&G.heroes[cdId()];if(!h||h.down||G.over||!(d>0))return;d=Math.min(d,h.max*(k?.6:.35));if(G.buf.shd>0)d*=.5;
+function cdHurt(d,mid,k){const G=CG,h=G&&G.heroes[cdId()];if(!h||h.down||G.over||!(d>0))return;if(k&&G.comImm){G.comImm=0;cdPop(h.x,h.z,'Immunisé','al');return}if(h.role==='tank')d*=.7/cdFvM(G);d=Math.min(d,h.max*(k?.6:.35));if(G.buf.shd>0)d*=.5;
   if(G.buf.ab>0){const a=Math.min(G.abs||0,d);G.abs-=a;d-=a;if(d<=0){cdPop(h.x,h.z,'Absorbé','al');return}}
   h.hp=Math.max(0,h.hp-d);cdPop(h.x,h.z,'-'+fmt(Math.round(d)),'hurt');vib(k?60:15);const v=$('cdcv');v.classList.remove('hurt');void v.offsetWidth;v.classList.add('hurt');
   if(h.hp<=0){h.down=true;G.downT=0;G.revT=0;cdSay(G.n>1?'À terre ! Un coéquipier peut te relever':'À terre !','bad');sfx('fail');vib(80)}}
@@ -5824,7 +5833,13 @@ function cdHurt(d,mid,k){const G=CG,h=G&&G.heroes[cdId()];if(!h||h.down||G.over|
 function cdDeal(G,m,d){if(!m||m.dead)return;G.myd=(G.myd||0)+d;if(G.host)cdDmgMon(G,m.id,d,cdId());else{G.dq.push([m.id,Math.round(d)]);m.hpF=Math.max(0,(m.hpF??1)-d/Math.max(1,m.max>1?m.max:d*20))}}
 const cdMine=G=>G.heroes[cdId()];
 function cdNear(G,x,z,r){let b=null,bd=r*r;for(const m of G.mon){if(m.dead)continue;const d=(m.rx-x)**2+(m.rz-z)**2;if(d<bd){bd=d;b=m}}return b}
-const cdMul=G=>(G.buf.dmg>0?2:1)*(G.buf.cri>0?1.4:1);
+const cdMul=G=>(G.buf.dmg>0?2:1)*(G.buf.cri>0?1.4:1)*(G.buf.com>0?1.3:1);
+/* ===== Ferveur: manual play (rhythm hits, interrupts, dodges, revives) fills a gauge shared by the group; it powers the automatic roles ===== */
+const cdFvM=G=>(G.fv>=25?1.15:1)*(G.buf.com>0?1.3:1);
+function cdFv(a,why,remote){const G=CG;if(!G||G.over)return;const was=G.fv;G.fv=Math.max(0,Math.min(100,G.fv+a));if(!remote&&G.net&&a>0)lvCast(G.net,'fv',{a});
+  if(why&&a>=5){const h=cdMine(G);if(h)cdPop(h.x,h.z,'+'+a+' Ferveur '+why,'fv')}if(was<100&&G.fv>=100){cdSay('Communion prête !','good');sfx('level')}}
+function cdCommunion(remote){const G=CG;if(!G||G.over||(!remote&&G.fv<100))return;G.fv=0;G.buf.com=8;G.comImm=1;const h=cdMine(G);if(h)cdVfx('holy',h.x,h.z);cdSay('Communion ! L\'équipe est galvanisée','good');sfx('evolve');vib([30,30,60]);if(!remote&&G.net)lvCast(G.net,'com',{})}
+function cdIntr(n){const G=CG;if(!G)return;cdFv(20,'',1);cdSay(`Interrompu${n?' par '+n:''} ! +20 Ferveur`,'good');sfx('claim')}
 function cdHeroDmg(G){const h=cdMine(G);return h.dmg*cdMul(G)*(.9+Math.random()*.2)}
 function cdStrike(G,manual){const h=cdMine(G);if(!h||h.down)return;const m=cdNear(G,h.x,h.z,h.rng+(manual?.6:0));if(!m){if(manual){h.atkT=.3;h.atkF=1;sfx('sword')}return}
   h.ry=Math.atan2(m.rx-h.x,m.rz-h.z);const cr=Math.random()<.12,d=cdHeroDmg(G)*(manual?.8:1)*(cr?2:1);h.atkT=.35;h.atkF=1;
@@ -5861,7 +5876,7 @@ function cdClass(j){const G=CG;if(!G||G.over)return;const s=G.cls[j],h=cdMine(G)
   else if(s.k==='multi'){const ts=G.mon.filter(m=>!m.dead&&(m.rx-h.x)**2+(m.rz-h.z)**2<64).sort((a,b)=>((a.rx-h.x)**2+(a.rz-h.z)**2)-((b.rx-h.x)**2+(b.rz-h.z)**2)).slice(0,3);for(const m of ts){const d=hd()*2.2;cdProj(G,h.x,h.z,m.rx,m.rz,0xffe07a,()=>{cdDeal(G,m,d);cdPop(m.rx,m.rz,fmt(Math.round(d)),'crit');cdBurst(G,m.rx,1,m.rz,0xffe07a,6,3)})}h.atkT=.4}
   else if(s.k==='piege'){cdHostCast(G,'gel',tx,tz,{rad:2.6,t:4});cdVfxL('ice',tx,tz)}
   else if(s.k==='volee'){cdVfxL('arrows',tx,tz);setTimeout(()=>{if(CG===G)cdAoe(G,tx,tz,3.2,4,0xffe07a)},300)}
-  else if(s.k==='frappe'){const m=cdNear(G,h.x,h.z,h.rng+.8);if(!m){G.ccd[j]=.5;return}const d=hd()*4.5;cdDeal(G,m,d);cdPop(m.rx,m.rz,fmt(Math.round(d)),'crit');cdSwing(G,h,0xffd23f,1.5);cdBurst(G,m.rx,1,m.rz,0xffd23f,16,4);h.atkT=.4;G.r.impact.intensity=2.5;G.r.impact.position.set(m.rx,1.2,m.rz)}
+  else if(s.k==='frappe'){const m=cdNear(G,h.x,h.z,h.rng+.8);if(!m){G.ccd[j]=.5;return}const d=hd()*4.5;cdDeal(G,m,d);cdHostCast(G,'stunm',m.rx,m.rz,{mid:m.id,t:.6});cdPop(m.rx,m.rz,fmt(Math.round(d)),'crit');cdSwing(G,h,0xffd23f,1.5);cdBurst(G,m.rx,1,m.rz,0xffd23f,16,4);h.atkT=.4;G.r.impact.intensity=2.5;G.r.impact.position.set(m.rx,1.2,m.rz)}
   else if(s.k==='egide'){G.buf.ab=6;G.abs=h.max*.3;cdVfxL('shield',h.x,h.z)}
   else if(s.k==='lumiere'){if(G.net)lvCast(G.net,'fx',{k:'lumiere',id:cdId()});cdTeamFx('lumiere',cdId())}}
 function cdVfxL(k,x,z){cdVfx(k,x,z);const G=CG;if(G&&G.net)lvCast(G.net,'vfx',{k,x:+x.toFixed(1),z:+z.toFixed(1)})}
@@ -5871,8 +5886,9 @@ function cdTeamFx(k,by){const G=CG;if(!G)return;const h=cdMine(G);
   if(k==='mythe')G.buf.dmg=Math.max(G.buf.dmg,10);
   const who=G.heroes[by],nm=(CDSP[k]||CDSP2[k]||{n:k}).n;if(by!==cdId()&&who)cdSay(`${who.n} : ${nm} !`,'good');if(h)cdVfx(k==='soin'||k==='mythe'||k==='lumiere'?'heal':k==='bouclier'?'shield':'buff',h.x,h.z)}
 /* host: spells that change the monsters (freeze, stun, decoy, knock back) */
-function cdCastHost(G,k,x,z,by,ry,rad,mid,t){if(k==='gel'){const R2=(rad||5)**2;for(const m of G.mon)if(!m.dead&&(m.x-x)**2+(m.z-z)**2<R2)m.fz=Math.max(m.fz,Math.min(5,t||4)*(CDMON[m.ty].boss?.5:1))}
-  else if(k==='stunm'){const m=G.mon.find(q=>q.id===mid);if(m&&!m.dead)m.fz=Math.max(m.fz,Math.min(2,t||1.5)*(CDMON[m.ty].boss?.5:1))}
+function cdCastHost(G,k,x,z,by,ry,rad,mid,t){const ic=m=>{if(m.cast){m.cast=null;const n=(G.heroes[by]||{}).n||'';if(G.net)lvCast(G.net,'intr',{n});cdIntr(n)}};
+  if(k==='gel'){const R2=(rad||5)**2;for(const m of G.mon)if(!m.dead&&(m.x-x)**2+(m.z-z)**2<R2){m.fz=Math.max(m.fz,Math.min(5,t||4)*(CDMON[m.ty].boss?.5:1));ic(m)}}
+  else if(k==='stunm'){const m=G.mon.find(q=>q.id===mid);if(m&&!m.dead){m.fz=Math.max(m.fz,Math.min(2,t||1.5)*(CDMON[m.ty].boss?.5:1));ic(m)}}
   else if(k==='leurre')G.decoy={x,z,t:6};
   else if(k==='belier'){const dx=Math.sin(ry||0),dz=Math.cos(ry||0);for(const m of G.mon)if(!m.dead&&(m.x-x)**2+(m.z-z)**2<12){const nx=m.x+dx*2.5,nz=m.z+dz*2.5;if(cdWalk(nx,nz,G)){m.x=nx;m.z=nz}}}}
 function cdAllyVis(G){for(const a of G.allies)if(!a.vis&&!a.ld){a.ld=1;loadChar('Knight').then(g=>{if(CG!==G||a.t<=0){freeObj(g.scene);return}g.scene.scale.setScalar(.42);raidTint(g.scene,[.8,1,1.6]);G.r.sc.add(g.scene);const mx=new G.r.T.AnimationMixer(g.scene),acts={};for(const c of g.animations)acts[c.name]=mx.clipAction(c);a.vis={o:g.scene,mx,acts,cur:null};cdAnim(a.vis,'Idle')}).catch(()=>{})}}
@@ -5904,9 +5920,10 @@ function cdSay(t,c){const el=$('cdmsg');if(!el)return;el.textContent=t;el.classN
 function cdDropHero(G,id){const h=G.heroes[id];if(!h)return;if(h.vis)freeObj(h.vis.o);if(h.bar)h.bar.remove();delete G.heroes[id];cdSay(`${h.n} a quitté le donjon`,'bad')}
 /* ===== host: monster brains, boss slams, rooms waking up ===== */
 function cdHostStep(G,dt){const hs=Object.values(G.heroes).filter(h=>!h.down);if(G.decoy){G.decoy.t-=dt;if(G.decoy.t<=0)G.decoy=null}
-  for(const h of hs){const ri=cdRoomAt(G,h.x,h.z,5.2);if(ri>=0){G.seen[ri]=1;if(!G.spawned[ri])cdRoomSpawn(G,ri)}}
+  for(const h of hs){const ri=cdRoomAt(G,h.x,h.z,5.2);if(ri>=0){G.seen[ri]=1;if(!G.spawned[ri])cdRoomSpawn(G,ri)}
+    if(h.role==='tank'){h.tauntT=(h.tauntT??2)-dt;if(h.tauntT<=0){h.tauntT=6/cdFvM(G);let n=0;for(const m of G.mon)if(!m.dead&&(m.x-h.x)**2+(m.z-h.z)**2<36){m.tg2={id:h.id,t:4};n++}if(n){if(h.me)cdVfx('shield',h.x,h.z);else if(G.net)lvCast(G.net,'vfx',{k:'shield',x:+h.x.toFixed(1),z:+h.z.toFixed(1)})}}}}
   for(const m of G.mon){if(m.dead)continue;const E=CDMON[m.ty];m.chg=0;if(m.fz>0){m.fz-=dt;continue}
-    let tg=null,bd=1e9;if(G.decoy&&(G.decoy.x-m.x)**2+(G.decoy.z-m.z)**2<64)tg={x:G.decoy.x,z:G.decoy.z,decoy:1};else{let bt=-1;for(const h of hs){const d=(h.x-m.x)**2+(h.z-m.z)**2;if(d>=14*14||cdRoomAt(G,h.x,h.z,7)!==m.room)continue;const th=(m.thr&&m.thr[h.id]||0)+(h.c==='guerrier'?1:0)-d*.01;if(th>bt){bt=th;bd=d;tg=h}}}
+    if(m.tg2){m.tg2.t-=dt;if(m.tg2.t<=0)m.tg2=null}const tt=m.tg2&&G.heroes[m.tg2.id];let tg=null,bd=1e9;if(tt&&!tt.down){tg=tt;bd=(tt.x-m.x)**2+(tt.z-m.z)**2}else if(G.decoy&&(G.decoy.x-m.x)**2+(G.decoy.z-m.z)**2<64)tg={x:G.decoy.x,z:G.decoy.z,decoy:1};else{let bt=-1;for(const h of hs){const d=(h.x-m.x)**2+(h.z-m.z)**2;if(d>=14*14||cdRoomAt(G,h.x,h.z,7)!==m.room)continue;const th=(m.thr&&m.thr[h.id]||0)+(h.c==='guerrier'?1:0)-d*.01;if(th>bt){bt=th;bd=d;tg=h}}}
     for(const a of G.allies)if(a.t>0){const d=(a.x-m.x)**2+(a.z-m.z)**2;if(d<bd&&d<4){bd=d;tg={x:a.x,z:a.z,ally:a}}}
     m.mv=false;if(!tg)continue;const dx=tg.x-m.x,dz=tg.z-m.z,d=Math.hypot(dx,dz);m.ry=Math.atan2(dx,dz);
     /* slam: the boss (and the side-room champion) marks the ground under a hero, then strikes */
@@ -5914,6 +5931,11 @@ function cdHostStep(G,dt){const hs=Object.values(G.heroes).filter(h=>!h.down);if
     if(E.boss&&!m.sum&&m.hp<m.max*.5){m.sum=1;cdSay('Le Roi d\'os appelle ses gardes !','bad');for(let k=0;k<3;k++){const a=k*2.1,mm={id:G.mid++,ty:k?'min':'mag',room:m.room,x:m.x+Math.cos(a)*2.5,z:m.z+Math.sin(a)*2.5,hp:m.max*.08,max:m.max*.08,dmg:m.dmg*.45,cd:1.5,fz:0,dead:false,sl:0};mm.rx=mm.x;mm.rz=mm.z;if(cdWalk(mm.x,mm.z,G)){G.mon.push(mm);cdMonVis(G,mm)}}}
     const sp=E.sp*(E.boss&&m.hp<m.max*.25?1.35:1);
     if(d>E.rng*.9){const s=sp*dt/Math.max(.01,d),nx=m.x+dx*s,nz=m.z+dz*s;const ig=cdHit(m.x,m.z,G);if(cdWalk(nx,nz,G,ig)){m.x=nx;m.z=nz}else if(cdWalk(nx,m.z,G,ig))m.x=nx;else if(cdWalk(m.x,nz,G,ig))m.z=nz;else{const a=Math.random()*6.28,sx=m.x+Math.cos(a)*.15,sz=m.z+Math.sin(a)*.15;if(cdWalk(sx,sz,G,ig)){m.x=sx;m.z=sz}}m.mv=true}
+    if(E.boss||m.el){if(m.cast){m.cast.t+=dt;if(m.cast.t>=m.cast.d){const c=m.cast;m.cast=null;
+        if(c.k==='march'){m.hp=Math.min(m.max,m.hp+m.max*.12);cdSay('Marche des morts : le Roi se soigne !','bad');for(let k=0;k<2;k++){const mm={id:G.mid++,ty:'min',room:m.room,x:m.x+(k?2:-2),z:m.z+1.5,hp:m.max*.06,max:m.max*.06,dmg:m.dmg*.4,cd:1.5,fz:0,dead:false,sl:0};mm.rx=mm.x;mm.rz=mm.z;if(cdWalk(mm.x,mm.z,G)){G.mon.push(mm);cdMonVis(G,mm)}}}
+        else{cdSay('Hurlement !','bad');cdVfx('boom',m.x,m.z);for(const h of Object.values(G.heroes))if(!h.down&&(h.x-m.x)**2+(h.z-m.z)**2<42){if(h.me)cdHurt(m.dmg*3.5,m.id,1);else if(G.net)lvCast(G.net,'hit',{to:h.id,d:Math.round(m.dmg*3.5),k:1})}}}
+        continue}
+      m.castT=(m.castT??(E.boss?9:7))-dt;if(m.castT<=0){m.castT=E.boss?13:11;m.cast={k:E.boss?'march':'howl',t:0,d:E.boss?2.8:2.2};cdSay((E.boss?'Le Roi incante':'Le champion incante')+' : interromps-le !','bad');sfx('boss')}}
     m.cd-=dt;if(d<=E.rng&&m.cd<=0){m.cd=E.boss?1.6:1.3+Math.random()*.4;m.atk=1;if(tg.decoy||tg.ally)continue;const dmg=m.dmg*(.85+Math.random()*.3);
       if(E.bolt)cdProj(G,m.x,m.z,tg.x,tg.z,E.bolt,null);if(tg.id===cdId())setTimeout(()=>cdHurt(dmg,m.id),E.bolt?250:120);else if(G.net)lvCast(G.net,'hit',{to:tg.id,d:Math.round(dmg),m:m.id})}}
   if(G.dif.aff){G.volT=(G.volT??8)-dt;if(G.volT<=0){G.volT=7+Math.random()*3;for(const h of hs){const ri=cdRoomAt(G,h.x,h.z,5.5);if(ri<0||G.clr[ri])continue;const tl={id:G.tid++,x:h.x,z:h.z,r:1.6,t:0,d:1.6,dmg:h.max*.18};G.tele.push(tl);cdTeleVis(G,tl)}}}
@@ -5927,7 +5949,10 @@ function cdLoop(now){const G=CG;if(!G||G.over)return;const dt=Math.min(.05,(now-
     me.mv=il>.15;if(me.mv){const sp=3.8*(G.buf.spd>0?1.6:1)*Math.min(1,il)*dt;ix/=Math.max(1,il);iz/=Math.max(1,il);const nx=me.x+ix*sp,nz=me.z+iz*sp;
       const ig=cdHit(me.x,me.z,G);if(cdWalk(nx,nz,G,ig)){me.x=nx;me.z=nz}else if(cdWalk(nx,me.z,G,ig))me.x=nx;else if(cdWalk(me.x,nz,G,ig))me.z=nz;me.ry=Math.atan2(ix,iz)}
     if(!G.mon.some(m=>!m.dead&&(m.rx-me.x)**2+(m.rz-me.z)**2<144)&&me.hp<me.max){me.hp=Math.min(me.max,me.hp+me.max*.06*dt);G.ooc=1}else G.ooc=0;
-    me.atkCd-=dt*(G.buf.spd>0?1.5:1);if(me.atkCd<=0){const m=cdNear(G,me.x,me.z,me.rng);if(m){me.atkCd=me.c==='guerrier'?.8:.95;cdStrike(G,false)}}
+    me.atkCd-=dt*(G.buf.spd>0?1.5:1);if(me.atkCd<=0){const m=cdNear(G,me.x,me.z,me.rng);if(m){me.atkCd=me.c==='guerrier'?.8:.95;cdStrike(G,false);
+      if(me.role==='dps'&&G.fv>=50){const m2=G.mon.find(q=>!q.dead&&q!==m&&(q.rx-me.x)**2+(q.rz-me.z)**2<(me.rng+1)**2);if(m2){const d2=cdHeroDmg(G)*.6;cdDeal(G,m2,d2);cdPop(m2.rx,m2.rz,fmt(Math.round(d2)),'al')}}}}
+    if(me.role==='heal'){G.roleT-=dt;if(G.roleT<=0){G.roleT=3/cdFvM(G);const hs2=Object.values(G.heroes).filter(h=>!h.down&&(h.x-me.x)**2+(h.z-me.z)**2<81).map(h=>[h,h.me?h.hp/h.max:h.hpF]).filter(x=>x[1]<.98).sort((a,b)=>a[1]-b[1]).slice(0,G.fv>=50?2:1);
+      for(const [h] of hs2){const f=.09*cdFvM(G);if(h.me){h.hp=Math.min(h.max,h.hp+h.max*f);cdPop(h.x,h.z,'+'+fmt(Math.round(h.max*f)),'heal')}else if(G.net)lvCast(G.net,'heal',{to:h.id,f:+f.toFixed(3)});cdVfx('heal',h.x,h.z)}}}
     for(const [ri,c] of Object.entries(G.r&&G.r.chests||{}))if(c.visible&&!G.chest[ri]&&(c.position.x-me.x)**2+(c.position.z-me.z)**2<2.2){G.chest[ri]=1;G.e=G.em;me.hp=Math.min(me.max,me.hp+me.max*.3);G.loot++;G.pot=Math.min(5,G.pot+2);cdSay('Trésor : +2 potions, énergie pleine, butin bonus !','good');sfx('chest');cdBurst(G,c.position.x,1,c.position.z,0xffd23f,26,5)}}
   if(me&&!me.down&&G.spk)for(const sp of G.spk){const ph=(G.t+sp.ph)%3.6,cyc=Math.floor((G.t+sp.ph)/3.6);if(ph>2.9&&(sp.x-me.x)**2+(sp.z-me.z)**2<1.1&&sp.cy.me!==cyc){sp.cy.me=cyc;cdHurt(me.max*.12,0,1);cdSay('Aïe, des piques !','bad');sfx('crit')}}
   G.potCd=Math.max(0,G.potCd-dt);if(me&&!me.down&&G.hot>0){G.hot-=dt;me.hp=Math.min(me.max,me.hp+me.max*.03*dt)}
@@ -5936,8 +5961,10 @@ function cdLoop(now){const G=CG;if(!G||G.over)return;const dt=Math.min(.05,(now-
     else if(o.t>40){freeObj(o.o);freeObj(o.g);G.orbs.splice(i,1)}}
   if(me&&!me.down&&me.hp<me.max*.4){G.hbT=(G.hbT||0)-dt;if(G.hbT<=0){G.hbT=me.hp<me.max*.2?.6:.9;cdBeat()}}
   if(me){const ri2=cdRoomAt(G,me.x,me.z,5.5);if(ri2>=0&&G.map.rooms[ri2].t==='boss')cdHorrorBoss()}
+  if(me&&G.ooc)G.fv=Math.max(0,G.fv-2*dt);
+  if(me&&!me.down)for(const tl of G.tele){if(tl.fvd)continue;const inside=(tl.x-me.x)**2+(tl.z-me.z)**2<tl.r*tl.r,k=tl.t/tl.d;if(inside&&k>.5)tl.wi=1;else if(!inside&&tl.wi&&k>.85){tl.fvd=1;cdFv(5,'(esquive)')}}
   if(me&&me.down){G.downT+=dt;let near=false;for(const h of Object.values(G.heroes))if(!h.me&&!h.down&&(h.x-me.x)**2+(h.z-me.z)**2<2.4)near=true;
-    if(near)G.revT+=dt;const solo=G.n===1;if(G.revT>=2.5||(solo&&G.selfRev>0&&G.downT>6)){if(!(G.revT>=2.5))G.selfRev--;me.down=false;me.hp=me.max*.4;cdSay('Tu te relèves !','good');sfx('claim');cdVfx('holy',me.x,me.z)}
+    if(near)G.revT+=dt;const solo=G.n===1;if(G.revT>=2.5||(solo&&G.selfRev>0&&G.downT>6)){if(G.revT>=2.5)cdFv(10,'(relevé)');else G.selfRev--;me.down=false;me.hp=me.max*.4;cdSay('Tu te relèves !','good');sfx('claim');cdVfx('holy',me.x,me.z)}
     else if(solo&&G.selfRev<=0&&!G.net&&G.downT>1.5){cdEnd(false,'Ton héros est tombé…');return}}
   G.tapCd-=dt;G.e=Math.min(G.em,G.e+dt*.6);for(const k in G.buf)G.buf[k]=Math.max(0,G.buf[k]-dt);for(const j in G.cast)G.cast[j]=Math.max(0,G.cast[j]-dt);G.ccd=G.ccd.map(v=>Math.max(0,v-dt));G.spin=Math.max(0,(G.spin||0)-dt);
   for(let i=G.dots.length-1;i>=0;i--){const o=G.dots[i];o.t-=dt;o.a=(o.a||0)+o.d*dt;if(o.a>o.d*.5){cdDeal(G,o.m,o.a);cdPop(o.m.rx,o.m.rz,fmt(Math.round(o.a)),'burn');o.a=0}if(o.t<=0||o.m.dead)G.dots.splice(i,1)}
@@ -5947,7 +5974,7 @@ function cdLoop(now){const G=CG;if(!G||G.over)return;const dt=Math.min(.05,(now-
   if(G.host)cdHostStep(G,dt);if(G.over)return;
   if(G.net){G.pT-=dt;if(G.pT<=0&&me){G.pT=.1;lvCast(G.net,'p',{id:cdId(),x:+me.x.toFixed(2),z:+me.z.toFixed(2),r:+me.ry.toFixed(2),h:+(me.hp/me.max).toFixed(3),dn:me.down?1:0,mv:me.mv?1:0,a:me.atkF?1:0,b:(G.buf.dmg>0?1:0)|(G.buf.shd>0||G.buf.ab>0?2:0)|(G.buf.spd>0?4:0)});me.atkF=0}
     G.dqT-=dt;if(G.dqT<=0&&G.dq.length&&!G.host){G.dqT=.15;const agg={};for(const [id,d] of G.dq)agg[id]=(agg[id]||0)+d;G.dq=[];lvCast(G.net,'dmg',{id:cdId(),l:Object.entries(agg).map(([id,d])=>[+id,d])})}
-    if(G.host){G.sT-=dt;if(G.sT<=0){G.sT=.1;lvCast(G.net,'s',{c:Object.keys(G.clr).map(Number),sp:Object.keys(G.spawned).map(Number),m:G.mon.filter(m=>!m.dead).map(m=>[m.id,m.ty,Math.round(m.x*10),Math.round(m.z*10),Math.round(m.hp/m.max*1000),(m.fz>0?1:0)|(m.atk?2:0)|(m.el?4:0)|(m.chg?8:0)]),
+    if(G.host){G.sT-=dt;if(G.sT<=0){G.sT=.1;lvCast(G.net,'s',{c:Object.keys(G.clr).map(Number),sp:Object.keys(G.spawned).map(Number),m:G.mon.filter(m=>!m.dead).map(m=>[m.id,m.ty,Math.round(m.x*10),Math.round(m.z*10),Math.round(m.hp/m.max*1000),(m.fz>0?1:0)|(m.atk?2:0)|(m.el?4:0)|(m.chg?8:0),m.cast?Math.round(m.cast.t/m.cast.d*100)+(m.cast.k==='march'?1000:0):0]),
         tl:G.tele.map(t=>[t.id,Math.round(t.x*10),Math.round(t.z*10),Math.round(t.r*10),Math.round(t.t*10),Math.round(t.d*10)])});for(const m of G.mon)m.atk=0}
       const now2=Date.now();for(const h of Object.values(G.heroes))if(!h.me&&now2-h.seen>9000)cdDropHero(G,h.id)}
     else if(Date.now()-(G.seenH||Date.now())>9000&&G.t>10){cdEnd(false,'Connexion perdue avec le chef du groupe.');return}
@@ -5995,10 +6022,11 @@ function cdDraw(G,dt){const r=G.r;if(!r)return;const me=cdMine(G),T=r.T;
   r.R.render(r.sc,r.cam);
   const W=r.R.domElement.clientWidth,H=r.R.domElement.clientHeight,v3=new T.Vector3(),pr=(x,y,z)=>{v3.set(x,y,z).project(r.cam);return[(v3.x+1)/2*W,(1-v3.y)/2*H,v3.z<1]};
   for(const h of Object.values(G.heroes)){if(!h.bar)continue;const [sx,sy,ok]=pr(h.x,1.55,h.z);h.bar.style.transform=`translate(${sx}px,${sy}px)`;h.bar.style.display=ok?'':'none';h.bar.querySelector('i').style.setProperty('--f',h.me?h.hp/h.max:h.hpF);h.bar.classList.toggle('down',!!h.down)}
-  for(const m of G.mon){if(!m.bar)continue;const [sx,sy,ok]=pr(m.rx,CDMON[m.ty].boss?2.6:m.el?1.9:1.35,m.rz);m.bar.style.transform=`translate(${sx}px,${sy}px)`;m.bar.style.display=ok?'':'none';m.bar.querySelector('i').style.setProperty('--f',G.host?m.hp/m.max:(m.hpF??1));m.bar.classList.toggle('fz',m.fz>0)}
+  for(const m of G.mon){if(!m.bar)continue;{const cb=m.bar.querySelector('.cdcast');if(cb){const cp=G.host?(m.cast?Math.round(m.cast.t/m.cast.d*100)+(m.cast.k==='march'?1000:0):0):(m.cp|0);cb.style.display=cp?'':'none';if(cp){cb.firstChild.style.width=(cp%1000)+'%';cb.lastChild.textContent=(cp>=1000?'Marche des morts':'Hurlement')+' · INTERROMPS !'}}}const [sx,sy,ok]=pr(m.rx,CDMON[m.ty].boss?2.6:m.el?1.9:1.35,m.rz);m.bar.style.transform=`translate(${sx}px,${sy}px)`;m.bar.style.display=ok?'':'none';m.bar.querySelector('i').style.setProperty('--f',G.host?m.hp/m.max:(m.hpF??1));m.bar.classList.toggle('fz',m.fz>0)}
   for(let i=G.pops.length-1;i>=0;i--){const p=G.pops[i];p.t+=dt;const [sx,sy]=pr(p.x,1.6+p.t*1.2,p.z);p.el.style.transform=`translate(${sx+p.dx}px,${sy}px) scale(${p.t<.1?1.3:1})`;p.el.style.opacity=1-p.t/.9;if(p.t>.9){p.el.remove();G.pops.splice(i,1)}}
   if(!G.uiT||G.t-G.uiT>.1){G.uiT=G.t;const ri=me?cdRoomAt(G,me.x,me.z,6.5):-1,o=ri>=0?G.map.rooms[ri]:null;$('cdroom').textContent=o?(o.t==='boss'?'Salle du Roi d\'os':o.t==='side'?'Salle au trésor':o.t==='start'?G.th.n:G.th.n+' · salle '+o.d):'Couloir';
-    $('cdteam').innerHTML=Object.values(G.heroes).map(h=>`<div class="${h.down?'down':''}"><b>${esc(h.n)}</b><i style="--f:${h.me?h.hp/h.max:h.hpF}"></i></div>`).join('');
+    $('cdteam').innerHTML=Object.values(G.heroes).map(h=>`<div class="${h.down?'down':''}"><b>${(CDROLE[h.role]||{}).ic||''} ${esc(h.n)}</b><i style="--f:${h.me?h.hp/h.max:h.hpF}"></i></div>`).join('');
+    {const fb=$('cdfv');fb.firstElementChild.style.transform=`scaleX(${G.fv/100})`;fb.lastElementChild.textContent='Ferveur '+Math.floor(G.fv)+(G.fv>=50?' · palier 2':G.fv>=25?' · palier 1':'');fb.classList.toggle('full',G.fv>=100);$('cdcom').classList.toggle('on',G.fv>=100)}
     $('cdnrg').style.transform=`scaleX(${G.e/G.em})`;$('cdnrgt').textContent='⚡ '+Math.floor(G.e);
     document.querySelectorAll('#cdcards .cdc').forEach((b,j)=>{const c=G.deck[j],cost=CEF[c.k]?CEF[c.k].c:3;b.disabled=G.e<cost||(G.cast[j]||0)>0||(me&&me.down);b.classList.toggle('rdy',!b.disabled)});
     document.querySelectorAll('.cdact .cds').forEach((b,j)=>{const s=G.cls[j];b.style.setProperty('--p',G.ccd[j]/s.cd);b.classList.toggle('rdy',G.ccd[j]<=0);b.dataset.cd=G.ccd[j]>0?Math.ceil(G.ccd[j]):''});
@@ -6019,8 +6047,9 @@ function cdEnd(win,why){const G=CG;if(!G||G.over)return;G.over=true;cdHorror(fal
     CG=null;if(G.net){cdLeave()}CD.st='';
     showModal(`<h2>${win?'Donjon terminé !':'Défaite…'}</h2><p>${win?`Le Roi d'os du niveau ${L} (${G.dif.n}) est vaincu${G.n>1?' grâce à ton équipe':''} !`:why||'Le donjon a eu raison de toi.'}</p>${rw}<p class="note">${G.kills} monstres vaincus</p><div class="vbtns"><button class="big" data-cdmenu>Rejouer</button><button class="vb2" data-close>Fermer</button></div>`)},win?1200:600)}
 /* ===== controls ===== */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cdd],[data-cdsolo],[data-cdnew],[data-cdjoin],[data-cdgo],[data-cdquit],[data-cdinv],[data-cdacc],[data-cdmenu],[data-cdl]');if(!b)return;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cdrole],[data-cdd],[data-cdsolo],[data-cdnew],[data-cdjoin],[data-cdgo],[data-cdquit],[data-cdinv],[data-cdacc],[data-cdmenu],[data-cdl]');if(!b)return;
   if(b.dataset.cdl){CD.L=Math.max(1,Math.min(cdMaxL(),(CD.L||1)+(+b.dataset.cdl)));cdMenu();return}
+  if(b.dataset.cdrole){S.cdRole=b.dataset.cdrole;dirty=true;cdMenu();return}
   if(b.dataset.cdd){CD.D=+b.dataset.cdd|0;cdMenu();return}
   if(b.dataset.cdsolo!==undefined){const L=CD.L||1;cdStart([cdProf()],L,Math.floor(Math.random()*CDTH.length),null);return}
   if(b.dataset.cdnew!==undefined){cdCreate();return}
@@ -6035,7 +6064,9 @@ function cdJoyAt(x,y){const g=$('cdg'),j=$('cdjoy');if(!g||!j)return;const r=g.g
 function cdJoyHome(){const j=$('cdjoy');if(!j)return;j.style.left='';j.style.top='';j.classList.remove('on');j.firstElementChild.style.transform=''}
 document.addEventListener('pointerdown',e=>{const G=CG;if(!G||G.over)return;
   if(e.target.closest('#cdx')){if(G.net)lvCast(G.net,'bye',{id:cdId()});if(G.host&&G.net)lvCast(G.net,'end',{win:0});cdEnd(false,'Tu as quitté le donjon.');return}
-  if(e.target.closest('#cdhit')){e.preventDefault();if(G.tapCd<=0){G.tapCd=.28;cdStrike(G,true)}return}
+  if(e.target.closest('#cdhit')){e.preventDefault();if(G.tapCd<=0){G.tapCd=.28;const now=performance.now(),iv=now-(G.lastTap||0);G.lastTap=now;
+    if(iv>300&&iv<700&&cdNear(G,cdMine(G).x,cdMine(G).z,cdMine(G).rng+.6)){G.rhy=(G.rhy||0)+1;if(G.rhy%2===0)cdFv(1);$('cdhit').classList.add('rh')}else{G.rhy=0;$('cdhit').classList.remove('rh')}cdStrike(G,true)}return}
+  if(e.target.closest('#cdcom')){e.preventDefault();cdCommunion();return}
   if(e.target.closest('#cdpot')){e.preventDefault();cdPotion();return}
   const s=e.target.closest('[data-cds]');if(s){e.preventDefault();cdClass(+s.dataset.cds);return}
   const c=e.target.closest('[data-cdc]');if(c){e.preventDefault();cdCast(+c.dataset.cdc);return}

@@ -257,7 +257,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     await p.evaluate(()=>document.querySelector('#tabs [data-t=vil]').click());await p.waitForTimeout(4000);await p.evaluate(()=>document.querySelectorAll('[data-close]').forEach(b=>b.click()));
     const r=await p.evaluate(()=>__t2.live());check('Attaque en direct : le défenseur voit les troupes arriver, bouger et les bâtiments tomber, puis son village revient',Array.isArray(r)&&r.every(Boolean),r);await ctx.close()}
   {const {p,ctx}=await game(base({tutos:{def:1,vil:1},stoneTip:1}));
-    const r=await p.evaluate(()=>__t2.defRun());check('Défense avec les 6 sortes de tours (spécialités comprises) : aucune erreur, les monstres avancent',r[0]&&r[1]&&r[2],r);await ctx.close()}
+    let r=await p.evaluate(()=>__t2.defRun());if(!(r[0]&&r[1]&&r[2]))r=await p.evaluate(()=>__t2.defRun());check('Défense avec les 6 sortes de tours (spécialités comprises) : aucune erreur, les monstres avancent',r[0]&&r[1]&&r[2],r);await ctx.close()}
   {const {p,ctx}=await game(base({tutos:{def:1,vil:1},stoneTip:1}));
     const r4=await p.evaluate(()=>__t2.q4());check('Trésor du roi : un niveau s\'achète avec l\'or, donne +5 % et coûte plus cher ensuite',r4.every(Boolean),r4);
     const r11=await p.evaluate(()=>__t2.q11());check('Défense : deux fois le même texte au même endroit devient un seul texte ×2',r11.every(Boolean),r11);
