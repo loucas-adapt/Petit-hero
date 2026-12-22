@@ -337,7 +337,7 @@ function adaptT(boss){if(!CH)return boss?ADAPT.boss:ADAPT.mon;const c=CH.c,hard=
 const disc=()=>Object.keys(S.best).length;
 const mast=()=>Object.keys(S.best).filter(k=>S.best[k]>=(SPEC[k]&&SPEC[k].boss?3:25)).length;
 const lvlMult=()=>1+0.06*(S.lvl-1);
-const glob=()=>2**stage()*lvlMult()*(1+0.01*mast());
+const glob=()=>2**stage()*lvlMult()*(1+0.01*mast())*cdOsMul();
 const tapBase=()=>(1+S.tap)*2**Math.floor(S.tap/25);
 const tapDmg=()=>tapBase()*glob()*(1+armTap())*soulMult()*(1+.3*rbT('frappe'))*P().tap*(1+.15*rl('gant'))*(1+eqTap())*(1+cBonus('h'))*(1+deckB('h'))*setB('h',1.5)*setMult()*(buff('frenesie')?3:1)*(buff('rage')?5:1)*(1+famB('tap'))*(M&&M.boss?1+famB('boss'):1);
 function compDps(i,l=S.comp[i]){if(!l)return 0;const m=[10,25,50,100,200].filter(x=>l>=x).length;return COMPS[i].dps*l*2**m}

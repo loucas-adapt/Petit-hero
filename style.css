@@ -1345,3 +1345,11 @@ body.dark #sndpop{background:#2d2238;color:#fff}
 .cdcast{display:block;position:relative;height:10px;margin-top:2px;background:#000a;border:1px solid #ff8a3d;border-radius:3px;text-decoration:none;overflow:hidden}.cdcast b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ff8a3d,#ff3b2e)}.cdcast span{position:relative;font-size:8px;font-weight:800;white-space:nowrap;line-height:9px;animation:pulse .3s infinite}
 .cdnum.fv{color:#d9b8ff;font-size:13px}#cdhit.rh{box-shadow:0 0 18px #ffd23f,0 5px 0 #0008}
 @media (orientation:landscape) and (max-height:560px){#cdfv{top:calc(28px + env(safe-area-inset-top));width:200px}#cdcom{top:calc(46px + env(safe-area-inset-top));font-size:13px}}
+/* 1.26 tiers, affixes, economy, talents */
+.cdaff{border:2px solid #9b5bff;border-radius:10px;padding:5px 8px;margin:4px 0;background:#9b5bff1a;font-size:12px}.cdaff span{display:inline-block;margin:0 3px;font-weight:800}.cdaff small{display:block;opacity:.85;margin-top:2px;line-height:1.25}
+.cdeco{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 0;font-weight:800}.cdeco span{background:#fff8;border:2px solid var(--ink);border-radius:9px;padding:1px 8px}
+.cddif button:disabled{opacity:.5}
+.cdtal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cdtal>div{display:flex;flex-direction:column;gap:4px}.cdtal>div>b{text-align:center}
+.cdtal button{border:2px solid var(--ink);border-radius:9px;background:#fff8;padding:4px;font-family:inherit;color:inherit;text-align:left;font-size:11px;line-height:1.15}.cdtal button small{display:block;font-size:9.5px;opacity:.85}.cdtal button i{font-style:normal;font-weight:800;font-size:10px}
+.cdtal button.on{background:linear-gradient(#ffe38a,#ffc93f)}.cdtal button:disabled:not(.on){opacity:.55}
+.cdbar.inv{outline:2px solid #ffd23f;box-shadow:0 0 10px #ffd23f}
