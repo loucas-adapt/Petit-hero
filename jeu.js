@@ -1813,25 +1813,30 @@ function gearHtml(){
 let invT='w',invQ='',invSort='p',invOwn=false;
 const offVal=o=>((o.hp||o.cd||o.crit||o.gold)||0)*(1+.15*(Math.max(1,gLv('off',o.k))-1));
 function invItems(){gearInit();
-  if(invT==='w')return WEAP.map(w=>({k:w.k,n:w.n,r:w.r,l:wLvl(w.k),on:S.def.eq===w.k,img:weaponImg(w,!wLvl(w.k)),eq:'w:'+w.k,sub:`Défense ×${w.dmg} · ${PATN[w.pat]}`}));
-  if(invT==='o')return OFFH.map(o=>({k:o.k,n:o.n,r:o.r,l:gLv('off',o.k),on:S.eqg.off===o.k,img:offImg(o),eq:'o:'+o.k,sub:`+${Math.round(offVal(o)*100)} % ${o.d}`}));
+  if(invT==='r')return RELICS.map(o=>({k:o.k,n:o.n,r:Math.min(3,Math.floor(rl(o.k)/4)),l:rl(o.k),on:false,rel:1,img:icon(o.i,'#ffd23f'),eq:'r:'+o.k,sub:o.d+(rl(o.k)>1?` (×${rl(o.k)})`:'')+' · toujours active'}));
+  if(invT==='w')return WEAP.map(w=>({k:w.k,n:w.n,r:w.r,l:wLvl(w.k),v:wLvl(w.k)?wDmg(w):0,on:S.def.eq===w.k,img:weaponImg(w,!wLvl(w.k)),eq:'w:'+w.k,sub:`Défense ×${w.dmg} · ${PATN[w.pat]}`}));
+  if(invT==='o')return OFFH.map(o=>({k:o.k,n:o.n,r:o.r,l:gLv('off',o.k),v:gLv('off',o.k)?offVal(o):0,vd:o.d,on:S.eqg.off===o.k,img:offImg(o),eq:'o:'+o.k,sub:`+${Math.round(offVal(o)*100)} % ${o.d}`}));
   if(invT==='s')return SPELLS.filter(k=>SKILLS[k]).map(k=>({k,n:SKILLS[k].n,r:SPR_R[k]||0,l:gLv('spl',k),on:S.eqg.spl===k,img:i3('sk_'+k,icon(SKILLS[k].i,'#fff')),eq:'s:'+k,sub:SKILLS[k].d||''}));
-  return ARM.map((a,i)=>({k:String(i),n:a.n,r:a.r,l:gLv('arm',i),on:(S.eqg.arm||0)===i,img:`<span class="garm" style="background:${a.tint?`rgb(${a.tint.map(v=>Math.min(255,Math.round(v*150))).join(',')})`:'#cfc6b4'}"></span>`,eq:'a:'+i,sub:`Coups +${Math.round(a.tap*100)} %`}))}
+  return ARM.map((a,i)=>({k:String(i),n:a.n,r:a.r,l:gLv('arm',i),v:gLv('arm',i)?a.tap*(1+.1*(gLv('arm',i)-1)):0,on:(S.eqg.arm||0)===i,img:`<span class="garm" style="background:${a.tint?`rgb(${a.tint.map(v=>Math.min(255,Math.round(v*150))).join(',')})`:'#cfc6b4'}"></span>`,eq:'a:'+i,sub:`Coups +${Math.round(a.tap*100)} %`}))}
 function invHtml(){const all=invItems(),q=fold(invQ.trim());
   let list=all.filter(x=>(!invOwn||x.l)&&(!q||(x.l&&fold(x.n).includes(q))||fold(RAR[x.r].n).includes(q)));
-  const by={p:(a,b)=>(b.l?1:0)-(a.l?1:0)||b.r-a.r||b.l-a.l,r:(a,b)=>b.r-a.r||b.l-a.l||a.n.localeCompare(b.n,'fr'),l:(a,b)=>b.l-a.l||b.r-a.r,n:(a,b)=>a.n.localeCompare(b.n,'fr'),o:(a,b)=>(a.l?1:0)-(b.l?1:0)||b.r-a.r}[invSort];list=list.slice().sort(by);
-  const cur=all.find(x=>x.on);
-  return `<div class="invcur">${cur?`<span class="invcimg">${cur.img}</span><div><small>Équipé</small><b>${cur.n}</b><span>${cur.sub}</span></div>`:`<div><small>Équipé</small><b>Rien</b></div>`}</div>
+  const by={p:(a,b)=>(b.l?1:0)-(a.l?1:0)||b.r-a.r||b.l-a.l,r:(a,b)=>b.r-a.r||b.l-a.l||a.n.localeCompare(b.n,'fr'),l:(a,b)=>b.l-a.l||b.r-a.r,n:(a,b)=>a.n.localeCompare(b.n,'fr'),o:(a,b)=>(a.l?1:0)-(b.l?1:0)||b.r-a.r}[invSort];invSeen0();const pin=x=>S.invPin&&S.invPin[x.eq]?1:0;list=list.slice().sort((a,b)=>pin(b)-pin(a)||by(a,b));
+  const cur=all.find(x=>x.on);INVV.push(...all.filter(x=>x.l).map(x=>[x.eq,x.l]));
+  return `<div class="invcur">${invT==='r'?'<div><small>Reliques</small><b>Toutes actives en même temps</b><span>Plusieurs exemplaires : effet multiplié</span></div>':cur?`<span class="invcimg">${cur.img}</span><div><small>Équipé</small><b>${cur.n}</b><span>${cur.sub}</span></div>`:`<div><small>Équipé</small><b>Rien</b></div>`}</div>
   <p class="note cfcount">${list.length} affiché${list.length>1?'s':''} · ${all.filter(x=>x.l).length} / ${all.length} possédés · les doublons font monter le niveau (max 10)</p>
-  <div class="invgrid">${list.map(x=>`<button class="invit r${x.r} ${x.on?'on':''} ${x.l?'':'lock'}" data-invi="${x.eq}" style="--rc:${RAR[x.r].c}"><span class="invimg">${x.img}</span><b>${x.l?x.n:'???'}</b><small>${RAR[x.r].n}${x.l?' · niv '+x.l:''}</small>${x.on?'<i class="invon">Équipé</i>':''}</button>`).join('')||'<p class="note">Aucun objet ne correspond.</p>'}</div>`}
-function invRefresh(){document.querySelectorAll('#invw [data-it]').forEach(b=>b.classList.toggle('on',b.dataset.it===invT));setH($('invlist'),invHtml());
+  <div class="invgrid">${list.map(x=>`<button class="invit r${x.r} ${x.on?'on':''} ${x.l?'':'lock'}" data-invi="${x.eq}" style="--rc:${RAR[x.r].c}"><span class="invimg">${x.img}</span><b>${x.l?x.n:'???'}</b><small>${RAR[x.r].n}${x.l?' · niv '+x.l:''}</small>${x.on?'<i class="invon">Équipé</i>':invNew(x)?'<i class="invnew">Nouveau</i>':''}${pin(x)?'<i class="invpin">★</i>':''}${!x.on&&x.l?invCmp(x,cur):''}</button>`).join('')||'<p class="note">Aucun objet ne correspond.</p>'}</div>`}
+function invRefresh(){document.querySelectorAll('#invw [data-it]').forEach(b=>b.classList.toggle('on',b.dataset.it===invT));document.querySelectorAll('#invw [data-ic]').forEach(b=>b.classList.toggle('on',b.dataset.ic===invC));
+  const eqv=invC==='eq';$('invsub').style.display=eqv?'':'none';$('invtool').style.display=eqv?'':'none';
+  if(!eqv){setH($('invlist'),invView(invC));return}setH($('invlist'),invHtml());
   $('invsum').textContent=`Armes ${WEAP.filter(w=>wLvl(w.k)).length}/${WEAP.length} · Boucliers ${OFFH.filter(o=>gLv('off',o.k)).length}/${OFFH.length} · Sorts ${SPELLS.filter(k=>gLv('spl',k)).length}/${SPELLS.length}`}
-function invOpen(t){invT=t||invT;document.body.classList.add('invfull');$('invw').scrollTop=0;sfx('ui');setTimeout(invRefresh,60)}
-function invClose(){document.body.classList.remove('invfull');sfx('ui')}
+function invOpen(t){invT=t||invT;if(t)invC='eq';document.body.classList.add('invfull');$('invw').scrollTop=0;sfx('ui');setTimeout(invRefresh,60)}
+function invClose(){invMarkSeen();document.body.classList.remove('invfull');sfx('ui');full=true}
 function invDetail(eq){const x=invItems().find(i=>i.eq===eq);if(!x)return;
-  if(!x.l){showModal(`<div class="invbig lock" style="--rc:${RAR[x.r].c}">${x.img}</div><h2>Objet inconnu</h2><p>${RAR[x.r].n} · ${{w:'arme',o:'bouclier',s:'sort',a:'armure'}[invT]}</p><p class="note">Les boss, les défis, les raids et les caisses de la défense donnent de l'équipement.</p><button class="big alt" data-close>Fermer</button>`);return}
-  showModal(`<div class="invbig" style="--rc:${RAR[x.r].c}">${x.img}</div><h2>${x.n}</h2><p><b style="color:${RAR[x.r].c}">${RAR[x.r].n}</b> · niveau ${x.l}/10</p><p>${x.sub}</p>${x.on?'<button class="big alt" disabled>Déjà équipé</button>':`<button class="big" data-geq="${x.eq}">Équiper</button>`}<button class="big alt" data-close style="margin-top:8px">Fermer</button>`)}
-$('invw').addEventListener('click',e=>{const t=e.target.closest('[data-it]');if(t){invT=t.dataset.it;sfx('ui');$('invw').scrollTop=0;invRefresh();return}
+  if(!x.l){showModal(`<div class="invbig lock" style="--rc:${RAR[x.r].c}">${x.img}</div><h2>Objet inconnu</h2><p>${RAR[x.r].n} · ${{w:'arme',o:'bouclier',s:'sort',a:'armure',r:'relique'}[invT]}</p><p class="note">Les boss, les défis, les raids et les caisses de la défense donnent de l'équipement.</p><button class="big alt" data-close>Fermer</button>`);return}
+  showModal(`<div class="invbig" style="--rc:${RAR[x.r].c}">${x.img}</div><h2>${x.n}</h2><p><b style="color:${RAR[x.r].c}">${RAR[x.r].n}</b> · niveau ${x.l}/10</p><p>${x.sub}</p>${(()=>{const cur=invItems().find(i=>i.on);return !x.on&&cur?`<p class="note">Comparé à ${cur.n} : ${invCmp(x,cur)||'pas comparable'}</p>`:''})()}${x.rel?'':x.on?'<button class="big alt" disabled>Déjà équipé</button>':`<button class="big" data-geq="${x.eq}">Équiper</button>`}<button class="big alt" data-ipin="${x.eq}" style="margin-top:8px">${S.invPin&&S.invPin[x.eq]?'Désépingler':'★ Épingler en haut'}</button><button class="big alt" data-close style="margin-top:8px">Fermer</button>`)}
+$('invw').addEventListener('click',e=>{const c=e.target.closest('[data-ic]');if(c){invMarkSeen();invC=c.dataset.ic;sfx('ui');$('invw').scrollTop=0;invRefresh();return}
+  const g=e.target.closest('[data-igo]');if(g){invGo(g.dataset.igo);return}
+  const t=e.target.closest('[data-it]');if(t){invMarkSeen();invT=t.dataset.it;sfx('ui');$('invw').scrollTop=0;invRefresh();return}
   const it=e.target.closest('[data-invi]');if(it){invDetail(it.dataset.invi);return}if(e.target.closest('#invclose'))invClose()});
 $('invback').addEventListener('click',invClose);
 $('isearch').addEventListener('input',e=>{invQ=e.target.value;invRefresh()});$('isort').addEventListener('change',e=>{invSort=e.target.value;invRefresh()});$('iown').addEventListener('change',e=>{invOwn=e.target.checked;invRefresh()});
@@ -6617,6 +6622,58 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-iskip],[da
 const introDue=()=>!S.intro&&S.tut===0&&(S.maxZone||1)<=1&&(S.stats.taps||0)<5;
 /* a newer save arriving from the cloud wins: the intro stops without putting its copy back */
 function introAbort(){const I=INTRO;if(!I)return;clearInterval(I.iv);INTRO=null;INTRO_MON=null;S.intro=1;document.body.classList.remove('iraid');const o=$('intro');if(o)o.classList.remove('on');IFX('')}
+/* ===== 1.31 unified inventory: equipment (weapons, shields, armours, spells, relics), resources, cards and decks, rewards.
+   It only reads S; the two small additions are optional and old saves work as before:
+   S.invSeen {"w:epee":level seen} for the "Nouveau" badge, S.invPin {"w:epee":1} for items pinned at the top. ===== */
+let invC='eq';const INVV=[];
+const INVK=['w','o','a','s','r'];
+/* the first time, everything already owned counts as seen (no wall of "Nouveau" on an old save) */
+function invSeen0(){if(S.invSeen)return;S.invSeen={};const t0=invT;for(const t of INVK){invT=t;for(const x of invItems())if(x.l)S.invSeen[x.eq]=x.l}invT=t0}
+const invNew=x=>x.l>0&&S.invSeen&&(S.invSeen[x.eq]||0)<x.l;
+function invMarkSeen(){if(!S.invSeen||!INVV.length)return;for(const [k,l] of INVV.splice(0))S.invSeen[k]=Math.max(S.invSeen[k]||0,l);dirty=true}
+function invNewCount(){invSeen0();const t0=invT;let n=0;for(const t of INVK){invT=t;for(const x of invItems())if(invNew(x))n++}invT=t0;return n}
+/* difference with the worn item of the same kind (shields only against the same kind of bonus) */
+function invCmp(x,cur){if(x.v===undefined||!x.l)return'';const cv=cur&&cur.l?cur.v:0;if(x.vd&&cur&&cur.vd!==x.vd)return'';
+  let d,u;if(invT==='w'){if(!cv)return'';d=(x.v/cv-1)*100;u=' %'}else{d=(x.v-cv)*100;u=' pts'}
+  if(Math.abs(d)<.5)return'<em class="invcmp eq">=</em>';return `<em class="invcmp ${d>0?'up':'dn'}">${d>0?'▲ +':'▼ '}${Math.round(d)}${u}</em>`}
+const nf=v=>fmt(Math.floor(v||0));
+function invRow(ic,n,v,d,go,lab){return `<div class="invrow"><span class="invric">${ic}</span><div><b>${n}</b><small>${d}</small></div><strong>${v}</strong>${go?`<button class="vb2" data-igo="${go}">${lab||'Voir'}</button>`:''}</div>`}
+function invView(c){
+  if(c==='res'){const e=S.ess||{},ce=typeof cdEco==='function'?cdEco():{};
+    return `<p class="note">Tout ce que Lumi a dans ses poches, et à quoi ça sert.</p><div class="invrows">
+    ${invRow(COIN,'Or',nf(S.gold),'Compagnons, améliorations, paquets','tab:comp','Dépenser')}
+    ${invRow(STAR,'Étoiles',nf(S.stars),'Évolutions de Lumi, paquets','tab:evo','Évoluer')}
+    ${invRow(STONE,'Pierre',nf(S.stone),'Bâtiments, remparts et laboratoire du village','tab:vil','Village')}
+    ${[['nature','🌿','Nature'],['feu','🔥','Feu'],['glace','❄️','Glace'],['ombre','🌑','Ombre'],['astral','✨','Astral']].map(([k,i,n])=>invRow(i,'Essence '+n,nf(e[k]),'Gagnée sur les monstres de cet élément','tab:evo','Utiliser')).join('')}
+    ${invRow('💫','Poussière d\'étoile',nf(S.dust),'Fabrique les cartes qui te manquent','tab:best','Cartes')}
+    ${invRow(SOUL,'Âmes',nf(S.reb&&S.reb.souls),'Talents de Renaissance, gardés pour toujours','tab:evo','Renaissance')}
+    ${invRow('🦴','Os',nf(ce.os),'Monnaie du donjon en groupe','dg','Donjon')}
+    ${invRow('💠','Éclats',nf(ce.ecl),'Talents de rôle du donjon (Tank, Healer, DPS)','dg','Donjon')}
+    ${invRow('🗝️','Clé mythique',ce.k?'+'+ce.k:'—','Niveau de ta clé Mythique+','dg','Donjon')}</div>`}
+  if(c==='crd'){const own=ownN(),dk=deckIds(),cd=typeof cdeckGet==='function'?cdeckGet():[],nm=id=>esc((CBYID[id]||{}).n||'?');
+    return `<div class="invrows">
+    ${invRow('🃏','Collection',`${own} / ${CARDS.length}`,'Chaque carte donne un bonus pour toujours','tab:best','Collection')}
+    ${invRow('📦','Paquets à ouvrir',nf((S.packs||0)+(S.epacks||0)),'Normaux'+(S.epacks?` et ${S.epacks} épique${S.epacks>1?'s':''}`:''),'tab:best','Ouvrir')}</div>
+    <h3 class="invh">Deck de Lumi <small>${dk.length} / ${deckSlots()} places</small></h3><p class="note">Effets forts dans l'aventure, le village et la défense.</p>
+    <div class="invchips">${dk.map(id=>`<span>${nm(id)}</span>`).join('')||'<span class="no">Vide : choisis tes cartes</span>'}</div>
+    <h3 class="invh">Deck de combat <small>${cd.length} / ${typeof CDECK!=='undefined'?CDECK:3}</small></h3><p class="note">Les sorts que tu lances dans le donjon en groupe.</p>
+    <div class="invchips">${cd.map(id=>`<span>${nm(id)}</span>`).join('')||'<span class="no">Vide : des sorts par défaut sont utilisés</span>'}</div>
+    <button class="big" data-igo="tab:best" style="margin-top:10px">Ouvrir la fenêtre Cartes</button>`}
+  /* rewards waiting: packs, missions and daily quests, the daily chest */
+  const np=(S.packs||0)+(S.epacks||0),mb=$('misbadge'),nm=mb&&mb.style.display!=='none'?+mb.textContent||0:0,ch=typeof chestReady==='function'&&chestReady();
+  const rows=[np&&invRow('📦','Paquets de cartes',np,'Ouvre-les tous d\'un coup dans Cartes','tab:best','Ouvrir'),nm&&invRow('📜','Missions et quêtes du jour',nm,'Récompenses prêtes à récupérer','tab:mis','Récupérer'),ch&&invRow('🎁','Coffre du jour','prêt','Une récompense chaque jour','chest','Ouvrir'),S.cde&&S.cde.k&&invRow('🗝️','Clé mythique',`+${S.cde.k}`,'Prête pour un donjon Mythique+','dg','Donjon')].filter(Boolean);
+  return rows.length?`<p class="note">Ce qui t'attend. Les coffres volants s'ouvrent dès que tu les attrapes.</p><div class="invrows">${rows.join('')}</div>`:`<div class="invempty"><b>Rien en attente</b><p>Tout est récupéré, bravo ! Les boss, les missions et les donjons en donnent de nouvelles.</p></div>`}
+function invGo(g){invClose();setTimeout(()=>{
+  if(g.startsWith('tab:')){const b=document.querySelector(`#tabs [data-t=${g.slice(4)}]`);if(b)b.click()}
+  else if(g==='dg'){try{cdMenu()}catch(e){}}else if(g==='chest'){const b=$('dbtn');if(b)b.click()}},80)}
+/* the Inventaire button in the hero tab shows how many items are new */
+function invBadge(){const b=document.querySelector('#gearbox .invbtn');if(!b)return;const n=invNewCount();b.dataset.n=n||'';b.classList.toggle('hasnew',n>0)}
+setInterval(()=>{try{if(tabNow==='hero'&&!document.body.classList.contains('invfull'))invBadge()}catch(e){}},1500);
+$('mbox').addEventListener('click',e=>{const b=e.target.closest('[data-ipin]');if(!b)return;const k=b.dataset.ipin;if(!S.invPin)S.invPin={};if(S.invPin[k])delete S.invPin[k];else S.invPin[k]=1;dirty=true;save();$('modal').classList.remove('on');sfx('ui');if(document.body.classList.contains('invfull'))invRefresh()});
+/* PC: the I key opens and closes it (not while typing, not during a fight) */
+document.addEventListener('keydown',e=>{if(e.key!=='i'&&e.key!=='I')return;if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')))return;
+  if((typeof CG!=='undefined'&&CG)||DU||D||INTRO||!$('title').classList.contains('off'))return;
+  if(document.body.classList.contains('invfull'))invClose();else{$('modal').classList.remove('on');invOpen()}});
 /* ===== keyboard keys the player can change (Settings → Keyboard keys). Each action keeps one or more keys;
    the dungeon, the duel and the defence all read them from here. ===== */
 const KACT=[['up','Haut','avancer, viser plus loin'],['down','Bas','reculer, viser plus près'],['left','Gauche',''],['right','Droite',''],['main','Action principale','frapper (donjon), coup (duel), pouvoir (défense)'],

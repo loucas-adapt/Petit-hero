@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Lumi et l'Étoile est un jeu incrémental (clicker, idle game) pour téléphone : on tape sur plus de 70 monstres, on défend son village avec une troupe de renards qui traverse des portes à bonus et ramasse des armes, on vise leurs points faibles, on enchaîne les combos et on ouvre des coffres volants. On construit et améliore son village en vue isométrique (palissades, tours d'archer, tours de mage, catapultes, mines d'or) à la manière d'un jeu de construction de base. Lumi, un héros en 3D, commence simple recrue et évolue selon un arbre à embranchements (guerrier, mage, rôdeur, puis paladin, pyromancien, assassin…) avec des capacités, des reliques, des compagnons, des missions, un bestiaire, des effets sonores et une musique chiptune. Décors plats et colorés : prairie, forêt, désert, glacier, crypte, volcan et cosmos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1.30.1">
+<link rel="stylesheet" href="style.css?v=1.31.0">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#7a4a26">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -143,8 +143,9 @@
 <div id="invback" aria-hidden="true"></div>
 <div id="invw" role="dialog" aria-label="Inventaire">
   <div class="cfhead"><div><h2>Inventaire</h2><p id="invsum"></p></div><button class="vx" id="invclose" aria-label="Fermer l'inventaire">✕</button></div>
-  <div class="seg cfview"><button data-it="w" class="on">Armes</button><button data-it="o">Boucliers</button><button data-it="s">Sorts</button><button data-it="a">Armures</button></div>
-  <div class="cftool"><input id="isearch" type="search" placeholder="Rechercher un objet…" autocomplete="off"><select id="isort" aria-label="Trier"><option value="p">Tri : possédés d'abord</option><option value="r">Tri : rareté</option><option value="l">Tri : niveau</option><option value="n">Tri : nom (A → Z)</option><option value="o">Tri : non possédés d'abord</option></select><label class="cown"><input type="checkbox" id="iown">Possédés</label></div>
+  <div class="seg cfview invcat"><button data-ic="eq" class="on">Équipement</button><button data-ic="res">Ressources</button><button data-ic="crd">Cartes</button><button data-ic="rew">Récompenses</button></div>
+  <div class="seg cfview invsub" id="invsub"><button data-it="w" class="on">Armes</button><button data-it="o">Boucliers</button><button data-it="a">Armures</button><button data-it="s">Sorts</button><button data-it="r">Reliques</button></div>
+  <div class="cftool" id="invtool"><input id="isearch" type="search" placeholder="Rechercher un objet…" autocomplete="off"><select id="isort" aria-label="Trier"><option value="p">Tri : possédés d'abord</option><option value="r">Tri : rareté</option><option value="l">Tri : niveau</option><option value="n">Tri : nom (A → Z)</option><option value="o">Tri : non possédés d'abord</option></select><label class="cown"><input type="checkbox" id="iown">Possédés</label></div>
   <div id="invlist"></div>
 </div>
 <div id="boot" aria-label="Chargement du jeu"><div class="bglow"></div><div class="blogo">Lumi<span>et l'Étoile</span></div><div class="bring"><i></i></div><div class="bbar"><i id="bbarf"></i></div><p id="btxt">Chargement… 0 %</p><p id="btip"></p></div>
@@ -157,7 +158,7 @@
 </div>
 <div id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
 
-<script src="jeu.js?v=1.30.1"></script>
+<script src="jeu.js?v=1.31.0"></script>
 
 </body>
 </html>

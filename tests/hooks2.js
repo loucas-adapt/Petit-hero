@@ -119,6 +119,16 @@ window.__t2={
     /* sounds: never more than 14 at once */
     if(audio()&&SMP){for(let i=0;i<40;i++)playSmp(Object.keys(SMP)[i%Object.keys(SMP).length],.01);r.push(VOX<=14||'vox '+VOX)}else r.push(true);
     return r},
+  invPrep:()=>{document.querySelectorAll('[data-close]').forEach(b=>b.click());gearInit();S.gear.arm[3]=2;S.gear.off[OFFH[0].k]=1;S.invSeen=null;invSeen0();S.gear.arm[5]=1;invOpen('a');return true},
+  inv:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];document.querySelectorAll('[data-close]').forEach(b=>b.click());gearInit();
+    const pin0=S.invPin,seen0=S.invSeen,a0=JSON.stringify(S.gear.arm),eq0=S.eqg.arm;
+    S.invSeen=null;invSeen0();r.push(invNewCount()===0);const ni=ARM.findIndex((a,i)=>i>0&&!S.gear.arm[i]);if(ni>0){S.gear.arm[ni]=1;r.push(invNewCount()===1)}else r.push(true);
+    invOpen('a');await w(150);r.push(/Nouveau/.test($('invlist').innerHTML)&&/invcmp/.test($('invlist').innerHTML));invClose();r.push(invNewCount()===0);
+    invOpen('r');await w(120);r.push(/Toutes actives/.test($('invlist').innerHTML));
+    for(const c of ['res','crd','rew']){document.querySelector(`#invw [data-ic=${c}]`).click();await w(80);r.push($('invsub').style.display==='none'&&$('invlist').innerHTML.length>80)}
+    document.querySelector('#invw [data-ic=eq]').click();await w(80);r.push($('invsub').style.display==='');
+    S.invPin={['a:'+(ni>0?ni:1)]:1};invT='a';invRefresh();r.push(/invpin/.test($('invlist').querySelector('.invit').outerHTML));
+    invClose();S.invPin=pin0;S.invSeen=seen0;S.gear.arm=JSON.parse(a0);S.eqg.arm=eq0;return r},
   iq:()=>[!!INTRO,M&&M.sp,S.intro|0,S.tut,(JSON.parse(localStorage.getItem(KEY)||'{}').intro)|0],
   intro:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];document.querySelectorAll('[data-close]').forEach(b=>b.click());const before=JSON.stringify({p:S.path,z:S.maxZone,pk:S.packs,c:Object.keys(S.cards).length,g:S.gold});
     let saved=0;const ls=localStorage.setItem.bind(localStorage);localStorage.setItem=(k,v)=>{if(INTRO&&(k===KEY||k===KEY+'.h')){saved++;window.__sk=(window.__sk||'')+k+' '}return ls(k,v)};
