@@ -192,8 +192,8 @@ let cdGlowT=null;
 function cdGlow(T){if(cdGlowT)return cdGlowT;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
   g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);cdGlowT=new T.CanvasTexture(c);return cdGlowT}
 async function cdBuild(G){await three();const T=G3.T;const host=$('cdcv'),lite=!!S.opt.lite;
-  const R=new T.WebGLRenderer({antialias:!lite,powerPreference:'high-performance'});const prMax=lite?1:Math.min(gdpr(),matchMedia('(pointer:coarse)').matches?1.5:2);R.setPixelRatio(prMax);G.q={ema:1/60,lo:0,hi:0,pr:prMax,prMax};R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=!lite;R.shadowMap.type=T.PCFSoftShadowMap;
-  R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.82;
+  const R=new T.WebGLRenderer({antialias:!lite,powerPreference:'high-performance'});const prMax=lite?1:Math.min(gdpr(),matchMedia('(pointer:coarse)').matches?1.5:2);R.setPixelRatio(prMax);G.q={ema:1/60,lo:0,hi:0,pr:prMax,prMax,lite:lite?1:0};R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=!lite;R.shadowMap.type=T.PCFSoftShadowMap;
+  R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.82;setTimeout(()=>gpuSoft(R),1500);
   host.appendChild(R.domElement);const sc=new T.Scene(),bg=new T.Color(G.th.bg);sc.background=bg;sc.fog=new T.FogExp2(bg,.045);
   sc.add(new T.HemisphereLight(0x7880c0,0x140c06,.3));const sun=new T.DirectionalLight(0xa8b4ff,.32);sun.position.set(4,12,6);sun.castShadow=!lite;sun.shadow.mapSize.set(1024,1024);
   const sh=sun.shadow.camera;sh.left=-12;sh.right=12;sh.top=12;sh.bottom=-12;sh.near=1;sh.far=40;sc.add(sun);sc.add(sun.target);
@@ -232,7 +232,7 @@ async function cdBuild(G){await three();const T=G3.T;const host=$('cdcv'),lite=!
   G.r.impact=new T.PointLight(0xffaa55,0,7,2);sc.add(G.r.impact);
   for(const h of Object.values(G.heroes))cdHeroVis(G,h);
   cdResize();window.addEventListener('resize',cdResize)}
-function cdResize(){const G=CG;if(!G||!G.r)return;const el=$('cdcv'),w=el.clientWidth||innerWidth,h=el.clientHeight||innerHeight;G.r.R.setSize(w,h,false);G.r.R.domElement.style.width='100%';G.r.R.domElement.style.height='100%';G.r.cam.aspect=w/h;G.r.cam.updateProjectionMatrix()}
+function cdResize(){const G=CG;if(!G||!G.r)return;const el=$('cdcv'),w=el.clientWidth||innerWidth,h=el.clientHeight||innerHeight;const q=G.q;if(q){const cap=Math.max(1,Math.sqrt(2.4e6/(w*h)));q.prMax=Math.min(q.prMax0||(q.prMax0=q.prMax),cap);if(q.pr>q.prMax){q.pr=q.prMax;G.r.R.setPixelRatio(q.pr)}}G.r.R.setSize(w,h,false);G.r.R.domElement.style.width='100%';G.r.R.domElement.style.height='100%';G.r.cam.aspect=w/h;G.r.cam.updateProjectionMatrix()}
 function cdAnim(v,n){if(!v||!v.acts)return;const a=v.acts[n]||v.acts.Idle||v.acts.Idle_Combat;if(!a||v.cur===a)return;a.reset().fadeIn(.15).play();if(v.cur)v.cur.fadeOut(.15);v.cur=a}
 async function cdArm(g,h){let hr=null,hl=null;g.scene.traverse(o=>{if(/handslot/i.test(o.name)){const n=o.name.toLowerCase();if(n.endsWith('r'))hr=hr||o;if(n.endsWith('l'))hl=hl||o}});
   if(h.w&&hr){g.scene.traverse(o=>{if(PROPS.includes(o.name)&&!/Offhand|Shield|Spellbook|Mug/.test(o.name))o.visible=false});try{const m=await model(h.w);if(WSC[h.w])m.scale.setScalar(WSC[h.w]);hr.add(m)}catch(e){}}
@@ -418,10 +418,25 @@ function cdHostStep(G,dt){const hs=Object.values(G.heroes).filter(h=>!h.down);if
   if(!hs.length&&(G.n>1||G.selfRev<=0)){if(G.net)lvCast(G.net,'end',{win:0});cdEnd(false,'Toute l\'équipe est tombée…')}}
 /* quality guard: below ~40 images a second for 2 s the sharpness steps down (never under 1), then shadows go;
    after 6 s of easy frames it steps back up. Nothing is capped: a 120/144 Hz screen gets all its frames. */
-function cdQuality(G,raw){const q=G.q,r=G.r;if(!q||!r||!r.R)return;q.ema=q.ema*.94+Math.min(.1,raw)*.06;
-  if(q.ema>1/40){q.lo+=raw;q.hi=0}else if(q.ema<1/56){q.hi+=raw;q.lo=0}else q.lo=q.hi=0;
-  if(q.lo>2){q.lo=0;if(q.pr>1){q.pr=Math.max(1,q.pr-.25);r.R.setPixelRatio(q.pr)}else if(r.R.shadowMap.enabled&&!q.nosh){q.nosh=1;r.R.shadowMap.enabled=false;r.sc.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}
-  else if(q.hi>6){q.hi=0;if(q.pr<q.prMax){q.pr=Math.min(q.prMax,q.pr+.25);r.R.setPixelRatio(q.pr)}}}
+/* steps, from the cheapest loss to the most visible: sharpness down to 1, shadows off, 2 torch lights instead of 4,
+   then the image drawn smaller and stretched (down to 60 %). Each step waits 1.5 s of slow frames; 6 s of easy frames climb back one step. */
+/* a browser drawing without the graphics card (hardware acceleration off, or a blocked driver) cannot reach 60: say it once */
+let GPUW=0;function gpuSoft(R){if(GPUW||navigator.webdriver)return;try{const gl=R.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info'),n=x?String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)):'';
+  if(/swiftshader|llvmpipe|software|microsoft basic/i.test(n)){GPUW=1;showModal(`<h2>Carte graphique non utilisée</h2><p>Ton navigateur dessine le jeu sans la carte graphique, donc la 3D ne peut pas être fluide.</p><p class="note">Dans Chrome : Paramètres → Système → active « Utiliser l'accélération graphique si disponible », puis relance Chrome.</p><button class="big" data-close>Compris</button>`)}}catch(e){}}
+function cdQuality(G,raw){const q=G.q,r=G.r;if(!q||!r||!r.R)return;q.ema=q.ema*.9+Math.min(.1,raw)*.1;q.st=q.st||0;
+  if(q.ema>1/45){q.lo+=raw;q.hi=0}else if(q.ema<1/57){q.hi+=raw;q.lo=0}else q.lo=q.hi=0;
+  const mat=()=>r.sc.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)});
+  const tor=n=>{(r.torch||[]).forEach((L,i)=>{L.visible=i<n});mat()};
+  if(q.lo>1.5){q.lo=0;
+    if(q.pr>1){q.pr=Math.max(1,q.pr-.25);r.R.setPixelRatio(q.pr)}
+    else if(r.R.shadowMap.enabled){q.nosh=1;r.R.shadowMap.enabled=false;mat()}
+    else if(!q.t2){q.t2=1;tor(2)}
+    else if(q.pr>.6){q.pr=Math.max(.6,+(q.pr-.1).toFixed(2));r.R.setPixelRatio(q.pr)}}
+  else if(q.hi>6){q.hi=0;
+    if(q.pr<1){q.pr=Math.min(1,+(q.pr+.1).toFixed(2));r.R.setPixelRatio(q.pr)}
+    else if(q.t2){q.t2=0;tor(9)}
+    else if(q.nosh&&!q.lite){q.nosh=0;r.R.shadowMap.enabled=true;r.R.shadowMap.needsUpdate=true;mat()}
+    else if(q.pr<q.prMax){q.pr=Math.min(q.prMax,q.pr+.25);r.R.setPixelRatio(q.pr)}}}
 function cdLoop(now){const G=CG;if(!G||G.over)return;const raw=(now-G.last)/1000,dt=Math.min(.05,raw);G.last=now;if(raw<.5)cdQuality(G,raw);G.t+=dt;const me=cdMine(G);G.stun=Math.max(0,(G.stun||0)-dt);
   if(me&&!me.down){let ix=0,iz=0;if(G.joy){ix=G.joy.x;iz=G.joy.y}const K=G.keys;if(K.l)ix-=1;if(K.r)ix+=1;if(K.u)iz-=1;if(K.d)iz+=1;const il=Math.hypot(ix,iz);
     me.mv=il>.15;if(me.mv){const sp=3.8*(G.buf.spd>0?1.6:1)*Math.min(1,il)*dt;ix/=Math.max(1,il);iz/=Math.max(1,il);const nx=me.x+ix*sp,nz=me.z+iz*sp;

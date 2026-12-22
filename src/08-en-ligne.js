@@ -590,8 +590,8 @@ function v3Static(o){o.traverse(x=>{x.updateMatrix();x.matrixAutoUpdate=false})}
 function v3Quality(rdt){const q=V3.q;q.ema=q.ema*.92+Math.min(.2,rdt)*.08;q.t+=rdt;if(q.t<2)return;q.t=0;
   /* only a phone really below ~22 images a second steps down (a phone in power saving runs at 30 and that is fine):
      sharpness down to normal (never below), then smaller shadows, then no shadows; back up when it is easy again. No image is ever skipped here. */
-  if(q.ema>.045){if(V3.pr>1){V3.pr=Math.max(1,V3.pr-.25);V3.renderer.setPixelRatio(V3.pr)}else if(!q.small){q.small=true;V3.sun.shadow.mapSize.set(512,512);if(V3.sun.shadow.map){V3.sun.shadow.map.dispose();V3.sun.shadow.map=null}V3.shDirty=true}else if(!q.eco)v3Eco(true)}
-  else if(q.ema<.028){if(q.eco&&!(S.opt&&S.opt.lite))v3Eco(false);else if(V3.pr<V3.prMax){V3.pr=Math.min(V3.prMax,V3.pr+.25);V3.renderer.setPixelRatio(V3.pr)}}}
+  if(q.ema>.045){if(V3.pr>1){V3.pr=Math.max(1,V3.pr-.25);V3.renderer.setPixelRatio(V3.pr)}else if(!q.small){q.small=true;V3.sun.shadow.mapSize.set(512,512);if(V3.sun.shadow.map){V3.sun.shadow.map.dispose();V3.sun.shadow.map=null}V3.shDirty=true}else if(!q.eco)v3Eco(true);else if(V3.pr>.7){V3.pr=Math.max(.7,+(V3.pr-.1).toFixed(2));V3.renderer.setPixelRatio(V3.pr)}}
+  else if(q.ema<.028){if(V3.pr<1){V3.pr=Math.min(1,+(V3.pr+.1).toFixed(2));V3.renderer.setPixelRatio(V3.pr)}else if(q.eco&&!(S.opt&&S.opt.lite))v3Eco(false);else if(V3.pr<V3.prMax){V3.pr=Math.min(V3.prMax,V3.pr+.25);V3.renderer.setPixelRatio(V3.pr)}}}
 function v3Eco(on){if(!V3)return;V3.q.eco=on;V3.sun.castShadow=!on;V3.shDirty=true}
 function v3Frame(){
   if(!V3)return;

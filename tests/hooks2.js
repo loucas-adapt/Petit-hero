@@ -115,7 +115,7 @@ window.__t2={
     for(let i=0;i<6;i++)floatText('+1',50,50,'');await w(950);r.push(FTP.length>=6||'pool '+FTP.length);const a1=FTP.slice();floatText('+2',50,50,'');r.push(a1.includes(fx.lastElementChild));
     /* dungeon quality guard: slow frames lower the sharpness, then shadows; easy frames bring it back */
     let pr=2;const G={q:{ema:1/60,lo:0,hi:0,pr:2,prMax:2},r:{R:{setPixelRatio:v=>{pr=v},shadowMap:{enabled:true}},sc:{traverse(){}}}};
-    for(let i=0;i<400;i++)cdQuality(G,.05);r.push(pr===1&&G.r.R.shadowMap.enabled===false||'pr '+pr);for(let i=0;i<4000;i++)cdQuality(G,1/120);r.push(pr===2||'up '+pr);
+    G.r.torch=[{visible:true},{visible:true},{visible:true},{visible:true}];for(let i=0;i<1400;i++)cdQuality(G,.05);r.push(pr===.6&&G.r.R.shadowMap.enabled===false&&!G.r.torch[3].visible||'pr '+pr);for(let i=0;i<9000;i++)cdQuality(G,1/120);r.push(pr===2&&G.r.R.shadowMap.enabled&&G.r.torch[3].visible||'up '+pr);
     /* sounds: never more than 14 at once */
     if(audio()&&SMP){for(let i=0;i<40;i++)playSmp(Object.keys(SMP)[i%Object.keys(SMP).length],.01);r.push(VOX<=14||'vox '+VOX)}else r.push(true);
     return r},

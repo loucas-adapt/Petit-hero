@@ -918,7 +918,7 @@ function initV3(){
     $('vload').classList.add('on');
     await three();
     const T=window.THREE,wrap=$('v3d');
-    const renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.__keep=1;
+    const renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.__keep=1;setTimeout(()=>{try{gpuSoft(renderer)}catch(e){}},2500);
     /* if the phone still drops the village's 3D, draw again when it comes back, else reload the village cleanly */
     renderer.domElement.addEventListener('webglcontextlost',()=>{if(!V3)return;V3.lost=Date.now();setTimeout(()=>{if(V3&&V3.lost&&$('vill').classList.contains('on'))v3Revive()},2500)});
     renderer.domElement.addEventListener('webglcontextrestored',()=>{if(!V3)return;V3.lost=0;V3.shDirty=true;try{syncV3()}catch(e){}});

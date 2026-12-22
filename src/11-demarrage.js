@@ -95,7 +95,9 @@ requestAnimationFrame(loop);
   let lt=performance.now(),mx=0,mn=1e9;
   const f=now=>{n++;const ft=now-lt;lt=now;if(ft>mx)mx=ft;if(ft<mn)mn=ft;if(now-t0>=1000){const v=Math.round(n*1000/(now-t0)),on=!!(S&&S.opt&&S.opt.fps);el.style.display=on?'block':'none';
     if(on){const R=(typeof CG!=='undefined'&&CG&&CG.r&&CG.r.R)||(typeof V3!=='undefined'&&V3&&$('vill').classList.contains('on')&&V3.renderer),dc=R?' · '+R.info.render.calls+' dessins':'',hp=performance.memory?' · '+Math.round(performance.memory.usedJSHeapSize/1048576)+' Mo':'';
-      el.textContent=v+' i/s'+(v<25?' ⚠':'')+' · '+(1000/Math.max(1,mx)|0)+'–'+(1000/Math.max(1,mn)|0)+' · '+mx.toFixed(0)+' ms max'+dc+hp;window.__perf={fps:v,min:1000/Math.max(1,mx),max:1000/Math.max(1,mn),ftMax:mx}}
+      const gq=(typeof CG!=='undefined'&&CG&&CG.q)?' · net '+CG.q.pr:(typeof V3!=='undefined'&&V3&&R)?' · net '+V3.pr:'';
+      if(R&&!f.gpu){try{const gl=R.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');f.gpu=x?String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)).replace(/ANGLE \(|\)$|Direct3D11|vs_5_0 ps_5_0|, D3D11/g,'').slice(0,46):'?'}catch(e){f.gpu='?'}}
+      el.textContent=v+' i/s'+(v<25?' ⚠':'')+' · '+(1000/Math.max(1,mx)|0)+'–'+(1000/Math.max(1,mn)|0)+' · '+mx.toFixed(0)+' ms max'+dc+gq+hp+(f.gpu?' · '+f.gpu:'');window.__perf={fps:v,min:1000/Math.max(1,mx),max:1000/Math.max(1,mn),ftMax:mx}}
     n=0;t0=now;mx=0;mn=1e9}requestAnimationFrame(f)};requestAnimationFrame(f)}
 
 /* 1.12: the village's adventure buttons are gathered behind one "Aventures" button (the right column was a wall of six) */
