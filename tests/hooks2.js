@@ -107,6 +107,18 @@ window.__t2={
     /* and to B again */
     email='b@x';link={player_id:'b2',secret:'s2'};await googleCheck();r.push(S.acct.id==='b2'&&S.maxZone===3);
     sbq=q0;onlUpload=oc;cloudBackup=ob;cloudSync=osc;SBC=null;loadFrom(JSON.parse(snap));lk.forEach(([k,v])=>v===null?localStorage.removeItem(k):localStorage.setItem(k,v));gRefresh();return r},
+  perf:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];
+    /* the top bar and skill buttons: nothing rewritten while nothing changes */
+    const S0=S.auto;S.auto=false;combo=0;await w(300);let n=0;const mo=new MutationObserver(l=>{n+=l.length});['gold','stars','lvl','zn','killc','skills','combo'].forEach(id=>{const e=$(id);if(e)mo.observe(e,{subtree:true,childList:true,characterData:true,attributes:true})});
+    const g0=S.gold,m0=M;M=null;await w(600);mo.disconnect();M=m0;S.gold=g0;S.auto=S0;r.push(n<=6||'mutations '+n);
+    /* floating texts reuse their elements */
+    for(let i=0;i<6;i++)floatText('+1',50,50,'');await w(950);r.push(FTP.length>=6||'pool '+FTP.length);const a1=FTP.slice();floatText('+2',50,50,'');r.push(a1.includes(fx.lastElementChild));
+    /* dungeon quality guard: slow frames lower the sharpness, then shadows; easy frames bring it back */
+    let pr=2;const G={q:{ema:1/60,lo:0,hi:0,pr:2,prMax:2},r:{R:{setPixelRatio:v=>{pr=v},shadowMap:{enabled:true}},sc:{traverse(){}}}};
+    for(let i=0;i<400;i++)cdQuality(G,.05);r.push(pr===1&&G.r.R.shadowMap.enabled===false||'pr '+pr);for(let i=0;i<4000;i++)cdQuality(G,1/120);r.push(pr===2||'up '+pr);
+    /* sounds: never more than 14 at once */
+    if(audio()&&SMP){for(let i=0;i<40;i++)playSmp(Object.keys(SMP)[i%Object.keys(SMP).length],.01);r.push(VOX<=14||'vox '+VOX)}else r.push(true);
+    return r},
   iq:()=>[!!INTRO,M&&M.sp,S.intro|0,S.tut,(JSON.parse(localStorage.getItem(KEY)||'{}').intro)|0],
   intro:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];document.querySelectorAll('[data-close]').forEach(b=>b.click());const before=JSON.stringify({p:S.path,z:S.maxZone,pk:S.packs,c:Object.keys(S.cards).length,g:S.gold});
     let saved=0;const ls=localStorage.setItem.bind(localStorage);localStorage.setItem=(k,v)=>{if(INTRO&&(k===KEY||k===KEY+'.h')){saved++;window.__sk=(window.__sk||'')+k+' '}return ls(k,v)};

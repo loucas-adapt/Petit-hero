@@ -1,22 +1,26 @@
 /* ---------- HUD ---------- */
+/* writes to the page only when the value changed: a text or style written each frame costs a style recalculation, even when it is the same */
+const setT=(e,v)=>{if(e&&e._t!==v){e._t=v;e.textContent=v}},setS=(e,k,v)=>{if(e&&e['_'+k]!==v){e['_'+k]=v;e.style[k]=v}},setP=(e,k,v)=>{if(e&&e['_'+k]!==v){e['_'+k]=v;e.style.setProperty(k,v)}};
+let SKB=null;
 function hud(){
   const now=Date.now();
-  $('gold').textContent=fmt(S.gold);$('stars').textContent=fmt(S.stars);
-  $('lvl').textContent=S.lvl;$('xpf').style.width=(S.xp/xpNeed(S.lvl)*100)+'%';
-  $('zn').textContent=S.zone;
-  $('killc').textContent=CH?`Défi : ${CH.c.n}`:isBoss(S.zone)?'Combat de boss':(S.zone<S.maxZone?'Zone terminée':`${S.kills} / ${KPZ} monstres`);
+  setT($('gold'),fmt(S.gold));setT($('stars'),fmt(S.stars));
+  setT($('lvl'),String(S.lvl));setS($('xpf'),'width',(S.xp/xpNeed(S.lvl)*100).toFixed(1)+'%');
+  setT($('zn'),String(S.zone));
+  setT($('killc'),CH?`Défi : ${CH.c.n}`:isBoss(S.zone)?'Combat de boss':(S.zone<S.maxZone?'Zone terminée':`${S.kills} / ${KPZ} monstres`));
   $('zprev').disabled=S.zone<=1;$('znext').disabled=S.zone>=S.maxZone;
   $('auto').classList.toggle('on',S.auto);$('auto').setAttribute('aria-pressed',S.auto);
   if(now-lastTap>1100&&combo&&!buff('rage'))combo=0;
   const c=$('combo');
-  if(combo>=5){c.classList.add('on');c.textContent='Combo '+combo;const sm=document.createElement('small');sm.textContent='×'+(1+Math.min(combo,comboCap())/100).toFixed(2);c.append(sm)}else c.classList.remove('on');
-  document.querySelectorAll('.sk').forEach(b=>{
-    const k=b.dataset.sk,sk=SKILLS[k],rem=(S.cds[k]||0)-now,act=buff(k);
+  if(combo>=5){c.classList.add('on');const k=combo+'|'+comboCap();if(c._k!==k){c._k=k;c.textContent='Combo '+combo;const sm=document.createElement('small');sm.textContent='×'+(1+Math.min(combo,comboCap())/100).toFixed(2);c.append(sm)}}else{c.classList.remove('on');c._k=''}
+  /* the skill buttons are looked up again only when the bar was redrawn */
+  const bar=$('skills');if(!SKB||SKB.bar!==bar.firstElementChild||SKB.n!==bar.childElementCount)SKB={bar:bar.firstElementChild,n:bar.childElementCount,b:[...document.querySelectorAll('.sk')].map(b=>({b,k:b.dataset.sk,cd:b.querySelector('.cd'),t:b.querySelector('b')}))};
+  for(const o of SKB.b){const {b,k}=o,sk=SKILLS[k];if(!sk)continue;const rem=(S.cds[k]||0)-now,act=buff(k);
     b.classList.toggle('act',act);
-    b.querySelector('.cd').style.setProperty('--p',rem>0&&!act?Math.min(100,rem/(sk.cd*1000*cdMult())*100)+'%':'0%');
-    b.querySelector('b').textContent=act?Math.ceil(((S.buffs[k]||0)-now)/1000)+' s':rem>0?Math.ceil(rem/1000)+' s':sk.s;
-    b.disabled=rem>0;
-  });
+    setP(o.cd,'--p',rem>0&&!act?Math.min(100,rem/(sk.cd*1000*cdMult())*100).toFixed(1)+'%':'0%');
+    setT(o.t,act?Math.ceil(((S.buffs[k]||0)-now)/1000)+' s':rem>0?Math.ceil(rem/1000)+' s':sk.s);
+    if(b.disabled!==rem>0)b.disabled=rem>0;
+  }
   $('mon').classList.toggle('burn',buff('brasier')||buff('renaissance'));
   ensureMissions();
   ensureDaily();const ready=S.missions.filter(mdone).length+S.dly.q.filter(q=>!q.c&&dqProg(q)>=q.n).length+(dqBonusReady()?1:0)+(S.dly.tb&&!S.dly.tour&&tourDone().every(x=>x)?1:0)+(S.maxZone>=CHUNLOCK&&S.chd&&S.chd.day===dayKey()?S.chd.list.filter(k=>!S.chd.done[k]).length:S.maxZone>=CHUNLOCK?3:0);

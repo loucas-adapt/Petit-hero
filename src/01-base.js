@@ -400,7 +400,12 @@ const SMAP={coin:['coin',.55],xmas:['jxmas',.6],coins:['coins',.6],door:['door',
 const b64buf=u=>Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0)).buffer;
 const decA=buf=>new Promise((res,rej)=>ac.decodeAudioData(buf,res,rej));
 function loadSmp(){if(smpP||!ac)return smpP;smpP=fetch('kk/sfx.json').then(r=>r.json()).then(async j=>{const o={};for(const k in j){try{o[k]=await decA(b64buf(j[k]))}catch(e){}}SMP=o}).catch(()=>{});return smpP}
-function playSmp(k,vol,rate=1){const b=SMP&&SMP[k];if(!b)return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g);g.connect(sfxG);s.start();return true}
+let VOX=0;const SMPT={};
+function playSmp(k,vol,rate=1){const b=SMP&&SMP[k];if(!b)return false;const t=ac.currentTime;
+  /* the same sound twice within 25 ms adds nothing but loudness, and past 14 voices the mix only clips */
+  if(t-(SMPT[k]||-1)<.025||VOX>=14)return true;SMPT[k]=t;
+  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g);g.connect(sfxG);VOX++;
+  s.onended=()=>{VOX=Math.max(0,VOX-1);try{s.disconnect();g.disconnect()}catch(e){}};s.start();return true}
 /* "keep my music" (on by default): the game mixes its sound effects with Spotify or any other app instead of stopping it,
    and leaves its own ambience out so the two do not clash */
 const musOn=()=>!!S.opt.mus&&!S.opt.mix;
@@ -523,12 +528,12 @@ function showWeak(){
 function hideWeak(){weak=null;$('weak').style.display='none'}
 
 /* ---------- combat ---------- */
-let lastGoldF=null;
+let lastGoldF=null;const FTP=[];
 function floatText(txt,x,y,cls,val){
   /* gold won in quick succession is added up in one text instead of stacking */
   if(val!==undefined&&lastGoldF&&performance.now()-lastGoldF.t<700&&lastGoldF.d.isConnected){const L=lastGoldF;L.v+=val;L.n++;L.t=performance.now();L.d.textContent='+'+fmt(L.v)+' or'+(L.n>1?' ×'+L.n:'');L.d.style.animation='none';void L.d.offsetWidth;L.d.style.animation='';clearTimeout(L.to);L.to=setTimeout(()=>L.d.remove(),820);return}
-  const d=document.createElement('div');d.className='dmg '+(cls||'');d.textContent=txt;
-  d.style.left=x+'px';d.style.top=y+'px';fx.appendChild(d);const to=setTimeout(()=>d.remove(),820);
+  const d=FTP.pop()||document.createElement('div');d.className='dmg '+(cls||'');d.textContent=txt;d.style.animation='';
+  d.style.left=x+'px';d.style.top=y+'px';fx.appendChild(d);const to=setTimeout(()=>{d.remove();if(FTP.length<40)FTP.push(d)},820);
   if(val!==undefined)lastGoldF={d,v:val,n:1,t:performance.now(),to};
 }
 function toast(txt,ic){

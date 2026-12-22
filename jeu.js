@@ -402,7 +402,12 @@ const SMAP={coin:['coin',.55],xmas:['jxmas',.6],coins:['coins',.6],door:['door',
 const b64buf=u=>Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0)).buffer;
 const decA=buf=>new Promise((res,rej)=>ac.decodeAudioData(buf,res,rej));
 function loadSmp(){if(smpP||!ac)return smpP;smpP=fetch('kk/sfx.json').then(r=>r.json()).then(async j=>{const o={};for(const k in j){try{o[k]=await decA(b64buf(j[k]))}catch(e){}}SMP=o}).catch(()=>{});return smpP}
-function playSmp(k,vol,rate=1){const b=SMP&&SMP[k];if(!b)return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g);g.connect(sfxG);s.start();return true}
+let VOX=0;const SMPT={};
+function playSmp(k,vol,rate=1){const b=SMP&&SMP[k];if(!b)return false;const t=ac.currentTime;
+  /* the same sound twice within 25 ms adds nothing but loudness, and past 14 voices the mix only clips */
+  if(t-(SMPT[k]||-1)<.025||VOX>=14)return true;SMPT[k]=t;
+  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g);g.connect(sfxG);VOX++;
+  s.onended=()=>{VOX=Math.max(0,VOX-1);try{s.disconnect();g.disconnect()}catch(e){}};s.start();return true}
 /* "keep my music" (on by default): the game mixes its sound effects with Spotify or any other app instead of stopping it,
    and leaves its own ambience out so the two do not clash */
 const musOn=()=>!!S.opt.mus&&!S.opt.mix;
@@ -525,12 +530,12 @@ function showWeak(){
 function hideWeak(){weak=null;$('weak').style.display='none'}
 
 /* ---------- combat ---------- */
-let lastGoldF=null;
+let lastGoldF=null;const FTP=[];
 function floatText(txt,x,y,cls,val){
   /* gold won in quick succession is added up in one text instead of stacking */
   if(val!==undefined&&lastGoldF&&performance.now()-lastGoldF.t<700&&lastGoldF.d.isConnected){const L=lastGoldF;L.v+=val;L.n++;L.t=performance.now();L.d.textContent='+'+fmt(L.v)+' or'+(L.n>1?' ×'+L.n:'');L.d.style.animation='none';void L.d.offsetWidth;L.d.style.animation='';clearTimeout(L.to);L.to=setTimeout(()=>L.d.remove(),820);return}
-  const d=document.createElement('div');d.className='dmg '+(cls||'');d.textContent=txt;
-  d.style.left=x+'px';d.style.top=y+'px';fx.appendChild(d);const to=setTimeout(()=>d.remove(),820);
+  const d=FTP.pop()||document.createElement('div');d.className='dmg '+(cls||'');d.textContent=txt;d.style.animation='';
+  d.style.left=x+'px';d.style.top=y+'px';fx.appendChild(d);const to=setTimeout(()=>{d.remove();if(FTP.length<40)FTP.push(d)},820);
   if(val!==undefined)lastGoldF={d,v:val,n:1,t:performance.now(),to};
 }
 function toast(txt,ic){
@@ -1619,24 +1624,28 @@ function famHtml(){if(!S.fams)S.fams=[];
 function renderPets(){const ids=COMPS.map((_,i)=>i).filter(i=>S.comp[i]).slice(-PETPOS.length);$('pets').innerHTML=ids.map((i,k)=>{const [l,bt,sc2]=PETPOS[k%PETPOS.length];return `<span class="pet" style="left:${l}%;bottom:${bt}%;transform:scale(${sc2});z-index:${Math.round(sc2*10)}">${CRS&&CRS['cp'+i]?`<canvas class="pcv" data-s="cp${i}" data-a="cq${i}" width="96" height="110" style="filter:${CMOD[i].f||'none'}"></canvas>`:compImg(i)}</span>`}).join('')+(S.fam&&CRS&&CRS['fa_'+S.fam]?`<span class="pet fam" style="left:40%;bottom:8%;transform:scale(1.15);z-index:12"><canvas class="pcv" data-s="fa_${S.fam}" data-a="fw_${S.fam}" width="110" height="96"></canvas></span>`:'')}
 
 /* ---------- HUD ---------- */
+/* writes to the page only when the value changed: a text or style written each frame costs a style recalculation, even when it is the same */
+const setT=(e,v)=>{if(e&&e._t!==v){e._t=v;e.textContent=v}},setS=(e,k,v)=>{if(e&&e['_'+k]!==v){e['_'+k]=v;e.style[k]=v}},setP=(e,k,v)=>{if(e&&e['_'+k]!==v){e['_'+k]=v;e.style.setProperty(k,v)}};
+let SKB=null;
 function hud(){
   const now=Date.now();
-  $('gold').textContent=fmt(S.gold);$('stars').textContent=fmt(S.stars);
-  $('lvl').textContent=S.lvl;$('xpf').style.width=(S.xp/xpNeed(S.lvl)*100)+'%';
-  $('zn').textContent=S.zone;
-  $('killc').textContent=CH?`Défi : ${CH.c.n}`:isBoss(S.zone)?'Combat de boss':(S.zone<S.maxZone?'Zone terminée':`${S.kills} / ${KPZ} monstres`);
+  setT($('gold'),fmt(S.gold));setT($('stars'),fmt(S.stars));
+  setT($('lvl'),String(S.lvl));setS($('xpf'),'width',(S.xp/xpNeed(S.lvl)*100).toFixed(1)+'%');
+  setT($('zn'),String(S.zone));
+  setT($('killc'),CH?`Défi : ${CH.c.n}`:isBoss(S.zone)?'Combat de boss':(S.zone<S.maxZone?'Zone terminée':`${S.kills} / ${KPZ} monstres`));
   $('zprev').disabled=S.zone<=1;$('znext').disabled=S.zone>=S.maxZone;
   $('auto').classList.toggle('on',S.auto);$('auto').setAttribute('aria-pressed',S.auto);
   if(now-lastTap>1100&&combo&&!buff('rage'))combo=0;
   const c=$('combo');
-  if(combo>=5){c.classList.add('on');c.textContent='Combo '+combo;const sm=document.createElement('small');sm.textContent='×'+(1+Math.min(combo,comboCap())/100).toFixed(2);c.append(sm)}else c.classList.remove('on');
-  document.querySelectorAll('.sk').forEach(b=>{
-    const k=b.dataset.sk,sk=SKILLS[k],rem=(S.cds[k]||0)-now,act=buff(k);
+  if(combo>=5){c.classList.add('on');const k=combo+'|'+comboCap();if(c._k!==k){c._k=k;c.textContent='Combo '+combo;const sm=document.createElement('small');sm.textContent='×'+(1+Math.min(combo,comboCap())/100).toFixed(2);c.append(sm)}}else{c.classList.remove('on');c._k=''}
+  /* the skill buttons are looked up again only when the bar was redrawn */
+  const bar=$('skills');if(!SKB||SKB.bar!==bar.firstElementChild||SKB.n!==bar.childElementCount)SKB={bar:bar.firstElementChild,n:bar.childElementCount,b:[...document.querySelectorAll('.sk')].map(b=>({b,k:b.dataset.sk,cd:b.querySelector('.cd'),t:b.querySelector('b')}))};
+  for(const o of SKB.b){const {b,k}=o,sk=SKILLS[k];if(!sk)continue;const rem=(S.cds[k]||0)-now,act=buff(k);
     b.classList.toggle('act',act);
-    b.querySelector('.cd').style.setProperty('--p',rem>0&&!act?Math.min(100,rem/(sk.cd*1000*cdMult())*100)+'%':'0%');
-    b.querySelector('b').textContent=act?Math.ceil(((S.buffs[k]||0)-now)/1000)+' s':rem>0?Math.ceil(rem/1000)+' s':sk.s;
-    b.disabled=rem>0;
-  });
+    setP(o.cd,'--p',rem>0&&!act?Math.min(100,rem/(sk.cd*1000*cdMult())*100).toFixed(1)+'%':'0%');
+    setT(o.t,act?Math.ceil(((S.buffs[k]||0)-now)/1000)+' s':rem>0?Math.ceil(rem/1000)+' s':sk.s);
+    if(b.disabled!==rem>0)b.disabled=rem>0;
+  }
   $('mon').classList.toggle('burn',buff('brasier')||buff('renaissance'));
   ensureMissions();
   ensureDaily();const ready=S.missions.filter(mdone).length+S.dly.q.filter(q=>!q.c&&dqProg(q)>=q.n).length+(dqBonusReady()?1:0)+(S.dly.tb&&!S.dly.tour&&tourDone().every(x=>x)?1:0)+(S.maxZone>=CHUNLOCK&&S.chd&&S.chd.day===dayKey()?S.chd.list.filter(k=>!S.chd.done[k]).length:S.maxZone>=CHUNLOCK?3:0);
@@ -4022,9 +4031,9 @@ function v3Frame(){
   const {ctr,cam}=V3,t=performance.now()/1000,rdt=Math.min(.3,t-(V3.lt||t)),dt=Math.min(.05,rdt);V3.lt=t;villagersStep(dt);
   ctr.update();const tg=ctr.target,rd=Math.hypot(tg.x,tg.z),RM=VR*2;if(rd>RM){tg.x*=RM/rd;tg.z*=RM/rd}tg.y=0;
   raidFrame(rdt);try{labFx(dt)}catch(e){}
-  for(const a of V3.anim){a.t+=1/60;a.f(a.g,Math.min(1,a.t/a.d));if(a.t>=a.d){if(!a.keep&&a.g.scale)a.g.scale.set(1,1,1);if(a.end)a.end();a.done=1}}
+  for(const a of V3.anim){a.t+=dt;a.f(a.g,Math.min(1,a.t/a.d));if(a.t>=a.d){if(!a.keep&&a.g.scale)a.g.scale.set(1,1,1);if(a.end)a.end();a.done=1}}
   V3.anim=V3.anim.filter(a=>!a.done);
-  for(const c of V3.clouds){const u=c.userData;u.a+=u.sp/60;c.position.set(Math.cos(u.a)*u.rad,u.h,Math.sin(u.a)*u.rad)}
+  for(const c of V3.clouds){const u=c.userData;u.a+=u.sp*dt;c.position.set(Math.cos(u.a)*u.rad,u.h,Math.sin(u.a)*u.rad)}
   if(V3.selMesh.visible)V3.selMesh.material.opacity=.35+Math.sin(t*5)*.2;
   v3Quality(rdt);V3.q.n++;
   /* phones: 30 images a second are enough while the camera is still (a big village otherwise heats the phone); full speed while you move it */
@@ -5414,7 +5423,7 @@ function unlockAudio(){
   if(a){try{const bf=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=bf;src.connect(a.destination);src.start(0)}catch(e){}}
 }
 ['click','touchend','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){try{silentEl&&silentEl.pause()}catch(e){}}else if(ac&&ac.state!=='running'){ac.resume().catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){try{silentEl&&silentEl.pause()}catch(e){}try{if(ac&&ac.state==='running')ac.suspend()}catch(e){}}else if(ac&&ac.state!=='running'){ac.resume().catch(()=>{})}});
 window.addEventListener('pageshow',()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{})});
 function sndIcon(){const on=(S.opt.sfx||S.opt.mus)&&volOf('vg')>0,lo=volOf('vg')<.45;$('snd').classList.toggle('off',!on);
   $('snd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff" stroke="#24122e" stroke-width="2" stroke-linejoin="round"/>${on?(lo?'<path d="M16 8q3 4 0 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M16 8q3 4 0 8M18.5 5q5.5 7 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'):'<path d="M16 9l5 6M21 9l-5 6" stroke="#ff8a7e" stroke-width="2.8" stroke-linecap="round"/>'}</svg>`}
@@ -5492,7 +5501,11 @@ requestAnimationFrame(loop);
 
 /* images per second (Settings > Affichage): to see where the phone struggles */
 {let n=0,t0=performance.now();const el=document.createElement('div');el.id='fpsc';document.body.appendChild(el);
-  const f=now=>{n++;if(now-t0>=1000){const v=Math.round(n*1000/(now-t0));n=0;t0=now;const on=!!(S&&S.opt&&S.opt.fps);el.style.display=on?'block':'none';if(on)el.textContent=v+' i/s'+(v<25?' ⚠':'')}requestAnimationFrame(f)};requestAnimationFrame(f)}
+  let lt=performance.now(),mx=0,mn=1e9;
+  const f=now=>{n++;const ft=now-lt;lt=now;if(ft>mx)mx=ft;if(ft<mn)mn=ft;if(now-t0>=1000){const v=Math.round(n*1000/(now-t0)),on=!!(S&&S.opt&&S.opt.fps);el.style.display=on?'block':'none';
+    if(on){const R=(typeof CG!=='undefined'&&CG&&CG.r&&CG.r.R)||(typeof V3!=='undefined'&&V3&&$('vill').classList.contains('on')&&V3.renderer),dc=R?' · '+R.info.render.calls+' dessins':'',hp=performance.memory?' · '+Math.round(performance.memory.usedJSHeapSize/1048576)+' Mo':'';
+      el.textContent=v+' i/s'+(v<25?' ⚠':'')+' · '+(1000/Math.max(1,mx)|0)+'–'+(1000/Math.max(1,mn)|0)+' · '+mx.toFixed(0)+' ms max'+dc+hp;window.__perf={fps:v,min:1000/Math.max(1,mx),max:1000/Math.max(1,mn),ftMax:mx}}
+    n=0;t0=now;mx=0;mn=1e9}requestAnimationFrame(f)};requestAnimationFrame(f)}
 
 /* 1.12: the village's adventure buttons are gathered behind one "Aventures" button (the right column was a wall of six) */
 function modesShow(){const it=[['vstb','Histoire','Libère les villages du Roi d\'os'],['vdgb','Donjon','Salles et trésors, 3 entrées par jour'],['vptb','Portail','Les Terres sauvages'],['vtdb','Tours','Vagues sans fin, record à battre']];
@@ -5781,7 +5794,7 @@ let cdGlowT=null;
 function cdGlow(T){if(cdGlowT)return cdGlowT;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
   g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);cdGlowT=new T.CanvasTexture(c);return cdGlowT}
 async function cdBuild(G){await three();const T=G3.T;const host=$('cdcv'),lite=!!S.opt.lite;
-  const R=new T.WebGLRenderer({antialias:!lite,powerPreference:'high-performance'});R.setPixelRatio(lite?1:Math.min(2,window.devicePixelRatio||1));R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=!lite;R.shadowMap.type=T.PCFSoftShadowMap;
+  const R=new T.WebGLRenderer({antialias:!lite,powerPreference:'high-performance'});const prMax=lite?1:Math.min(gdpr(),matchMedia('(pointer:coarse)').matches?1.5:2);R.setPixelRatio(prMax);G.q={ema:1/60,lo:0,hi:0,pr:prMax,prMax};R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=!lite;R.shadowMap.type=T.PCFSoftShadowMap;
   R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.82;
   host.appendChild(R.domElement);const sc=new T.Scene(),bg=new T.Color(G.th.bg);sc.background=bg;sc.fog=new T.FogExp2(bg,.045);
   sc.add(new T.HemisphereLight(0x7880c0,0x140c06,.3));const sun=new T.DirectionalLight(0xa8b4ff,.32);sun.position.set(4,12,6);sun.castShadow=!lite;sun.shadow.mapSize.set(1024,1024);
@@ -6005,7 +6018,13 @@ function cdHostStep(G,dt){const hs=Object.values(G.heroes).filter(h=>!h.down);if
   if(G.spk)for(const sp of G.spk){const ph=(G.t+sp.ph)%3.6,cyc=Math.floor((G.t+sp.ph)/3.6);if(ph<=2.9)continue;for(const m of G.mon)if(!m.dead&&(sp.x-m.x)**2+(sp.z-m.z)**2<1.1&&m.spk!==cyc+sp.x){m.spk=cyc+sp.x;cdDmgMon(G,m.id,m.max*.1,'')}}
   for(const i in G.spawned)cdRoomCheck(G,+i);
   if(!hs.length&&(G.n>1||G.selfRev<=0)){if(G.net)lvCast(G.net,'end',{win:0});cdEnd(false,'Toute l\'équipe est tombée…')}}
-function cdLoop(now){const G=CG;if(!G||G.over)return;const dt=Math.min(.05,(now-G.last)/1000);G.last=now;G.t+=dt;const me=cdMine(G);G.stun=Math.max(0,(G.stun||0)-dt);
+/* quality guard: below ~40 images a second for 2 s the sharpness steps down (never under 1), then shadows go;
+   after 6 s of easy frames it steps back up. Nothing is capped: a 120/144 Hz screen gets all its frames. */
+function cdQuality(G,raw){const q=G.q,r=G.r;if(!q||!r||!r.R)return;q.ema=q.ema*.94+Math.min(.1,raw)*.06;
+  if(q.ema>1/40){q.lo+=raw;q.hi=0}else if(q.ema<1/56){q.hi+=raw;q.lo=0}else q.lo=q.hi=0;
+  if(q.lo>2){q.lo=0;if(q.pr>1){q.pr=Math.max(1,q.pr-.25);r.R.setPixelRatio(q.pr)}else if(r.R.shadowMap.enabled&&!q.nosh){q.nosh=1;r.R.shadowMap.enabled=false;r.sc.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}
+  else if(q.hi>6){q.hi=0;if(q.pr<q.prMax){q.pr=Math.min(q.prMax,q.pr+.25);r.R.setPixelRatio(q.pr)}}}
+function cdLoop(now){const G=CG;if(!G||G.over)return;const raw=(now-G.last)/1000,dt=Math.min(.05,raw);G.last=now;if(raw<.5)cdQuality(G,raw);G.t+=dt;const me=cdMine(G);G.stun=Math.max(0,(G.stun||0)-dt);
   if(me&&!me.down){let ix=0,iz=0;if(G.joy){ix=G.joy.x;iz=G.joy.y}const K=G.keys;if(K.l)ix-=1;if(K.r)ix+=1;if(K.u)iz-=1;if(K.d)iz+=1;const il=Math.hypot(ix,iz);
     me.mv=il>.15;if(me.mv){const sp=3.8*(G.buf.spd>0?1.6:1)*Math.min(1,il)*dt;ix/=Math.max(1,il);iz/=Math.max(1,il);const nx=me.x+ix*sp,nz=me.z+iz*sp;
       const ig=cdHit(me.x,me.z,G);if(cdWalk(nx,nz,G,ig)){me.x=nx;me.z=nz}else if(cdWalk(nx,me.z,G,ig))me.x=nx;else if(cdWalk(me.x,nz,G,ig))me.z=nz;me.ry=Math.atan2(ix,iz)}
@@ -6085,7 +6104,7 @@ function cdDraw(G,dt){const r=G.r;if(!r)return;const me=cdMine(G),T=r.T;
   if(me){const cx=me.x,cz=me.z;r.cam.position.x+=(cx-r.cam.position.x)*Math.min(1,dt*5);const ch=r.cam.aspect<1?8.6:r.cam.aspect>1.7?6.3:7.2,cd=ch*.72;r.cam.position.y=ch;r.cam.position.z+=(cz+cd-r.cam.position.z)*Math.min(1,dt*5);r.cam.lookAt(r.cam.position.x,.6,r.cam.position.z-cd);
     r.sun.position.set(me.x+4,12,me.z+6);r.sun.target.position.set(me.x,0,me.z);r.sun.target.updateMatrixWorld()}
   r.R.render(r.sc,r.cam);
-  const W=r.R.domElement.clientWidth,H=r.R.domElement.clientHeight,v3=new T.Vector3(),pr=(x,y,z)=>{v3.set(x,y,z).project(r.cam);return[(v3.x+1)/2*W,(1-v3.y)/2*H,v3.z<1]};
+  const W=r.R.domElement.clientWidth,H=r.R.domElement.clientHeight,v3=r.v3||(r.v3=new T.Vector3()),pr=(x,y,z)=>{v3.set(x,y,z).project(r.cam);return[(v3.x+1)/2*W,(1-v3.y)/2*H,v3.z<1]};
   for(const h of Object.values(G.heroes)){if(!h.bar)continue;const [sx,sy,ok]=pr(h.x,1.55,h.z);h.bar.style.transform=`translate(${sx}px,${sy}px)`;h.bar.style.display=ok?'':'none';h.bar.querySelector('i').style.setProperty('--f',h.me?h.hp/h.max:h.hpF);h.bar.classList.toggle('down',!!h.down)}
   for(const m of G.mon){if(!m.bar)continue;m.bar.classList.toggle('inv',!!(m.inv||m.iv));{const cb=m.bar.querySelector('.cdcast');if(cb){const cp=G.host?(m.cast?Math.round(m.cast.t/m.cast.d*100)+(m.cast.k==='march'?1000:0):0):(m.cp|0);cb.style.display=cp?'':'none';if(cp){cb.firstChild.style.width=(cp%1000)+'%';cb.lastChild.textContent=(cp>=1000?'Marche des morts':'Hurlement')+' · INTERROMPS !'}}}const [sx,sy,ok]=pr(m.rx,CDMON[m.ty].boss?2.6:m.el?1.9:1.35,m.rz);m.bar.style.transform=`translate(${sx}px,${sy}px)`;m.bar.style.display=ok?'':'none';m.bar.querySelector('i').style.setProperty('--f',G.host?m.hp/m.max:(m.hpF??1));m.bar.classList.toggle('fz',m.fz>0)}
   for(let i=G.pops.length-1;i>=0;i--){const p=G.pops[i];p.t+=dt;const [sx,sy]=pr(p.x,1.6+p.t*1.2,p.z);p.el.style.transform=`translate(${sx+p.dx}px,${sy}px) scale(${p.t<.1?1.3:1})`;p.el.style.opacity=1-p.t/.9;if(p.t>.9){p.el.remove();G.pops.splice(i,1)}}

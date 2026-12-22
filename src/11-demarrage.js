@@ -14,7 +14,7 @@ function unlockAudio(){
   if(a){try{const bf=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=bf;src.connect(a.destination);src.start(0)}catch(e){}}
 }
 ['click','touchend','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){try{silentEl&&silentEl.pause()}catch(e){}}else if(ac&&ac.state!=='running'){ac.resume().catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){try{silentEl&&silentEl.pause()}catch(e){}try{if(ac&&ac.state==='running')ac.suspend()}catch(e){}}else if(ac&&ac.state!=='running'){ac.resume().catch(()=>{})}});
 window.addEventListener('pageshow',()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{})});
 function sndIcon(){const on=(S.opt.sfx||S.opt.mus)&&volOf('vg')>0,lo=volOf('vg')<.45;$('snd').classList.toggle('off',!on);
   $('snd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff" stroke="#24122e" stroke-width="2" stroke-linejoin="round"/>${on?(lo?'<path d="M16 8q3 4 0 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M16 8q3 4 0 8M18.5 5q5.5 7 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'):'<path d="M16 9l5 6M21 9l-5 6" stroke="#ff8a7e" stroke-width="2.8" stroke-linecap="round"/>'}</svg>`}
@@ -92,7 +92,11 @@ requestAnimationFrame(loop);
 
 /* images per second (Settings > Affichage): to see where the phone struggles */
 {let n=0,t0=performance.now();const el=document.createElement('div');el.id='fpsc';document.body.appendChild(el);
-  const f=now=>{n++;if(now-t0>=1000){const v=Math.round(n*1000/(now-t0));n=0;t0=now;const on=!!(S&&S.opt&&S.opt.fps);el.style.display=on?'block':'none';if(on)el.textContent=v+' i/s'+(v<25?' ⚠':'')}requestAnimationFrame(f)};requestAnimationFrame(f)}
+  let lt=performance.now(),mx=0,mn=1e9;
+  const f=now=>{n++;const ft=now-lt;lt=now;if(ft>mx)mx=ft;if(ft<mn)mn=ft;if(now-t0>=1000){const v=Math.round(n*1000/(now-t0)),on=!!(S&&S.opt&&S.opt.fps);el.style.display=on?'block':'none';
+    if(on){const R=(typeof CG!=='undefined'&&CG&&CG.r&&CG.r.R)||(typeof V3!=='undefined'&&V3&&$('vill').classList.contains('on')&&V3.renderer),dc=R?' · '+R.info.render.calls+' dessins':'',hp=performance.memory?' · '+Math.round(performance.memory.usedJSHeapSize/1048576)+' Mo':'';
+      el.textContent=v+' i/s'+(v<25?' ⚠':'')+' · '+(1000/Math.max(1,mx)|0)+'–'+(1000/Math.max(1,mn)|0)+' · '+mx.toFixed(0)+' ms max'+dc+hp;window.__perf={fps:v,min:1000/Math.max(1,mx),max:1000/Math.max(1,mn),ftMax:mx}}
+    n=0;t0=now;mx=0;mn=1e9}requestAnimationFrame(f)};requestAnimationFrame(f)}
 
 /* 1.12: the village's adventure buttons are gathered behind one "Aventures" button (the right column was a wall of six) */
 function modesShow(){const it=[['vstb','Histoire','Libère les villages du Roi d\'os'],['vdgb','Donjon','Salles et trésors, 3 entrées par jour'],['vptb','Portail','Les Terres sauvages'],['vtdb','Tours','Vagues sans fin, record à battre']];

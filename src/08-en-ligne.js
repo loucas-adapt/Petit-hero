@@ -599,9 +599,9 @@ function v3Frame(){
   const {ctr,cam}=V3,t=performance.now()/1000,rdt=Math.min(.3,t-(V3.lt||t)),dt=Math.min(.05,rdt);V3.lt=t;villagersStep(dt);
   ctr.update();const tg=ctr.target,rd=Math.hypot(tg.x,tg.z),RM=VR*2;if(rd>RM){tg.x*=RM/rd;tg.z*=RM/rd}tg.y=0;
   raidFrame(rdt);try{labFx(dt)}catch(e){}
-  for(const a of V3.anim){a.t+=1/60;a.f(a.g,Math.min(1,a.t/a.d));if(a.t>=a.d){if(!a.keep&&a.g.scale)a.g.scale.set(1,1,1);if(a.end)a.end();a.done=1}}
+  for(const a of V3.anim){a.t+=dt;a.f(a.g,Math.min(1,a.t/a.d));if(a.t>=a.d){if(!a.keep&&a.g.scale)a.g.scale.set(1,1,1);if(a.end)a.end();a.done=1}}
   V3.anim=V3.anim.filter(a=>!a.done);
-  for(const c of V3.clouds){const u=c.userData;u.a+=u.sp/60;c.position.set(Math.cos(u.a)*u.rad,u.h,Math.sin(u.a)*u.rad)}
+  for(const c of V3.clouds){const u=c.userData;u.a+=u.sp*dt;c.position.set(Math.cos(u.a)*u.rad,u.h,Math.sin(u.a)*u.rad)}
   if(V3.selMesh.visible)V3.selMesh.material.opacity=.35+Math.sin(t*5)*.2;
   v3Quality(rdt);V3.q.n++;
   /* phones: 30 images a second are enough while the camera is still (a big village otherwise heats the phone); full speed while you move it */
