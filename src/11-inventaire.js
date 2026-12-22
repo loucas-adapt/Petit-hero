@@ -20,7 +20,7 @@ function invView(c){
     ${invRow(COIN,'Or',nf(S.gold),'Compagnons, améliorations, paquets','tab:comp','Dépenser')}
     ${invRow(STAR,'Étoiles',nf(S.stars),'Évolutions de Lumi, paquets','tab:evo','Évoluer')}
     ${invRow(STONE,'Pierre',nf(S.stone),'Bâtiments, remparts et laboratoire du village','tab:vil','Village')}
-    ${[['nature','🌿','Nature'],['feu','🔥','Feu'],['glace','❄️','Glace'],['ombre','🌑','Ombre'],['astral','✨','Astral']].map(([k,i,n])=>invRow(i,'Essence '+n,nf(e[k]),'Gagnée sur les monstres de cet élément','tab:evo','Utiliser')).join('')}
+    ${[['nature','🌿','Nature'],['feu','🔥','Feu'],['glace','❄️','Glace'],['ombre','🌑','Ombre'],['astral','✨','Astral']].map(([k,i,n])=>invRow(i,'Essence '+n,nf(e[k]),'Évolutions et Autel des essences (niv '+affL(k)+' : '+AFF[k].n+')','tab:evo','Autel')).join('')}
     ${invRow('💫','Poussière d\'étoile',nf(S.dust),'Fabrique les cartes qui te manquent','tab:best','Cartes')}
     ${invRow(SOUL,'Âmes',nf(S.reb&&S.reb.souls),'Talents de Renaissance, gardés pour toujours','tab:evo','Renaissance')}
     ${invRow('🦴','Os',nf(ce.os),'Monnaie du donjon en groupe','dg','Donjon')}

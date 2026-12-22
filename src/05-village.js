@@ -95,7 +95,7 @@ const busyB=()=>S.vil.b.filter(b=>b.bt).length;
 const fmtT=x=>{x=Math.max(0,Math.ceil(x));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s2=x%60;return h?`${h} h ${String(m).padStart(2,'0')}`:m?`${m} min ${String(s2).padStart(2,'0')}`:`${s2} s`};
 const skipCost=b=>Math.max(2,Math.ceil((b.bt-Date.now())/120000));
 const mineCap=l=>mineRate(l)*3600*(2+sumL('store'));
-const mineRate=l=>l*1.3**(l-1)*450/3600*trB('stn')*(wevOn('mine')?1.5:1)*(1+.1*sumL('windmill')+.08*sumL('watermill'))*(1+.5*deckB('v'))*setB('v',1.25);
+const mineRate=l=>l*1.3**(l-1)*450/3600*trB('stn')*(wevOn('mine')?1.5:1)*(1+.1*sumL('windmill')+.08*sumL('watermill'))*(1+.5*deckB('v'))*setB('v',1.25)*affMul('nature',.05);
 const vWallMax=()=>Math.round((100+25*hallL()+20*sumL('wall'))*(1+.1*sumL('church')));
 const vSoldiers=()=>3+2*sumL('barracks')+sumL('home')+sumL('tavern');
 const vForge=()=>1+.15*sumL('forge');

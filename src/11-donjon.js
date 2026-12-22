@@ -281,7 +281,7 @@ function cdHurt(d,mid,k){const G=CG,h=G&&G.heroes[cdId()];if(!h||h.down||G.over|
   h.hp=Math.max(0,h.hp-d);cdPop(h.x,h.z,'-'+fmt(Math.round(d)),'hurt');vib(k?60:15);const v=$('cdcv');v.classList.remove('hurt');void v.offsetWidth;v.classList.add('hurt');
   if(h.hp<=0){h.down=true;G.downT=0;G.revT=0;cdSay(G.n>1?'À terre ! Un coéquipier peut te relever':'À terre !','bad');sfx('fail');vib(80)}}
 /* my attacks: the damage is applied by the host (or right away when I am the host) */
-function cdDeal(G,m,d){if(!m||m.dead)return;if(m.mk>G.t)d*=1.1;G.myd=(G.myd||0)+d;if(G.host)cdDmgMon(G,m.id,d,cdId());else{G.dq.push([m.id,Math.round(d)]);m.hpF=Math.max(0,(m.hpF??1)-d/Math.max(1,m.max>1?m.max:d*20))}}
+function cdDeal(G,m,d){if(!m||m.dead)return;d*=affMul('ombre',.05);if(m.mk>G.t)d*=1.1;G.myd=(G.myd||0)+d;if(G.host)cdDmgMon(G,m.id,d,cdId());else{G.dq.push([m.id,Math.round(d)]);m.hpF=Math.max(0,(m.hpF??1)-d/Math.max(1,m.max>1?m.max:d*20))}}
 const cdMine=G=>G.heroes[cdId()];
 function cdNear(G,x,z,r){let b=null,bd=r*r;for(const m of G.mon){if(m.dead)continue;const d=(m.rx-x)**2+(m.rz-z)**2;if(d<bd){bd=d;b=m}}return b}
 const cdMul=G=>(G.buf.dmg>0?2:1)*(G.buf.cri>0?1.4:1)*(G.buf.com>0?1.3:1);

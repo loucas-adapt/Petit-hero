@@ -129,6 +129,14 @@ window.__t2={
     document.querySelector('#invw [data-ic=eq]').click();await w(80);r.push($('invsub').style.display==='');
     S.invPin={['a:'+(ni>0?ni:1)]:1};invT='a';invRefresh();r.push(/invpin/.test($('invlist').querySelector('.invit').outerHTML));
     invClose();S.invPin=pin0;S.invSeen=seen0;S.gear.arm=JSON.parse(a0);S.eqg.arm=eq0;return r},
+  aff:()=>{const r=[];const e0=JSON.stringify(S.ess),a0=S.aff;S.aff=null;
+    const g0=goldMult(),bt0=bossTime(),m0=mineRate(3);S.ess.astral=100;S.ess.glace=100;S.ess.nature=100;
+    affBuy('astral');affBuy('astral');r.push(S.aff.astral===2&&S.ess.astral===100-affCost(0)-affCost(1));r.push(Math.abs(goldMult()/g0-1.08)<1e-9);
+    affBuy('glace');r.push(bossTime()===bt0+.5);affBuy('nature');r.push(Math.abs(mineRate(3)/m0-1.05)<1e-9);
+    S.ess.feu=0;affBuy('feu');r.push(!affL('feu'));
+    TRF='nature';TRT='ombre';const n0=S.ess.nature,o0=S.ess.ombre||0;affTrans(5);r.push(S.ess.nature===n0-15&&S.ess.ombre===o0+5);
+    tabNow='evo';renderPanel();r.push(/Autel des essences/.test($('affbox').innerHTML)&&$('affbox').querySelectorAll('[data-affb]').length===5);
+    S.ess=JSON.parse(e0);S.aff=a0;tabNow='hero';full=true;return r},
   iq:()=>[!!INTRO,M&&M.sp,S.intro|0,S.tut,(JSON.parse(localStorage.getItem(KEY)||'{}').intro)|0],
   intro:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];document.querySelectorAll('[data-close]').forEach(b=>b.click());const before=JSON.stringify({p:S.path,z:S.maxZone,pk:S.packs,c:Object.keys(S.cards).length,g:S.gold});
     let saved=0;const ls=localStorage.setItem.bind(localStorage);localStorage.setItem=(k,v)=>{if(INTRO&&(k===KEY||k===KEY+'.h')){saved++;window.__sk=(window.__sk||'')+k+' '}return ls(k,v)};

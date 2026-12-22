@@ -350,10 +350,10 @@ const dps=()=>COMPS.reduce((s,_,i)=>s+compDps(i),0)*dpsMult()*(1+.08*vSum('taver
 const critC=()=>buff('lame')||buff('eclipse')||buff('potion')?1:Math.min(.9,.05+.01*S.crit+P().critC+.01*rl('oeil')+.01*legCount()+gearStat('crit'));
 const critD=()=>5*P().critD;
 const vHallB=()=>S.vil&&S.vil.b?1+.1*(hallL()-1):1;
-const goldMult=()=>(1+famB('gold'))*(1+.06*vSum('market'))*(1+.005*Math.min(40,vDeco()))*vHallB()*(buff('benediction')?3:1)*(1+gearStat('gold'))*soulGold()*(1+.3*rbT('or'))*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'))*(1+deckB('m'))*(1+.25*bioSets());
+const goldMult=()=>(1+famB('gold'))*(1+.06*vSum('market'))*(1+.005*Math.min(40,vDeco()))*vHallB()*(buff('benediction')?3:1)*(1+gearStat('gold'))*soulGold()*(1+.3*rbT('or'))*affMul('astral',.04)*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'))*(1+deckB('m'))*(1+.25*bioSets());
 const comboCap=()=>Math.round(100*(P().combo-1)*(1+.1*rl('totem')));
 const cdMult=()=>P().cd*(1-.04*rl('cristal'))/(1+cBonus('s'))/(1+deckB('s'))/setB('s',1.25)*(1-Math.min(.4,gearStat('cd')));
-const bossTime=()=>30+P().bossTime+2*rl('sablier')+3*rbT('vite');
+const bossTime=()=>30+P().bossTime+.5*affL('glace')+2*rl('sablier')+3*rbT('vite');
 const essMult=()=>P().ess*(1+.15*rl('corne'));
 const chestMult=()=>P().chest*(1+.1*rl('cle'));
 const isBoss=z=>z%5===0;
@@ -1045,7 +1045,7 @@ function renderPanel(){
   if(tabNow==='hero'){setH($('gearbox'),gearHtml());setH($('fambox'),famHtml());setH($('duelbox'),dvHtml()+`<div class="ph"><div><h2>Guerre entre amis</h2><p>Attaque le village de ton ami, il attaque le tien : rendez-vous au village, bouton « Amis ».</p></div></div><button class="big" data-gowar>Aller au village</button>`);setH($('herolist'),heroRows());setH($('skilllist'),skillRows());setH($('relics'),relicHtml());statsHtml()}
   if(tabNow==='comp'){setH($('explist'),expHtml());setH($('complist'),compRows())}
   if(tabNow==='mis'){setH($('xmlist'),xmasHtml());setH($('ptlist'),ptHtml());setH($('dglist'),dgHtml());setH($('sealist'),seaHtml());setH($('achlist'),achHtml());setH($('chlist'),chHtml());setH($('dlylist'),dailyHtml());setH($('mislist'),misRows());$('misdone').textContent=S.mdone+' missions réussies'}
-  if(tabNow==='evo'){evoHtml();setH($('reb'),rebHtml())}
+  if(tabNow==='evo'){evoHtml();try{setH($('affbox'),affHtml())}catch(e){}setH($('reb'),rebHtml())}
   if(tabNow==='best'&&Date.now()-bestT>3000)colRefresh();
   updateButtons();
 }
@@ -1998,7 +1998,7 @@ const busyB=()=>S.vil.b.filter(b=>b.bt).length;
 const fmtT=x=>{x=Math.max(0,Math.ceil(x));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s2=x%60;return h?`${h} h ${String(m).padStart(2,'0')}`:m?`${m} min ${String(s2).padStart(2,'0')}`:`${s2} s`};
 const skipCost=b=>Math.max(2,Math.ceil((b.bt-Date.now())/120000));
 const mineCap=l=>mineRate(l)*3600*(2+sumL('store'));
-const mineRate=l=>l*1.3**(l-1)*450/3600*trB('stn')*(wevOn('mine')?1.5:1)*(1+.1*sumL('windmill')+.08*sumL('watermill'))*(1+.5*deckB('v'))*setB('v',1.25);
+const mineRate=l=>l*1.3**(l-1)*450/3600*trB('stn')*(wevOn('mine')?1.5:1)*(1+.1*sumL('windmill')+.08*sumL('watermill'))*(1+.5*deckB('v'))*setB('v',1.25)*affMul('nature',.05);
 const vWallMax=()=>Math.round((100+25*hallL()+20*sumL('wall'))*(1+.1*sumL('church')));
 const vSoldiers=()=>3+2*sumL('barracks')+sumL('home')+sumL('tavern');
 const vForge=()=>1+.15*sumL('forge');
@@ -3342,7 +3342,7 @@ function tdStep(dt){const R=RS;if(R.over)return;R.t+=dt;
     if(d<=st){e.x=tx;e.z=tz;e.pi++;e.q=nx[0];e.r=nx[1]}else{e.x+=dx/d*st;e.z+=dz/d*st}}
   tdSoldiers(R,dt);tdHero(R,dt);
   /* the real village helps: each castle level adds 8 % tower damage */
-  const vb=(1+cBonus('v'))*(1+deckB('v'))*(1+.08*(hallLv0()-1));
+  const vb=(1+cBonus('v'))*(1+deckB('v'))*(1+.08*(hallLv0()-1))*affMul('glace',.06);
   for(const x of R.bl){const T=tdT(x);if(!T)continue;x.cd-=dt;if(x.cd>0)continue;const [bx,bz]=hx(x.q,x.r);let tg=null,best=-1;
     for(const e of R.en){if(!e.on||e.dead||tdGhost(e,R))continue;const d2=Math.hypot(e.x-bx,e.z-bz),sc2=T.strong?e.hp:e.pi;if(d2<=T.rg*2&&d2>=(T.min||0)*2&&sc2>best){best=sc2;tg=e}}
     if(!tg){x.cd=.2;continue}x.cd=T.cd;const sh={x0:bx,z0:bz,tg,tx:tg.x,tz:tg.z,t:0,d:T.arc?.9:.35,dmg:T.dmg*1.6**(x.l-1)*vb*(x.t==='hall'?.6:1),spl:T.spl*2,T,k:T.pierce?'t':TDMAG[x.t]?'m':'p'};R.shots.push(sh);if(R.live)raidShotVis(sh,x)}
@@ -4517,7 +4517,7 @@ function dEvent(e){
   if(e.k==='archer'&&D.en.filter(x=>x.type==='archer').length<2){const a=spawnEnemy(pick(b.mons),rnd(-.7,.7),-30,'archer');a.cd=1.5}
   if(e.k==='boss'){const sp=b.boss[D.L%2];let hp=Math.max(D.eh*60,dpsTotal()*11*(1+.15*D.units.length));D.en=D.en.filter(x=>x.type!=='boss');const kind=BOSSK[(D.L+(D.seg||0))%BOSSK.length];if(D.inf)hp*=D.bmul;D.boss={sp,u:0,y:-60,type:'boss',ph:0,hp,max:hp,pw:999,r:56,v:24+D.L*.5,col:SPEC[sp].col,sh:0,phase:0,kind:kind.k,tu:0};D.en.push(D.boss);sfx('boss');vib(40);dTxt('BOSS !',D.W/2,D.H*.33,'#ff4d6d',40);dTxt(kind.n,D.W/2,D.H*.33+34,'#ffc93c',22)}
 }
-const dPow=()=>trB('dmg')*(1+cBonus('w'))*(1+deckB('w'))*setB('w',1.5)*vForge()*(1+.3*stage())*(1+.02*(S.lvl-1))*D.bD;
+const dPow=()=>affMul('feu',.06)*trB('dmg')*(1+cBonus('w'))*(1+deckB('w'))*setB('w',1.5)*vForge()*(1+.3*stage())*(1+.02*(S.lvl-1))*D.bD;
 const DEFK=.55;
 const dpsTotal=()=>{const w=eqW();return wDmg(w)*w.rate*(D.n+3)*dPow()*DEFK};
 function fire(){
@@ -5890,7 +5890,7 @@ function cdHurt(d,mid,k){const G=CG,h=G&&G.heroes[cdId()];if(!h||h.down||G.over|
   h.hp=Math.max(0,h.hp-d);cdPop(h.x,h.z,'-'+fmt(Math.round(d)),'hurt');vib(k?60:15);const v=$('cdcv');v.classList.remove('hurt');void v.offsetWidth;v.classList.add('hurt');
   if(h.hp<=0){h.down=true;G.downT=0;G.revT=0;cdSay(G.n>1?'À terre ! Un coéquipier peut te relever':'À terre !','bad');sfx('fail');vib(80)}}
 /* my attacks: the damage is applied by the host (or right away when I am the host) */
-function cdDeal(G,m,d){if(!m||m.dead)return;if(m.mk>G.t)d*=1.1;G.myd=(G.myd||0)+d;if(G.host)cdDmgMon(G,m.id,d,cdId());else{G.dq.push([m.id,Math.round(d)]);m.hpF=Math.max(0,(m.hpF??1)-d/Math.max(1,m.max>1?m.max:d*20))}}
+function cdDeal(G,m,d){if(!m||m.dead)return;d*=affMul('ombre',.05);if(m.mk>G.t)d*=1.1;G.myd=(G.myd||0)+d;if(G.host)cdDmgMon(G,m.id,d,cdId());else{G.dq.push([m.id,Math.round(d)]);m.hpF=Math.max(0,(m.hpF??1)-d/Math.max(1,m.max>1?m.max:d*20))}}
 const cdMine=G=>G.heroes[cdId()];
 function cdNear(G,x,z,r){let b=null,bd=r*r;for(const m of G.mon){if(m.dead)continue;const d=(m.rx-x)**2+(m.rz-z)**2;if(d<bd){bd=d;b=m}}return b}
 const cdMul=G=>(G.buf.dmg>0?2:1)*(G.buf.cri>0?1.4:1)*(G.buf.com>0?1.3:1);
@@ -6512,6 +6512,34 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vedit],[da
   else if(b.dataset.vedcancel!==undefined)vEdCancel()},true);
 /* the game was closed while editing: the boxed buildings come back on the map */
 setInterval(()=>{try{if(!VED&&S&&S.vil&&Array.isArray(S.vil.ebox)&&S.vil.ebox.length){const box=S.vil.ebox;VED={snap:box.map(b=>[b,b.q,b.r]),box:box.slice(),sel:null};vEdAuto();VED=null;delete S.vil.ebox;dirty=true;save();if($('vill').classList.contains('on'))vRender()}}catch(e){}},2000);
+/* ===== 1.32 Autel des essences: essences were only spent on a few evolutions, then piled up.
+   Each element now strengthens one part of the game for good (an affinity level, bought with that element),
+   and 3 essences of one element can be turned into 1 of another.
+   The bonuses act where the adventure's adaptive monsters do not cancel them: village, defense, towers, group dungeon, gold.
+   S.aff {nature,feu,glace,ombre,astral} is optional: old saves start at 0. Function declarations only (used early by the village). ===== */
+var AFF={
+  nature:{n:'Sève des carrières',d:l=>`+${5*l} % de pierre dans les carrières du village`,s:'+5 % pierre'},
+  feu:{n:'Ardeur des remparts',d:l=>`+${6*l} % de dégâts en Défense`,s:'+6 % Défense'},
+  glace:{n:'Givre des tours',d:l=>`+${6*l} % de dégâts des tours (mode Tours) · +${(l*.5).toFixed(1).replace('.',',')} s contre les boss`,s:'+6 % tours, +0,5 s boss'},
+  ombre:{n:'Lame d\'ombre',d:l=>`+${5*l} % de dégâts de Lumi dans le donjon en groupe`,s:'+5 % donjon'},
+  astral:{n:'Faveur des étoiles',d:l=>`+${4*l} % d'or partout`,s:'+4 % or'}
+};
+function affL(k){return (S&&S.aff&&S.aff[k])||0}
+function affCost(l){return Math.ceil(3*Math.pow(1.4,l))}
+function affMul(k,p){return 1+p*affL(k)}
+function affBuy(k){if(!AFF[k])return;const c=affCost(affL(k));if((S.ess[k]||0)<c){toast('Pas assez d\'essence '+EL[k].n,elIcon(k));sfx('miss');return}
+  S.ess[k]-=c;if(!S.aff)S.aff={};S.aff[k]=affL(k)+1;sfx('relic');vib(20);toast(`${AFF[k].n} niveau ${S.aff[k]}`,elIcon(k));full=true;dirty=true;save()}
+/* transmutation: 3 of one element give 1 of another, to unblock an evolution */
+let TRF='nature',TRT='feu';
+function affTrans(n){if(TRF===TRT)return;const k=3*n;if((S.ess[TRF]||0)<k){toast('Pas assez d\'essence '+EL[TRF].n,elIcon(TRF));sfx('miss');return}
+  S.ess[TRF]-=k;S.ess[TRT]=(S.ess[TRT]||0)+n;sfx('claim');toast(`+${n} essence ${EL[TRT].n}`,elIcon(TRT));full=true;dirty=true;save()}
+function affHtml(){
+  const sel=(id,v)=>`<select id="${id}" aria-label="${id==='trf'?'Donner':'Recevoir'}">${ELK.map(k=>`<option value="${k}" ${k===v?'selected':''}>${EL[k].n} (${S.ess[k]||0})</option>`).join('')}</select>`;
+  return `<div class="ph"><div><h2>Autel des essences</h2><p>Chaque essence renforce pour toujours une partie du jeu. Les évolutions en demandent aussi : garde-en un peu !</p></div></div>
+  <div class="affl">${ELK.map(k=>{const l=affL(k),c=affCost(l),ok=(S.ess[k]||0)>=c,a=AFF[k];return `<div class="affr" style="--ec:${EL[k].c}"><span class="affi">${elIcon(k)}</span><div><b>${a.n} <small>niv ${l}</small></b><small>${l?a.d(l):'Pas encore éveillée'} · prochain niveau ${a.s}</small></div><button class="vb2 ${ok?'':'off'}" data-affb="${k}" ${ok?'':'aria-disabled="true"'}>${elIcon(k)} ${c}</button></div>`}).join('')}</div>
+  <div class="afft"><b>Transmuter</b><span>3 ${sel('trf',TRF)} → 1 ${sel('trt',TRT)}</span><button class="vb2" data-afft="1">×1</button><button class="vb2" data-afft="5">×5</button></div>`}
+onPanel(e=>{const b=e.target.closest('[data-affb]');if(b){affBuy(b.dataset.affb);return}const t=e.target.closest('[data-afft]');if(t)affTrans(+t.dataset.afft)});
+document.addEventListener('change',e=>{if(e.target.id==='trf'){TRF=e.target.value;full=true}if(e.target.id==='trt'){TRT=e.target.value;full=true}});
 /* ---------- expeditions (1.11): Lumi's companions leave on an expedition while you play or are away.
    Three destinations a day; a safe route always brings its reward, a risky one brings more but can go wrong
    (decided when they leave, so closing the game changes nothing) ---------- */
@@ -6644,7 +6672,7 @@ function invView(c){
     ${invRow(COIN,'Or',nf(S.gold),'Compagnons, améliorations, paquets','tab:comp','Dépenser')}
     ${invRow(STAR,'Étoiles',nf(S.stars),'Évolutions de Lumi, paquets','tab:evo','Évoluer')}
     ${invRow(STONE,'Pierre',nf(S.stone),'Bâtiments, remparts et laboratoire du village','tab:vil','Village')}
-    ${[['nature','🌿','Nature'],['feu','🔥','Feu'],['glace','❄️','Glace'],['ombre','🌑','Ombre'],['astral','✨','Astral']].map(([k,i,n])=>invRow(i,'Essence '+n,nf(e[k]),'Gagnée sur les monstres de cet élément','tab:evo','Utiliser')).join('')}
+    ${[['nature','🌿','Nature'],['feu','🔥','Feu'],['glace','❄️','Glace'],['ombre','🌑','Ombre'],['astral','✨','Astral']].map(([k,i,n])=>invRow(i,'Essence '+n,nf(e[k]),'Évolutions et Autel des essences (niv '+affL(k)+' : '+AFF[k].n+')','tab:evo','Autel')).join('')}
     ${invRow('💫','Poussière d\'étoile',nf(S.dust),'Fabrique les cartes qui te manquent','tab:best','Cartes')}
     ${invRow(SOUL,'Âmes',nf(S.reb&&S.reb.souls),'Talents de Renaissance, gardés pour toujours','tab:evo','Renaissance')}
     ${invRow('🦴','Os',nf(ce.os),'Monnaie du donjon en groupe','dg','Donjon')}

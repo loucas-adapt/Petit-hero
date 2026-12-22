@@ -141,7 +141,7 @@ function tdStep(dt){const R=RS;if(R.over)return;R.t+=dt;
     if(d<=st){e.x=tx;e.z=tz;e.pi++;e.q=nx[0];e.r=nx[1]}else{e.x+=dx/d*st;e.z+=dz/d*st}}
   tdSoldiers(R,dt);tdHero(R,dt);
   /* the real village helps: each castle level adds 8 % tower damage */
-  const vb=(1+cBonus('v'))*(1+deckB('v'))*(1+.08*(hallLv0()-1));
+  const vb=(1+cBonus('v'))*(1+deckB('v'))*(1+.08*(hallLv0()-1))*affMul('glace',.06);
   for(const x of R.bl){const T=tdT(x);if(!T)continue;x.cd-=dt;if(x.cd>0)continue;const [bx,bz]=hx(x.q,x.r);let tg=null,best=-1;
     for(const e of R.en){if(!e.on||e.dead||tdGhost(e,R))continue;const d2=Math.hypot(e.x-bx,e.z-bz),sc2=T.strong?e.hp:e.pi;if(d2<=T.rg*2&&d2>=(T.min||0)*2&&sc2>best){best=sc2;tg=e}}
     if(!tg){x.cd=.2;continue}x.cd=T.cd;const sh={x0:bx,z0:bz,tg,tx:tg.x,tz:tg.z,t:0,d:T.arc?.9:.35,dmg:T.dmg*1.6**(x.l-1)*vb*(x.t==='hall'?.6:1),spl:T.spl*2,T,k:T.pierce?'t':TDMAG[x.t]?'m':'p'};R.shots.push(sh);if(R.live)raidShotVis(sh,x)}
