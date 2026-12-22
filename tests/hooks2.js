@@ -89,6 +89,24 @@ window.__t2={
     dvMsg('ko',{q:1});const over=DU.over;return [dodge,blk,exh,shd,ult,bad===null,o.n==='bZed/b'&&o.c==='base'&&o.al.length===3,h.includes('data-dvs'),m===DU.max[0]&&a===500,cap,over]},
   vol:()=>{audio();if(!ac)return [false];S.opt.vg=.4;S.opt.vs=.5;S.opt.va=0;audVol(true);const r=[Math.abs(mstG.gain.value-.88)<.01,Math.abs(sfxG.gain.value-.25)<.01,musG.gain.value===0];
     const h=volHtml();r.push(h.includes('data-vol="vg"')&&h.includes('40 %'));S.opt.vg=.8;S.opt.vs=1;S.opt.va=1;audVol(true);return r},
+  gmulti:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];const q0=sbq,oc=onlUpload,ob=cloudBackup,osc=cloudSync;
+    const snap=JSON.stringify(S),lk=['.accts','.slot.a1','.slot.b2'].map(k=>[KEY+k,localStorage.getItem(KEY+k)]);onlUpload=async()=>{};cloudBackup=async()=>{};cloudSync=()=>{};
+    let email='a@x',link={player_id:'a1',secret:'s1'};
+    SBC={auth:{getSession:async()=>({data:{session:{user:{email}}}}),signOut:async()=>{},signInWithOAuth:async()=>({})},from:()=>({select:()=>({maybeSingle:async()=>({data:link,error:null})}),upsert:async()=>({error:null})})};
+    sbq=async(path)=>/public_players/.test(path)?[{name:link&&link.player_id==='a1'?'Alpha':'Beta'}]:/load_progress/.test(path)?[{save:null}]:[];
+    /* account A is on this device */
+    S.acct={id:'a1',secret:'s1',name:'Alpha'};S.google='a@x';S.gmail='a@x';const zA=S.maxZone;
+    /* a second Google account, never seen: A's game is put aside, a new game starts */
+    email='b@x';link=null;await googleCheck();r.push(!S.acct&&S.maxZone===1&&!!gSlotGet('a1')&&gSlotGet('a1').maxZone===zA&&S.google==='b@x');
+    await w(100);r.push(/Bienvenue/.test(document.getElementById('mbox').textContent));document.getElementById('modal').classList.remove('on');
+    /* B registers (simulated), plays a little */
+    S.acct={id:'b2',secret:'s2',name:'Beta'};S.gmail='b@x';S.maxZone=3;
+    /* back to A: B is put aside, A's game comes back from this device */
+    email='a@x';link={player_id:'a1',secret:'s1'};await googleCheck();r.push(S.acct.id==='a1'&&S.maxZone===zA&&gSlotGet('b2')&&gSlotGet('b2').maxZone===3);
+    r.push(gAccts().length===2&&/Y aller/.test(googleBtn()));
+    /* and to B again */
+    email='b@x';link={player_id:'b2',secret:'s2'};await googleCheck();r.push(S.acct.id==='b2'&&S.maxZone===3);
+    sbq=q0;onlUpload=oc;cloudBackup=ob;cloudSync=osc;SBC=null;loadFrom(JSON.parse(snap));lk.forEach(([k,v])=>v===null?localStorage.removeItem(k):localStorage.setItem(k,v));gRefresh();return r},
   iq:()=>[!!INTRO,M&&M.sp,S.intro|0,S.tut,(JSON.parse(localStorage.getItem(KEY)||'{}').intro)|0],
   intro:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];document.querySelectorAll('[data-close]').forEach(b=>b.click());const before=JSON.stringify({p:S.path,z:S.maxZone,pk:S.packs,c:Object.keys(S.cards).length,g:S.gold});
     let saved=0;const ls=localStorage.setItem.bind(localStorage);localStorage.setItem=(k,v)=>{if(INTRO&&(k===KEY||k===KEY+'.h')){saved++;window.__sk=(window.__sk||'')+k+' '}return ls(k,v)};

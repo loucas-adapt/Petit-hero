@@ -130,42 +130,59 @@ function importCode(t){try{t=t.trim().replace(/-/g,'+').replace(/_/g,'/');while(
 let SBC=null;
 async function sbClient(){if(SBC)return SBC;if(!window.supabase){try{await loadScript('lib/supabase.js')}catch(e){await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js')}}SBC=window.supabase.createClient(SB,SBK,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'pkce'}});return SBC}
 const canGoogle=()=>/^https?:/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.host);
+/* several Google accounts on one device: each game account keeps its own copy here, so switching never mixes two games */
+const gSlot=id=>KEY+'.slot.'+id;
+function gAccts(){try{const l=JSON.parse(localStorage.getItem(KEY+'.accts')||'[]');return Array.isArray(l)?l.filter(a=>a&&typeof a.id==='string'):[]}catch(e){return[]}}
+function gStash(){if(!S.acct||!S.acct.id)return;try{S.savedAt=Date.now();localStorage.setItem(gSlot(S.acct.id),JSON.stringify(S));
+  const l=gAccts().filter(a=>a.id!==S.acct.id);l.unshift({id:S.acct.id,name:S.acct.name||S.pname||'',email:S.google||'',t:Date.now()});localStorage.setItem(KEY+'.accts',JSON.stringify(l.slice(0,8)))}catch(e){}}
+function gSlotGet(id){try{const o=JSON.parse(localStorage.getItem(gSlot(id))||'null');return o&&o.v?o:null}catch(e){return null}}
+function gRefresh(){ensureVil();gearInit();save();applyBiome();renderHero();renderPets();renderSkills();spawn();full=true}
+async function googleSwitch(){save();gStash();try{const c=await sbClient();await c.auth.signOut()}catch(e){}delete S.google;googleLogin()}
 async function googleLogin(){
   if(!canGoogle()){toast('La connexion Google marche sur le site du jeu (GitHub), pas ici','');return}
-  try{save();const c=await sbClient();const {error}=await c.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)throw error}
+  try{save();const c=await sbClient();const {error}=await c.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(error)throw error}
   catch(e){toast('Connexion Google impossible : '+e.message,'');sfx('miss')}
 }
-async function googleLogout(){try{const c=await sbClient();await c.auth.signOut()}catch(e){}delete S.google;save();toast('Déconnecté de Google (ta partie reste sur ce téléphone)','');settings()}
+async function googleLogout(){gStash();try{const c=await sbClient();await c.auth.signOut()}catch(e){}delete S.google;save();toast('Déconnecté de Google (ta partie reste sur ce téléphone)','');settings()}
 async function linkAccount(c){const {error}=await c.from('account_links').upsert({player_id:S.acct.id,secret:S.acct.secret},{onConflict:'user_id'});if(error)throw error}
 async function googleCheck(){
   if(!canGoogle())return;let c;
   try{c=await sbClient();const {data}=await c.auth.getSession();const sess=data&&data.session;if(!sess)return;
-    S.google=sess.user.email||'Google';try{googleBtnT()}catch(e){}
+    const email=sess.user.email||'Google',prev=S.google,other=!!((prev&&prev!==email)||(S.gmail&&S.gmail!==email));
+    S.google=email;try{googleBtnT()}catch(e){}
     const {data:l,error}=await c.from('account_links').select('player_id,secret').maybeSingle();if(error)throw error;
     if(l){
       if(S.acct&&S.acct.id===l.player_id){cloudSync(SYNC.ref);return}
       const pl=await sbq('/rest/v1/public_players?id=eq.'+l.player_id+'&select=name');const name=pl&&pl[0]&&pl[0].name;if(!name)return;
       const r=await sbRpc('load_progress',{p_name:name,p_secret:l.secret});const row=Array.isArray(r)?r[0]:r;
-      /* keep the most advanced game: the one saved with this Google account, or the one on this device if it went further */
-      const keepLocal=!(row&&row.save&&row.save.v)||progScore(S)>progScore(row.save);
-      if(!keepLocal)loadFrom(row.save);
-      S.acct={id:l.player_id,secret:l.secret,name,seen:new Date().toISOString()};S.pname=name;S.google=sess.user.email||'Google';SYNC.ok=true;
+      /* the game on this device belongs to another account: it is put aside, and this account's game is loaded
+         (its copy on this device or the one saved online, whichever is newer) */
+      const mine=!S.acct&&!other;if(!mine)gStash();
+      const cloud=row&&row.save&&row.save.v?row.save:null,slot=gSlotGet(l.player_id),best=slot&&(!cloud||(slot.savedAt||0)>(cloud.savedAt||0))?slot:cloud;
+      /* a game without account on this device joins this Google account if it went further */
+      const keepLocal=mine&&(!best||progScore(S)>progScore(best));
+      if(!keepLocal)loadFrom(best||fresh());
+      S.acct={id:l.player_id,secret:l.secret,name,seen:new Date().toISOString()};S.pname=name;S.google=email;S.gmail=email;SYNC.ok=true;
       ensureVil();gearInit();save();applyBiome();renderHero();renderPets();renderSkills();spawn();full=true;
       if(keepLocal)cloudBackup('new');
       toast(keepLocal?`Connecté avec Google (${name}) : ta partie de cet appareil est plus avancée, c'est elle qui est gardée`:`Connecté avec Google : partie de ${name} chargée (la plus avancée)`,'');sfx('evolve');return}
-    if(S.acct){await linkAccount(c);save();toast('Ton compte Google est relié à '+S.acct.name+' : ta partie le suit partout','');cloudBackup('new');return}
-    showModal(`<h2>Bienvenue !</h2><p>Connecté avec <b>${String(S.google).replace(/</g,'')}</b>.<br>Choisis ton pseudo de joueur :</p><div class="duelb"><label>Pseudo <input id="gname" maxlength="16" placeholder="2 à 16 lettres"></label><button class="big" data-greg>Créer mon compte</button></div>`);
+    /* a Google account seen for the first time while this device holds someone else's game: that game is put aside and a new one starts */
+    if(S.acct&&other){gStash();const em=S.google;loadFrom(fresh());S.google=em;S.intro=1;gRefresh()}
+    else if(S.acct){await linkAccount(c);S.gmail=email;save();toast('Ton compte Google est relié à '+S.acct.name+' : ta partie le suit partout','');cloudBackup('new');return}
+    if(!S.acct)showModal(`<h2>Bienvenue !</h2><p>Connecté avec <b>${String(S.google).replace(/</g,'')}</b>.<br>Choisis ton pseudo de joueur :</p><div class="duelb"><label>Pseudo <input id="gname" maxlength="16" placeholder="2 à 16 lettres"></label><button class="big" data-greg>Créer mon compte</button></div>`);
   }catch(e){console.warn('google',e&&e.message)}
 }
 async function googleRegister(name){
   name=(name||'').trim().slice(0,16);if(name.length<2){toast('Pseudo trop court','');return}
   const sec=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('');
-  try{const id=await sbRpc('register_player',{p_name:name,p_secret:sec});S.acct={id,secret:sec,name,seen:new Date().toISOString()};S.pname=name;save();
+  try{const id=await sbRpc('register_player',{p_name:name,p_secret:sec});S.acct={id,secret:sec,name,seen:new Date().toISOString()};S.pname=name;S.gmail=S.google;save();
     const c=await sbClient();await linkAccount(c);await onlUpload(true);await cloudBackup('new');$('modal').classList.remove('on');toast('Compte créé et relié à Google !','');sfx('evolve')}
   catch(e){toast(/duplicate|unique/i.test(e.message)?'Ce pseudo est déjà pris':'Erreur : '+e.message,'');sfx('miss')}
 }
-function googleBtn(){return S.google?`<div class="drow"><span>Google : <b>${String(S.google).replace(/</g,'')}</b></span><button class="vb2" data-glogout>Se déconnecter</button></div>`:`<button class="gbtn" data-glogin>Se connecter avec Google</button>`}
-$('mbox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.glogin!==undefined)googleLogin();if(b.dataset.glogout!==undefined)googleLogout();if(b.dataset.greg!==undefined)googleRegister($('gname').value)});
+function googleBtn(){const ot=gAccts().filter(a=>!S.acct||a.id!==S.acct.id),e=x=>String(x||'').replace(/[<>&"]/g,'');
+  return (S.google?`<div class="drow"><span>Google : <b>${e(S.google)}</b>${S.acct?` · ${e(S.acct.name)}`:''}</span><button class="vb2" data-glogout>Se déconnecter</button></div><button class="vb2" data-gswitch style="margin:4px 0">Changer de compte Google</button>`:`<button class="gbtn" data-glogin>Se connecter avec Google</button>`)
+   +(ot.length?`<p class="note" style="margin:6px 0 2px">Autres comptes déjà utilisés sur cet appareil (leur partie est gardée de côté) :</p>${ot.map(a=>`<div class="drow"><span><b>${e(a.name)}</b>${a.email?` · ${e(a.email)}`:''}</span><button class="vb2" data-gswitch>Y aller</button></div>`).join('')}`:'')}
+$('mbox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.glogin!==undefined)googleLogin();if(b.dataset.glogout!==undefined)googleLogout();if(b.dataset.gswitch!==undefined)googleSwitch();if(b.dataset.greg!==undefined)googleRegister($('gname').value)});
 /* ---------- gift codes: stored as SHA-256 hashes, each usable once per game ---------- */
 const GIFTS={'62ce002baee2f7a473bed255dfffa51d6c35157ba6acbef9f1b8ab47b739c6d5':{gold:1e11,n:'100 MD'},'24e38fb53024fca67b0d0f354f53738d6018500d21de6b07d7567701f82d99d4':{packs:10,n:'10 paquets de cartes'},'458d2f840c99d1b3b63bd07e03c0892fb3ebf506c104b318e5b9f46a16371317':{myth:1,n:'une carte mythique'},'36c5601f47222dcb95670594b707194517014cbd9fb3bad3851f0887707530c7':{myth:1,n:'une carte mythique'}};
 function sha256hex(str){
