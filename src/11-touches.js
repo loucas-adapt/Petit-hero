@@ -1,9 +1,9 @@
 /* ===== keyboard keys the player can change (Settings → Keyboard keys). Each action keeps one or more keys;
    the dungeon, the duel and the defence all read them from here. ===== */
 const KACT=[['up','Haut','avancer, viser plus loin'],['down','Bas','reculer, viser plus près'],['left','Gauche',''],['right','Droite',''],['main','Action principale','frapper (donjon), coup (duel), pouvoir (défense)'],
-  ['c1','Sort de classe 1','donjon'],['c2','Sort de classe 2','donjon'],['c3','Sort de classe 3','donjon'],['pot','Potion','donjon'],['com','Communion','donjon'],
+  ['c1','Sort de classe 1','donjon'],['c2','Sort de classe 2','donjon'],['c3','Sort de classe 3','donjon'],['pot','Potion','donjon'],['dash','Roulade','donjon (esquive)'],['com','Communion','donjon'],
   ['d1','Carte du deck 1','donjon'],['d2','Carte du deck 2','donjon'],['d3','Carte du deck 3','donjon'],['d4','Carte du deck 4','donjon'],['d5','Carte du deck 5','donjon']];
-const KDEF={up:['ArrowUp','z','w'],down:['ArrowDown','s'],left:['ArrowLeft','q','a'],right:['ArrowRight','d'],main:[' '],c1:['1'],c2:['2'],c3:['3'],pot:['e'],com:['r'],d1:['4'],d2:['5'],d3:['6'],d4:['7'],d5:['8']};
+const KDEF={up:['ArrowUp','z','w'],down:['ArrowDown','s'],left:['ArrowLeft','q','a'],right:['ArrowRight','d'],main:[' '],c1:['1'],c2:['2'],c3:['3'],pot:['e'],dash:['Shift'],com:['r'],d1:['4'],d2:['5'],d3:['6'],d4:['7'],d5:['8']};
 const kNorm=k=>typeof k==='string'&&k.length===1?k.toLowerCase():k;
 let KMAP=null,KCAP=null;
 function kBinds(){const b={};for(const [a] of KACT)b[a]=(S&&S.keyb&&Array.isArray(S.keyb[a])?S.keyb[a]:KDEF[a]).slice(0,4);return b}

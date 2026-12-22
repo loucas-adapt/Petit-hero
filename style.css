@@ -1508,3 +1508,8 @@ body.iraid #app{filter:brightness(.55) saturate(.6) hue-rotate(-20deg);transitio
 @media (min-width:1024px) and (min-height:600px){.affr .vb2{cursor:pointer}.affr .vb2:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}}
 
 .affr>div{min-width:0}.affr .nx{display:block;font-size:11px;font-weight:800;color:var(--ec);filter:brightness(.7);margin-top:1px}
+/* ===== 1.33 donjon : roulade ===== */
+#cddash{position:absolute;right:152px;bottom:96px;width:56px;height:56px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,#9fe0ff,#2a6aa8);color:#fff;padding:0;display:grid;place-items:center;pointer-events:auto;box-shadow:0 4px 0 #0008;touch-action:none}
+#cddash em{font-style:normal;font-size:24px}#cddash::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(#000a calc(var(--p)*360deg),transparent 0);pointer-events:none}
+#cddash.rdy{box-shadow:0 4px 0 #0008,0 0 0 3px #9fe0ff88}#cddash:active{transform:translateY(2px)}
+#cddash kbd{position:absolute;bottom:2px;right:4px;font:700 9px/1 system-ui;background:#000a;border-radius:4px;padding:1px 3px;color:#fff}
