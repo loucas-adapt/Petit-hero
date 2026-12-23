@@ -1177,12 +1177,12 @@ const TUT=[
   {t:'Chaque monstre vaincu donne de l\'or. Achète « Force du coup » pour frapper plus fort.',el:()=>tabNow==='hero'?'[data-buy=tap]':'#tabs [data-t=hero]',ok:()=>S.tap>=1},
   {t:'Une cible lumineuse apparaît parfois sur le monstre : touche-la pour faire de gros dégâts !',el:()=>weak?'#weak':null,ok:()=>S.stats.weak>=1},
   {t:'Recrute ton premier allié : il attaque tout seul, même quand tu ne joues pas.',el:()=>tabNow==='comp'?'[data-buy=c0]':'#tabs [data-t=comp]',ok:()=>S.comp[0]>=1,un:'comp'},
-  {t:'Bats 10 monstres pour passer à la zone suivante. Toutes les 5 zones, un boss t\'attend avec un chrono. Atteins la zone 3 !',el:'.zt',ok:()=>S.maxZone>=3},
+  {t:'Bats 10 monstres pour passer à la zone suivante. Atteins la zone 3 !',el:'.zt',ok:()=>S.maxZone>=3},
   {t:'Les missions donnent des étoiles, de l\'or et des essences. Ouvre l\'onglet Missions.',el:'#tabs [data-t=mis]',ok:()=>tabNow==='mis',un:'mis'},
-  {t:'Avec des étoiles et des niveaux, ton héros évolue et double ses dégâts. Va voir l\'onglet Évolution.',el:'#tabs [data-t=evo]',ok:()=>tabNow==='evo',un:'evo'},
+  {t:'Ouvre l\'onglet Évolution : ton héros y devient plus fort.',el:'#tabs [data-t=evo]',ok:()=>tabNow==='evo',un:'evo'},
   {t:'Continue l\'aventure jusqu\'à la zone 5 pour débloquer ton village.',el:null,ok:()=>S.maxZone>=5,quiet:1},
-  {t:'Ton village est débloqué ! Construis des bâtiments et défends-le contre les vagues de monstres.',el:'#tabs [data-t=vil]',ok:()=>S.tutV,un:'vil'},
-  {t:'Tu as un paquet de cartes ! Dans l\'onglet Cartes, chaque carte donne un bonus permanent.',el:'#tabs [data-t=best]',ok:()=>tabNow==='best',un:'best'}
+  {t:'Ton village est débloqué ! Ouvre-le : le bouton « ? » y explique tout.',el:'#tabs [data-t=vil]',ok:()=>S.tutV,un:'vil'},
+  {t:'Tu as un paquet de cartes ! Ouvre l\'onglet Cartes : chaque carte donne un bonus permanent.',el:'#tabs [data-t=best]',ok:()=>tabNow==='best',un:'best'}
 ];
 const VER='1.0 bêta',NEWS=['Bienvenue dans la première version de Lumi et l\'Étoile ! Le jeu est encore en développement : de nouvelles choses arrivent régulièrement','Aventure : tape sur les monstres, fais évoluer Lumi, recrute des alliés, explore les donjons et le portail des Terres sauvages','Village : agrandis ton île parcelle par parcelle, construis, monte tes bâtiments jusqu\'au niveau 15, relie-les par des chemins et défends-les contre les raids','Armée : compose tes troupes (chevaliers, voleuses, barbares, mages, artificiers, dragons), améliore-les au laboratoire et attaque des joueurs de ta force','Cartes : collectionne-les, construis ton deck et ton deck de combat, complète les familles','Noël : calendrier de l\'Avent et pack d\'apparences exclusif pour ceux qui jouent pendant les fêtes'];
 /* the "what's new" window opens by itself only for big updates (a new first number: 2.x → 3.0); small updates are listed in the settings */
@@ -1249,7 +1249,8 @@ function tabsLock(){document.querySelectorAll('#tabs button').forEach(b=>b.class
 let tutLast=-1;
 function tutTick(){
   const b=$('tutb'),r=$('tutr'),hide=()=>{b.classList.remove('on');r.style.display='none'};
-  if(S.tut<99&&S.maxZone>=6){S.tut=99;tabsLock();dirty=true}
+  /* 1.39: a fast player jumps over the adventure steps, not over the village and cards ones */
+  if(S.tut<99&&S.maxZone>=6){const vi=TUT.findIndex(x=>x.un==='vil');if(vi>=0&&S.tut<vi){S.tut=vi;tabsLock();dirty=true}}
   if(S.tut>=99||INTRO)return hide();
   if($('modal').classList.contains('on'))return hide();
   let st=TUT[S.tut],adv=false;
@@ -1522,7 +1523,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pl],[data-
 function bakInfo(){try{return JSON.parse(localStorage.getItem(KEY+'.bak')||'null')}catch(e){return null}}
 function settings(){sfx('page');
   const t=(k,n)=>`<div class="opt">${n}<button class="tog ${S.opt[k]?'on':''}" data-opt="${k}">${S.opt[k]?'Oui':'Non'}</button></div>`,bk=bakInfo();
-  showModal(`<h2>Réglages</h2>
+  showModal(`<h2>Réglages</h2><button class="vb2" data-howto style="margin:0 0 8px">📖 Comment jouer</button>
   <details class="sset" open><summary>Son et vibrations</summary>${volHtml()}${t('sfx','Effets sonores')}${t('mix','Garder ma musique (Spotify…) : le jeu ne la coupe plus')}${S.opt.mix?'':t('mus','Ambiance sonore du jeu')}<p class="note" style="margin:-2px 0 8px;text-align:left">${S.opt.mix?'Les effets du jeu se mélangent à ta musique ; l\'ambiance du jeu est coupée. Sur iPhone, le bouton silencieux coupe aussi les effets.':'Le jeu joue son ambiance et met en pause la musique des autres applis.'}</p>${t('vib','Vibrations')}<button class="vb2" data-sndreset style="margin:6px 0 2px">Le son ne marche pas ? Relancer le son</button></details>
   <details class="sset"><summary>Affichage</summary>${t('lite','Mode économie (graphismes allégés, pour les vieux téléphones)')}${t('lowfx','Effets réduits (moins de fumées, de textes et de secousses)')}${t('fps','Afficher les images par seconde')}${t('dark','Mode sombre (le soir, économise la batterie)')}${t('big','Grand texte')}${'Notification' in window?t('notif','Notifications (constructions, raids)'):''}</details>
   <details class="sset"><summary>Touches du clavier</summary>${keysHtml()}</details>
@@ -6027,15 +6028,15 @@ function cdFv(a,why,remote){const G=CG;if(!G||G.over)return;const was=G.fv;G.fv=
 function cdCommunion(remote){const G=CG;if(!G||G.over||(!remote&&G.fv<100))return;G.fv=0;G.buf.com=8;G.comImm=1;const h=cdMine(G);if(h)cdVfx('holy',h.x,h.z);cdSay('Communion ! L\'équipe est galvanisée','good');sfx('evolve');vib([30,30,60]);if(!remote&&G.net)lvCast(G.net,'com',{})}
 function cdIntr(n){const G=CG;if(!G)return;cdFv(20,'',1);cdSay(`Interrompu${n?' par '+n:''} ! +20 Ferveur`,'good');sfx('claim')}
 function cdHeroDmg(G){const h=cdMine(G);return h.dmg*cdMul(G)*(.9+Math.random()*.2)}
-function cdStrike(G,manual){const h=cdMine(G);if(!h||h.down)return;if(manual)cdSecHit(G,h);const m=cdNear(G,h.x,h.z,h.rng+(manual?.6:0));if(!m){if(manual){h.atkT=.3;h.atkF=1;sfx('sword')}return}
+function cdStrike(G,manual){const h=cdMine(G);if(!h||h.down)return;if(manual){G.tapN=(G.tapN||0)+1;cdSecHit(G,h)}const m=cdNear(G,h.x,h.z,h.rng+(manual?.6:0));if(!m){if(manual){h.atkT=.3;h.atkF=1;sfx('sword')}return}
   h.ry=Math.atan2(m.rx-h.x,m.rz-h.z);const cr=Math.random()<.12;let d=cdHeroDmg(G)*(manual?.8:1)*(cr?2:1);h.atkT=.3;h.atkF=1;if(cr)G.shk=Math.max(G.shk||0,.5);let fin=0;
-  if(manual){G.cmb=G.t-(G.cmbT||-9)<1?(G.cmb||0)+1:1;G.cmbT=G.t;if(G.cmb>=3){G.cmb=0;fin=1;d*=2.5;G.shk=Math.max(G.shk||0,.75);cdPop(h.x,h.z,'COMBO !','crit');cdRing(G,m.rx,m.rz,0xffd23f,3,.35);if(!CDMON[m.ty].boss){if(G.host)cdCastHost(G,'stunm',m.rx,m.rz,cdId(),0,0,m.id,.9);else if(G.net)lvCast(G.net,'cast',{k:'stunm',x:m.rx,z:m.rz,id:cdId(),mid:m.id,t:.9})}}cdComboUi(G)}
+  if(manual){G.cmb=G.t-(G.cmbT||-9)<1?(G.cmb||0)+1:1;G.cmbT=G.t;if(G.cmb>=3){G.cmb=0;fin=1;G.cmbN=(G.cmbN||0)+1;d*=2.5;G.shk=Math.max(G.shk||0,.75);cdPop(h.x,h.z,'COMBO !','crit');cdRing(G,m.rx,m.rz,0xffd23f,3,.35);if(!CDMON[m.ty].boss){if(G.host)cdCastHost(G,'stunm',m.rx,m.rz,cdId(),0,0,m.id,.9);else if(G.net)lvCast(G.net,'cast',{k:'stunm',x:m.rx,z:m.rz,id:cdId(),mid:m.id,t:.9})}}cdComboUi(G)}
   if(h.rng>3){const col=h.c==='mage'?0xb07cff:0xffe07a;cdProj(G,h.x,h.z,m.rx,m.rz,col,()=>{cdDeal(G,m,d);cdPop(m.rx,m.rz,fmt(Math.round(d)),cr?'crit':'');cdBurst(G,m.rx,1,m.rz,col,cr?10:5,2.5)});if(G.net&&Math.random()<.5)lvCast(G.net,'vfx',{k:'pj',x:+h.x.toFixed(1),z:+h.z.toFixed(1),x2:+m.rx.toFixed(1),z2:+m.rz.toFixed(1),c:col})}
   else{cdDeal(G,m,d);if(G.host&&!CDMON[m.ty].boss){const kx=m.x-h.x,kz=m.z-h.z,kl=Math.hypot(kx,kz)||1,nx=m.x+kx/kl*(fin?1.3:cr?.55:.25),nz=m.z+kz/kl*(fin?1.3:cr?.55:.25);if(cdWalk(nx,nz,G))(m.x=nx,m.z=nz)}cdPop(m.rx,m.rz,fmt(Math.round(d)),cr?'crit':'');cdSwing(G,h,cr?0xffd23f:0xffffff);cdBurst(G,m.rx,1,m.rz,cr?0xffd23f:0xffeedd,cr?10:4,2)}
   sfx(cr?'crit':'hit')}
 /* dodge roll: a short dash (0,25 s) in the stick's direction, or forward; nothing hurts you while you roll */
 function cdDash(){const G=CG,h=cdMine(G);if(!G||!h||h.down||G.over||G.dashCd>0||G.dashT>0)return;let ix=0,iz=0;if(G.joy){ix=G.joy.x;iz=G.joy.y}const K=G.keys;if(K.l)ix-=1;if(K.r)ix+=1;if(K.u)iz-=1;if(K.d)iz+=1;
-  let l=Math.hypot(ix,iz);if(l<.15){ix=Math.sin(h.ry||0);iz=Math.cos(h.ry||0);l=1}G.dashX=ix/l;G.dashZ=iz/l;h.ry=Math.atan2(G.dashX,G.dashZ);G.dashT=.25;G.dashCd=2.2*(1-(h.ps||0)*1.5);G.rollA=0;sfx('swish');vib(12);if(G.r)cdBurst(G,h.x,.2,h.z,0xd8c8a8,7,2)}
+  let l=Math.hypot(ix,iz);if(l<.15){ix=Math.sin(h.ry||0);iz=Math.cos(h.ry||0);l=1}G.dashX=ix/l;G.dashZ=iz/l;h.ry=Math.atan2(G.dashX,G.dashZ);G.dashT=.25;G.dashN=(G.dashN||0)+1;G.dashCd=2.2*(1-(h.ps||0)*1.5);G.rollA=0;sfx('swish');vib(12);if(G.r)cdBurst(G,h.x,.2,h.z,0xd8c8a8,7,2)}
 /* ===== healing potions: 3 to start, more dropped by monsters and found in chests ===== */
 function cdPotion(){const G=CG,h=G&&cdMine(G);if(!h||h.down||G.over)return;if(G.pot<=0){cdSay('Plus de potion !','bad');sfx('miss');return}if(G.potCd>0)return;
   if(h.hp>=h.max){cdSay('Ta vie est déjà pleine','');return}G.pot--;G.potCd=12;h.hp=Math.min(h.max,h.hp+h.max*.4*(1-(G.nec||0)));G.hot=5;cdPop(h.x,h.z,'+'+fmt(Math.round(h.max*.4)),'heal');cdVfx('heal',h.x,h.z);sfx('claim');vib(20)}
@@ -6199,6 +6200,7 @@ function cdLoop(now){const G=CG;if(!G||G.over)return;const raw=(now-G.last)/1000
     for(const [ri,c] of Object.entries(G.r&&G.r.chests||{}))if(c.visible&&!G.chest[ri]&&(c.position.x-me.x)**2+(c.position.z-me.z)**2<6.5){G.chest[ri]=1;G.lids=G.lids||[];{const lid=c.getObjectByName('chest_gold_lid');if(lid)G.lids.push({o:lid,t:0})}setTimeout(()=>{if(CG===G&&!G.over){if(G.map.rooms[ri]&&G.map.rooms[ri].t==='secret'){dgLoot(G,'secret');if(Math.random()<.5)dgLoot(G,'chest')}else if(Math.random()<.5)dgLoot(G,'chest');else cdSay('Le coffre ne contenait que des potions…','bad')}},450);G.e=G.em;me.hp=Math.min(me.max,me.hp+me.max*.3);G.loot++;G.pot=Math.min(5,G.pot+2);cdSay('Trésor : +2 potions, énergie pleine, butin bonus !','good');sfx('chest');cdBurst(G,c.position.x,1,c.position.z,0xffd23f,26,5)}}
   if(me&&!me.down&&G.trp)cdTrapMe(G,me,dt);
   if(me&&!me.down)cdSecNear(G,me);
+  if(me&&!G.over)cdCoach(G,me,dt);
   if(me&&!me.down&&G.spk)for(const sp of G.spk){const ph=(G.t+sp.ph)%3.6,cyc=Math.floor((G.t+sp.ph)/3.6);if(ph>2.9&&(sp.x-me.x)**2+(sp.z-me.z)**2<1.1&&sp.cy.me!==cyc){sp.cy.me=cyc;cdHurt(me.max*.12,0,1);cdSay('Aïe, des piques !','bad');sfx('crit')}}
   G.potCd=Math.max(0,G.potCd-dt);if(me&&!me.down&&G.hot>0){G.hot-=dt;me.hp=Math.min(me.max,me.hp+me.max*.03*dt)}
   for(let i=G.orbs.length-1;i>=0;i--){const o=G.orbs[i];o.t+=dt;o.o.rotation.y+=dt*2;o.o.position.y=.2+Math.sin(o.t*3)*.08;o.g.material.opacity=.4+.2*Math.sin(o.t*4);
@@ -6997,4 +6999,55 @@ document.addEventListener('keydown',e=>{if(!KCAP)return;e.preventDefault();e.sto
   if(e.key==='Escape'){keysRefresh();return}if(['Shift','Control','Alt','Meta','CapsLock'].includes(e.key)){KCAP=a;return}
   const k=kNorm(e.key),b=kBinds();let was='';for(const x in b){const i=b[x].map(kNorm).indexOf(k);if(i>=0&&x!==a){b[x].splice(i,1);kSet(x,b[x]);was=(KACT.find(q=>q[0]===x)||[])[1]}}
   if(!b[a].map(kNorm).includes(k))kSet(a,b[a].concat([k]));keysRefresh();if(was)toast(`Touche ${kName(k)} retirée de « ${was} »`,'')},true);
+/* ---------- 1.39: help in every mode ("?" button), "Comment jouer" in the settings, a guided first dungeon ----------
+   One short sentence per line: the details stay in each mode's own screens. */
+const HELP={
+  adv:{n:'L\'aventure',i:'⚔️',l:['Touche le monstre pour frapper.','Touche la cible lumineuse quand elle apparaît : gros dégâts.','L\'or achète des améliorations dans l\'onglet Héros.','10 monstres vaincus : zone suivante. Toutes les 5 zones, un boss avec un chrono.','Tes alliés frappent tout seuls, même quand tu ne joues pas.']},
+  vil:{n:'Le village',i:'🏰',l:['Touche un bâtiment pour l\'améliorer, le déplacer ou changer son apparence.','Chaque ouvrier fait un chantier à la fois.','La pierre paie le village : récolte tes carrières et tes puits.','Le château débloque les niveaux suivants : améliore d\'abord les autres bâtiments.','Perdu ? Touche « Que faire maintenant ? ».']},
+  raid:{n:'Raid sur le village',i:'💀',l:['Des squelettes attaquent ton village.','Tes tours et tes remparts tirent tout seuls.','Les bâtiments touchés sont abîmés : répare-les ensuite.','Améliore tes défenses entre deux raids.']},
+  atk:{n:'Attaquer un village',i:'🚩',l:['Éclaireur : le temps est arrêté, regarde les défenses.','Choisis une troupe en bas, puis touche l\'eau au bord de l\'île pour la poser.','Place aussi Lumi, puis touche « Lancer l\'attaque ».','Touche un bâtiment : Lumi et tes troupes le visent.','« Quitter » pendant l\'éclaireur : tu pars sans rien perdre.']},
+  def:{n:'Défense',i:'🛡️',l:['Les monstres foncent sur ta porte : tes tours et tes soldats se battent tout seuls.','Touche une tour : elle tire 3 fois plus vite pendant 5 s, puis recharge.','Fais glisser pour regarder le champ de bataille.','Des victoires rapprochées font monter le combo : plus d\'or.']},
+  td:{n:'Tours',i:'🗼',l:['Les squelettes suivent le chemin jusqu\'à ton château.','Touche une case libre à côté du chemin pour construire une tour.','Touche une tour pour l\'améliorer.','Chaque vague repoussée rapporte de la pierre ; un boss toutes les 10 vagues.']},
+  cd:{n:'Donjon',i:'🗝️',l:['Déplace-toi avec le joystick (clavier : ZQSD ou flèches).','Ton héros frappe tout seul ; « Frapper » (Espace) ajoute des coups.','3 coups de « Frapper » rapides = COMBO : ×2,5 et l\'ennemi est étourdi.','« Roulade » (Maj) : tu esquives tout pendant un instant.','Un « ! » rouge sur un ennemi : il va frapper, recule ou roule.','Évite les pièges, frappe les murs fragiles : ils cachent des salles secrètes.','Bats le boss de la dernière salle pour gagner.']},
+  duel:{n:'Duel',i:'🥊',l:['Tape en rythme : le combo monte jusqu\'à ×3. Trop vite, tu le perds.','Attaque lourde annoncée : glisse pour esquiver et contre-attaquer ×2.','Maintiens le doigt pour te protéger (−70 % de dégâts).','Touche les points faibles lumineux.','Ultime : vise au bon moment.']},
+  story:{n:'Le mode histoire',i:'📜',l:['30 villages pris par l\'armée du Roi d\'os, à libérer dans l\'ordre.','Chaque étoile se gagne une seule fois ; rejouer rapporte un peu de pierre.','Prépare ton armée dans l\'onglet Amis (camps et laboratoire).']},
+  lab:{n:'Le laboratoire',i:'⚗️',l:['Une recherche à la fois, payée en pierre.','Chaque niveau rend une troupe plus solide et plus forte.','Améliore le laboratoire pour débloquer les niveaux suivants.']},
+  cards:{n:'Les cartes',i:'🃏',l:['Chaque carte donne un bonus permanent.','Les doublons font monter la carte de niveau.','Ton deck de 5 cartes sert de sorts dans les modes de combat.']}};
+/* the first-time windows of the attack, the lab and the story use the same short texts */
+for(const k of ['atk','lab','story'])if(TUTO[k])TUTO[k]=[HELP[k].n,HELP[k].l];
+function helpK(){try{if(CG)return 'cd';if(DU)return 'duel';if(RS)return RS.td?'td':RS.war?'atk':'raid';if(D)return 'def';if($('vill').classList.contains('on'))return 'vil'}catch(e){}return ''}
+function helpHtml(k){const h=HELP[k];if(!h)return helpAllHtml();return `<h2>${h.i} ${h.n}</h2><ol class="hlpl">${h.l.map(x=>`<li>${x}</li>`).join('')}</ol>
+  <button class="big" data-close>Compris !</button><button class="big alt" data-helpall style="margin-top:6px">Toutes les aides</button>`}
+function helpAllHtml(){return `<h2>Comment jouer</h2><div class="hlpg">${Object.entries(HELP).map(([k,h])=>`<button data-helpk="${k}"><i>${h.i}</i>${h.n}</button>`).join('')}</div>
+  ${S.tut>=99?'<button class="big alt" data-tutredo style="margin-top:8px">Revoir le tutoriel de l\'aventure</button>':''}<button class="big" data-close style="margin-top:6px">Fermer</button>`}
+/* its own layer, above every mode screen (the dungeon and the duel sit above the usual window) and above the settings */
+function helpShow(k){sfx('ui');let o=$('hlpov');if(!o){o=document.createElement('div');o.id='hlpov';document.body.appendChild(o);
+    o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]')){e.stopPropagation();o.classList.remove('on')}})}
+  o.innerHTML=`<div class="box hlpbox">${k?helpHtml(k):helpAllHtml()}</div>`;o.classList.add('on')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-helpk],[data-helpall],[data-howto],[data-tutredo],#qhelp');if(!b)return;
+  if(b.id==='qhelp'){const k=helpK();if(k){S.tuto=S.tuto||{};S.tuto['q_'+k]=1;dirty=true;b.classList.remove('nw')}helpShow(k);return}
+  if(b.dataset.helpk){helpShow(b.dataset.helpk);return}
+  if(b.dataset.tutredo!==undefined){$('modal').classList.remove('on');$('hlpov').classList.remove('on');S.tut=0;tutLast=-1;tabsLock();dirty=true;toast('Le tutoriel recommence','');return}
+  helpShow('')});
+/* the "?" button: shown in every mode except the adventure (the adventure has its own guided tutorial) */
+{const b=document.createElement('button');b.id='qhelp';b.type='button';b.setAttribute('aria-label','Aide');b.innerHTML='?<small>Aide</small>';document.body.appendChild(b);
+  setInterval(()=>{const k=helpK(),on=!!k&&!$('modal').classList.contains('on')&&!($('hlpov')&&$('hlpov').classList.contains('on'))&&!(k==='cd'&&$('cdres'));b.classList.toggle('on',on);if(!on)return;
+    document.body.dataset.qm=k;if(S.tuto&&!S.tuto['q_'+k])b.classList.add('nw');else b.classList.remove('nw')},400)}
+/* ---------- guided first dungeon: one short step at a time, the button to use glows; "Passer" stops it ---------- */
+const CDCOACH=[
+  {t:pc=>pc?'Déplace-toi avec ZQSD ou les flèches.':'Déplace-toi avec le joystick, en bas à gauche.',el:'#cdjoy',ok:(G,me,c)=>Math.hypot(me.x-c.x0,me.z-c.z0)>3},
+  {t:pc=>'Touche « Frapper »'+(pc?' (Espace)':'')+' : des coups en plus de ceux que ton héros donne tout seul.',el:'#cdhit',ok:G=>(G.tapN||0)>=3},
+  {t:()=>'COMBO : 3 coups de « Frapper » rapides sur un ennemi = ×2,5 et il est étourdi.',el:'#cdhit',ok:G=>(G.cmbN||0)>=1,max:40},
+  {t:pc=>'« Roulade »'+(pc?' (Maj)':'')+' : tu esquives tous les coups pendant un instant.',el:'#cddash',ok:G=>(G.dashN||0)>=1,max:30},
+  {t:()=>'Un « ! » rouge sur un ennemi : il va frapper. Recule ou fais une roulade.',el:null,ok:()=>false,max:7},
+  {t:()=>'La carte, en haut à droite : touche une salle pour la signaler à ton groupe.',el:'#cdmap',ok:G=>!!G.ping,max:9},
+  {t:()=>'Trouve le boss ! Évite les pièges et frappe les murs fragiles : ils cachent des salles secrètes.',el:null,ok:()=>false,max:7}];
+function cdCoach(G,me,dt){S.tuto=S.tuto||{};if(S.tuto.cdc)return cdCoachEnd(G);let c=G.coach;
+  if(!c){c=G.coach={i:0,t:0,x0:me.x,z0:me.z};const el=document.createElement('div');el.id='cdcoach';el.innerHTML='<b>Premier donjon</b><p></p><button type="button" data-cdcskip>Passer</button>';const root=$('cdg');if(!root)return;root.appendChild(el);c.el=el}
+  const st=CDCOACH[c.i];if(!st){S.tuto.cdc=1;dirty=true;return cdCoachEnd(G)}
+  c.t+=dt;if(c.shown!==c.i){c.shown=c.i;c.t=0;c.el.querySelector('p').textContent=st.t(matchMedia('(pointer:fine)').matches);c.el.querySelector('b').textContent='Premier donjon · '+(c.i+1)+'/'+CDCOACH.length;
+    document.querySelectorAll('.coachhi').forEach(x=>x.classList.remove('coachhi'));const t=st.el&&document.querySelector(st.el);if(t)t.classList.add('coachhi')}
+  if(st.ok(G,me,c)||(st.max&&c.t>st.max)){c.i++;if(c.i<CDCOACH.length)sfx('claim')}}
+function cdCoachEnd(G){if(G.coach&&G.coach.el){G.coach.el.remove();G.coach.el=null;document.querySelectorAll('.coachhi').forEach(x=>x.classList.remove('coachhi'))}}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-cdcskip]'))return;S.tuto=S.tuto||{};S.tuto.cdc=1;dirty=true;if(CG)cdCoachEnd(CG);sfx('ui')});
 }

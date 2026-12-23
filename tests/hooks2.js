@@ -159,7 +159,22 @@ window.__t2={
     const sw=G.r.sw[si];me.x=cdRX(o)+(sw.x-cdRX(o))*.45;me.z=cdRZ(o)+(sw.z-cdRZ(o))*.45;const p=G.trp.find(q=>q.room===e.a);if(p){p.x=me.x+(me.z-sw.z)*.3+1.5;p.z=me.z;p.o.position.set(p.x,0,p.z)}await w(3500)},
   shoth:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));for(let i=0;i<30&&(DU||playBusy()||CG);i++)await w(100);gearInit();pcInit();pcGive('h','cornes');pcGive('c','braise');S.eqg.h='cornes';S.eqg.c='braise';S.eqg.arm=6;CD.D=0;cdStart([cdProf()],2,0,null);const G=CG;for(let i=0;i<80&&!(G.r&&G.trp);i++)await w(100);await w(2500);
     const me=G.heroes[cdId()],v=me.vis;let kh=0,pc=0;if(v&&v.o)v.o.traverse(o=>{if(o.name==='Knight_Helmet'&&!o.userData.pc&&o.visible)kh++;if(o.userData.pc)pc++});return [kh===0]},
+  shotq:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));for(let i=0;i<30&&(DU||playBusy()||CG);i++)await w(100);S.tuto=S.tuto||{};delete S.tuto.cdc;delete S.tuto.q_cd;CD.D=0;cdStart([cdProf()],1,0,null);const G=CG;for(let i=0;i<80&&!(G.r&&G.trp);i++)await w(100);await w(1500);const me=G.heroes[cdId()];me.x+=4;await w(800)},
   shotx:()=>{if(CG){cdEnd(false,'')}setTimeout(()=>{document.querySelectorAll('[data-close]').forEach(b=>b.click());const x=document.getElementById('cdres');if(x)x.remove()},600)},
+  aide:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];document.querySelectorAll('[data-close]').forEach(b=>b.click());for(let i=0;i<30&&(DU||playBusy()||CG);i++)await w(100);
+    /* tutorial: a fast player still gets the village step */
+    const t0=S.tut,z0=S.maxZone;S.tut=2;S.maxZone=7;const tv=S.tutV;S.tutV=0;tutTick();r.push(S.tut===TUT.findIndex(x=>x.un==='vil'));S.tutV=tv;S.tut=t0;S.maxZone=z0;tutTick();
+    /* settings: "Comment jouer" lists every help */
+    document.querySelector('#gear').click();await w(300);document.querySelector('[data-howto]').click();await w(200);r.push(document.querySelectorAll('#hlpov.on [data-helpk]').length===Object.keys(HELP).length);
+    document.querySelector('#hlpov [data-helpk="td"]').click();await w(200);r.push(/Tours/.test($('hlpov').textContent)&&document.querySelectorAll('#hlpov .hlpl li').length===HELP.td.l.length);$('hlpov').click();document.querySelectorAll('[data-close]').forEach(b=>b.click());
+    /* dungeon: "?" shown and opens the dungeon help; the guided steps advance and can be skipped */
+    S.tuto=S.tuto||{};delete S.tuto.cdc;delete S.tuto.q_cd;CD.D=0;cdStart([cdProf()],1,0,null);const G=CG;for(let i=0;i<80&&!(G.r&&G.trp);i++)await w(100);await w(900);
+    const q=$('qhelp');r.push(q.classList.contains('on')&&q.classList.contains('nw')&&!!$('cdcoach'));
+    q.click();await w(200);r.push($('hlpov').classList.contains('on')&&/Donjon/.test($('hlpov').textContent)&&!!S.tuto.q_cd&&getComputedStyle($('hlpov')).zIndex>34);$('hlpov').querySelector('[data-close]').click();await w(100);r.push(!$('hlpov').classList.contains('on'));
+    const me=G.heroes[cdId()];me.x+=4;await w(500);r.push(G.coach.i===1&&!!document.querySelector('#cdhit.coachhi'));
+    G.tapN=3;await w(400);G.cmbN=1;await w(400);G.dashN=1;await w(400);r.push(G.coach.i===4);
+    document.querySelector('[data-cdcskip]').click();await w(300);r.push(!$('cdcoach')&&!!S.tuto.cdc&&!document.querySelector('.coachhi'));
+    cdEnd(false,'');await w(900);document.querySelectorAll('[data-close]').forEach(b=>b.click());const x=document.getElementById('cdres');if(x)x.remove();if(CG)CG=null;await w(600);r.push(!q.classList.contains('on'));return r},
   cdtrap:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];document.querySelectorAll('[data-close]').forEach(b=>b.click());for(let i=0;i<30&&(DU||playBusy()||CG);i++)await w(100);CD.D=0;CD.K=0;
     let sd=0;for(let q=1;q<200&&!sd;q++){const M=cdGen(q);if(M.rooms.some(o=>o.t==='secret'))sd=q}cdStart([cdProf()],2,0,null,'',sd);const G=CG;if(!G)return ['pas de partie'];for(let i=0;i<80&&!(G.r&&G.trp&&G.r.chests);i++)await w(100);await w(300);
     const me=G.heroes[cdId()];me.max=me.hp=1e6;const si=G.map.rooms.findIndex(o=>o.t==='secret'),se=G.map.edges.find(e=>e.sec);

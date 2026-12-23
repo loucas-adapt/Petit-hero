@@ -553,12 +553,12 @@ const TUT=[
   {t:'Chaque monstre vaincu donne de l\'or. Achète « Force du coup » pour frapper plus fort.',el:()=>tabNow==='hero'?'[data-buy=tap]':'#tabs [data-t=hero]',ok:()=>S.tap>=1},
   {t:'Une cible lumineuse apparaît parfois sur le monstre : touche-la pour faire de gros dégâts !',el:()=>weak?'#weak':null,ok:()=>S.stats.weak>=1},
   {t:'Recrute ton premier allié : il attaque tout seul, même quand tu ne joues pas.',el:()=>tabNow==='comp'?'[data-buy=c0]':'#tabs [data-t=comp]',ok:()=>S.comp[0]>=1,un:'comp'},
-  {t:'Bats 10 monstres pour passer à la zone suivante. Toutes les 5 zones, un boss t\'attend avec un chrono. Atteins la zone 3 !',el:'.zt',ok:()=>S.maxZone>=3},
+  {t:'Bats 10 monstres pour passer à la zone suivante. Atteins la zone 3 !',el:'.zt',ok:()=>S.maxZone>=3},
   {t:'Les missions donnent des étoiles, de l\'or et des essences. Ouvre l\'onglet Missions.',el:'#tabs [data-t=mis]',ok:()=>tabNow==='mis',un:'mis'},
-  {t:'Avec des étoiles et des niveaux, ton héros évolue et double ses dégâts. Va voir l\'onglet Évolution.',el:'#tabs [data-t=evo]',ok:()=>tabNow==='evo',un:'evo'},
+  {t:'Ouvre l\'onglet Évolution : ton héros y devient plus fort.',el:'#tabs [data-t=evo]',ok:()=>tabNow==='evo',un:'evo'},
   {t:'Continue l\'aventure jusqu\'à la zone 5 pour débloquer ton village.',el:null,ok:()=>S.maxZone>=5,quiet:1},
-  {t:'Ton village est débloqué ! Construis des bâtiments et défends-le contre les vagues de monstres.',el:'#tabs [data-t=vil]',ok:()=>S.tutV,un:'vil'},
-  {t:'Tu as un paquet de cartes ! Dans l\'onglet Cartes, chaque carte donne un bonus permanent.',el:'#tabs [data-t=best]',ok:()=>tabNow==='best',un:'best'}
+  {t:'Ton village est débloqué ! Ouvre-le : le bouton « ? » y explique tout.',el:'#tabs [data-t=vil]',ok:()=>S.tutV,un:'vil'},
+  {t:'Tu as un paquet de cartes ! Ouvre l\'onglet Cartes : chaque carte donne un bonus permanent.',el:'#tabs [data-t=best]',ok:()=>tabNow==='best',un:'best'}
 ];
 const VER='1.0 bêta',NEWS=['Bienvenue dans la première version de Lumi et l\'Étoile ! Le jeu est encore en développement : de nouvelles choses arrivent régulièrement','Aventure : tape sur les monstres, fais évoluer Lumi, recrute des alliés, explore les donjons et le portail des Terres sauvages','Village : agrandis ton île parcelle par parcelle, construis, monte tes bâtiments jusqu\'au niveau 15, relie-les par des chemins et défends-les contre les raids','Armée : compose tes troupes (chevaliers, voleuses, barbares, mages, artificiers, dragons), améliore-les au laboratoire et attaque des joueurs de ta force','Cartes : collectionne-les, construis ton deck et ton deck de combat, complète les familles','Noël : calendrier de l\'Avent et pack d\'apparences exclusif pour ceux qui jouent pendant les fêtes'];
 /* the "what's new" window opens by itself only for big updates (a new first number: 2.x → 3.0); small updates are listed in the settings */
@@ -625,7 +625,8 @@ function tabsLock(){document.querySelectorAll('#tabs button').forEach(b=>b.class
 let tutLast=-1;
 function tutTick(){
   const b=$('tutb'),r=$('tutr'),hide=()=>{b.classList.remove('on');r.style.display='none'};
-  if(S.tut<99&&S.maxZone>=6){S.tut=99;tabsLock();dirty=true}
+  /* 1.39: a fast player jumps over the adventure steps, not over the village and cards ones */
+  if(S.tut<99&&S.maxZone>=6){const vi=TUT.findIndex(x=>x.un==='vil');if(vi>=0&&S.tut<vi){S.tut=vi;tabsLock();dirty=true}}
   if(S.tut>=99||INTRO)return hide();
   if($('modal').classList.contains('on'))return hide();
   let st=TUT[S.tut],adv=false;
