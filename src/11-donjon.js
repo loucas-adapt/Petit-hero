@@ -136,6 +136,7 @@ function cdMsg(ev,p){if(!p||typeof p!=='object')return;
   if(ev==='fv'){cdFv(Math.max(0,Math.min(20,+p.a||0)),'',1);return}
   if(ev==='com'){cdCommunion(1);return}
   if(ev==='ping'){cdPing(G,p.i|0,String(p.n||'').slice(0,20));return}
+  if(ev==='sec'){cdSecOpen(G,p.i|0,0);return}
   if(ev==='say'){cdSay(String(p.t||'').slice(0,90),p.c==='good'?'good':'bad');return}
   if(ev==='intr'){cdIntr(String(p.n||'').slice(0,16));return}
   if(ev==='heal'&&p.to===cdId()){const h=cdMine(G);if(h&&!h.down){if(p.eg)G.buf.shd=Math.max(G.buf.shd,1.2);if(p.pu)G.nec=0;const v=h.max*Math.min(.25,+p.f||0)*(1-(G.nec||0));h.hp=Math.min(h.max,h.hp+v);cdPop(h.x,h.z,'+'+fmt(Math.round(v)),'heal');cdVfx('heal',h.x,h.z)}return}
@@ -151,9 +152,12 @@ function cdGen(seed){const r=rng(seed||1),rooms=[{gx:0,gz:0,t:'start',d:0}],edge
     rooms.push({gx:c.gx+dx,gz:c.gz+dz,t:k===N-1?'boss':'fight',d:k+1});edges.push([cur,rooms.length-1]);cur=rooms.length-1;main.push(cur)}
   for(let tries=0,s=0;tries<40&&s<3;tries++){const mi=main[1+Math.floor(r()*(main.length-2))],c=rooms[mi],[dx,dz]=[[1,0],[-1,0],[0,1],[0,-1]][Math.floor(r()*4)];
     if(at(c.gx+dx,c.gz+dz)>=0)continue;rooms.push({gx:c.gx+dx,gz:c.gz+dz,t:'side',d:c.d});edges.push([mi,rooms.length-1]);s++}
-  const E=edges.map(([a,b])=>{const A=rooms[a],B=rooms[b],ns=A.gx===B.gx;return{a,b,ns,x:(cdRX(A)+cdRX(B))/2,z:(cdRZ(A)+cdRZ(B))/2}});
+  /* 1.38: secret rooms behind a cracked wall, next to a fight room (one, two in a long dungeon) */
+  for(let tries=0,s=0;tries<40&&s<(N>5?2:1);tries++){const mi=main[1+Math.floor(r()*(main.length-2))],c=rooms[mi],[dx,dz]=[[1,0],[-1,0],[0,1],[0,-1]][Math.floor(r()*4)];
+    if(at(c.gx+dx,c.gz+dz)>=0)continue;rooms.push({gx:c.gx+dx,gz:c.gz+dz,t:'secret',d:c.d});edges.push([mi,rooms.length-1,1]);s++}
+  const E=edges.map(([a,b,s])=>{const A=rooms[a],B=rooms[b],ns=A.gx===B.gx;return{a,b,ns,sec:s?1:0,x:(cdRX(A)+cdRX(B))/2,z:(cdRZ(A)+cdRZ(B))/2}});
   return{rooms,edges:E}}
-const cdOpen=(G,e)=>!!(G.clr[e.a]||G.clr[e.b]);
+const cdOpen=(G,e)=>e.sec?!!(G.sec&&G.sec[e.b]):!!(G.clr[e.a]||G.clr[e.b]);
 function cdRoomAt(G,x,z,m){m=m||5.5;for(let i=0;i<G.map.rooms.length;i++){const o=G.map.rooms[i],cx=cdRX(o),cz=cdRZ(o);if(Math.abs(x-cx)<m&&Math.abs(z-cz)<m)return i}return -1}
 /* objects in the rooms (columns, barrels, tables...) are solid: nobody walks through them */
 function cdHit(x,z,G){const L=G.obs;if(!L)return false;for(let i=0;i<L.length;i++){const o=L[i],dx=x-o[0],dz=z-o[1];if(dx*dx+dz*dz<o[2]*o[2])return true}return false}
@@ -233,6 +237,7 @@ async function cdBuild(G){await three();const T=G3.T;const host=$('cdcv'),lite=!
     for(const [x,z] of [[-4.4,-4.4],[4.4,-4.4],[-4.4,4.4],[4.4,4.4]])co.push([cx+x,cz+z]);
     const pr=['dg_barrel_large','dg_box_stacked','dg_keg','dg_candle_triple','dg_table','dg_rubble','dg_shelf_candles','dg_candle_lit'];
     if(o.t!=='start')for(let k=0;k<5;k++){const a=rn()*Math.PI*2,rr=3.6+rn()*1.3;props.push([pr[Math.floor(rn()*pr.length)],cx+Math.cos(a)*rr,cz+Math.sin(a)*rr,rn()*6])}
+    if(o.t==='secret')props.push(['dg_coin_stack',cx-1.6,cz+1.2,0],['dg_coin_stack',cx+1.8,cz+.8,1],['dg_coins',cx+.6,cz+2.2,0],['dg_candle_triple',cx-2.6,cz-2.4,0],['dg_candle_triple',cx+2.6,cz-2.4,0],['dg_keyring',cx-.8,cz+2.6,0]);
     if(o.t==='boss')props.push(['hw_ribcage',cx-2.5,cz-3.5,.4],['hw_skull_candle',cx+2.6,cz-3.6,0],['hw_skull_candle',cx-3.4,cz+2.6,0],['dg_banner_patternA_red',cx-1.6,cz-5.95,0],['dg_banner_patternA_red',cx+1.6,cz-5.95,0]);
     else props.push([i%2?'dg_banner_patternA_red':'dg_banner_shield_blue',cx+3.2,cz-5.95,0])});
   for(const e of M.edges){for(const t of [-2,0,2]){const a=t;if(e.ns){fl.push([e.x-1,e.z+a],[e.x+1,e.z+a]);wa.push([e.x-2.2,e.z+a,Math.PI/2],[e.x+2.2,e.z+a,Math.PI/2])}else{fl.push([e.x+a,e.z-1],[e.x+a,e.z+1]);wa.push([e.x+a,e.z-2.2,0],[e.x+a,e.z+2.2,0])}}}
@@ -241,12 +246,13 @@ async function cdBuild(G){await three();const T=G3.T;const host=$('cdcv'),lite=!
   const byN={};for(const [n,x,z,ry] of props)(byN[n]=byN[n]||[]).push([x,z,ry]);
   await Promise.all([inst('dg_floor',fl,0),inst('dg_wall',wa,1),inst('dg_wall_arched',ar,1),inst('dg_column',co,1),inst('dg_torch_mounted',to,0),...Object.entries(byN).map(([n,l])=>inst(n,l,1,n.startsWith('hw_')?1.2:1))]);
   /* gates in the corridors, raised when one of the two rooms is cleared */
-  G.r.gates=[];for(const e of M.edges){const g=await model('dg_gate');g.scale.set(CDSC*1.05,CDSC,CDSC);g.position.set(e.x,0,e.z);if(!e.ns)g.rotation.y=Math.PI/2;sc.add(g);G.r.gates.push(g)}
+  G.r.gates=[];G.r.sw={};for(const e of M.edges){if(e.sec){G.r.gates.push(await cdSecWall(G,T,sc,e));continue}const g=await model('dg_gate');g.scale.set(CDSC*1.05,CDSC,CDSC);g.position.set(e.x,0,e.z);if(!e.ns)g.rotation.y=Math.PI/2;sc.add(g);G.r.gates.push(g)}
   /* chests in the side rooms */
-  G.r.chests={};for(let i=0;i<M.rooms.length;i++)if(M.rooms[i].t==='side'){const c=await model('dg_chest_gold');c.scale.setScalar(CDSC*1.3);c.position.set(cdRX(M.rooms[i]),0,cdRZ(M.rooms[i])-2);c.visible=false;sc.add(c);G.r.chests[i]=c}
+  G.r.chests={};for(let i=0;i<M.rooms.length;i++)if(M.rooms[i].t==='side'||M.rooms[i].t==='secret'){const c=await model('dg_chest_gold');c.scale.setScalar(CDSC*1.3);c.position.set(cdRX(M.rooms[i]),0,cdRZ(M.rooms[i])-2);c.visible=false;sc.add(c);G.r.chests[i]=c}
   /* spike traps: they come out of the floor every few seconds and hurt whoever stands on them, heroes and monsters alike */
-  G.spk=[];M.rooms.forEach((o,i)=>{if(o.t==='start')return;const n=o.t==='boss'?3:2;for(let k=0;k<n;k++){const a=rn()*Math.PI*2,rr=1.8+rn()*2.4;G.spk.push({x:cdRX(o)+Math.cos(a)*rr,z:cdRZ(o)+Math.sin(a)*rr,ph:rn()*3.6,room:i,cy:{},o:null})}});
+  G.spk=[];M.rooms.forEach((o,i)=>{if(o.t==='start'||o.t==='secret')return;const n=o.t==='boss'?3:2;for(let k=0;k<n;k++){const a=rn()*Math.PI*2,rr=1.8+rn()*2.4;G.spk.push({x:cdRX(o)+Math.cos(a)*rr,z:cdRZ(o)+Math.sin(a)*rr,ph:rn()*3.6,room:i,cy:{},o:null})}});
   for(const sp of G.spk){const m=await model('dg_spikes');m.scale.setScalar(CDSC*.9);m.position.set(sp.x,-.6,sp.z);sc.add(m);sp.o=m}
+  cdTrapBuild(G,T,sc,rn);
   for(let k=0;k<4;k++){const L2=new T.PointLight(G.th.l,2.2,10,1.6);sc.add(L2);G.r.torch.push(L2)}
   /* flames on the torches and dust floating in the light */
   const fm=new T.SpriteMaterial({map:G.r.glow,color:G.th.l,blending:T.AdditiveBlending,depthWrite:false,transparent:true});G.r.flames=to.map(([x,z,ry])=>{const s=new T.Sprite(fm);const off=.35;s.position.set(x+Math.sin(ry)*off,1.95,z+Math.cos(ry)*off);s.scale.setScalar(.7);sc.add(s);return s});
@@ -261,9 +267,10 @@ async function cdArm(g,h){let hr=null,hl=null;g.scene.traverse(o=>{if(/handslot/
   if(h.w&&hr){g.scene.traverse(o=>{if(PROPS.includes(o.name)&&!/Offhand|Shield|Spellbook|Mug/.test(o.name))o.visible=false});try{const m=await model(h.w);if(WSC[h.w])m.scale.setScalar(WSC[h.w]);if(h.wk&&WMOD[h.wk]&&WMOD[h.wk][3])pcTint(m,WMOD[h.wk][3]);hr.add(m)}catch(e){}}
   if(h.oh&&hl){g.scene.traverse(o=>{if(/Offhand|Shield|Spellbook/.test(o.name))o.visible=false});try{const m=await model(h.oh);hl.add(m)}catch(e){}}
   /* armour: cape, helmet and colour of the equipped armour, as on the adventure hero */
-  try{await pcApply(g,h.pc,(CG&&CG.r&&CG.r.T)||(G3&&G3.T))}catch(e){}
   const A=ARM[h.a||0]||ARM[0];g.scene.traverse(o=>{if(/_Cape$/.test(o.name)&&A.cape&&!(h.pc&&h.pc.c))o.visible=true;if(o.name==='Knight_Helmet'&&A.helm)o.visible=true});
-  if(A.tint){const done=new Set();g.scene.traverse(o=>{if(/_(ArmLeft|ArmRight|Body|LegLeft|LegRight|Cape|Helmet)/.test(o.name))o.traverse(m=>{if(m.isMesh&&!done.has(m)){done.add(m);m.material=m.material.clone();m.material.color.setRGB(m.material.color.r*A.tint[0],m.material.color.g*A.tint[1],m.material.color.b*A.tint[2])}})})}}
+  if(A.tint){const done=new Set();g.scene.traverse(o=>{if(/_(ArmLeft|ArmRight|Body|LegLeft|LegRight|Cape|Helmet)/.test(o.name))o.traverse(m=>{if(m.isMesh&&!done.has(m)){done.add(m);m.material=m.material.clone();m.material.color.setRGB(m.material.color.r*A.tint[0],m.material.color.g*A.tint[1],m.material.color.b*A.tint[2])}})})}
+  /* 1.38: the pieces go on last, so the armour colour does not paint them again and the knight's own helmet stays hidden */
+  try{await pcApply(g,h.pc,(CG&&CG.r&&CG.r.T)||(G3&&G3.T))}catch(e){}}
 function cdHeroVis(G,h){const H3=HERO3D[h.f]||HERO3D.lumi;charModel(H3).then(async g=>{await cdArm(g,h);if(CG!==G){freeObj(g.scene);return}g.scene.scale.setScalar(.5);g.scene.traverse(o=>{if(o.isMesh)o.castShadow=true});G.r.sc.add(g.scene);
   const mx=new G.r.T.AnimationMixer(g.scene),acts={};for(const a of g.animations)acts[a.name]=mx.clipAction(a);const atk=acts[H3.atk]?H3.atk:Object.keys(acts).find(k=>/Attack|Shoot|Spellcast_Shoot/.test(k));
   if(acts[atk]){acts[atk].setLoop(G.r.T.LoopOnce);acts[atk].clampWhenFinished=false}h.vis={o:g.scene,mx,acts,cur:null,atk};cdAnim(h.vis,'Idle');
@@ -289,11 +296,61 @@ function cdQVis(G,m,E){cdQLoad(E.q).then(g=>{if(CG!==G||m.dead){freeObj(g.scene)
   if(id){acts.Idle=mx.clipAction(id);acts.Idle_Combat=acts.Idle}if(wk)acts.QWalk=mx.clipAction(wk);if(at){acts.Atk=mx.clipAction(at);acts.Atk.setLoop(T0.LoopOnce);acts.Atk.timeScale=1.4}
   m.vis={o:g.scene,mx,acts,cur:null,w:'QWalk',sp:0,fly:E.fly?(E.boss?1.4:.9):0};cdAnim(m.vis,'Idle');m.riseY=-1.2;cdBurst(G,m.x,.2,m.z,0x6a5a4a,8,2);
   const b=document.createElement('div');b.className='cdbar'+(E.boss?' boss':m.el||m.af?' elite':'');if(E.boss||m.el)setTimeout(()=>{if(m.bar)m.bar.insertAdjacentHTML('beforeend','<u class="cdcast"><b></b><span></span></u>')});b.innerHTML=E.boss||m.el||m.af?`<em>${m.el?'Champion · '+E.n:m.af?'Élite · '+CDAFN[m.af].n:E.n}</em><i></i>`:'<i></i>';$('cdbars').appendChild(b);m.bar=b}).catch(e=>console.error(e))}
+/* ===== 1.38: traps and secret rooms =====
+   Traps run on every player from the shared map and the game clock, like the spikes: each one checks its own hero,
+   the host checks the monsters (they get hurt too, so luring them in is a plan). */
+const CDTR={feu:{n:'Jet de flammes',h:'Jet de flammes : attends qu\'il s\'éteigne pour passer'},lame:{n:'Lame tournante',h:'Lame tournante : passe juste derrière elle'},
+  dalle:{n:'Dalle piégée',h:'Dalle piégée : quitte-la vite, des flèches arrivent !'},gaz:{n:'Nuage de poison',h:'Nuage de poison : il ralentit et empoisonne quand il gonfle'}};
+const cdFeuOn=(G,p)=>(G.t+p.ph)%5>3.6,cdGazOn=(G,p)=>(G.t+p.ph)%7<3.2,cdLameA=(G,p)=>G.t*2.1+p.ph;
+function cdTrapBuild(G,T,sc,rn){G.trp=[];const th=G.th.n,pool=['feu','lame','dalle','gaz'].concat(/Forge|dragon/i.test(th)?['feu','feu']:/gouts|araign|Caveau/i.test(th)?['gaz','gaz']:/loups|tyran/i.test(th)?['lame','lame']:['dalle']);
+  G.map.rooms.forEach((o,i)=>{if(o.t==='start'||o.t==='secret'||o.t==='side')return;const n=o.t==='boss'?1:o.d>=3?2:1;for(let k=0;k<n;k++){const a=rn()*Math.PI*2,rr=2.2+rn()*1.6;
+    G.trp.push({k:pool[Math.floor(rn()*pool.length)],x:cdRX(o)+Math.cos(a)*rr,z:cdRZ(o)+Math.sin(a)*rr,ph:rn()*7,room:i,hit:-9,fire:-9})}});
+  const stone=new T.MeshStandardMaterial({color:0x4a4550,roughness:.9}),metal=new T.MeshStandardMaterial({color:0xc9ccd6,metalness:.7,roughness:.3});
+  for(const p of G.trp){const g=new T.Group();g.position.set(p.x,0,p.z);
+    if(p.k==='feu'){const b=new T.Mesh(new T.CylinderGeometry(.5,.6,.22,10),stone);b.position.y=.11;g.add(b);const gr=new T.Mesh(new T.CylinderGeometry(.34,.34,.24,10),new T.MeshBasicMaterial({color:0xff5a1a}));gr.position.y=.12;g.add(gr);p.gr=gr;
+      const f=new T.Mesh(new T.ConeGeometry(.6,2.4,12,1,true),new T.MeshBasicMaterial({color:0xff7a2a,transparent:true,opacity:.85,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));f.position.y=1.2;f.scale.set(1,.01,1);g.add(f);p.f=f}
+    else if(p.k==='lame'){const po=new T.Mesh(new T.CylinderGeometry(.14,.2,.9,8),stone);po.position.y=.45;g.add(po);const pv=new T.Group();pv.position.y=.75;const bl=new T.Mesh(new T.BoxGeometry(2.9,.07,.3),metal);pv.add(bl);
+      for(const s of [-1,1]){const tip=new T.Mesh(new T.ConeGeometry(.16,.35,4),metal);tip.rotation.z=-s*Math.PI/2;tip.position.x=s*1.6;pv.add(tip)}g.add(pv);p.pv=pv}
+    else if(p.k==='dalle'){const pl=new T.Mesh(new T.BoxGeometry(1.4,.07,1.4),new T.MeshStandardMaterial({color:0x6b5a48,roughness:.8,emissive:0x000000}));pl.position.y=.035;g.add(pl);p.pl=pl;
+      for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const h=new T.Mesh(new T.CylinderGeometry(.05,.05,.08,6),new T.MeshStandardMaterial({color:0x222}));h.position.set(sx*.4,.06,sz*.4);g.add(h)}}
+    else{const c=new T.Mesh(new T.CircleGeometry(1.7,28),new T.MeshBasicMaterial({color:0x6dff5b,transparent:true,opacity:.12,blending:T.AdditiveBlending,depthWrite:false}));c.rotation.x=-Math.PI/2;c.position.y=.05;g.add(c);p.c=c;
+      const ps=[];for(let k=0;k<6;k++){const b=new T.Mesh(new T.SphereGeometry(.22,8,6),new T.MeshBasicMaterial({color:0x9bff7a,transparent:true,opacity:.0,depthWrite:false}));b.position.set((Math.random()-.5)*2.2,.3,(Math.random()-.5)*2.2);g.add(b);ps.push(b)}p.bub=ps}
+    sc.add(g);p.o=g}}
+function cdTrapVis(G,dt){for(const p of G.trp){if(!p.o)continue;
+  if(p.k==='feu'){const ph=(G.t+p.ph)%5,on=ph>3.6,warn=ph>2.8&&!on;p.f.scale.y+=((on?1+.12*Math.sin(G.t*30):warn?.12+.05*Math.sin(G.t*40):.01)-p.f.scale.y)*Math.min(1,dt*12);p.gr.material.color.setHex(on?0xffd23f:warn?0xff8a2a:0x5a1a0a)}
+  else if(p.k==='lame')p.pv.rotation.y=cdLameA(G,p);
+  else if(p.k==='dalle'){const a=G.t-p.fire<.6;p.pl.material.emissive.setHex(a&&Math.floor(G.t*12)%2?0xff2a1a:0);p.pl.position.y=a?.01:.035}
+  else{const on=cdGazOn(G,p);p.c.material.opacity+=((on?.42+.08*Math.sin(G.t*5):.1)-p.c.material.opacity)*Math.min(1,dt*4);p.c.scale.setScalar(on?1:.75);
+    p.bub.forEach((b,k)=>{b.material.opacity=on?.35:0;b.position.y=.2+((G.t*.8+k*.37)%1)*1.4;b.scale.setScalar(on?1+.3*Math.sin(G.t*4+k):.5)})}}
+  if(G.r&&G.r.sw)for(const s of Object.values(G.r.sw))if(s.gl&&s.gl.visible)s.gl.material.opacity=.18+.16*Math.sin(G.t*3)}
+function cdLameD(G,p,x,z){const a=cdLameA(G,p),ux=Math.cos(a),uz=-Math.sin(a),dx=x-p.x,dz=z-p.z,al=dx*ux+dz*uz;if(Math.abs(al)>1.6)return 9;return Math.abs(-dx*uz+dz*ux)}
+function cdTrapMe(G,me,dt){G.trH=G.trH||{};for(const p of G.trp){const d2=(me.x-p.x)**2+(me.z-p.z)**2;if(d2>30)continue;
+    if(!G.trH[p.k]&&d2<20){G.trH[p.k]=1;cdSay(CDTR[p.k].h,'bad')}
+    if(p.k==='feu'){if(cdFeuOn(G,p)&&d2<1.4&&G.t-p.hit>.6){p.hit=G.t;cdHurt(me.max*.07,0,1);cdPop(me.x,me.z,'Brûlure','al');G.trN=(G.trN||0)+1}}
+    else if(p.k==='lame'){if(G.t-p.hit>1&&cdLameD(G,p,me.x,me.z)<.5){p.hit=G.t;cdHurt(me.max*.1,0,1);const l=Math.sqrt(d2)||1;const nx=me.x+(me.x-p.x)/l*1.1,nz=me.z+(me.z-p.z)/l*1.1;if(cdWalk(nx,nz,G)){me.x=nx;me.z=nz}G.shk=Math.max(G.shk||0,.5);sfx('crit');G.trN=(G.trN||0)+1}}
+    else if(p.k==='dalle'){if(d2<.6&&G.t-p.fire>5){p.fire=G.t;sfx('door');if(G.r&&typeof cdRing==='function')cdRing(G,p.x,p.z,0xff3b2e,1.8,.6);
+        setTimeout(()=>{if(CG!==G||G.over||me.down)return;for(const [ox,oz] of [[5,0],[-5,0],[0,5]])if(G.r)cdProj(G,p.x+ox,p.z+oz,p.x,p.z,0xd8d0c0,null);if((me.x-p.x)**2+(me.z-p.z)**2<3.2){cdHurt(me.max*.16,0,1);cdPop(me.x,me.z,'Flèches !','al');G.trN=(G.trN||0)+1}},600)}}
+    else if(cdGazOn(G,p)&&d2<2.9){G.slowT=Math.max(G.slowT||0,.4);if(G.t-p.hit>.7){p.hit=G.t;cdHurt(me.max*.025,0,1);if(!p.said){p.said=1;cdPop(me.x,me.z,'Poison','al')}}}}}
+function cdTrapMon(G){for(let j=0;j<G.trp.length;j++){const p=G.trp[j];let on=0;if(p.k==='feu')on=cdFeuOn(G,p);else if(p.k==='lame')on=1;else if(p.k==='gaz')on=cdGazOn(G,p);if(!on)continue;
+  for(const m of G.mon){if(m.dead||CDMON[m.ty].boss)continue;const d2=(m.x-p.x)**2+(m.z-p.z)**2;if(d2>9)continue;const touch=p.k==='lame'?cdLameD(G,p,m.x,m.z)<.5:d2<(p.k==='gaz'?2.9:1.4);if(!touch)continue;
+    m.tc=m.tc||{};if(G.t-(m.tc[j]??-9)<1)continue;m.tc[j]=G.t;cdDmgMon(G,m.id,m.max*(p.k==='gaz'?.04:.12),'')}}}
+/* the cracked wall of a secret room: two wall pieces in the doorway, a faint light; three hits break it */
+async function cdSecWall(G,T,sc,e){const A=G.map.rooms[e.a],B=G.map.rooms[e.b],ax=cdRX(A),az=cdRZ(A),dx=Math.sign(cdRX(B)-ax),dz=Math.sign(cdRZ(B)-az),g=new T.Group();
+  for(const t of [-1,1]){const w=await model('dg_wall');w.scale.setScalar(CDSC);w.position.set(dx?ax+dx*6.2:ax+t,0,dz?az+dz*6.2:az+t);w.rotation.y=dx?Math.PI/2:0;raidTint(w,[1.12,1.02,.86]);g.add(w)}
+  const x=dx?ax+dx*5.9:ax,z=dz?az+dz*5.9:az;try{const rb=await model('dg_rubble');rb.scale.setScalar(CDSC*.8);rb.position.set(x-dz*.6,0,z-dx*.6);g.add(rb)}catch(_){}
+  const gl=new T.Sprite(new T.SpriteMaterial({map:G.r.glow,color:0xffd28a,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.25}));gl.scale.setScalar(1.6);gl.position.set(x,1.3,z);g.add(gl);
+  sc.add(g);G.r.sw[e.b]={g,gl,x,z,hp:3};return g}
+function cdSecHit(G,h){if(!G.r||!G.r.sw)return;for(const [ri,s] of Object.entries(G.r.sw)){if(G.sec&&G.sec[ri])continue;if((h.x-s.x)**2+(h.z-s.z)**2>7.3)continue;
+  s.hp--;G.shk=Math.max(G.shk||0,.45);cdBurst(G,s.x,1,s.z,0xb8a890,14,3);sfx('crit');if(s.hp>0)cdPop(s.x,s.z,s.hp===2?'Craac !':'Il cède…','al');else cdSecOpen(G,+ri,1);return}}
+function cdSecOpen(G,ri,send){const o=G.map.rooms[ri];if(!o||o.t!=='secret')return;G.sec=G.sec||{};if(G.sec[ri])return;G.sec[ri]=1;G.secF=(G.secF||0)+1;
+  const s=G.r&&G.r.sw&&G.r.sw[ri];if(s){cdBurst(G,s.x,1.2,s.z,0xd8c8a8,30,6);cdBurst(G,s.x,1,s.z,0xffd23f,14,4);s.g.visible=false}
+  cdSay('Un passage secret s\'ouvre !','good');sfx('door');if(send&&G.net)lvCast(G.net,'sec',{i:ri})}
+function cdSecNear(G,me){if(!G.r||!G.r.sw)return;G.secH=G.secH||{};for(const [ri,s] of Object.entries(G.r.sw)){if(G.secH[ri]||(G.sec&&G.sec[ri]))continue;if((me.x-s.x)**2+(me.z-s.z)**2<16){G.secH[ri]=1;cdSay('Ce mur sonne creux… frappe-le !','good')}}}
 /* host: the monsters of a room, tougher with the level and the group (but less than the group's strength) */
 /* 1.34: elites with a power, corridors with patrols and traps, combo, end-of-room moment */
 const CDAFX=['fonce','double','glace'],CDAFN={fonce:{n:'Fonceur',t:[1.7,1,.5]},double:{n:'Dédoublé',t:[1.2,.8,1.7]},glace:{n:'Givrant',t:[.7,1.3,1.8]}};
 function cdBase(G,o){const rp=cdRec(G.L);return [55*(1+rp/25)*1.05**(G.L-1)*(1+.5*(G.n-1))*(1+.05*o.d)*G.dif.hp*G.km,6*(1+rp/40)*1.05**(G.L-1)*(1+.03*o.d)*G.dif.dmg*G.km]}
-function cdCorr(G,h){const L=G.map.edges;for(let j=0;j<L.length;j++){const e=L[j];if(!cdOpen(G,e))continue;const on=e.ns?(Math.abs(h.x-e.x)<1.5&&Math.abs(h.z-e.z)<6.8):(Math.abs(h.z-e.z)<1.5&&Math.abs(h.x-e.x)<6.8);if(!on)continue;
+function cdCorr(G,h){const L=G.map.edges;for(let j=0;j<L.length;j++){const e=L[j];if(!cdOpen(G,e)||e.sec)continue;const on=e.ns?(Math.abs(h.x-e.x)<1.5&&Math.abs(h.z-e.z)<6.8):(Math.abs(h.z-e.z)<1.5&&Math.abs(h.x-e.x)<6.8);if(!on)continue;
   G.cor=G.cor||{};if(G.cor[j])return;G.cor[j]=1;const to=G.clr[e.a]?e.b:e.a;if(G.spawned[to])return;const o=G.map.rooms[to],tx=cdRX(o),tz=cdRZ(o),q=rng(G.sd+j*13)(),dl=Math.hypot(tx-h.x,tz-h.z)||1,ux=(tx-h.x)/dl,uz=(tz-h.z)/dl;
   if(q<.45){const [hb,db]=cdBase(G,o);for(let k=0;k<2;k++){const ty=G.th.pt?G.th.pt[k]:k?'rog':'min',E=CDMON[ty],x=h.x+ux*(3.6+k*.9)+(k?.5:-.5)*(e.ns?1:0),z=h.z+uz*(3.6+k*.9)+(k?.5:-.5)*(e.ns?0:1);if(!cdWalk(x,z,G))continue;const m={id:G.mid++,ty,room:to,x,z,rx:x,rz:z,hp:hb*E.hp*.8,max:hb*E.hp*.8,dmg:db*E.dmg,cd:.8,fz:0,dead:false,sl:0,ag:8};G.mon.push(m);cdMonVis(G,m)}cdSayAll(G,'Une patrouille dans le couloir !','bad')}
   else if(q<.85){for(let k=0;k<3;k++){const x=h.x+ux*(1.8+k*2.2),z=h.z+uz*(1.8+k*2.2);if(!cdWalk(x,z,G))break;setTimeout(()=>{if(CG===G&&!G.over)cdTeleAdd(G,{x,z,r:1.3,d:1.1,dmg:Object.values(G.heroes)[0].max*.14})},k*350)}cdSayAll(G,'Piège : des pics sortent du sol !','bad')}
@@ -301,6 +358,7 @@ function cdCorr(G,h){const L=G.map.edges;for(let j=0;j<L.length;j++){const e=L[j
 function cdComboUi(G){const b=$('cdhit');if(!b)return;b.dataset.cmb=G.cmb?G.cmb+'/3':'';b.classList.toggle('cmb',G.cmb>0)}
 function cdClearFx(G,i){const o=G.map.rooms[i];if(!o||o.t==='boss')return;const x=cdRX(o),z=cdRZ(o);G.slo=.45;if(G.r){cdRing(G,x,z,0xffd23f,8,.7);for(let k=0;k<4;k++)cdCoin(G,x+(Math.random()-.5)*3,z+(Math.random()-.5)*3);cdBurst(G,x,1.2,z,0xffe07a,18,4)}cdDrop(G,x,z,true);sfx('claim')}
 function cdRoomSpawn(G,i){if(G.spawned[i])return;G.spawned[i]=1;const o=G.map.rooms[i],cx=cdRX(o),cz=cdRZ(o),r=rng(G.sd+i*7),boss=o.t==='boss',side=o.t==='side';
+  if(o.t==='secret'){G.clr[i]=1;for(let k=0;k<6;k++)cdCoin(G,cx+(Math.random()-.5)*4,cz+(Math.random()-.5)*4);cdSayAll(G,'Salle secrète : un trésor caché !','good');sfx('claim');return}
   let list=[];const th=G.th;if(boss)list=th.b?[th.b].concat(th.bs):['boss','min','mag','war'];else if(side)list=th.ch?[th.ch+'*'].concat(th.pt):['war*','min','rog'];else{const n=Math.min(8,2+Math.min(3,o.d)+Math.floor(G.L/4)+(G.dif.aff?1:0));const pool=th.p?th.p[Math.min(2,Math.max(0,o.d-1))]:o.d<2?['min','min','rog']:o.d<3?['min','rog','mag']:['min','rog','war','mag','war'];for(let k=0;k<n;k++){const t=pool[Math.floor(r()*pool.length)];list.push(t);if(CDMON[t].pack&&list.length<n+3&&r()<.6)list.push(t)}}
   const rp=cdRec(G.L),hpB=55*(1+rp/25)*1.05**(G.L-1)*(1+.5*(G.n-1))*(1+.05*o.d)*G.dif.hp*G.km,dmB=6*(1+rp/40)*1.05**(G.L-1)*(1+.03*o.d)*G.dif.dmg*G.km;
   list.forEach((t0,k)=>{const el=t0.endsWith('*'),ty=t0.replace('*',''),E=CDMON[ty],a=r()*Math.PI*2,rr=k===0&&(boss||el)?0:1.5+r()*3;
@@ -335,7 +393,7 @@ function cdFv(a,why,remote){const G=CG;if(!G||G.over)return;const was=G.fv;G.fv=
 function cdCommunion(remote){const G=CG;if(!G||G.over||(!remote&&G.fv<100))return;G.fv=0;G.buf.com=8;G.comImm=1;const h=cdMine(G);if(h)cdVfx('holy',h.x,h.z);cdSay('Communion ! L\'équipe est galvanisée','good');sfx('evolve');vib([30,30,60]);if(!remote&&G.net)lvCast(G.net,'com',{})}
 function cdIntr(n){const G=CG;if(!G)return;cdFv(20,'',1);cdSay(`Interrompu${n?' par '+n:''} ! +20 Ferveur`,'good');sfx('claim')}
 function cdHeroDmg(G){const h=cdMine(G);return h.dmg*cdMul(G)*(.9+Math.random()*.2)}
-function cdStrike(G,manual){const h=cdMine(G);if(!h||h.down)return;const m=cdNear(G,h.x,h.z,h.rng+(manual?.6:0));if(!m){if(manual){h.atkT=.3;h.atkF=1;sfx('sword')}return}
+function cdStrike(G,manual){const h=cdMine(G);if(!h||h.down)return;if(manual)cdSecHit(G,h);const m=cdNear(G,h.x,h.z,h.rng+(manual?.6:0));if(!m){if(manual){h.atkT=.3;h.atkF=1;sfx('sword')}return}
   h.ry=Math.atan2(m.rx-h.x,m.rz-h.z);const cr=Math.random()<.12;let d=cdHeroDmg(G)*(manual?.8:1)*(cr?2:1);h.atkT=.3;h.atkF=1;if(cr)G.shk=Math.max(G.shk||0,.5);let fin=0;
   if(manual){G.cmb=G.t-(G.cmbT||-9)<1?(G.cmb||0)+1:1;G.cmbT=G.t;if(G.cmb>=3){G.cmb=0;fin=1;d*=2.5;G.shk=Math.max(G.shk||0,.75);cdPop(h.x,h.z,'COMBO !','crit');cdRing(G,m.rx,m.rz,0xffd23f,3,.35);if(!CDMON[m.ty].boss){if(G.host)cdCastHost(G,'stunm',m.rx,m.rz,cdId(),0,0,m.id,.9);else if(G.net)lvCast(G.net,'cast',{k:'stunm',x:m.rx,z:m.rz,id:cdId(),mid:m.id,t:.9})}}cdComboUi(G)}
   if(h.rng>3){const col=h.c==='mage'?0xb07cff:0xffe07a;cdProj(G,h.x,h.z,m.rx,m.rz,col,()=>{cdDeal(G,m,d);cdPop(m.rx,m.rz,fmt(Math.round(d)),cr?'crit':'');cdBurst(G,m.rx,1,m.rz,col,cr?10:5,2.5)});if(G.net&&Math.random()<.5)lvCast(G.net,'vfx',{k:'pj',x:+h.x.toFixed(1),z:+h.z.toFixed(1),x2:+m.rx.toFixed(1),z2:+m.rz.toFixed(1),c:col})}
@@ -466,6 +524,7 @@ function cdHostStep(G,dt){const hs=Object.values(G.heroes).filter(h=>!h.down);if
       else if(!tl.k)for(const h of hs)if(inR(h,tl))hit(h,tl.dmg);
       tl.done=1;if(tl.k===1){if(tl.vis){freeObj(tl.vis.g);tl.vis=null}}else cdTeleBoom(G,tl);G.tele.splice(i,1)}}
   const L=G.mon.filter(m=>!m.dead);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz),mn=CDMON[a.ty].boss||CDMON[b.ty].boss?1.4:.8;if(d<mn&&d>.001){const p=(mn-d)/2/d;a.x-=dx*p;a.z-=dz*p;b.x+=dx*p;b.z+=dz*p}}
+  if(G.trp)cdTrapMon(G);
   if(G.spk)for(const sp of G.spk){const ph=(G.t+sp.ph)%3.6,cyc=Math.floor((G.t+sp.ph)/3.6);if(ph<=2.9)continue;for(const m of G.mon)if(!m.dead&&(sp.x-m.x)**2+(sp.z-m.z)**2<1.1&&m.spk!==cyc+sp.x){m.spk=cyc+sp.x;cdDmgMon(G,m.id,m.max*.1,'')}}
   for(const i in G.spawned)cdRoomCheck(G,+i);
   if(!hs.length&&(G.n>1||G.selfRev<=0)){if(G.net)lvCast(G.net,'end',{win:0});cdEnd(false,'Toute l\'équipe est tombée…')}}
@@ -503,7 +562,9 @@ function cdLoop(now){const G=CG;if(!G||G.over)return;const raw=(now-G.last)/1000
       if(me.role==='dps'&&G.fv>=50){const m2=G.mon.find(q=>!q.dead&&q!==m&&(q.rx-me.x)**2+(q.rz-me.z)**2<(me.rng+1)**2);if(m2){const d2=cdHeroDmg(G)*.6;cdDeal(G,m2,d2);cdPop(m2.rx,m2.rz,fmt(Math.round(d2)),'al')}}}}
     if(me.role==='heal'){G.roleT-=dt;if(G.roleT<=0){G.roleT=3/cdFvM(G);const hs2=Object.values(G.heroes).filter(h=>!h.down&&(h.x-me.x)**2+(h.z-me.z)**2<81).map(h=>[h,h.me?h.hp/h.max:h.hpF]).filter(x=>x[1]<.98).sort((a,b)=>a[1]-b[1]).slice(0,(G.fv>=50?2:1)+(cdTal(me,'heal',0)?1:0));if(hs2.length&&cdTal(me,'heal',2)&&Math.random()<.3)cdFv(2);const eg=cdTal(me,'heal',1)?1:0,pu=cdTal(me,'heal',3)?1:0;
       for(const [h] of hs2){const f=.09*cdFvM(G);if(h.me){h.hp=Math.min(h.max,h.hp+h.max*f*(1-(G.nec||0)));if(eg)G.buf.shd=Math.max(G.buf.shd,1.2);if(pu)G.nec=0;cdPop(h.x,h.z,'+'+fmt(Math.round(h.max*f)),'heal')}else if(G.net)lvCast(G.net,'heal',{to:h.id,f:+f.toFixed(3),eg,pu});cdVfx('heal',h.x,h.z)}}}
-    for(const [ri,c] of Object.entries(G.r&&G.r.chests||{}))if(c.visible&&!G.chest[ri]&&(c.position.x-me.x)**2+(c.position.z-me.z)**2<6.5){G.chest[ri]=1;G.lids=G.lids||[];{const lid=c.getObjectByName('chest_gold_lid');if(lid)G.lids.push({o:lid,t:0})}setTimeout(()=>{if(CG===G&&!G.over){if(Math.random()<.5)dgLoot(G,'chest');else cdSay('Le coffre ne contenait que des potions…','bad')}},450);G.e=G.em;me.hp=Math.min(me.max,me.hp+me.max*.3);G.loot++;G.pot=Math.min(5,G.pot+2);cdSay('Trésor : +2 potions, énergie pleine, butin bonus !','good');sfx('chest');cdBurst(G,c.position.x,1,c.position.z,0xffd23f,26,5)}}
+    for(const [ri,c] of Object.entries(G.r&&G.r.chests||{}))if(c.visible&&!G.chest[ri]&&(c.position.x-me.x)**2+(c.position.z-me.z)**2<6.5){G.chest[ri]=1;G.lids=G.lids||[];{const lid=c.getObjectByName('chest_gold_lid');if(lid)G.lids.push({o:lid,t:0})}setTimeout(()=>{if(CG===G&&!G.over){if(G.map.rooms[ri]&&G.map.rooms[ri].t==='secret'){dgLoot(G,'secret');if(Math.random()<.5)dgLoot(G,'chest')}else if(Math.random()<.5)dgLoot(G,'chest');else cdSay('Le coffre ne contenait que des potions…','bad')}},450);G.e=G.em;me.hp=Math.min(me.max,me.hp+me.max*.3);G.loot++;G.pot=Math.min(5,G.pot+2);cdSay('Trésor : +2 potions, énergie pleine, butin bonus !','good');sfx('chest');cdBurst(G,c.position.x,1,c.position.z,0xffd23f,26,5)}}
+  if(me&&!me.down&&G.trp)cdTrapMe(G,me,dt);
+  if(me&&!me.down)cdSecNear(G,me);
   if(me&&!me.down&&G.spk)for(const sp of G.spk){const ph=(G.t+sp.ph)%3.6,cyc=Math.floor((G.t+sp.ph)/3.6);if(ph>2.9&&(sp.x-me.x)**2+(sp.z-me.z)**2<1.1&&sp.cy.me!==cyc){sp.cy.me=cyc;cdHurt(me.max*.12,0,1);cdSay('Aïe, des piques !','bad');sfx('crit')}}
   G.potCd=Math.max(0,G.potCd-dt);if(me&&!me.down&&G.hot>0){G.hot-=dt;me.hp=Math.min(me.max,me.hp+me.max*.03*dt)}
   for(let i=G.orbs.length-1;i>=0;i--){const o=G.orbs[i];o.t+=dt;o.o.rotation.y+=dt*2;o.o.position.y=.2+Math.sin(o.t*3)*.08;o.g.material.opacity=.4+.2*Math.sin(o.t*4);
@@ -561,11 +622,12 @@ function cdDraw(G,dt){const r=G.r;if(!r)return;const me=cdMine(G),T=r.T;if(G.lid
     else if(me){const k=Math.min(1,dt*7);c.o.position.x+=(me.x-c.o.position.x)*k;c.o.position.y+=(1-c.o.position.y)*k;c.o.position.z+=(me.z-c.o.position.z)*k}if(c.t>1.1){freeObj(c.o);G.coins.splice(i,1)}}
   for(const tl of G.tele){if(!tl.vis)continue;const k=Math.min(1,tl.t/tl.d);tl.vis.f.scale.setScalar(Math.max(.05,k));tl.vis.f.material.opacity=.25+.35*k;if(G.host)tl.t+=0}
   if(!G.host)for(const tl of G.tele)if(!tl.done)tl.t+=dt;
-  r.gates.forEach((g,i)=>{const up=cdOpen(G,G.map.edges[i]);g.position.y+=((up?-2.2:0)-g.position.y)*Math.min(1,dt*3)});
+  r.gates.forEach((g,i)=>{if(G.map.edges[i].sec)return;const up=cdOpen(G,G.map.edges[i]);g.position.y+=((up?-2.2:0)-g.position.y)*Math.min(1,dt*3)});
   for(const [ri,c] of Object.entries(r.chests))if(!c.visible&&G.clr[ri]){c.visible=true;cdBurst(G,c.position.x,1,c.position.z,0xffd23f,20,4)}
   /* nearest torches light the scene and flicker */
   if(me){const tp=r.tpos.map(p=>[p,(p[0]-me.x)**2+(p[1]-me.z)**2]).sort((a,b)=>a[1]-b[1]).slice(0,r.torch.length);r.torch.forEach((L,i)=>{const p=tp[i];if(!p){L.intensity=0;return}L.position.set(p[0][0],2,p[0][1]);L.intensity=2.2+Math.sin(G.t*11+i*3)*.25+Math.sin(G.t*23+i)*.12})}
   for(const f of r.flames){f.scale.setScalar(.62+Math.sin(G.t*13+f.position.x)*.08)}
+  if(G.trp)cdTrapVis(G,dt);
   if(G.spk)for(const sp of G.spk){if(!sp.o)continue;const ph=(G.t+sp.ph)%3.6;sp.o.position.y=ph>2.9?Math.min(0,sp.o.position.y+dt*9):ph>2.3?-.42+Math.sin(G.t*60)*.03:Math.max(-.6,sp.o.position.y-dt*2)}
   r.impact.intensity=Math.max(0,r.impact.intensity-dt*10);
   if(r.dust&&me){r.dust.position.set(me.x,0,me.z);r.dust.rotation.y+=dt*.03}
@@ -576,7 +638,7 @@ function cdDraw(G,dt){const r=G.r;if(!r)return;const me=cdMine(G),T=r.T;if(G.lid
   for(const h of Object.values(G.heroes)){if(!h.bar)continue;const [sx,sy,ok]=pr(h.x,1.55,h.z);h.bar.style.transform=`translate(${sx}px,${sy}px)`;h.bar.style.display=ok?'':'none';h.bar.querySelector('i').style.setProperty('--f',h.me?h.hp/h.max:h.hpF);h.bar.classList.toggle('down',!!h.down)}
   for(const m of G.mon){if(!m.bar)continue;m.bar.classList.toggle('inv',!!(m.inv||m.iv));m.bar.classList.toggle('wu',!!(G.host?(m.wu>0||m.cw>0):m.wuS));{const cb=m.bar.querySelector('.cdcast');if(cb){const cp=G.host?(m.cast?Math.round(m.cast.t/m.cast.d*100)+(m.cast.k==='march'?1000:0):0):(m.cp|0);cb.style.display=cp?'':'none';if(cp){cb.firstChild.style.width=(cp%1000)+'%';cb.lastChild.textContent=(cp>=1000?'Marche des morts':'Hurlement')+' · INTERROMPS !'}}}const [sx,sy,ok]=pr(m.rx,CDMON[m.ty].boss?2.6:m.el?1.9:1.35,m.rz);m.bar.style.transform=`translate(${sx}px,${sy}px)`;m.bar.style.display=ok?'':'none';m.bar.querySelector('i').style.setProperty('--f',G.host?m.hp/m.max:(m.hpF??1));m.bar.classList.toggle('fz',m.fz>0)}
   for(let i=G.pops.length-1;i>=0;i--){const p=G.pops[i];p.t+=dt;const [sx,sy]=pr(p.x,1.6+p.t*1.2,p.z);p.el.style.transform=`translate(${sx+p.dx}px,${sy}px) scale(${p.t<.1?1.3:1})`;p.el.style.opacity=1-p.t/.9;if(p.t>.9){p.el.remove();G.pops.splice(i,1)}}
-  if(!G.uiT||G.t-G.uiT>.1){G.uiT=G.t;const ri=me?cdRoomAt(G,me.x,me.z,6.5):-1,o=ri>=0?G.map.rooms[ri]:null;$('cdroom').textContent=o?(o.t==='boss'?(G.th.bn?'Salle du boss : '+CDMON[G.th.b].n:'Salle du Roi d\'os'):o.t==='side'?'Salle au trésor':o.t==='start'?G.th.n:G.th.n+' · salle '+o.d):'Couloir';
+  if(!G.uiT||G.t-G.uiT>.1){G.uiT=G.t;const ri=me?cdRoomAt(G,me.x,me.z,6.5):-1,o=ri>=0?G.map.rooms[ri]:null;$('cdroom').textContent=o?(o.t==='boss'?(G.th.bn?'Salle du boss : '+CDMON[G.th.b].n:'Salle du Roi d\'os'):o.t==='side'?'Salle au trésor':o.t==='secret'?'Salle secrète':o.t==='start'?G.th.n:G.th.n+' · salle '+o.d):'Couloir';
     $('cdteam').innerHTML=Object.values(G.heroes).map(h=>`<div class="${h.down?'down':''}"><b>${(CDROLE[h.role]||{}).ic||''} ${esc(h.n)}</b><i style="--f:${h.me?h.hp/h.max:h.hpF}"></i></div>`).join('');
     {const fb=$('cdfv');fb.firstElementChild.style.transform=`scaleX(${G.fv/100})`;fb.lastElementChild.textContent='Ferveur '+Math.floor(G.fv)+(G.fv>=50?' · palier 2':G.fv>=25?' · palier 1':'');fb.classList.toggle('full',G.fv>=100);$('cdcom').classList.toggle('on',G.fv>=100)}
     $('cdnrg').style.transform=`scaleX(${G.e/G.em})`;$('cdnrgt').textContent='⚡ '+Math.floor(G.e);
@@ -588,10 +650,10 @@ function cdMapRoom(G,el,e){const sv=el.querySelector('svg');if(!sv)return -1;con
   const px=(e.clientX-b.left)/b.width*vb.width+vb.x,py=(e.clientY-b.top)/b.height*vb.height+vb.y,gx=Math.floor(px/c)+x0,gz=z1-Math.floor(py/c);return R.findIndex(o=>o.gx===gx&&o.gz===gz)}
 function cdPing(G,i,n){const o=G.map.rooms[i];if(!o)return;G.ping={i,t:G.t};const x=cdRX(o),z=cdRZ(o);if(G.r){cdRing(G,x,z,0x5bd8ff,6,.9);cdBurst(G,x,2,z,0x5bd8ff,14,3)}cdSay(`📍 ${n?n+' montre':'Tu montres'} ${o.t==='boss'?'la salle du boss':o.t==='side'?'la salle au trésor':'une salle'}`,'good');sfx('tap');const el=$('cdmap');if(el)el.dataset.k=''}
 function cdMapDraw(G,ri){const el=$('cdmap');if(!el)return;const R=G.map.rooms;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;R.forEach(o=>{x0=Math.min(x0,o.gx);x1=Math.max(x1,o.gx);z0=Math.min(z0,o.gz);z1=Math.max(z1,o.gz)});
-  const c=14,W=(x1-x0+1)*c,H=(z1-z0+1)*c,pg=G.ping&&G.t-G.ping.t<6?G.ping.i:-1,key=ri+'|'+pg+'|'+Object.keys(G.seen).join()+'|'+Object.keys(G.clr).join();if(el.dataset.k===key)return;el.dataset.k=key;
-  const vis=i=>G.seen[i]||G.map.edges.some(e=>(e.a===i&&G.seen[e.b])||(e.b===i&&G.seen[e.a]));
+  const c=14,W=(x1-x0+1)*c,H=(z1-z0+1)*c,pg=G.ping&&G.t-G.ping.t<6?G.ping.i:-1,key=ri+'|'+pg+'|'+Object.keys(G.seen).join()+'|'+Object.keys(G.clr).join()+'|'+Object.keys(G.sec||{}).join();if(el.dataset.k===key)return;el.dataset.k=key;
+  const vis=i=>R[i].t==='secret'?!!(G.sec&&G.sec[i]):G.seen[i]||G.map.edges.some(e=>!e.sec&&((e.a===i&&G.seen[e.b])||(e.b===i&&G.seen[e.a])));
   let h=`<svg viewBox="-2 -2 ${W+4} ${H+4}" width="${W+4}" height="${H+4}">`;for(const e of G.map.edges){const A=R[e.a],B=R[e.b];if(!vis(e.a)||!vis(e.b))continue;h+=`<line x1="${(A.gx-x0)*c+c/2}" y1="${(z1-A.gz)*c+c/2}" x2="${(B.gx-x0)*c+c/2}" y2="${(z1-B.gz)*c+c/2}" stroke="#fff8" stroke-width="2"/>`}
-  R.forEach((o,i)=>{if(!vis(i))return;const fill=i===ri?'#ffd23f':G.clr[i]?'#7cff9a55':G.seen[i]?'#ff5b6d88':'#fff2',st=o.t==='boss'?'#ff3b2e':o.t==='side'?'#ffd23f':'#fff8';h+=`<rect x="${(o.gx-x0)*c+2}" y="${(z1-o.gz)*c+2}" width="${c-4}" height="${c-4}" rx="2" fill="${fill}" stroke="${st}" stroke-width="1.4"/>`});
+  R.forEach((o,i)=>{if(!vis(i))return;const fill=i===ri?'#ffd23f':G.clr[i]?'#7cff9a55':G.seen[i]?'#ff5b6d88':'#fff2',st=o.t==='boss'?'#ff3b2e':o.t==='side'?'#ffd23f':o.t==='secret'?'#c08cff':'#fff8';h+=`<rect x="${(o.gx-x0)*c+2}" y="${(z1-o.gz)*c+2}" width="${c-4}" height="${c-4}" rx="2" fill="${fill}" stroke="${st}" stroke-width="1.4"/>`});
   if(pg>=0){const o=R[pg];h+=`<circle cx="${(o.gx-x0)*c+c/2}" cy="${(z1-o.gz)*c+c/2}" r="${c*.62}" fill="none" stroke="#5bd8ff" stroke-width="2.4"><animate attributeName="r" values="${c*.3};${c*.75};${c*.3}" dur="1s" repeatCount="indefinite"/></circle>`}
   el.innerHTML=h+'</svg>'}
 function cdEnd(win,why){const G=CG;if(!G||G.over)return;G.over=true;cdHorror(false);window.removeEventListener('resize',cdResize);
@@ -609,7 +671,7 @@ function cdEnd(win,why){const G=CG;if(!G||G.over)return;G.over=true;cdHorror(fal
 function cdResult(G,win,why,rw,L){const old=$('cdres');if(old)old.remove();const f=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0'),bag=G.bag||[];
   const d=document.createElement('div');d.id='cdres';d.className=win?'win':'lose';d.setAttribute('role','dialog');d.setAttribute('aria-label','Fin du donjon');
   d.innerHTML=`<div class="cdrw"><div class="cdrh"><b>${win?'Victoire !':'Défaite…'}</b><span>${win?`${esc(cdBossN(G))} du niveau ${L} (${G.dif.n}) est vaincu${G.n>1?' grâce à ton équipe':''} !`:esc(why||'Le donjon a eu raison de toi.')}</span></div>
-  <div class="cdrs"><span><small>Temps</small><b>${f(G.t)}</b></span><span><small>Monstres</small><b>${G.kills||0}</b></span><span><small>Dégâts</small><b>${fmt(Math.round(G.myd||0))}</b></span><span><small>Élites</small><b>${G.elk||0}</b></span><span><small>Trésors</small><b>${G.loot||0}</b></span><span><small>Chutes</small><b>${G.deaths||0}</b></span></div>
+  <div class="cdrs"><span><small>Temps</small><b>${f(G.t)}</b></span><span><small>Monstres</small><b>${G.kills||0}</b></span><span><small>Dégâts</small><b>${fmt(Math.round(G.myd||0))}</b></span><span><small>Élites</small><b>${G.elk||0}</b></span><span><small>Trésors</small><b>${G.loot||0}</b></span><span><small>Secrets</small><b>${G.secF||0}/${G.map?G.map.rooms.filter(o=>o.t==='secret').length:0}</b></span><span><small>Chutes</small><b>${G.deaths||0}</b></span></div>
   ${rw}<h4>Butin du donjon</h4><p class="note cdodds">Chances à ce niveau : ${cdLootP(cdLootD(G,'')).map((v,i)=>`<b style="color:${RAR[i].c}">${RAR[i].n} ${v.toFixed(v<10?1:0).replace('.',',')} %</b>`).join(' · ')}<br>Boss : ${cdLootP(cdLootD(G,'boss'))[3].toFixed(1).replace('.',',')} % de légendaire · plus le niveau, la difficulté et la clé mythique sont hauts, meilleur est le butin.</p>${bag.length?`<div class="cdrb">${bag.map(x=>`<div class="cdri r${x.r}" style="--rc:${RAR[x.r].c}"><span class="invimg">${x.img}</span><b>${esc(x.n)}</b><small>${x.t} · ${RAR[x.r].n}${x.nw?' · Nouveau !':''}</small></div>`).join('')}</div>`:'<p class="note">Pas d\'objet cette fois : ouvre les coffres et bats les élites pour en trouver.</p>'}
   <div class="vbtns"><button class="big" data-cdmenu data-cdresx>Rejouer</button>${bag.length?'<button class="vb2" data-cdresinv>Voir l\'inventaire</button>':''}<button class="vb2 alt" data-cdresx>Fermer</button></div></div>`;
   document.getElementById('app').appendChild(d)}

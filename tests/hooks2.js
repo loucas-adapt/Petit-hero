@@ -154,7 +154,27 @@ window.__t2={
     document.querySelector('[data-kreset]').click();r.push(kAct({key:'z'})==='up'&&kAct({key:'x'})===null);document.querySelectorAll('[data-close]').forEach(b=>b.click());return r},
   shotd:async(ti)=>{const w=ms=>new Promise(f=>setTimeout(f,ms));document.querySelectorAll('[data-close]').forEach(b=>b.click());for(let i=0;i<30&&(DU||playBusy()||CG);i++)await w(100);CD.D=0;cdStart([cdProf()],2,ti,null);const G=CG;for(let i=0;i<60&&!(G.r&&G.r.gates);i++)await w(100);
     const me=G.heroes[cdId()];me.max=me.hp=1e9;const bi=G.map.rooms.findIndex(o=>o.t==='boss'),o=G.map.rooms[bi];me.x=cdRX(o);me.z=cdRZ(o)+4.5;cdRoomSpawn(G,bi);await w(3000)},
+  shott:async ti=>{const w=ms=>new Promise(f=>setTimeout(f,ms));for(let i=0;i<30&&(DU||playBusy()||CG);i++)await w(100);CD.D=0;let sd=0;for(let q=1;q<200&&!sd;q++)if(cdGen(q).rooms.some(o=>o.t==='secret'))sd=q;cdStart([cdProf()],2,ti,null,'',sd);const G=CG;for(let i=0;i<80&&!(G.r&&G.trp);i++)await w(100);await w(300);
+    const me=G.heroes[cdId()];me.max=me.hp=1e9;const si=G.map.rooms.findIndex(o=>o.t==='secret'),e=G.map.edges.find(e=>e.sec),o=G.map.rooms[e.a];G.spawned[e.a]=1;G.clr[e.a]=1;
+    const sw=G.r.sw[si];me.x=cdRX(o)+(sw.x-cdRX(o))*.45;me.z=cdRZ(o)+(sw.z-cdRZ(o))*.45;const p=G.trp.find(q=>q.room===e.a);if(p){p.x=me.x+(me.z-sw.z)*.3+1.5;p.z=me.z;p.o.position.set(p.x,0,p.z)}await w(3500)},
+  shoth:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));for(let i=0;i<30&&(DU||playBusy()||CG);i++)await w(100);gearInit();pcInit();pcGive('h','cornes');pcGive('c','braise');S.eqg.h='cornes';S.eqg.c='braise';S.eqg.arm=6;CD.D=0;cdStart([cdProf()],2,0,null);const G=CG;for(let i=0;i<80&&!(G.r&&G.trp);i++)await w(100);await w(2500);
+    const me=G.heroes[cdId()],v=me.vis;let kh=0,pc=0;if(v&&v.o)v.o.traverse(o=>{if(o.name==='Knight_Helmet'&&!o.userData.pc&&o.visible)kh++;if(o.userData.pc)pc++});return [kh===0]},
   shotx:()=>{if(CG){cdEnd(false,'')}setTimeout(()=>{document.querySelectorAll('[data-close]').forEach(b=>b.click());const x=document.getElementById('cdres');if(x)x.remove()},600)},
+  cdtrap:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];document.querySelectorAll('[data-close]').forEach(b=>b.click());for(let i=0;i<30&&(DU||playBusy()||CG);i++)await w(100);CD.D=0;CD.K=0;
+    let sd=0;for(let q=1;q<200&&!sd;q++){const M=cdGen(q);if(M.rooms.some(o=>o.t==='secret'))sd=q}cdStart([cdProf()],2,0,null,'',sd);const G=CG;if(!G)return ['pas de partie'];for(let i=0;i<80&&!(G.r&&G.trp&&G.r.chests);i++)await w(100);await w(300);
+    const me=G.heroes[cdId()];me.max=me.hp=1e6;const si=G.map.rooms.findIndex(o=>o.t==='secret'),se=G.map.edges.find(e=>e.sec);
+    r.push(G.trp.length>0&&G.trp.every(p=>p.o)&&si>0&&!!se&&!cdOpen(G,se)&&!!G.r.sw[si]);
+    /* each kind of trap hurts the hero standing on it at the right moment */
+    const tryK=async k=>{let p=G.trp.find(q=>q.k===k);if(!p){p={k,x:me.x+3,z:me.z,ph:0,room:0,hit:-9,fire:-9};G.trp.push(p)}const h0=me.hp;
+      for(let i=0;i<80&&me.hp>=h0;i++){if(k==='lame'){const a=cdLameA(G,p)+.0;me.x=p.x+Math.cos(a)*1;me.z=p.z-Math.sin(a)*1}else{me.x=p.x;me.z=p.z}await w(100)}return me.hp<h0};
+    for(const k of ['feu','lame','dalle','gaz'])r.push(await tryK(k));
+    /* the secret wall: three hits open the passage, the room gives its chest */
+    const sw=G.r.sw[si];me.x=sw.x-(sw.x-cdRX(G.map.rooms[se.a]))*.25;me.z=sw.z-(sw.z-cdRZ(G.map.rooms[se.a]))*.25;for(let k=0;k<3;k++){cdStrike(G,true);await w(50)}
+    r.push(cdOpen(G,se)&&G.secF===1&&!sw.g.visible);
+    const o=G.map.rooms[si];me.x=cdRX(o);me.z=cdRZ(o);for(let i=0;i<40&&!G.clr[si];i++)await w(100);for(let i=0;i<30&&!(G.r.chests[si]&&G.r.chests[si].visible);i++)await w(100);
+    const n0=(G.bag||[]).length;const c=G.r.chests[si];me.x=c.position.x;me.z=c.position.z+.5;for(let i=0;i<30&&!G.chest[si];i++)await w(100);await w(900);r.push(!!G.clr[si]&&!!G.chest[si]&&(G.bag||[]).length>n0);
+    cdEnd(false,'');await w(900);r.push(!!document.querySelector('#cdres')&&/Secrets/.test(document.querySelector('#cdres').textContent));
+    document.querySelectorAll('[data-close]').forEach(b=>b.click());const x=document.getElementById('cdres');if(x)x.remove();if(CG)CG=null;return r},
   cdmob:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];CD.D=0;CD.K=0;r.push(CDTH.length>=9);
     for(const ti of [4,5,6,7,8]){document.querySelectorAll('[data-close]').forEach(b=>b.click());for(let i=0;i<30&&(DU||playBusy()||CG);i++)await w(100);cdStart([cdProf()],2,ti,null);const G=CG;if(!G){r.push('pas de partie '+ti);continue}
       for(let i=0;i<60&&!(G.r&&G.r.gates);i++)await w(100);const me=G.heroes[cdId()];me.max=me.hp=1e9;

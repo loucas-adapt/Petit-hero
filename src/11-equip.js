@@ -70,7 +70,7 @@ function pcRoll(L){const x=Math.random(),leg=Math.min(.1,.015+L*.004),epi=Math.m
   const s='hcg'[Math.floor(Math.random()*3)],li=PCS[s].list.filter(i=>i.r===r);return [s,pick(li.length?li:PCS[s].list).k]}
 /* 1.36 loot odds: a harder dungeon (level, difficulty, mythic key) gives rarer items; the boss counts as 5 levels higher.
    D=1 (level 1 normal): 66 / 27 / 7 / 1 %; D=14 (level 10 heroic): 38 / 34 / 23 / 5 %; D=33: 18 / 40 / 30 / 12 %; capped at 12 % legendary and 30 % epic */
-function cdLootD(G,why){return (G?Math.max(1,G.L|0):1)+4*Math.max(0,G&&G.dif?CDDIF.indexOf(G.dif):0)+2*((G&&G.K)|0)+(why==='boss'?5:0)}
+function cdLootD(G,why){return (G?Math.max(1,G.L|0):1)+4*Math.max(0,G&&G.dif?CDDIF.indexOf(G.dif):0)+2*((G&&G.K)|0)+(why==='boss'?5:why==='secret'?8:0)}
 function cdLootP(D){const leg=Math.min(12,.6+.33*D),epi=Math.min(30,5.5+1.25*D),rar=Math.min(40,26+.55*D);return [100-leg-epi-rar,rar,epi,leg]}
 function cdLootR(G,why){const p=cdLootP(cdLootD(G,why));let x=Math.random()*100;for(let r=3;r>=1;r--){if(x<p[r])return r;x-=p[r]}return 0}
 /* one item for the dungeon bag: a piece (55 %), a weapon (25 %) or a left-hand item / armour (20 %), its rarity from cdLootR */
