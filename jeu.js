@@ -341,7 +341,7 @@ const mast=()=>Object.keys(S.best).filter(k=>S.best[k]>=(SPEC[k]&&SPEC[k].boss?3
 const lvlMult=()=>1+0.06*(S.lvl-1);
 const glob=()=>2**stage()*lvlMult()*(1+0.01*mast())*cdOsMul();
 const tapBase=()=>(1+S.tap)*2**Math.floor(S.tap/25);
-const tapDmg=()=>tapBase()*glob()*(1+armTap())*soulMult()*(1+.3*rbT('frappe'))*P().tap*(1+.15*rl('gant'))*(1+eqTap())*(1+cBonus('h'))*(1+deckB('h'))*setB('h',1.5)*setMult()*(buff('frenesie')?3:1)*(buff('rage')?5:1)*(1+famB('tap'))*(M&&M.boss?1+famB('boss'):1);
+const tapDmg=()=>tapBase()*glob()*(1+armTap())*(1+pcStat('dmg'))*soulMult()*(1+.3*rbT('frappe'))*P().tap*(1+.15*rl('gant'))*(1+eqTap())*(1+cBonus('h'))*(1+deckB('h'))*setB('h',1.5)*setMult()*(buff('frenesie')?3:1)*(buff('rage')?5:1)*(1+famB('tap'))*(M&&M.boss?1+famB('boss'):1);
 function compDps(i,l=S.comp[i]){if(!l)return 0;const m=[10,25,50,100,200].filter(x=>l>=x).length;return COMPS[i].dps*l*2**m}
 const dpsMult=()=>glob()*soulMult()*(1+.3*rbT('allies'))*P().dps*(1+.15*rl('plume'))*(1+cBonus('a'))*(1+deckB('a'))*setB('a',1.5)*setMult()*(buff('frenesie')?3:1)*(buff('cri')?10:1)*(buff('renaissance')?6:1)*(buff('horde')?4:1);
 const vSum=t=>S&&S.vil&&Array.isArray(S.vil.b)?S.vil.b.filter(b=>b.t===t).reduce((a,b)=>a+b.l,0):0;
@@ -1797,7 +1797,7 @@ function gearInit(){if(!S.gear)S.gear={off:{},arm:{0:1},spl:{}};if(!S.eqg)S.eqg=
 const gLv=(t,k)=>(S.gear&&S.gear[t]&&S.gear[t][k])||0;
 const gearStat=st=>{const o=S.eqg&&S.eqg.off&&OFFH.find(x=>x.k===S.eqg.off);return o&&o[st]?o[st]*(1+.15*(gLv('off',o.k)-1)):0};
 const armTap=()=>{const a=S.eqg?S.eqg.arm||0:0;return ARM[a]?ARM[a].tap*(1+.1*(gLv('arm',a)-1)):0};
-const heroKey=()=>curForm()+'|'+((S.def&&S.def.eq)||'')+'|'+((S.eqg&&S.eqg.off)||'')+'|'+((S.eqg&&S.eqg.arm)||0);
+const heroKey=()=>curForm()+'|'+((S.def&&S.def.eq)||'')+'|'+((S.eqg&&S.eqg.off)||'')+'|'+((S.eqg&&S.eqg.arm)||0)+'|'+((S.eqg&&S.eqg.h)||'')+((S.eqg&&S.eqg.c)||'')+((S.eqg&&S.eqg.g)||'');
 function offImg(o){return `<span class="gi3">${i3('off_'+o.k,icon('round-shield','#cfd6de'))}</span>`}
 function gearHtml(){
   gearInit();const W=eqW(),o=S.eqg.off&&OFFH.find(x=>x.k===S.eqg.off),A=ARM[S.eqg.arm||0],sp=S.eqg.spl;
@@ -1812,7 +1812,8 @@ function gearHtml(){
 /* ---------- inventory: weapons, shields (left hand), spells and armours, shown like the cards ---------- */
 let invT='w',invQ='',invSort='p',invOwn=false;
 const offVal=o=>((o.hp||o.cd||o.crit||o.gold)||0)*(1+.15*(Math.max(1,gLv('off',o.k))-1));
-function invItems(){gearInit();
+function invItems(){gearInit();pcInit();
+  if('hcg'.includes(invT)&&invT.length===1){const s=invT;return [{k:'',n:'Rien',r:0,l:1,v:0,vd:PCS[s].sd,on:!S.eqg[s],img:'<span class="gnone">—</span>',eq:s+':',sub:'Aucun '+PCS[s].n.toLowerCase()}].concat(PCS[s].list.map(it=>{const l=pcLv(s,it.k);return {k:it.k,n:it.n,r:it.r,l,v:l?pcVal(s,it,l):0,vd:PCS[s].sd,on:S.eqg[s]===it.k,img:pcImg(s,it.k,!l),eq:s+':'+it.k,sub:`+${Math.round(pcVal(s,it,l)*100)} % ${PCS[s].sd}`}}))}
   if(invT==='r')return RELICS.map(o=>({k:o.k,n:o.n,r:Math.min(3,Math.floor(rl(o.k)/4)),l:rl(o.k),on:false,rel:1,img:icon(o.i,'#ffd23f'),eq:'r:'+o.k,sub:o.d+(rl(o.k)>1?` (×${rl(o.k)})`:'')+' · toujours active'}));
   if(invT==='w')return WEAP.map(w=>({k:w.k,n:w.n,r:w.r,l:wLvl(w.k),v:wLvl(w.k)?wDmg(w):0,on:S.def.eq===w.k,img:weaponImg(w,!wLvl(w.k)),eq:'w:'+w.k,sub:`Défense ×${w.dmg} · ${PATN[w.pat]}`}));
   if(invT==='o')return OFFH.map(o=>({k:o.k,n:o.n,r:o.r,l:gLv('off',o.k),v:gLv('off',o.k)?offVal(o):0,vd:o.d,on:S.eqg.off===o.k,img:offImg(o),eq:'o:'+o.k,sub:`+${Math.round(offVal(o)*100)} % ${o.d}`}));
@@ -1827,13 +1828,13 @@ function invHtml(){const all=invItems(),q=fold(invQ.trim());
   <div class="invgrid">${list.map(x=>`<button class="invit r${x.r} ${x.on?'on':''} ${x.l?'':'lock'}" data-invi="${x.eq}" style="--rc:${RAR[x.r].c}"><span class="invimg">${x.img}</span><b>${x.l?x.n:'???'}</b><small>${RAR[x.r].n}${x.l?' · niv '+x.l:''}</small>${x.on?'<i class="invon">Équipé</i>':invNew(x)?'<i class="invnew">Nouveau</i>':''}${pin(x)?'<i class="invpin">★</i>':''}${!x.on&&x.l?invCmp(x,cur):''}</button>`).join('')||'<p class="note">Aucun objet ne correspond.</p>'}</div>`}
 function invRefresh(){document.querySelectorAll('#invw [data-it]').forEach(b=>b.classList.toggle('on',b.dataset.it===invT));document.querySelectorAll('#invw [data-ic]').forEach(b=>b.classList.toggle('on',b.dataset.ic===invC));
   const eqv=invC==='eq';$('invsub').style.display=eqv?'':'none';$('invtool').style.display=eqv?'':'none';
-  if(!eqv){setH($('invlist'),invView(invC));return}setH($('invlist'),invHtml());
-  $('invsum').textContent=`Armes ${WEAP.filter(w=>wLvl(w.k)).length}/${WEAP.length} · Boucliers ${OFFH.filter(o=>gLv('off',o.k)).length}/${OFFH.length} · Sorts ${SPELLS.filter(k=>gLv('spl',k)).length}/${SPELLS.length}`}
-function invOpen(t){invT=t||invT;if(t)invC='eq';document.body.classList.add('invfull');$('invw').scrollTop=0;sfx('ui');setTimeout(invRefresh,60)}
-function invClose(){invMarkSeen();document.body.classList.remove('invfull');sfx('ui');full=true}
+  {const b=$('inv3');if(b)b.style.display=eqv?'':'none'}if(!eqv){setH($('invlist'),invView(invC));return}setH($('invlist'),invHtml());try{inv3d()}catch(e){console.error(e)}
+  $('invsum').textContent=`Armes ${WEAP.filter(w=>wLvl(w.k)).length}/${WEAP.length} · Boucliers ${OFFH.filter(o=>gLv('off',o.k)).length}/${OFFH.length} · Pièces ${'hcg'.split('').reduce((a,s)=>a+PCS[s].list.filter(i=>pcLv(s,i.k)).length,0)}/${'hcg'.split('').reduce((a,s)=>a+PCS[s].list.length,0)} · Sorts ${SPELLS.filter(k=>gLv('spl',k)).length}/${SPELLS.length}`}
+function invOpen(t){invT=t||invT;if(t)invC='eq';try{pcIcons()}catch(e){}document.body.classList.add('invfull');$('invw').scrollTop=0;sfx('ui');setTimeout(invRefresh,60)}
+function invClose(){invMarkSeen();inv3dStop();document.body.classList.remove('invfull');sfx('ui');full=true}
 function invDetail(eq){const x=invItems().find(i=>i.eq===eq);if(!x)return;
-  if(!x.l){showModal(`<div class="invbig lock" style="--rc:${RAR[x.r].c}">${x.img}</div><h2>Objet inconnu</h2><p>${RAR[x.r].n} · ${{w:'arme',o:'bouclier',s:'sort',a:'armure',r:'relique'}[invT]}</p><p class="note">Les boss, les défis, les raids et les caisses de la défense donnent de l'équipement.</p><button class="big alt" data-close>Fermer</button>`);return}
-  showModal(`<div class="invbig" style="--rc:${RAR[x.r].c}">${x.img}</div><h2>${x.n}</h2><p><b style="color:${RAR[x.r].c}">${RAR[x.r].n}</b> · niveau ${x.l}/10</p><p>${x.sub}</p>${(()=>{const cur=invItems().find(i=>i.on);return !x.on&&cur?`<p class="note">Comparé à ${cur.n} : ${invCmp(x,cur)||'pas comparable'}</p>`:''})()}${x.rel?'':x.on?'<button class="big alt" disabled>Déjà équipé</button>':`<button class="big" data-geq="${x.eq}">Équiper</button>`}<button class="big alt" data-ipin="${x.eq}" style="margin-top:8px">${S.invPin&&S.invPin[x.eq]?'Désépingler':'★ Épingler en haut'}</button><button class="big alt" data-close style="margin-top:8px">Fermer</button>`)}
+  if(!x.l){showModal(`<div class="invbig lock" style="--rc:${RAR[x.r].c}">${x.img}</div><h2>Objet inconnu</h2><p>${RAR[x.r].n} · ${{w:'arme',o:'bouclier',s:'sort',a:'armure',r:'relique',h:'casque',c:'cape',g:'gants'}[invT]}</p><p class="note">Les boss, les défis, les raids et les caisses de la défense donnent de l'équipement.</p><button class="big alt" data-close>Fermer</button>`);return}
+  showModal(`<div class="invbig" style="--rc:${RAR[x.r].c}">${x.img}</div><h2>${x.n}</h2><p><b style="color:${RAR[x.r].c}">${RAR[x.r].n}</b> · niveau ${x.l}/10</p><p>${x.sub}</p>${(()=>{const cur=invItems().find(i=>i.on);return !x.on&&cur?`<p class="note">Comparé à ${cur.n} : ${invCmp(x,cur)||'pas comparable'}</p>`:''})()}${x.rel?'':x.on?'<button class="big alt" disabled>Déjà équipé</button>':`<button class="big" data-geq="${x.eq}">Équiper</button>${invT==='s'?'':`<button class="big alt" data-itry="${x.eq}" style="margin-top:8px">👁 Essayer sur Lumi</button>`}`}<button class="big alt" data-ipin="${x.eq}" style="margin-top:8px">${S.invPin&&S.invPin[x.eq]?'Désépingler':'★ Épingler en haut'}</button><button class="big alt" data-close style="margin-top:8px">Fermer</button>`)}
 $('invw').addEventListener('click',e=>{const c=e.target.closest('[data-ic]');if(c){invMarkSeen();invC=c.dataset.ic;sfx('ui');$('invw').scrollTop=0;invRefresh();return}
   const g=e.target.closest('[data-igo]');if(g){invGo(g.dataset.igo);return}
   const t=e.target.closest('[data-it]');if(t){invMarkSeen();invT=t.dataset.it;sfx('ui');$('invw').scrollTop=0;invRefresh();return}
@@ -1851,7 +1852,7 @@ function gearPick(slot){
 $('mbox').addEventListener('click',e=>{if(e.target.closest('[data-wacc]')&&window.__warO){$('modal').classList.remove('on');openVillage();const o=window.__warO;const go=()=>{if(V3)warStart(o);else setTimeout(go,500)};setTimeout(go,800)}});
 $('mbox').addEventListener('click',e=>{if(e.target.closest('[data-dacc]')&&window.__duelO){$('modal').classList.remove('on');duelStart(window.__duelO)}});
 $('mbox').addEventListener('click',e=>{const b=e.target.closest('[data-geq]');if(!b)return;const [t,v]=b.dataset.geq.split(':');gearInit();
-  if(t==='w'&&wLvl(v))S.def.eq=v;if(t==='o')S.eqg.off=v||null;if(t==='a')S.eqg.arm=+v||0;if(t==='s'){S.eqg.spl=v||null;renderSkills()}
+  if(t==='w'&&wLvl(v))S.def.eq=v;if(t==='o')S.eqg.off=v||null;if(t==='a')S.eqg.arm=+v||0;if(t==='s'){S.eqg.spl=v||null;renderSkills()}if('hcg'.includes(t)&&t.length===1){pcInit();S.eqg[t]=v&&pcLv(t,v)?v:null}ITRY=null;
   sfx('relic');vib(15);$('modal').classList.remove('on');HB=null;renderHero();full=true;dirty=true;save();if(document.body.classList.contains('invfull'))invRefresh()});
 /* ---------- duels between friends (v1.2): share a code, fight the friend's hero ---------- */
 const duelPow=()=>Math.round(10*Math.log10(1+tapDmg()*5+dps()))+5*(S.eqg?S.eqg.arm||0:0);
@@ -2463,10 +2464,11 @@ async function applyGear(g,H){
   if(wm&&hr){g.scene.traverse(o=>{if(PROPS.includes(o.name)&&!/Offhand|Shield|Spellbook|Mug/.test(o.name))o.visible=false});const m=await model(wm);grip(g,hr,m,wm,0)}
   if(off&&hl){g.scene.traverse(o=>{if(/Offhand|Shield|Spellbook/.test(o.name))o.visible=false});const m=await model(off.m);if(off.tint)m.traverse(x=>{if(x.isMesh){x.material=x.material.clone();x.material.color.setRGB(x.material.color.r*off.tint[0],x.material.color.g*off.tint[1],x.material.color.b*off.tint[2])}});grip(g,hl,m,off.m,1)}
   g.scene.traverse(o=>{
-    if(/_Cape$/.test(o.name)&&A.cape)o.visible=true;
+    if(/_Cape$/.test(o.name)&&A.cape&&!(S.eqg.c&&pcLv('c',S.eqg.c)))o.visible=true;
     if(o.name==='Knight_Helmet'&&A.helm)o.visible=true;
   });
   if(A.tint){const done=new Set();g.scene.traverse(o=>{if(/_(ArmLeft|ArmRight|Body|LegLeft|LegRight|Cape|Helmet)/.test(o.name))o.traverse(m=>{if(m.isMesh&&!done.has(m)){done.add(m);m.material=m.material.clone();m.material.color.setRGB(m.material.color.r*A.tint[0],m.material.color.g*A.tint[1],m.material.color.b*A.tint[2])}})})}
+  try{await pcApply(g,pcMine(),G3&&G3.T)}catch(e){console.error(e)}
 }
 async function charModel(H){
   const g=await loadGLB('ch_'+H.c);
@@ -5657,9 +5659,9 @@ const cdCls=()=>S.path[2]||'base';
 const CDROLE={tank:{n:'Tank',ic:'🛡',d:'Attire les monstres et encaisse'},heal:{n:'Healer',ic:'✚',d:'Soigne le plus blessé'},dps:{n:'DPS',ic:'⚔',d:'Frappe plus fort'}};
 const cdRoleDef=()=>({guerrier:'tank',base:'heal'})[cdCls()]||'dps';
 const cdRoleMy=()=>CDROLE[S.cdRole]?S.cdRole:cdRoleDef();
-function cdProf(){gearInit();const off=S.eqg.off&&OFFH.find(o=>o.k===S.eqg.off);return{id:cdId(),n:cdName(),f:curForm(),p:duelPow(),c:cdCls(),a:(S.eqg&&S.eqg.arm)||0,w:(WMOD[eqW().k]||[])[0]||'',oh:off?off.m:'',k:S.color,r:cdRoleMy(),t:Object.assign({},cdEco().t),ov:cdEco().v,of:cdEco().f}}
+function cdProf(){gearInit();const off=S.eqg.off&&OFFH.find(o=>o.k===S.eqg.off);return{id:cdId(),n:cdName(),f:curForm(),p:duelPow(),c:cdCls(),a:(S.eqg&&S.eqg.arm)||0,w:(WMOD[eqW().k]||[])[0]||'',oh:off?off.m:'',k:S.color,r:cdRoleMy(),t:Object.assign({},cdEco().t),ov:cdEco().v,of:cdEco().f,pc:pcMine(),ph:+pcStat('hp').toFixed(3),pd:+pcStat('dmg').toFixed(3),ps:+pcStat('spd').toFixed(3)}}
 let CDWM=null;const cdWOk=n=>{if(!CDWM)CDWM=new Set(Object.values(WMOD).map(v=>v[0]).concat(OFFH.map(o=>o.m)));return typeof n==='string'&&CDWM.has(n)?n:''};
-function cdOkProf(o){if(!o||typeof o!=='object'||typeof o.id!=='string'||!FORMS[o.f])return null;return{id:o.id.slice(0,40),n:String(o.n||'Joueur').replace(/[<>&"]/g,'').slice(0,16),f:o.f,p:Math.max(1,Math.min(9999,+o.p||10)),c:DCLS[o.c]?o.c:'base',a:Math.max(0,Math.min(20,o.a|0)),w:cdWOk(o.w),oh:cdWOk(o.oh),k:COLORS[o.k]?o.k:'',r:CDROLE[o.r]?o.r:'dps',t:(()=>{const t=o.t||{},c=v=>Math.max(0,Math.min(4,v|0));return{tank:c(t.tank),heal:c(t.heal),dps:c(t.dps)}})(),ov:Math.max(0,Math.min(300,o.ov|0)),of:Math.max(0,Math.min(300,o.of|0))}}
+function cdOkProf(o){if(!o||typeof o!=='object'||typeof o.id!=='string'||!FORMS[o.f])return null;return{id:o.id.slice(0,40),n:String(o.n||'Joueur').replace(/[<>&"]/g,'').slice(0,16),f:o.f,p:Math.max(1,Math.min(9999,+o.p||10)),c:DCLS[o.c]?o.c:'base',a:Math.max(0,Math.min(20,o.a|0)),w:cdWOk(o.w),oh:cdWOk(o.oh),k:COLORS[o.k]?o.k:'',r:CDROLE[o.r]?o.r:'dps',t:(()=>{const t=o.t||{},c=v=>Math.max(0,Math.min(4,v|0));return{tank:c(t.tank),heal:c(t.heal),dps:c(t.dps)}})(),ov:Math.max(0,Math.min(300,o.ov|0)),of:Math.max(0,Math.min(300,o.of|0)),pc:(()=>{const r={},p=o.pc||{};for(const s of 'hcg')if(typeof p[s]==='string'&&pcIt(s,p[s]))r[s]=p[s];return r})(),ph:Math.max(0,Math.min(.6,+o.ph||0)),pd:Math.max(0,Math.min(.5,+o.pd||0)),ps:Math.max(0,Math.min(.25,+o.ps||0))}}
 /* ===== lobby: solo, create a group, join an open group, invite friends ===== */
 const cdMaxL=()=>Math.max(cdGet().best+1,cdLvP(duelPow()));
 function cdMenu(){if(CG)return;try{dvListen()}catch(e){}cdListen();const g=cdGet(),P=duelPow();const L=Math.max(1,Math.min(cdMaxL(),CD.L||cdLvP(P)));CD.L=L;CD.D=CD.D||0;if(cdEmb()<CDEMB[CD.D])CD.D=0;const Eco=cdEco();CD.K=CD.D===2?Math.min(Eco.k,cdKeyMax()):0;
@@ -5783,8 +5785,8 @@ function cdStart(mem,L,th,net,hostId,seed){if(CG)return;if(DU||playBusy()){toast
   G.K=CD.D===2?Math.max(1,CD.K||1):0;G.af=new Set(cdAffixes(G.K));G.km=G.K?1.1**(G.K-1):1;G.deaths=0;G.nec=0;G.runeDone={};
   G.cls=CDCL[cdCls()]||CDCL.base;
   G.deck=cdeckGet().map(id=>({id,k:cdEff(CBYID[id])})).filter(c=>CDSP[c.k]);if(!G.deck.length)G.deck=[{id:'',k:'rage'},{id:'',k:'soin'},{id:'',k:'bombe'}];
-  for(const [i,m] of mem.entries()){const me=m.id===cdId(),pw=m.p,x0=(i-(n-1)/2)*1.4,z0=2.5;G.heroes[m.id]={id:m.id,n:m.n,f:m.f,c:m.c,w:cdWOk(m.w),oh:cdWOk(m.oh),k:m.k,a:m.a|0,role:CDROLE[m.r]?m.r:'dps',tal:m.t||{},me,x:x0,z:z0,tx:x0,tz:z0,ry:Math.PI,hpF:1,
-    max:Math.round(400*(1+pw/40)*(1+.1*m.a)*(m.c==='guerrier'?1.3:1)*(1+.05*(m.ov|0))),dmg:10*(1+pw/25)*(1+.04*(m.of|0)),rng:m.c==='mage'?6:m.c==='rodeur'?7:1.6,atkCd:0,down:false,seen:Date.now(),vis:null}}
+  for(const [i,m] of mem.entries()){const me=m.id===cdId(),pw=m.p,x0=(i-(n-1)/2)*1.4,z0=2.5;G.heroes[m.id]={id:m.id,n:m.n,f:m.f,c:m.c,w:cdWOk(m.w),oh:cdWOk(m.oh),k:m.k,a:m.a|0,pc:m.pc||{},ps:+m.ps||0,role:CDROLE[m.r]?m.r:'dps',tal:m.t||{},me,x:x0,z:z0,tx:x0,tz:z0,ry:Math.PI,hpF:1,
+    max:Math.round(400*(1+pw/40)*(1+.1*m.a)*(m.c==='guerrier'?1.3:1)*(1+.05*(m.ov|0))*(1+(+m.ph||0))),dmg:10*(1+pw/25)*(1+.04*(m.of|0))*(1+(+m.pd||0)),rng:m.c==='mage'?6:m.c==='rodeur'?7:1.6,atkCd:0,down:false,seen:Date.now(),vis:null}}
   const me=G.heroes[cdId()];me.hp=me.max;
   cdBuildUI(G);cdBuild(G).then(()=>{if(CG!==G)return;G.last=performance.now();requestAnimationFrame(cdLoop);cdHorror(true);sfx('boss');cdSay(G.th.n,'')}).catch(e=>{console.error(e);cdEnd(false,'Le donjon n\'a pas pu se charger.')})}
 function cdBuildUI(G){const d=document.createElement('div');d.id='cdg';const pc=matchMedia('(pointer:fine)').matches;
@@ -5848,7 +5850,8 @@ async function cdArm(g,h){let hr=null,hl=null;g.scene.traverse(o=>{if(/handslot/
   if(h.w&&hr){g.scene.traverse(o=>{if(PROPS.includes(o.name)&&!/Offhand|Shield|Spellbook|Mug/.test(o.name))o.visible=false});try{const m=await model(h.w);if(WSC[h.w])m.scale.setScalar(WSC[h.w]);hr.add(m)}catch(e){}}
   if(h.oh&&hl){g.scene.traverse(o=>{if(/Offhand|Shield|Spellbook/.test(o.name))o.visible=false});try{const m=await model(h.oh);hl.add(m)}catch(e){}}
   /* armour: cape, helmet and colour of the equipped armour, as on the adventure hero */
-  const A=ARM[h.a||0]||ARM[0];g.scene.traverse(o=>{if(/_Cape$/.test(o.name)&&A.cape)o.visible=true;if(o.name==='Knight_Helmet'&&A.helm)o.visible=true});
+  try{await pcApply(g,h.pc,(CG&&CG.r&&CG.r.T)||(G3&&G3.T))}catch(e){}
+  const A=ARM[h.a||0]||ARM[0];g.scene.traverse(o=>{if(/_Cape$/.test(o.name)&&A.cape&&!(h.pc&&h.pc.c))o.visible=true;if(o.name==='Knight_Helmet'&&A.helm)o.visible=true});
   if(A.tint){const done=new Set();g.scene.traverse(o=>{if(/_(ArmLeft|ArmRight|Body|LegLeft|LegRight|Cape|Helmet)/.test(o.name))o.traverse(m=>{if(m.isMesh&&!done.has(m)){done.add(m);m.material=m.material.clone();m.material.color.setRGB(m.material.color.r*A.tint[0],m.material.color.g*A.tint[1],m.material.color.b*A.tint[2])}})})}}
 function cdHeroVis(G,h){const H3=HERO3D[h.f]||HERO3D.lumi;charModel(H3).then(async g=>{await cdArm(g,h);if(CG!==G){freeObj(g.scene);return}g.scene.scale.setScalar(.5);g.scene.traverse(o=>{if(o.isMesh)o.castShadow=true});G.r.sc.add(g.scene);
   const mx=new G.r.T.AnimationMixer(g.scene),acts={};for(const a of g.animations)acts[a.name]=mx.clipAction(a);const atk=acts[H3.atk]?H3.atk:Object.keys(acts).find(k=>/Attack|Shoot|Spellcast_Shoot/.test(k));
@@ -5883,7 +5886,7 @@ function cdRoomSpawn(G,i){if(G.spawned[i])return;G.spawned[i]=1;const o=G.map.ro
   list.forEach((t0,k)=>{const el=t0.endsWith('*'),ty=t0.replace('*',''),E=CDMON[ty],a=r()*Math.PI*2,rr=k===0&&(boss||el)?0:1.5+r()*3;
     const af=(G.af.has('fort')&&!E.boss?1.4:1)*(G.af.has('tyr')&&E.boss?1.3:1),afx=!E.boss&&!el&&r()<.07+.025*Math.min(4,o.d)?CDAFX[Math.floor(r()*3)]:'',ak=afx?2.2:1,m={id:G.mid++,ty,el,af:afx,room:i,x:cx+Math.cos(a)*rr,z:cz+Math.sin(a)*rr,hp:hpB*E.hp*(el?4.5:ak)*af,max:hpB*E.hp*(el?4.5:ak)*af,dmg:dmB*E.dmg*(el?1.6:afx?1.2:1),cd:1+r(),fz:0,dead:false,sl:E.boss?(G.af.has('tyr')?3.8:5):el?6:0,sum:0};for(let t=0;t<12&&cdHit(m.x,m.z,G);t++){m.x=cx+(r()*7-3.5);m.z=cz+(r()*7-3.5)}m.rx=m.x;m.rz=m.z;G.mon.push(m);cdMonVis(G,m)});
   if(boss)cdSay(cdBossN(G)+' se réveille !','bad');else if(side)cdSay('Un champion garde ce trésor','bad');sfx('boss')}
-function cdDmgMon(G,id,d,by){const m=G.mon.find(x=>x.id===id);if(!m||m.dead||!(d>0)||m.inv)return;m.ag=8;m.hp-=d;if(by&&G.heroes[by]){m.thr=m.thr||{};m.thr[by]=(m.thr[by]||0)+d*(G.heroes[by].c==='guerrier'?2.5:1)}if(m.hp<=0){m.hp=0;m.dead=true;m.dieT=0;G.kills++;cdCoin(G,m.x,m.z);if(!CDMON[m.ty].boss){if(G.af.has('explo'))cdTeleAdd(G,{x:m.x,z:m.z,r:1.8,d:1.5,dmg:m.dmg*2.2});if(G.af.has('sang'))cdTeleAdd(G,{x:m.x,z:m.z,r:1.7,d:8,k:1})}cdDrop(G,m.x,m.z,m.el||m.af||CDMON[m.ty].boss);if(m.af){G.elk=(G.elk||0)+1;cdSay('Élite vaincue : butin +10 %','good');if(m.af==='double'&&G.host)for(let k=0;k<2;k++){const a=k*3.14+.5,mm={id:G.mid++,ty:'min',room:m.room,x:m.x+Math.cos(a)*1.2,z:m.z+Math.sin(a)*1.2,hp:m.max*.18,max:m.max*.18,dmg:m.dmg*.45,cd:1,fz:0,dead:false,sl:0,ag:8};mm.rx=mm.x;mm.rz=mm.z;if(cdWalk(mm.x,mm.z,G)){G.mon.push(mm);cdMonVis(G,mm)}}}if(G.host)cdRoomCheck(G,m.room)}}
+function cdDmgMon(G,id,d,by){const m=G.mon.find(x=>x.id===id);if(!m||m.dead||!(d>0)||m.inv)return;m.ag=8;m.hp-=d;if(by&&G.heroes[by]){m.thr=m.thr||{};m.thr[by]=(m.thr[by]||0)+d*(G.heroes[by].c==='guerrier'?2.5:1)}if(m.hp<=0){m.hp=0;m.dead=true;m.dieT=0;G.kills++;cdCoin(G,m.x,m.z);if(!CDMON[m.ty].boss){if(G.af.has('explo'))cdTeleAdd(G,{x:m.x,z:m.z,r:1.8,d:1.5,dmg:m.dmg*2.2});if(G.af.has('sang'))cdTeleAdd(G,{x:m.x,z:m.z,r:1.7,d:8,k:1})}cdDrop(G,m.x,m.z,m.el||m.af||CDMON[m.ty].boss);if(m.af){G.elk=(G.elk||0)+1;cdSay('Élite vaincue : butin +10 %','good');if(Math.random()<.4)dgLoot(G,'elite');if(m.af==='double'&&G.host)for(let k=0;k<2;k++){const a=k*3.14+.5,mm={id:G.mid++,ty:'min',room:m.room,x:m.x+Math.cos(a)*1.2,z:m.z+Math.sin(a)*1.2,hp:m.max*.18,max:m.max*.18,dmg:m.dmg*.45,cd:1,fz:0,dead:false,sl:0,ag:8};mm.rx=mm.x;mm.rz=mm.z;if(cdWalk(mm.x,mm.z,G)){G.mon.push(mm);cdMonVis(G,mm)}}}if(G.host)cdRoomCheck(G,m.room)}}
 function cdRoomCheck(G,i){if(G.clr[i]||!G.spawned[i])return;if(G.mon.some(m=>!m.dead&&m.room===i))return;G.clr[i]=1;cdClearFx(G,i);const o=G.map.rooms[i];
   if(o.t==='boss'){if(G.net)lvCast(G.net,'end',{win:1});setTimeout(()=>cdEnd(true,''),900);cdSay(cdBossN(G)+' est vaincu !','good');return}
   cdSay(o.t==='side'?'Le trésor est à toi !':'Les portes s\'ouvrent !','good');sfx('door')}
@@ -5891,7 +5894,7 @@ function cdApplySnap(G,p){if(Array.isArray(p.c))for(const k of p.c){if(!G.clr[k]
   for(const a of (Array.isArray(p.m)?p.m:[]).slice(0,40)){const [id,ty,x,z,hp,st,cp]=a;if(!CDMON[ty])continue;seen.add(id);let m=G.mon.find(q=>q.id===id);
     if(!m){m={id,ty,x:x/10,z:z/10,rx:x/10,rz:z/10,hp:1,max:1,dead:false,el:!!(st&4),af:st&64?'fonce':st&128?'double':st&256?'glace':''};G.mon.push(m);cdMonVis(G,m)}
     m.cp=cp|0;m.x=x/10;m.z=z/10;m.hpF=hp/1000;m.fz=st&1?1:0;m.iv=st&16;m.wuS=st&32;if(st&2)m.atkT=.3;if(st&8)m.chg=.2}
-  for(const m of G.mon)if(!m.dead&&!seen.has(m.id)){m.dead=true;m.dieT=0;G.kills++;if(m.af)G.elk=(G.elk||0)+1;cdCoin(G,m.rx,m.rz);cdDrop(G,m.rx,m.rz,m.el)}
+  for(const m of G.mon)if(!m.dead&&!seen.has(m.id)){m.dead=true;m.dieT=0;G.kills++;if(m.af){G.elk=(G.elk||0)+1;if(Math.random()<.4)dgLoot(G,'elite')}cdCoin(G,m.rx,m.rz);cdDrop(G,m.rx,m.rz,m.el)}
   if(Array.isArray(p.tl)){const ids=new Set();for(const [id,x,z,r,t,d,k] of p.tl.slice(0,20)){ids.add(id);let tl=G.tele.find(q=>q.id===id);if(!tl){tl={id,x:x/10,z:z/10,r:r/10,t:t/10,d:d/10,k:k|0};G.tele.push(tl);cdTeleVis(G,tl)}else{tl.t=t/10;if(tl.k===3){tl.x=x/10;tl.z=z/10;if(tl.vis)tl.vis.g.position.set(tl.x,.1,tl.z)}}}
     for(const tl of G.tele)if(!ids.has(tl.id)&&!tl.done){tl.done=1;cdTeleBoom(G,tl)}}}
 /* damage to my hero: from the host's monsters (or my own monsters when alone) */
@@ -5920,7 +5923,7 @@ function cdStrike(G,manual){const h=cdMine(G);if(!h||h.down)return;const m=cdNea
   sfx(cr?'crit':'hit')}
 /* dodge roll: a short dash (0,25 s) in the stick's direction, or forward; nothing hurts you while you roll */
 function cdDash(){const G=CG,h=cdMine(G);if(!G||!h||h.down||G.over||G.dashCd>0||G.dashT>0)return;let ix=0,iz=0;if(G.joy){ix=G.joy.x;iz=G.joy.y}const K=G.keys;if(K.l)ix-=1;if(K.r)ix+=1;if(K.u)iz-=1;if(K.d)iz+=1;
-  let l=Math.hypot(ix,iz);if(l<.15){ix=Math.sin(h.ry||0);iz=Math.cos(h.ry||0);l=1}G.dashX=ix/l;G.dashZ=iz/l;h.ry=Math.atan2(G.dashX,G.dashZ);G.dashT=.25;G.dashCd=2.2;G.rollA=0;sfx('swish');vib(12);if(G.r)cdBurst(G,h.x,.2,h.z,0xd8c8a8,7,2)}
+  let l=Math.hypot(ix,iz);if(l<.15){ix=Math.sin(h.ry||0);iz=Math.cos(h.ry||0);l=1}G.dashX=ix/l;G.dashZ=iz/l;h.ry=Math.atan2(G.dashX,G.dashZ);G.dashT=.25;G.dashCd=2.2*(1-(h.ps||0)*1.5);G.rollA=0;sfx('swish');vib(12);if(G.r)cdBurst(G,h.x,.2,h.z,0xd8c8a8,7,2)}
 /* ===== healing potions: 3 to start, more dropped by monsters and found in chests ===== */
 function cdPotion(){const G=CG,h=G&&cdMine(G);if(!h||h.down||G.over)return;if(G.pot<=0){cdSay('Plus de potion !','bad');sfx('miss');return}if(G.potCd>0)return;
   if(h.hp>=h.max){cdSay('Ta vie est déjà pleine','');return}G.pot--;G.potCd=12;h.hp=Math.min(h.max,h.hp+h.max*.4*(1-(G.nec||0)));G.hot=5;cdPop(h.x,h.z,'+'+fmt(Math.round(h.max*.4)),'heal');cdVfx('heal',h.x,h.z);sfx('claim');vib(20)}
@@ -6071,7 +6074,7 @@ function cdLoop(now){const G=CG;if(!G||G.over)return;const raw=(now-G.last)/1000
   if(me&&!me.down&&G.dashT>0){G.dashT-=dt;const s=15*dt,nx=me.x+G.dashX*s,nz=me.z+G.dashZ*s,ig=cdHit(me.x,me.z,G);if(cdWalk(nx,nz,G,ig)){me.x=nx;me.z=nz}else if(cdWalk(nx,me.z,G,ig))me.x=nx;else if(cdWalk(me.x,nz,G,ig))me.z=nz;else G.dashT=0}
   if(G.dashCd>0)G.dashCd-=dt;if(G.slowT>0)G.slowT-=dt;if(G.cmb&&G.t-G.cmbT>1){G.cmb=0;cdComboUi(G)}
   if(me&&!me.down&&!(G.dashT>0)){let ix=0,iz=0;if(G.joy){ix=G.joy.x;iz=G.joy.y}const K=G.keys;if(K.l)ix-=1;if(K.r)ix+=1;if(K.u)iz-=1;if(K.d)iz+=1;const il=Math.hypot(ix,iz);
-    me.mv=il>.15;if(me.mv){G.calm=!G.mon.some(m=>!m.dead&&(m.rx-me.x)**2+(m.rz-me.z)**2<144);const sp=4.7*(G.buf.spd>0?1.5:1)*(G.calm?1.45:1)*(G.slowT>0?.6:1)*Math.min(1,il)*dt;if(G.calm&&G.r&&Math.random()<dt*6)cdBurst(G,me.x,.12,me.z,0xd8c8a8,1,1);ix/=Math.max(1,il);iz/=Math.max(1,il);const nx=me.x+ix*sp,nz=me.z+iz*sp;
+    me.mv=il>.15;if(me.mv){G.calm=!G.mon.some(m=>!m.dead&&(m.rx-me.x)**2+(m.rz-me.z)**2<144);const sp=4.7*(G.buf.spd>0?1.5:1)*(G.calm?1.45:1)*(G.slowT>0?.6:1)*(1+(me.ps||0))*Math.min(1,il)*dt;if(G.calm&&G.r&&Math.random()<dt*6)cdBurst(G,me.x,.12,me.z,0xd8c8a8,1,1);ix/=Math.max(1,il);iz/=Math.max(1,il);const nx=me.x+ix*sp,nz=me.z+iz*sp;
       const ig=cdHit(me.x,me.z,G);if(cdWalk(nx,nz,G,ig)){me.x=nx;me.z=nz}else if(cdWalk(nx,me.z,G,ig))me.x=nx;else if(cdWalk(me.x,nz,G,ig))me.z=nz;me.ry=Math.atan2(ix,iz)}
     if(!G.mon.some(m=>!m.dead&&(m.rx-me.x)**2+(m.rz-me.z)**2<144)&&me.hp<me.max){me.hp=Math.min(me.max,me.hp+me.max*.06*dt);G.ooc=1}else G.ooc=0;
     me.atkCd-=dt*(G.buf.spd>0?1.5:1);if(me.atkCd<=0){const m=cdNear(G,me.x,me.z,me.rng);if(m){me.atkCd=(me.c==='guerrier'?.62:.75)/(1+.05*(G.frz&&G.frz.t>G.t?G.frz.n:0));cdStrike(G,false);
@@ -6080,7 +6083,7 @@ function cdLoop(now){const G=CG;if(!G||G.over)return;const raw=(now-G.last)/1000
       if(me.role==='dps'&&G.fv>=50){const m2=G.mon.find(q=>!q.dead&&q!==m&&(q.rx-me.x)**2+(q.rz-me.z)**2<(me.rng+1)**2);if(m2){const d2=cdHeroDmg(G)*.6;cdDeal(G,m2,d2);cdPop(m2.rx,m2.rz,fmt(Math.round(d2)),'al')}}}}
     if(me.role==='heal'){G.roleT-=dt;if(G.roleT<=0){G.roleT=3/cdFvM(G);const hs2=Object.values(G.heroes).filter(h=>!h.down&&(h.x-me.x)**2+(h.z-me.z)**2<81).map(h=>[h,h.me?h.hp/h.max:h.hpF]).filter(x=>x[1]<.98).sort((a,b)=>a[1]-b[1]).slice(0,(G.fv>=50?2:1)+(cdTal(me,'heal',0)?1:0));if(hs2.length&&cdTal(me,'heal',2)&&Math.random()<.3)cdFv(2);const eg=cdTal(me,'heal',1)?1:0,pu=cdTal(me,'heal',3)?1:0;
       for(const [h] of hs2){const f=.09*cdFvM(G);if(h.me){h.hp=Math.min(h.max,h.hp+h.max*f*(1-(G.nec||0)));if(eg)G.buf.shd=Math.max(G.buf.shd,1.2);if(pu)G.nec=0;cdPop(h.x,h.z,'+'+fmt(Math.round(h.max*f)),'heal')}else if(G.net)lvCast(G.net,'heal',{to:h.id,f:+f.toFixed(3),eg,pu});cdVfx('heal',h.x,h.z)}}}
-    for(const [ri,c] of Object.entries(G.r&&G.r.chests||{}))if(c.visible&&!G.chest[ri]&&(c.position.x-me.x)**2+(c.position.z-me.z)**2<2.2){G.chest[ri]=1;G.e=G.em;me.hp=Math.min(me.max,me.hp+me.max*.3);G.loot++;G.pot=Math.min(5,G.pot+2);cdSay('Trésor : +2 potions, énergie pleine, butin bonus !','good');sfx('chest');cdBurst(G,c.position.x,1,c.position.z,0xffd23f,26,5)}}
+    for(const [ri,c] of Object.entries(G.r&&G.r.chests||{}))if(c.visible&&!G.chest[ri]&&(c.position.x-me.x)**2+(c.position.z-me.z)**2<6.5){G.chest[ri]=1;G.lids=G.lids||[];{const lid=c.getObjectByName('chest_gold_lid');if(lid)G.lids.push({o:lid,t:0})}setTimeout(()=>{if(CG===G&&!G.over)dgLoot(G,'chest')},450);G.e=G.em;me.hp=Math.min(me.max,me.hp+me.max*.3);G.loot++;G.pot=Math.min(5,G.pot+2);cdSay('Trésor : +2 potions, énergie pleine, butin bonus !','good');sfx('chest');cdBurst(G,c.position.x,1,c.position.z,0xffd23f,26,5)}}
   if(me&&!me.down&&G.spk)for(const sp of G.spk){const ph=(G.t+sp.ph)%3.6,cyc=Math.floor((G.t+sp.ph)/3.6);if(ph>2.9&&(sp.x-me.x)**2+(sp.z-me.z)**2<1.1&&sp.cy.me!==cyc){sp.cy.me=cyc;cdHurt(me.max*.12,0,1);cdSay('Aïe, des piques !','bad');sfx('crit')}}
   G.potCd=Math.max(0,G.potCd-dt);if(me&&!me.down&&G.hot>0){G.hot-=dt;me.hp=Math.min(me.max,me.hp+me.max*.03*dt)}
   for(let i=G.orbs.length-1;i>=0;i--){const o=G.orbs[i];o.t+=dt;o.o.rotation.y+=dt*2;o.o.position.y=.2+Math.sin(o.t*3)*.08;o.g.material.opacity=.4+.2*Math.sin(o.t*4);
@@ -6110,7 +6113,7 @@ function cdLoop(now){const G=CG;if(!G||G.over)return;const raw=(now-G.last)/1000
     if(!G.host&&!G.seenH)G.seenH=Date.now();
     if(!G.host)for(const h of Object.values(G.heroes)){const ri=cdRoomAt(G,h.x,h.z,5.2);if(ri>=0)G.seen[ri]=1}}
   cdDraw(G,dt);requestAnimationFrame(cdLoop)}
-function cdDraw(G,dt){const r=G.r;if(!r)return;const me=cdMine(G),T=r.T;
+function cdDraw(G,dt){const r=G.r;if(!r)return;const me=cdMine(G),T=r.T;if(G.lids)for(const l of G.lids)if(l.t<1){l.t=Math.min(1,l.t+dt*2.2);l.o.rotation.x=-1.9*(1-(1-l.t)**3)}
   for(const h of Object.values(G.heroes)){if(!h.me){const k=Math.min(1,dt*10);h.x+=(h.tx-h.x)*k;h.z+=(h.tz-h.z)*k}const v=h.vis;if(!v)continue;v.o.position.set(h.x,0,h.z);
     const spin=h.me&&G.spin>0;v.o.rotation.y=spin?v.o.rotation.y+dt*28:v.o.rotation.y+((h.ry-v.o.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*12);v.o.rotation.z=h.down?Math.PI/2:0;v.o.position.y=h.down?.3:0;if(h.me){if(G.dashT>0){G.rollA=(G.rollA||0)+dt*25;v.o.rotation.x=G.rollA;v.o.position.y=.35;if(Math.random()<.4)cdBurst(G,h.x,.15,h.z,0xd8c8a8,2,1.5)}else if(v.o.rotation.x){v.o.rotation.x=0}}
     h.atkT=Math.max(0,(h.atkT||0)-dt);cdAnim(v,h.down?'Idle':h.atkT>0&&v.atk?v.atk:h.mv?'Walking_A':'Idle');v.mx.update(dt*(G.buf.spd>0&&h.me?1.4:1)*(h.me&&G.calm&&h.mv?1.45:1));
@@ -6173,7 +6176,7 @@ function cdMapDraw(G,ri){const el=$('cdmap');if(!el)return;const R=G.map.rooms;l
   el.innerHTML=h+'</svg>'}
 function cdEnd(win,why){const G=CG;if(!G||G.over)return;G.over=true;cdHorror(false);window.removeEventListener('resize',cdResize);
   const g=cdGet(),L=G.L;let rw='';const fast=win&&G.t<=cdTimeS(L),gold2=win&&G.t<=cdTimeS(L)*.6;if(win){g.runs++;if(gold2)S.packs=(S.packs||0)+1;const k=(g.runs<=3?1:.25)*(gold2?1.8:fast?1.5:1)*G.dif.rw*(1+.1*Math.min(5,G.elk||0)),gold=Math.round(goldOf(Math.max(5,S.maxZone))*goldMult()*40*(1+L*.3)*(1+.25*G.loot)*k),st=Math.round((4+L+G.loot)*k),du=Math.round((40+10*L+15*G.loot)*k);
-    S.gold+=gold;S.stats.earned+=gold;S.stars+=st;S.dust=(S.dust||0)+du;if(L>g.best){g.best=L;S.packs=(S.packs||0)+1}if(G.n>1)S.stats.cdco=(S.stats.cdco||0)+1;S.stats.cdw=(S.stats.cdw||0)+1;try{seaAdd(10)}catch(e){}
+    dgLoot(G,'boss');if(gold2)dgLoot(G,'boss');S.gold+=gold;S.stats.earned+=gold;S.stars+=st;S.dust=(S.dust||0)+du;if(L>g.best){g.best=L;S.packs=(S.packs||0)+1}if(G.n>1)S.stats.cdco=(S.stats.cdco||0)+1;S.stats.cdw=(S.stats.cdw||0)+1;try{seaAdd(10)}catch(e){}
     rw=`<div class="chips" style="justify-content:center"><span>${COIN}+${fmt(gold)}</span><span>${STAR}+${st}</span><span>+${du} poussière</span>${L===g.best&&k===1?`<span>${mpk()}1</span>`:''}</div>${gold2?`<p class="note"><b>Chrono d'or !</b> Récompenses ×1,8 et ${mpk()}1 paquet en plus.</p>`:fast?'<p class="note"><b>Chrono battu !</b> Coffre bonus : récompenses ×1,5.</p>':''}${G.elk?`<p class="note">${G.elk} élite${G.elk>1?'s':''} vaincue${G.elk>1?'s':''} : butin +${10*Math.min(5,G.elk)} %.</p>`:''}${G.loot?`<p class="note">${G.loot} trésor${G.loot>1?'s':''} ouvert${G.loot>1?'s':''} : butin augmenté.</p>`:''}${k<1?'<p class="note">Récompenses réduites après 3 victoires dans la journée.</p>':''}`}
   {const E=cdEco(),D=CDDIF.indexOf(G.dif),os=Math.round((15+6*L+(G.kills||0)*.6)*G.dif.rw*(win?1:.35)*(G.K?1+.1*G.K:1));let ecl=win?1+D+G.loot:0,km='';
     if(G.K){const lim=cdTimeS(L),ok=win&&G.t<=lim&&G.deaths<5;if(ok){const up=G.t<=lim*.7?2:1;ecl*=2;E.k=Math.max(E.k,G.K+up);km=`<p class="note"><b>Mythique +${G.K} réussi !</b> Clé +${up} → +${E.k} · éclats ×2.</p>`}else{E.k=Math.max(1,G.K-1);km=`<p class="note">Mythique +${G.K} ${win?'terminé hors délai ou avec trop de morts ('+G.deaths+')':'échoué'} : clé −1 → +${E.k}.</p>`}}
@@ -6181,7 +6184,16 @@ function cdEnd(win,why){const G=CG;if(!G||G.over)return;G.over=true;cdHorror(fal
   save();sfx(win?'win':'fail');
   setTimeout(()=>{const d=$('cdg');if(d){if(G.r){for(const h of Object.values(G.heroes))if(h.vis)freeObj(h.vis.o);for(const m of G.mon)if(m.vis)freeObj(m.vis.o);G.r.R.dispose()}d.remove()}
     CG=null;if(G.net){cdLeave()}CD.st='';
-    showModal(`<h2>${win?'Donjon terminé !':'Défaite…'}</h2><p>${win?`${cdBossN(G)} du niveau ${L} (${G.dif.n}) est vaincu${G.n>1?' grâce à ton équipe':''} !`:why||'Le donjon a eu raison de toi.'}</p>${rw}<p class="note">${G.kills} monstres vaincus</p><div class="vbtns"><button class="big" data-cdmenu>Rejouer</button><button class="vb2" data-close>Fermer</button></div>`)},win?1200:600)}
+    cdResult(G,win,why,rw,L)},win?1200:600)}
+/* 1.35: its own end screen, over everything: time, kills, damage, loot of the run, rewards */
+function cdResult(G,win,why,rw,L){const old=$('cdres');if(old)old.remove();const f=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0'),bag=G.bag||[];
+  const d=document.createElement('div');d.id='cdres';d.className=win?'win':'lose';d.setAttribute('role','dialog');d.setAttribute('aria-label','Fin du donjon');
+  d.innerHTML=`<div class="cdrw"><div class="cdrh"><b>${win?'Victoire !':'Défaite…'}</b><span>${win?`${esc(cdBossN(G))} du niveau ${L} (${G.dif.n}) est vaincu${G.n>1?' grâce à ton équipe':''} !`:esc(why||'Le donjon a eu raison de toi.')}</span></div>
+  <div class="cdrs"><span><small>Temps</small><b>${f(G.t)}</b></span><span><small>Monstres</small><b>${G.kills||0}</b></span><span><small>Dégâts</small><b>${fmt(Math.round(G.myd||0))}</b></span><span><small>Élites</small><b>${G.elk||0}</b></span><span><small>Trésors</small><b>${G.loot||0}</b></span><span><small>Chutes</small><b>${G.deaths||0}</b></span></div>
+  ${rw}<h4>Butin du donjon</h4>${bag.length?`<div class="cdrb">${bag.map(x=>`<div class="cdri r${x.r}" style="--rc:${RAR[x.r].c}"><span class="invimg">${x.img}</span><b>${esc(x.n)}</b><small>${x.t} · ${RAR[x.r].n}${x.nw?' · Nouveau !':''}</small></div>`).join('')}</div>`:'<p class="note">Pas d\'objet cette fois : ouvre les coffres et bats les élites pour en trouver.</p>'}
+  <div class="vbtns"><button class="big" data-cdmenu data-cdresx>Rejouer</button>${bag.length?'<button class="vb2" data-cdresinv>Voir l\'inventaire</button>':''}<button class="vb2 alt" data-cdresx>Fermer</button></div></div>`;
+  document.getElementById('app').appendChild(d)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-cdresinv]')){const d=$('cdres');if(d)d.remove();invOpen('h');return}if(e.target.closest('[data-cdresx]')){const d=$('cdres');if(d)d.remove()}});
 function cdTalUI(){const E=cdEco(),c=cdOsCost;
   showModal(`<h2>Talents et poussière d'os</h2><div class="cdeco"><span>🦴 ${fmt(E.os)}</span><span>💠 ${E.ecl}</span><span>🎖 ${cdEmb()}</span></div>
   <h4>Poussière d'os : bonus permanents</h4>
@@ -6541,6 +6553,111 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vedit],[da
   else if(b.dataset.vedcancel!==undefined)vEdCancel()},true);
 /* the game was closed while editing: the boxed buildings come back on the map */
 setInterval(()=>{try{if(!VED&&S&&S.vil&&Array.isArray(S.vil.ebox)&&S.vil.ebox.length){const box=S.vil.ebox;VED={snap:box.map(b=>[b,b.q,b.r]),box:box.slice(),sel:null};vEdAuto();VED=null;delete S.vil.ebox;dirty=true;save();if($('vill').classList.contains('on'))vRender()}}catch(e){}},2000);
+/* ===== 1.35 Pièces d'équipement : casques, capes et gants, butin des donjons, aperçu 3D du héros dans l'inventaire.
+   The helmets, hats and capes are the KayKit Adventurers props (Knight, Mage, Barbarian, Rogue): rigid meshes under the
+   head and chest bones, so they are cloned onto the hero's own bones and tinted for the rarer versions. The gloves are
+   small low-poly shapes on the hand bones, in the same flat look. Old saves: S.gear.pc and S.eqg.h/c/g are optional. ===== */
+var PCS={
+  h:{n:'Casque',ns:'Casques',st:'hp',sd:'PV en donjon',list:[
+    {k:'fer',n:'Casque de fer',r:0,src:'Knight',node:'Knight_Helmet'},
+    {k:'mage',n:'Chapeau de mage',r:0,src:'Mage',node:'Mage_Hat'},
+    {k:'cornes',n:'Casque à cornes',r:1,src:'Barbarian',node:'Barbarian_Hat'},
+    {k:'bronze',n:'Heaume de bronze',r:1,src:'Knight',node:'Knight_Helmet',t:[1.15,.62,.22]},
+    {k:'or',n:'Heaume doré',r:2,src:'Knight',node:'Knight_Helmet',t:[1.5,1.12,.25]},
+    {k:'etoile',n:'Chapeau étoilé',r:2,src:'Mage',node:'Mage_Hat',t:[.55,.5,1.6]},
+    {k:'givre',n:'Cornes de givre',r:2,src:'Barbarian',node:'Barbarian_Hat',t:[.5,1.1,1.6]},
+    {k:'dragon',n:'Heaume du dragon',r:3,src:'Knight',node:'Knight_Helmet',t:[1.5,.22,.18]},
+    {k:'ombre',n:'Chapeau d\'ombre',r:3,src:'Mage',node:'Mage_Hat',t:[.32,.18,.62]}]},
+  c:{n:'Cape',ns:'Capes',st:'spd',sd:'vitesse et roulade en donjon',list:[
+    {k:'voyage',n:'Cape de voyage',r:0,src:'Rogue',node:'Rogue_Cape'},
+    {k:'chev',n:'Cape de chevalier',r:0,src:'Knight',node:'Knight_Cape'},
+    {k:'mage',n:'Cape de mage',r:1,src:'Mage',node:'Mage_Cape'},
+    {k:'fourrure',n:'Cape de fourrure',r:1,src:'Barbarian',node:'Barbarian_Cape'},
+    {k:'royale',n:'Cape royale',r:2,src:'Knight',node:'Knight_Cape',t:[.5,.72,1.6]},
+    {k:'braise',n:'Cape de braise',r:2,src:'Mage',node:'Mage_Cape',t:[1.6,.5,.25]},
+    {k:'foret',n:'Cape sylvestre',r:2,src:'Rogue',node:'Rogue_Cape',t:[.5,1.3,.5]},
+    {k:'ombre',n:'Cape d\'ombre',r:3,src:'Rogue',node:'Rogue_Cape',t:[.3,.18,.55]},
+    {k:'astre',n:'Cape astrale',r:3,src:'Mage',node:'Mage_Cape',t:[1.6,1.25,.4]}]},
+  g:{n:'Gants',ns:'Gants',st:'dmg',sd:'dégâts en aventure et en donjon',list:[
+    {k:'cuir',n:'Gants de cuir',r:0,c:0x8a5a32},
+    {k:'laine',n:'Mitaines de laine',r:0,c:0xb84a4a},
+    {k:'fer',n:'Gantelets de fer',r:1,c:0xaab4c4,m:1},
+    {k:'bronze',n:'Gantelets de bronze',r:1,c:0xc8803a,m:1},
+    {k:'or',n:'Gantelets d\'or',r:2,c:0xffc83a,m:1},
+    {k:'givre',n:'Gants de givre',r:2,c:0x7fd8ff,m:1},
+    {k:'lave',n:'Poings de lave',r:3,c:0xff5a2a,m:1,e:0x661100},
+    {k:'ombre',n:'Gantelets d\'ombre',r:3,c:0x5a3a9a,m:1,e:0x220044}]}};
+var PCV={hp:[.08,.15,.25,.4],spd:[.04,.07,.1,.14],dmg:[.05,.1,.18,.3]};
+function pcInit(){gearInit();if(!S.gear.pc)S.gear.pc={h:{},c:{},g:{}};for(const s of 'hcg'){if(!S.gear.pc[s])S.gear.pc[s]={};if(S.eqg[s]===undefined)S.eqg[s]=null}}
+function pcLv(s,k){return (S.gear&&S.gear.pc&&S.gear.pc[s]&&S.gear.pc[s][k])||0}
+function pcIt(s,k){return PCS[s]&&PCS[s].list.find(x=>x.k===k)}
+function pcVal(s,it,l){return PCV[PCS[s].st][it.r]*(1+.12*(Math.max(1,l)-1))}
+/* bonus of the equipped pieces; eq lets the inventory try an item on without equipping it */
+function pcStat(st,eq){try{const E=eq||S.eqg||{};let v=0;for(const s of 'hcg'){if(PCS[s].st!==st||!E[s])continue;const it=pcIt(s,E[s]);if(it&&pcLv(s,it.k))v+=pcVal(s,it,pcLv(s,it.k))}return v}catch(e){return 0}}
+function pcGive(s,k){pcInit();const it=pcIt(s,k);if(!it)return null;const l=pcLv(s,k);S.gear.pc[s][k]=Math.min(10,l+1);if(!l&&!S.eqg[s])S.eqg[s]=k;HB=null;full=true;dirty=true;return it}
+function pcName(s,k){const it=pcIt(s,k);return it?it.n:''}
+/* ---------- 3D: clone the props onto the hero's bones ---------- */
+var PCSRC={};function pcSrc(n){if(!PCSRC[n])PCSRC[n]=loadGLB('ch_'+n).catch(e=>{delete PCSRC[n];throw e});return PCSRC[n]}
+function pcTint(o,t){o.traverse(x=>{if(x.isMesh){x.material=x.material.clone();x.material.color.setRGB(x.material.color.r*t[0],x.material.color.g*t[1],x.material.color.b*t[2])}})}
+async function pcNode(s,it){const src=await pcSrc(it.src);const n=src.scene.getObjectByName(it.node);if(!n)return null;const c=n.clone(true);c.visible=true;c.traverse(x=>{x.visible=true;if(x.isMesh){x.castShadow=true;x.material=x.material.clone()}});if(it.t)pcTint(c,it.t);c.userData.pc=1;return {o:c,bone:n.parent?n.parent.name:'head'}}
+function pcGlove(T,it){const g=new T.Group(),mat=new T.MeshStandardMaterial({color:it.c,roughness:it.m?.45:.85,metalness:it.m?.55:0,flatShading:true,emissive:it.e||0});
+  const fist=new T.Mesh(new T.IcosahedronGeometry(.15,1),mat);fist.scale.set(1.05,.95,1.05);fist.position.y=.06;g.add(fist);
+  const cuff=new T.Mesh(new T.CylinderGeometry(.14,.12,.11,8),mat);cuff.position.y=-.07;g.add(cuff);
+  if(it.m){const k=new T.Mesh(new T.BoxGeometry(.2,.05,.07),mat);k.position.set(0,.13,.09);g.add(k)}g.userData.pc=1;g.traverse(x=>{if(x.isMesh)x.castShadow=true});return g}
+/* pc = {h,c,g} piece keys; T = the three.js namespace of the scene */
+async function pcApply(g,pc,T){if(!pc||!T)return;const bone=n=>{let b=null;g.scene.traverse(o=>{if(!b&&o.isBone&&o.name.replace(/[^a-z]/gi,'').toLowerCase()===n)b=o});return b};
+  if(pc.h&&pcIt('h',pc.h)){g.scene.traverse(o=>{if(!o.userData.pc&&/_Helmet$|_Hat$/.test(o.name))o.visible=false});try{const r=await pcNode('h',pcIt('h',pc.h));const b=r&&bone(r.bone.replace(/[^a-z]/gi,'').toLowerCase());if(b)b.add(r.o)}catch(e){}}
+  if(pc.c&&pcIt('c',pc.c)){g.scene.traverse(o=>{if(!o.userData.pc&&/_Cape$/.test(o.name))o.visible=false});try{const r=await pcNode('c',pcIt('c',pc.c));const b=r&&bone(r.bone.replace(/[^a-z]/gi,'').toLowerCase());if(b)b.add(r.o)}catch(e){}}
+  if(pc.g&&pcIt('g',pc.g)){const it=pcIt('g',pc.g);for(const n of ['handl','handr']){const b=bone(n);if(b){const m=pcGlove(T,it);const ws=b.getWorldScale(new T.Vector3());const gs=g.scene.getWorldScale(new T.Vector3());m.scale.setScalar(gs.x/Math.max(1e-4,ws.x));b.add(m)}}}}
+function pcMine(){pcInit();const o={};for(const s of 'hcg')if(S.eqg[s]&&pcLv(s,S.eqg[s]))o[s]=S.eqg[s];return o}
+/* ---------- icons of the pieces, baked once like the other 3D icons ---------- */
+let pcIcP=null;
+function pcIcons(){if(pcIcP)return pcIcP;pcIcP=(async()=>{const ch=await cget('pcicn1');if(ch){Object.assign(ICN,ch);return}
+  await three();const T=G3.T,{R,sc}=heroRig(T);R.setSize(112,112);const cam=new T.PerspectiveCamera(30,1,.1,60),out={};
+  for(const s of 'hcg')for(const it of PCS[s].list){let o;if(s==='g')o=pcGlove(T,it);else{const r=await pcNode(s,it);if(!r)continue;o=r.o;o.position.set(0,0,0);o.rotation.set(0,0,0)}
+    const g=new T.Group();g.add(o);g.rotation.set(.25,s==='c'?Math.PI+.5:.55,0);sc.add(g);g.updateMatrixWorld(true);const box=new T.Box3().setFromObject(g),c=box.getCenter(new T.Vector3()),sz=box.getSize(new T.Vector3()).length()||1;
+    cam.position.set(c.x,c.y+sz*.3,c.z+sz*1.3);cam.lookAt(c);R.render(sc,cam);out['pc_'+s+'_'+it.k]=inkOutline(R.domElement);sc.remove(g)}
+  R.dispose();Object.assign(ICN,out);cset('pcicn1',out);full=true;if(document.body.classList.contains('invfull'))invRefresh()})().catch(e=>{pcIcP=null;console.error(e)});return pcIcP}
+const PCIC={h:'⛑️',c:'🧥',g:'🧤'};
+function pcImg(s,k,lock){const src=ICN['pc_'+s+'_'+k];return src?`<img class="i3d" src="${src}" alt="" style="${lock?'filter:brightness(0) opacity(.3)':''}">`:`<span class="pcem" style="${lock?'opacity:.3;filter:grayscale(1)':''}">${PCIC[s]}</span>`}
+/* ---------- loot ---------- */
+function pcRoll(L){const x=Math.random(),leg=Math.min(.1,.015+L*.004),epi=Math.min(.25,.06+L*.01),rar=.35,r=x<leg?3:x<leg+epi?2:x<leg+epi+rar?1:0;
+  const s='hcg'[Math.floor(Math.random()*3)],li=PCS[s].list.filter(i=>i.r===r);return [s,pick(li.length?li:PCS[s].list).k]}
+/* one item for the dungeon bag: a piece (55 %), a weapon (25 %) or a left-hand item / armour (20 %) */
+function dgLoot(G,why){const L=G?G.L|0:1,x=Math.random();let it=null;
+  if(x<.55){const [s,k]=pcRoll(L+(why==='boss'?3:0));const l0=pcLv(s,k),o=pcGive(s,k);it={n:o.n,r:o.r,img:pcImg(s,k),t:PCS[s].n,eq:s+':'+k,nw:!l0}}
+  else if(x<.8){const w=rollWeapon(L*3+(why==='boss'?6:0)),l0=wLvl(w.k);giveWeapon(w);it={n:w.n,r:w.r,img:weaponImg(w),t:'Arme',eq:'w:'+w.k,nw:!l0}}
+  else{gearInit();if(Math.random()<.6){const r=Math.min(3,Math.floor(Math.random()*(2+L/6))),li=OFFH.filter(o=>o.r===r),o=pick(li.length?li:OFFH),l0=gLv('off',o.k);S.gear.off[o.k]=Math.min(10,l0+1);it={n:o.n,r:o.r,img:offImg(o),t:'Main gauche',eq:'o:'+o.k,nw:!l0}}
+    else{const r=Math.min(3,Math.floor(Math.random()*(2+L/6))),idx=ARM.map((a,i)=>i).filter(i=>i>0&&ARM[i].r===r),i=pick(idx.length?idx:[1]),l0=gLv('arm',i);S.gear.arm[i]=Math.min(10,l0+1);it={n:ARM[i].n,r:ARM[i].r,img:`<span class="garm" style="background:${ARM[i].tint?`rgb(${ARM[i].tint.map(v=>Math.min(255,Math.round(v*150))).join(',')})`:'#cfc6b4'}"></span>`,t:'Armure',eq:'a:'+i,nw:!l0}}}
+  dirty=true;full=true;if(G){G.bag=G.bag||[];G.bag.push(it);cdSay(`Butin : ${it.n} (${RAR[it.r].n})`,'good');try{const h=cdMine(G);if(h&&G.r)cdBurst(G,h.x,1.4,h.z,parseInt(RAR[it.r].c.slice(1),16),16,3)}catch(e){}}return it}
+/* ---------- hero bonuses, for the inventory comparison: eq = a trial equipment ---------- */
+function heroBon(tr){gearInit();pcInit();const E0={eq:S.def.eq,off:S.eqg.off,arm:S.eqg.arm,h:S.eqg.h,c:S.eqg.c,g:S.eqg.g};let r;
+  try{if(tr){if(tr.w!==undefined)S.def.eq=tr.w;for(const k of ['off','arm','h','c','g'])if(tr[k]!==undefined)S.eqg[k]=tr[k]}
+    r={tap:Math.round((eqTap()+armTap()+pcStat('dmg'))*100),hp:Math.round((.1*(S.eqg.arm||0)+gearStat('hp')+pcStat('hp'))*100),spd:Math.round(pcStat('spd')*100),crit:Math.round(gearStat('crit')*100),gold:Math.round(gearStat('gold')*100)}}
+  finally{S.def.eq=E0.eq;S.eqg.off=E0.off;S.eqg.arm=E0.arm;S.eqg.h=E0.h;S.eqg.c=E0.c;S.eqg.g=E0.g}return r}
+const HBL={tap:'Coups',hp:'Vie',spd:'Vitesse',crit:'Critique',gold:'Or'};
+function heroBonHtml(tr){const a=heroBon(),b=tr?heroBon(tr):null;return `<div class="i3st">${Object.keys(HBL).map(k=>{const d=b?b[k]-a[k]:0;return `<span><small>${HBL[k]}</small><b>+${(b||a)[k]} %</b>${d?`<i class="${d>0?'up':'dn'}">${d>0?'▲ +':'▼ '}${d}</i>`:''}</span>`}).join('')}</div>`}
+/* ---------- live 3D hero in the inventory, turning slowly; drag to turn it ---------- */
+var I3=null,ITRY=null;
+function i3Trial(){if(!ITRY)return null;const [t,v]=ITRY.split(':');return t==='w'?{w:v}:t==='o'?{off:v}:t==='a'?{arm:+v||0}:'hcg'.includes(t)?{[t]:v}:null}
+async function inv3d(){const el=$('inv3d');if(!el||!document.body.classList.contains('invfull'))return;const tr=i3Trial(),key=heroKey()+'|'+JSON.stringify(pcMine())+'|'+(ITRY||'');
+  $('inv3ds').innerHTML=heroBonHtml(tr)+(ITRY?`<div class="i3try"><b>Essai : ${esc(invItemName(ITRY))}</b><button class="vb2" data-i3eq="${esc(ITRY)}">Équiper</button><button class="vb2 alt" data-i3no>Annuler</button></div>`:'');
+  if(I3&&I3.key===key)return;await three();const T=G3.T;
+  if(!I3){const {R,sc}=heroRig(T);R.setPixelRatio(Math.min(2,devicePixelRatio||1));const cam=new T.PerspectiveCamera(30,1,.1,50);cam.position.set(0,1.5,5.6);cam.lookAt(0,1,0);I3={R,sc,cam,T,g:null,mx:null,ry:.5,drag:null,raf:0,key:''};el.appendChild(R.domElement);
+    const cv=R.domElement;cv.addEventListener('pointerdown',e=>{I3.drag=e.clientX;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(I3&&I3.drag!=null){I3.ry+=(e.clientX-I3.drag)*.012;I3.drag=e.clientX}});cv.addEventListener('pointerup',()=>{if(I3)I3.drag=null});
+    let last=performance.now();const loop=now=>{if(!I3)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(I3.drag==null)I3.ry+=dt*.35;if(I3.g){I3.g.scene.rotation.y=I3.ry;I3.mx&&I3.mx.update(dt)}
+      const w=el.clientWidth,h=el.clientHeight;if(w&&h&&(I3.w!==w||I3.h!==h)){I3.w=w;I3.h=h;I3.R.setSize(w,h);I3.cam.aspect=w/h;I3.cam.updateProjectionMatrix()}I3.R.render(I3.sc,I3.cam);I3.raf=requestAnimationFrame(loop)};I3.raf=requestAnimationFrame(loop)}
+  I3.key=key;const id=curForm(),H=HERO3D[id];
+  const E0=tr?{eq:S.def.eq,off:S.eqg.off,arm:S.eqg.arm,h:S.eqg.h,c:S.eqg.c,g:S.eqg.g}:null;let g;
+  try{if(tr){if(tr.w!==undefined)S.def.eq=tr.w;for(const k of ['off','arm','h','c','g'])if(tr[k]!==undefined)S.eqg[k]=tr[k]}g=await charModel(H);await applyGear(g,H)}
+  finally{if(E0){S.def.eq=E0.eq;S.eqg.off=E0.off;S.eqg.arm=E0.arm;S.eqg.h=E0.h;S.eqg.c=E0.c;S.eqg.g=E0.g}}
+  if(!I3||I3.key!==key){freeObj(g.scene);return}if(I3.g){I3.sc.remove(I3.g.scene);freeObj(I3.g.scene)}I3.g=g;I3.sc.add(g.scene);const mx=new T.AnimationMixer(g.scene),cl=g.animations.find(a=>a.name==='Idle');if(cl)mx.clipAction(cl).play();I3.mx=mx}
+function inv3dStop(){if(!I3)return;cancelAnimationFrame(I3.raf);if(I3.g)freeObj(I3.g.scene);try{I3.R.dispose();I3.R.forceContextLoss&&I3.R.forceContextLoss()}catch(e){}I3.R.domElement.remove();I3=null;ITRY=null}
+function invItemName(eq){const [t,v]=eq.split(':');if(t==='w'){const w=WEAP.find(x=>x.k===v);return w?w.n:''}if(t==='o'){const o=OFFH.find(x=>x.k===v);return o?o.n:'Rien'}if(t==='a')return (ARM[+v]||ARM[0]).n;if('hcg'.includes(t))return v?pcName(t,v):'Rien';return ''}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-i3eq]');if(a){const [t,v]=a.dataset.i3eq.split(':');ITRY=null;gearInit();pcInit();if(t==='w'&&wLvl(v))S.def.eq=v;if(t==='o')S.eqg.off=v||null;if(t==='a')S.eqg.arm=+v||0;if('hcg'.includes(t))S.eqg[t]=v||null;
+    sfx('relic');vib(15);HB=null;renderHero();full=true;dirty=true;save();invRefresh();return}
+  if(e.target.closest('[data-i3no]')){ITRY=null;inv3d();return}
+  const tr=e.target.closest('[data-itry]');if(tr){ITRY=tr.dataset.itry;$('modal').classList.remove('on');inv3d();$('invw').scrollTop=0;return}});
 /* ===== 1.32 Autel des essences: essences were only spent on a few evolutions, then piled up.
    Each element now strengthens one part of the game for good (an affinity level, bought with that element),
    and 3 essences of one element can be turned into 1 of another.
