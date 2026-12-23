@@ -152,6 +152,18 @@ window.__t2={
     document.querySelector('[data-kadd="main"]').click();kd('z');await w(50);r.push(kAct({key:'Z'})==='main'&&!kBinds().up.includes('z'));
     r.push(kAct({key:'&',code:'Digit1'})==='c1');
     document.querySelector('[data-kreset]').click();r.push(kAct({key:'z'})==='up'&&kAct({key:'x'})===null);document.querySelectorAll('[data-close]').forEach(b=>b.click());return r},
+  shotd:async(ti)=>{const w=ms=>new Promise(f=>setTimeout(f,ms));document.querySelectorAll('[data-close]').forEach(b=>b.click());for(let i=0;i<30&&(DU||playBusy()||CG);i++)await w(100);CD.D=0;cdStart([cdProf()],2,ti,null);const G=CG;for(let i=0;i<60&&!(G.r&&G.r.gates);i++)await w(100);
+    const me=G.heroes[cdId()];me.max=me.hp=1e9;const bi=G.map.rooms.findIndex(o=>o.t==='boss'),o=G.map.rooms[bi];me.x=cdRX(o);me.z=cdRZ(o)+4.5;cdRoomSpawn(G,bi);await w(3000)},
+  shotx:()=>{if(CG){cdEnd(false,'')}setTimeout(()=>{document.querySelectorAll('[data-close]').forEach(b=>b.click());const x=document.getElementById('cdres');if(x)x.remove()},600)},
+  cdmob:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];CD.D=0;CD.K=0;r.push(CDTH.length>=9);
+    for(const ti of [4,5,6,7,8]){document.querySelectorAll('[data-close]').forEach(b=>b.click());for(let i=0;i<30&&(DU||playBusy()||CG);i++)await w(100);cdStart([cdProf()],2,ti,null);const G=CG;if(!G){r.push('pas de partie '+ti);continue}
+      for(let i=0;i<60&&!(G.r&&G.r.gates);i++)await w(100);const me=G.heroes[cdId()];me.max=me.hp=1e9;
+      const bi=G.map.rooms.findIndex(o=>o.t==='boss'),ri=G.map.rooms.findIndex(o=>o.t!=='boss'&&o.d>=1);cdRoomSpawn(G,bi);if(ri>=0)cdRoomSpawn(G,ri);
+      for(let i=0;i<80&&!G.mon.every(m=>m.vis);i++)await w(100);const b=G.mon.find(m=>CDMON[m.ty].boss);
+      r.push(!!b&&b.ty===CDTH[ti].b&&cdBossN(G)===CDTH[ti].bn&&G.mon.every(m=>m.vis&&m.vis.acts.Atk&&m.vis.acts.Idle)&&G.mon.some(m=>CDMON[m.ty].q&&!CDMON[m.ty].boss));
+      if(ti===4){const q=G.mon.find(m=>m.ty==='spi');if(q){G.slowT=0;cdHurt(1,q.id);r.push(G.slowT>0)}else r.push('pas d araignee')}
+      cdEnd(false,'');await w(900);document.querySelectorAll('[data-close]').forEach(b=>b.click());const x0=document.getElementById('cdres');if(x0)x0.remove();if(CG){r.push('CG reste');CG=null}}
+    document.querySelectorAll('[data-close]').forEach(b=>b.click());const x=document.getElementById('cdres');if(x)x.remove();return r},
   cdph:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];S.maxZone=400;S.cde={os:500,ecl:100};
     CD.D=2;CD.K=0;cdMenu();r.push(CD.K>=1&&!!document.querySelector('.cdaff'));CD.K=4;
     document.querySelector('[data-cdtal]').click();await w(100);document.querySelector('[data-cdtl="dps"]').click();document.querySelector('[data-cdos="f"]').click();r.push(S.cde.t.dps===1&&S.cde.ecl===95&&S.cde.f===1&&cdOsMul()>1);

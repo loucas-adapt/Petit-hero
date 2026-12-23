@@ -3,12 +3,34 @@
    (position, health) and sends the damage they deal. Monster health grows slower than the group: the more you are, the easier.
    Spells are the cards of the combat deck, with their own effect (rage, haste, shield, freeze, bomb...). */
 const CDMAX=4,CDROOMS=5,CDSC=.5;
-const CDTH=[{n:'Crypte oubliée',bg:0x120e1c,l:0xff9a40},{n:'Caveau maudit',bg:0x14101e,l:0x9b5bff},{n:'Forge des os',bg:0x1c0d0d,l:0xff5b3b},{n:'Puits glacé',bg:0x0d1420,l:0x7cc8ff}];
+const CDTH=[{n:'Crypte oubliée',bg:0x120e1c,l:0xff9a40},{n:'Caveau maudit',bg:0x14101e,l:0x9b5bff},{n:'Forge des os',bg:0x1c0d0d,l:0xff5b3b},{n:'Puits glacé',bg:0x0d1420,l:0x7cc8ff},
+  /* 1.37: dungeons with their own creatures (Quaternius models), room pools by depth, side champion, patrol and boss */
+  {n:'Nid des araignées',bg:0x0e140c,l:0x9cff6a,p:[['spi','rat','spi'],['spi','rat','sna'],['spi','sna','spi','mag','rat']],ch:'spi',pt:['spi','rat'],b:'reine',bs:['spi','spi','rat'],bn:'La Reine des araignées',mi:['spi','rat']},
+  {n:'Égouts des rats',bg:0x0f130f,l:0x7fd06b,p:[['rat','rat','min'],['rat','fro','sna'],['rat','fro','sna','war','rat']],ch:'fro',pt:['rat','rat'],b:'crapo',bs:['fro','rat','rat'],bn:'Le Crapaud roi',mi:['rat','fro']},
+  {n:'Repaire des loups',bg:0x13110e,l:0xffc27a,p:[['lou','rog','lou'],['lou','rog','rap'],['lou','rap','war','lou','mag']],ch:'lou',pt:['lou','lou'],b:'alpha',bs:['lou','lou','rog'],bn:'Le Grand Loup',mi:['lou','lou']},
+  {n:'Antre du dragon',bg:0x1a0b08,l:0xff6a2a,p:[['gue','min','rap'],['gue','rap','mag'],['gue','rap','war','mag','gue']],ch:'rap',pt:['gue','rap'],b:'drag',bs:['gue','rap','gue'],bn:'Le Dragon des cendres',mi:['gue','rap']},
+  {n:'Vallée des tyrans',bg:0x101208,l:0xe8d66a,p:[['rap','sna','rap'],['rap','gue','sna'],['rap','tyr','sna','rap','gue']],ch:'tyr',pt:['rap','sna'],b:'tyran',bs:['rap','rap','sna'],bn:'Le Tyran des profondeurs',mi:['rap','sna']}];
 const CDMON={min:{n:'Sbire',m:'Skeleton_Minion',w:'Walking_D_Skeletons',hp:1,dmg:1,sp:2.1,rng:1.15,sc:.5},
   rog:{n:'Coupe-jarret',m:'Skeleton_Rogue',w:'Running_C',hp:.7,dmg:.9,sp:3.2,rng:1.1,sc:.5},
   war:{n:'Guerrier d\'os',m:'Skeleton_Warrior',w:'Walking_D_Skeletons',hp:2.2,dmg:1.4,sp:1.7,rng:1.25,sc:.56},
   mag:{n:'Mage d\'os',m:'Skeleton_Mage',w:'Walking_A',hp:.8,dmg:1.1,sp:1.9,rng:5.5,sc:.5,bolt:0x9b5bff},
-  boss:{n:'Roi d\'os',m:'Skeleton_Warrior',w:'Walking_D_Skeletons',hp:11,dmg:2,sp:1.6,rng:1.7,sc:1.05,boss:1,tint:[1.5,1.2,.55]}};
+  boss:{n:'Roi d\'os',m:'Skeleton_Warrior',w:'Walking_D_Skeletons',hp:11,dmg:2,sp:1.6,rng:1.7,sc:1.05,boss:1,tint:[1.5,1.2,.55]},
+  /* 1.37: creatures. q: Quaternius model with its own Idle/Walk/Attack, h: height; slow: the hit slows, poi: the hit poisons, fly: flies */
+  spi:{n:'Araignée géante',q:'q_spider',h:.9,hp:.9,dmg:.9,sp:2.6,rng:1.2,slow:1},
+  rat:{n:'Rat des égouts',q:'q_rat',h:.6,hp:.45,dmg:.6,sp:3.4,rng:1,pack:1},
+  sna:{n:'Serpent des cavernes',q:'q_snake',h:.55,hp:.8,dmg:.8,sp:2,rng:1.3,poi:1},
+  fro:{n:'Crapaud venimeux',q:'q_frog',h:.8,hp:1.1,dmg:1,sp:1.6,rng:5,bolt:0x7cff5b,poi:1},
+  lou:{n:'Loup des ombres',q:'q_wolf',h:1,hp:1,dmg:1.1,sp:3.6,rng:1.2,pack:1},
+  rap:{n:'Raptor',q:'q_raptor',h:1.15,hp:1.3,dmg:1.25,sp:3.1,rng:1.3},
+  gue:{n:'Guêpe royale',q:'q_wasp',h:.7,hp:.55,dmg:.8,sp:3,rng:4.5,bolt:0xffd23f,fly:1},
+  tyr:{n:'Jeune tyran',q:'q_trex',h:1.5,hp:2.6,dmg:1.6,sp:1.7,rng:1.6},
+  reine:{n:'Reine des araignées',q:'q_spider',h:2,hp:11,dmg:2,sp:1.9,rng:2,boss:1,slow:1,tint:[1.5,.55,.9]},
+  crapo:{n:'Crapaud roi',q:'q_frog',h:2,hp:11,dmg:2,sp:1.3,rng:6,boss:1,bolt:0x7cff5b,poi:1,tint:[1.2,1.4,.6]},
+  alpha:{n:'Grand Loup',q:'q_wolf',h:2.1,hp:10,dmg:2.1,sp:2.4,rng:2,boss:1,tint:[.7,.75,1.1]},
+  drag:{n:'Dragon des cendres',q:'q_dragon',h:2.4,hp:12,dmg:2.1,sp:1.5,rng:6,boss:1,bolt:0xff6a2a,fly:1},
+  tyran:{n:'Tyran des profondeurs',q:'q_trex',h:2.6,hp:13,dmg:2.3,sp:1.6,rng:2.2,boss:1,tint:[1.3,1,.7]}};
+/* the minions a boss calls and the patrols: from the dungeon's own creatures */
+const cdMi=(G,k)=>G.th.mi?G.th.mi[k%G.th.mi.length]:(k%2?'war':'mag');
 const CDSP={rage:{n:'Rage',d:'Toute l\'équipe frappe ×2 (8 s)',team:1},hate:{n:'Hâte',d:'Toute l\'équipe court et frappe plus vite (8 s)',team:1},
   galva:{n:'Héros galvanisé',d:'Tu te soignes de 40 % et frappes ×2 (10 s)'},saut:{n:'Saut héroïque',d:'Bond en avant et gros coup à l\'arrivée'},
   renf:{n:'Renforts',d:'Deux chevaliers combattent avec toi (15 s)'},leurre:{n:'Leurre',d:'Les monstres proches visent le leurre (6 s)'},
@@ -39,7 +61,7 @@ const CDTAL={tank:[{n:'Coup de bouclier',d:'L\'attraction auto étourdit 0,5 s e
   heal:[{n:'Chaîne de lumière',d:'Le soin auto rebondit sur un allié de plus'},{n:'Égide',d:'Le soin auto protège la cible (−50 % de dégâts 1 s)'},{n:'Prière vive',d:'Le soin auto peut donner +2 Ferveur'},{n:'Purification',d:'Le soin auto efface les effets Nécrotique'}],
   dps:[{n:'Marque du chasseur',d:'La frappe auto marque : +10 % de dégâts de tous'},{n:'Exécution',d:'Sous 20 % de PV, la frappe auto frappe deux fois'},{n:'Coupe-sort',d:'La frappe auto interrompt une incantation (toutes les 20 s)'},{n:'Frénésie',d:'Chaque frappe auto accélère la suivante (+5 %, 5 fois)'}]};
 const cdTal=(h,b,i)=>!!(h&&h.role===b&&h.tal&&(h.tal[b]|0)>i);
-const cdBossN=G=>/glac/i.test(G.th.n)?'La Liche':/Forge/.test(G.th.n)?'Le Forgeron des os':'Le Roi d\'os';
+const cdBossN=G=>G.th.bn?G.th.bn:/glac/i.test(G.th.n)?'La Liche':/Forge/.test(G.th.n)?'Le Forgeron des os':'Le Roi d\'os';
 function cdSayAll(G,t,c){cdSay(t,c);if(G.net)lvCast(G.net,'say',{t,c})}
 function cdTeleAdd(G,o){const tl=Object.assign({id:G.tid++,t:0,k:0},o);G.tele.push(tl);cdTeleVis(G,tl);return tl}
 const cdRecCls=(p,L)=>p>=cdRec(L)*1.15?'ok':p>=cdRec(L)*.85?'mid':'hard';
@@ -252,25 +274,34 @@ function cdHeroVis(G,h){const H3=HERO3D[h.f]||HERO3D.lumi;charModel(H3).then(asy
 /* the skeletons only ship walking and guard clips: they borrow the adventurers' attack and spell clips (same KayKit rig) */
 let CDCLIPS=null;function cdClips(){if(!CDCLIPS)CDCLIPS=Promise.all([loadChar('Knight'),loadChar('Mage'),loadChar('Barbarian')]).then(([k,m,b])=>{const f=(g,n)=>g.animations.find(a=>a.name===n);
   return{atk:f(k,'1H_Melee_Attack_Chop'),atk2:f(b,'2H_Melee_Attack_Chop'),cast:f(m,'Spellcast_Shoot'),idle:f(b,'Idle'),cheer:f(b,'Cheer')}}).catch(()=>({}));return CDCLIPS}
-function cdMonVis(G,m){const E=CDMON[m.ty];Promise.all([loadChar(E.m),cdClips()]).then(([g,C])=>{if(CG!==G||m.dead){freeObj(g.scene);return}if(E.tint||m.el||m.af)raidTint(g.scene,m.el?[1.6,.7,.5]:m.af?CDAFN[m.af].t:E.tint);g.scene.scale.setScalar(E.sc*(m.el?1.35:m.af?1.2:1));g.scene.position.set(m.x,0,m.z);G.r.sc.add(g.scene);
+const CDQ={};
+async function cdQLoad(n){if(!CDQ[n])CDQ[n]=loadGLB(n).then(g=>{const T=G3.T;g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;keepRes(o)}});g.scene.updateMatrixWorld(true);const b=new T.Box3().setFromObject(g.scene),z=b.getSize(new T.Vector3());g.hh=Math.max(z.y,.01);g.y0=b.min.y;return g}).catch(e=>{delete CDQ[n];throw e});
+  const t=await CDQ[n],o=new G3.T.Group(),s=skClone(t.scene);o.add(s);o.userData.k=1/t.hh;s.position.y=-t.y0;return {scene:o,animations:t.animations}}
+function cdMonVis(G,m){const E=CDMON[m.ty];if(E.q)return cdQVis(G,m,E);Promise.all([loadChar(E.m),cdClips()]).then(([g,C])=>{if(CG!==G||m.dead){freeObj(g.scene);return}if(E.tint||m.el||m.af)raidTint(g.scene,m.el?[1.6,.7,.5]:m.af?CDAFN[m.af].t:E.tint);g.scene.scale.setScalar(E.sc*(m.el?1.35:m.af?1.2:1));g.scene.position.set(m.x,0,m.z);G.r.sc.add(g.scene);
   const mx=new G.r.T.AnimationMixer(g.scene),acts={};for(const a of g.animations)acts[a.name]=mx.clipAction(a);
   const T0=G.r.T,ak=E.bolt?C.cast:(E.boss||m.ty==='war'?C.atk2:C.atk);if(ak){acts.Atk=mx.clipAction(ak);acts.Atk.setLoop(T0.LoopOnce);acts.Atk.clampWhenFinished=false;acts.Atk.timeScale=1.5}if(C.idle)acts.Idle=mx.clipAction(C.idle);if(C.cheer){acts.Cheer=mx.clipAction(C.cheer)}
   m.vis={o:g.scene,mx,acts,cur:null,w:E.w,sp:0};cdAnim(m.vis,'Idle_Combat');m.riseY=-1.2;cdBurst(G,m.x,.2,m.z,0x8a7a6a,8,2);
   const T=G.r.T,ey=new T.Sprite(new T.SpriteMaterial({map:G.r.glow,color:E.boss||m.el?0xff3b2e:0x9fe0ff,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.7}));ey.scale.setScalar(E.boss?.9:.45);ey.position.y=E.boss?1.9:1.05;ey.position.z=.15;g.scene.add(ey);
   const b=document.createElement('div');b.className='cdbar'+(E.boss?' boss':m.el||m.af?' elite':'');if(E.boss||m.el)setTimeout(()=>{if(m.bar)m.bar.insertAdjacentHTML('beforeend','<u class="cdcast"><b></b><span></span></u>')});b.innerHTML=E.boss||m.el||m.af?`<em>${m.el?'Champion d\'os':m.af?'Élite · '+CDAFN[m.af].n:E.n}</em><i></i>`:'<i></i>';$('cdbars').appendChild(b);m.bar=b}).catch(()=>{})}
+function cdQVis(G,m,E){cdQLoad(E.q).then(g=>{if(CG!==G||m.dead){freeObj(g.scene);return}if(E.tint||m.el||m.af)raidTint(g.scene,m.el?[1.6,.7,.5]:m.af?CDAFN[m.af].t:E.tint);
+  g.scene.scale.setScalar(E.h*g.scene.userData.k*(m.el?1.35:m.af?1.2:1));g.scene.position.set(m.x,0,m.z);G.r.sc.add(g.scene);
+  const T0=G.r.T,mx=new T0.AnimationMixer(g.scene),acts={},f=n=>g.animations.find(a=>a.name===n);const id=f('Idle')||f('Walk'),wk=f('Walk')||id,at=f('Attack');
+  if(id){acts.Idle=mx.clipAction(id);acts.Idle_Combat=acts.Idle}if(wk)acts.QWalk=mx.clipAction(wk);if(at){acts.Atk=mx.clipAction(at);acts.Atk.setLoop(T0.LoopOnce);acts.Atk.timeScale=1.4}
+  m.vis={o:g.scene,mx,acts,cur:null,w:'QWalk',sp:0,fly:E.fly?(E.boss?1.4:.9):0};cdAnim(m.vis,'Idle');m.riseY=-1.2;cdBurst(G,m.x,.2,m.z,0x6a5a4a,8,2);
+  const b=document.createElement('div');b.className='cdbar'+(E.boss?' boss':m.el||m.af?' elite':'');if(E.boss||m.el)setTimeout(()=>{if(m.bar)m.bar.insertAdjacentHTML('beforeend','<u class="cdcast"><b></b><span></span></u>')});b.innerHTML=E.boss||m.el||m.af?`<em>${m.el?'Champion · '+E.n:m.af?'Élite · '+CDAFN[m.af].n:E.n}</em><i></i>`:'<i></i>';$('cdbars').appendChild(b);m.bar=b}).catch(e=>console.error(e))}
 /* host: the monsters of a room, tougher with the level and the group (but less than the group's strength) */
 /* 1.34: elites with a power, corridors with patrols and traps, combo, end-of-room moment */
 const CDAFX=['fonce','double','glace'],CDAFN={fonce:{n:'Fonceur',t:[1.7,1,.5]},double:{n:'Dédoublé',t:[1.2,.8,1.7]},glace:{n:'Givrant',t:[.7,1.3,1.8]}};
 function cdBase(G,o){const rp=cdRec(G.L);return [55*(1+rp/25)*1.05**(G.L-1)*(1+.5*(G.n-1))*(1+.05*o.d)*G.dif.hp*G.km,6*(1+rp/40)*1.05**(G.L-1)*(1+.03*o.d)*G.dif.dmg*G.km]}
 function cdCorr(G,h){const L=G.map.edges;for(let j=0;j<L.length;j++){const e=L[j];if(!cdOpen(G,e))continue;const on=e.ns?(Math.abs(h.x-e.x)<1.5&&Math.abs(h.z-e.z)<6.8):(Math.abs(h.z-e.z)<1.5&&Math.abs(h.x-e.x)<6.8);if(!on)continue;
   G.cor=G.cor||{};if(G.cor[j])return;G.cor[j]=1;const to=G.clr[e.a]?e.b:e.a;if(G.spawned[to])return;const o=G.map.rooms[to],tx=cdRX(o),tz=cdRZ(o),q=rng(G.sd+j*13)(),dl=Math.hypot(tx-h.x,tz-h.z)||1,ux=(tx-h.x)/dl,uz=(tz-h.z)/dl;
-  if(q<.45){const [hb,db]=cdBase(G,o);for(let k=0;k<2;k++){const ty=k?'rog':'min',E=CDMON[ty],x=h.x+ux*(3.6+k*.9)+(k?.5:-.5)*(e.ns?1:0),z=h.z+uz*(3.6+k*.9)+(k?.5:-.5)*(e.ns?0:1);if(!cdWalk(x,z,G))continue;const m={id:G.mid++,ty,room:to,x,z,rx:x,rz:z,hp:hb*E.hp*.8,max:hb*E.hp*.8,dmg:db*E.dmg,cd:.8,fz:0,dead:false,sl:0,ag:8};G.mon.push(m);cdMonVis(G,m)}cdSayAll(G,'Une patrouille dans le couloir !','bad')}
+  if(q<.45){const [hb,db]=cdBase(G,o);for(let k=0;k<2;k++){const ty=G.th.pt?G.th.pt[k]:k?'rog':'min',E=CDMON[ty],x=h.x+ux*(3.6+k*.9)+(k?.5:-.5)*(e.ns?1:0),z=h.z+uz*(3.6+k*.9)+(k?.5:-.5)*(e.ns?0:1);if(!cdWalk(x,z,G))continue;const m={id:G.mid++,ty,room:to,x,z,rx:x,rz:z,hp:hb*E.hp*.8,max:hb*E.hp*.8,dmg:db*E.dmg,cd:.8,fz:0,dead:false,sl:0,ag:8};G.mon.push(m);cdMonVis(G,m)}cdSayAll(G,'Une patrouille dans le couloir !','bad')}
   else if(q<.85){for(let k=0;k<3;k++){const x=h.x+ux*(1.8+k*2.2),z=h.z+uz*(1.8+k*2.2);if(!cdWalk(x,z,G))break;setTimeout(()=>{if(CG===G&&!G.over)cdTeleAdd(G,{x,z,r:1.3,d:1.1,dmg:Object.values(G.heroes)[0].max*.14})},k*350)}cdSayAll(G,'Piège : des pics sortent du sol !','bad')}
   return}}
 function cdComboUi(G){const b=$('cdhit');if(!b)return;b.dataset.cmb=G.cmb?G.cmb+'/3':'';b.classList.toggle('cmb',G.cmb>0)}
 function cdClearFx(G,i){const o=G.map.rooms[i];if(!o||o.t==='boss')return;const x=cdRX(o),z=cdRZ(o);G.slo=.45;if(G.r){cdRing(G,x,z,0xffd23f,8,.7);for(let k=0;k<4;k++)cdCoin(G,x+(Math.random()-.5)*3,z+(Math.random()-.5)*3);cdBurst(G,x,1.2,z,0xffe07a,18,4)}cdDrop(G,x,z,true);sfx('claim')}
 function cdRoomSpawn(G,i){if(G.spawned[i])return;G.spawned[i]=1;const o=G.map.rooms[i],cx=cdRX(o),cz=cdRZ(o),r=rng(G.sd+i*7),boss=o.t==='boss',side=o.t==='side';
-  let list=[];if(boss)list=['boss','min','mag','war'];else if(side)list=['war*','min','rog'];else{const n=Math.min(8,2+Math.min(3,o.d)+Math.floor(G.L/4)+(G.dif.aff?1:0));const pool=o.d<2?['min','min','rog']:o.d<3?['min','rog','mag']:['min','rog','war','mag','war'];for(let k=0;k<n;k++)list.push(pool[Math.floor(r()*pool.length)])}
+  let list=[];const th=G.th;if(boss)list=th.b?[th.b].concat(th.bs):['boss','min','mag','war'];else if(side)list=th.ch?[th.ch+'*'].concat(th.pt):['war*','min','rog'];else{const n=Math.min(8,2+Math.min(3,o.d)+Math.floor(G.L/4)+(G.dif.aff?1:0));const pool=th.p?th.p[Math.min(2,Math.max(0,o.d-1))]:o.d<2?['min','min','rog']:o.d<3?['min','rog','mag']:['min','rog','war','mag','war'];for(let k=0;k<n;k++){const t=pool[Math.floor(r()*pool.length)];list.push(t);if(CDMON[t].pack&&list.length<n+3&&r()<.6)list.push(t)}}
   const rp=cdRec(G.L),hpB=55*(1+rp/25)*1.05**(G.L-1)*(1+.5*(G.n-1))*(1+.05*o.d)*G.dif.hp*G.km,dmB=6*(1+rp/40)*1.05**(G.L-1)*(1+.03*o.d)*G.dif.dmg*G.km;
   list.forEach((t0,k)=>{const el=t0.endsWith('*'),ty=t0.replace('*',''),E=CDMON[ty],a=r()*Math.PI*2,rr=k===0&&(boss||el)?0:1.5+r()*3;
     const af=(G.af.has('fort')&&!E.boss?1.4:1)*(G.af.has('tyr')&&E.boss?1.3:1),afx=!E.boss&&!el&&r()<.07+.025*Math.min(4,o.d)?CDAFX[Math.floor(r()*3)]:'',ak=afx?2.2:1,m={id:G.mid++,ty,el,af:afx,room:i,x:cx+Math.cos(a)*rr,z:cz+Math.sin(a)*rr,hp:hpB*E.hp*(el?4.5:ak)*af,max:hpB*E.hp*(el?4.5:ak)*af,dmg:dmB*E.dmg*(el?1.6:afx?1.2:1),cd:1+r(),fz:0,dead:false,sl:E.boss?(G.af.has('tyr')?3.8:5):el?6:0,sum:0};for(let t=0;t<12&&cdHit(m.x,m.z,G);t++){m.x=cx+(r()*7-3.5);m.z=cz+(r()*7-3.5)}m.rx=m.x;m.rz=m.z;G.mon.push(m);cdMonVis(G,m)});
@@ -287,7 +318,7 @@ function cdApplySnap(G,p){if(Array.isArray(p.c))for(const k of p.c){if(!G.clr[k]
   if(Array.isArray(p.tl)){const ids=new Set();for(const [id,x,z,r,t,d,k] of p.tl.slice(0,20)){ids.add(id);let tl=G.tele.find(q=>q.id===id);if(!tl){tl={id,x:x/10,z:z/10,r:r/10,t:t/10,d:d/10,k:k|0};G.tele.push(tl);cdTeleVis(G,tl)}else{tl.t=t/10;if(tl.k===3){tl.x=x/10;tl.z=z/10;if(tl.vis)tl.vis.g.position.set(tl.x,.1,tl.z)}}}
     for(const tl of G.tele)if(!ids.has(tl.id)&&!tl.done){tl.done=1;cdTeleBoom(G,tl)}}}
 /* damage to my hero: from the host's monsters (or my own monsters when alone) */
-function cdHurt(d,mid,k){const G=CG,h=G&&G.heroes[cdId()];if(!h||h.down||G.over||!(d>0))return;if(G.dashT>0){if(!G.dodP||G.t-G.dodP>.4){G.dodP=G.t;cdPop(h.x,h.z,'Esquive !','al')}return}if(k&&G.comImm){G.comImm=0;cdPop(h.x,h.z,'Immunisé','al');return}if(mid){const q=G.mon.find(x=>x.id===mid);if(q&&q.af==='glace'){G.slowT=2;cdPop(h.x,h.z,'Ralenti','al')}}if(h.role==='tank')d*=.7/cdFvM(G);if(d>h.max*.12)G.shk=Math.max(G.shk||0,.6);{const hs=Object.values(G.heroes),near=(t,r)=>t!==h&&!t.down&&(t.x-h.x)**2+(t.z-h.z)**2<r*r;if(hs.some(t=>near(t,5)&&cdTal(t,'tank',1)))d*=.85;if(G.buf.com>0&&hs.some(t=>near(t,3)&&cdTal(t,'tank',3)))d*=.75}
+function cdHurt(d,mid,k){const G=CG,h=G&&G.heroes[cdId()];if(!h||h.down||G.over||!(d>0))return;if(G.dashT>0){if(!G.dodP||G.t-G.dodP>.4){G.dodP=G.t;cdPop(h.x,h.z,'Esquive !','al')}return}if(k&&G.comImm){G.comImm=0;cdPop(h.x,h.z,'Immunisé','al');return}if(mid){const q=G.mon.find(x=>x.id===mid);if(q&&(q.af==='glace'||CDMON[q.ty].slow)){G.slowT=2;cdPop(h.x,h.z,q.af==='glace'?'Ralenti':'Toile !','al')}if(q&&CDMON[q.ty].poi&&!G.poiT){G.poiT=1;const pd=d*.15;cdPop(h.x,h.z,'Poison','al');[700,1400,2100].forEach((t,i)=>setTimeout(()=>{if(CG===G&&!G.over&&!h.down)cdHurt(pd,0,1);if(i===2)G.poiT=0},t))}}if(h.role==='tank')d*=.7/cdFvM(G);if(d>h.max*.12)G.shk=Math.max(G.shk||0,.6);{const hs=Object.values(G.heroes),near=(t,r)=>t!==h&&!t.down&&(t.x-h.x)**2+(t.z-h.z)**2<r*r;if(hs.some(t=>near(t,5)&&cdTal(t,'tank',1)))d*=.85;if(G.buf.com>0&&hs.some(t=>near(t,3)&&cdTal(t,'tank',3)))d*=.75}
   if(G.af.has('necro')){G.nec=Math.min(.6,(G.nec||0)+.04);G.necT=4}if(mid&&cdTal(h,'tank',2)){const mm=G.mon.find(q=>q.id===mid);if(mm)cdDeal(G,mm,d*.2)}d=Math.min(d,h.max*(k?.6:.35));if(G.buf.shd>0)d*=.5;
   if(G.buf.ab>0){const a=Math.min(G.abs||0,d);G.abs-=a;d-=a;if(d<=0){cdPop(h.x,h.z,'Absorbé','al');return}}
   h.hp=Math.max(0,h.hp-d);cdPop(h.x,h.z,'-'+fmt(Math.round(d)),'hurt');vib(k?60:15);const v=$('cdcv');v.classList.remove('hurt');void v.offsetWidth;v.classList.add('hurt');
@@ -382,7 +413,7 @@ function cdVfx(k,x,z,x2,z2,c){const G=CG;if(!G||!G.r)return;
    Phase mechanics by boss: runes to stand on (forced placement), an anvil mark to carry away from the group */
 function cdBossPh(G,m,dt){const D=CDDIF.indexOf(G.dif),f=m.hp/m.max;m.ph=m.ph||1;
   if(D>=1&&m.ph===1&&f<.6){m.ph=2;m.inv=1;m.cast=null;cdSayAll(G,cdBossN(G)+' est invulnérable : tuez ses 4 gardes !','bad');sfx('boss');
-    for(let k=0;k<4;k++){const a=k*1.57+.4,mm={id:G.mid++,ty:k%2?'war':'mag',grd:1,room:m.room,x:m.x+Math.cos(a)*3,z:m.z+Math.sin(a)*3,hp:m.max*.07,max:m.max*.07,dmg:m.dmg*.4,cd:1.5,fz:0,dead:false,sl:0};mm.rx=mm.x;mm.rz=mm.z;if(!cdWalk(mm.x,mm.z,G)){mm.x=m.x;mm.z=m.z;mm.rx=mm.x;mm.rz=mm.z}G.mon.push(mm);cdMonVis(G,mm)}}
+    for(let k=0;k<4;k++){const a=k*1.57+.4,mm={id:G.mid++,ty:cdMi(G,k),grd:1,room:m.room,x:m.x+Math.cos(a)*3,z:m.z+Math.sin(a)*3,hp:m.max*.07,max:m.max*.07,dmg:m.dmg*.4,cd:1.5,fz:0,dead:false,sl:0};mm.rx=mm.x;mm.rz=mm.z;if(!cdWalk(mm.x,mm.z,G)){mm.x=m.x;mm.z=m.z;mm.rx=mm.x;mm.rz=mm.z}G.mon.push(mm);cdMonVis(G,mm)}}
   if(m.inv){m.fz=0;if(!G.mon.some(q=>q.grd&&!q.dead)){m.inv=0;m.castT=2.5;m.mechT=5;cdSayAll(G,'Le bouclier se brise ! Phase 2','good')}return}
   if(D>=2&&m.ph===2&&f<.3){m.ph=3;m.mechT=1.5;cdSayAll(G,cdBossN(G)+' se déchaîne !','bad');sfx('boss')}
   if(m.ph>=2){m.mechT=(m.mechT??5)-dt;if(m.mechT<=0){m.mechT=m.ph===3?9:13;cdBossMech(G,m)}}}
@@ -412,16 +443,16 @@ function cdHostStep(G,dt){const hs=Object.values(G.heroes).filter(h=>!h.down);if
       if(m.cw>0){m.cw-=dt;if(m.cw<=0){const l=Math.hypot(dx,dz)||1;m.dsx=dx/l;m.dsz=dz/l;m.dsh=.5;m.dhit=0}continue}
       m.chT=(m.chT??3)-dt;if(m.chT<=0&&d>2.6&&d<9){m.chT=5.5;m.cw=.55;continue}}
     if(E.boss)cdBossPh(G,m,dt);
-    if(E.boss&&!m.sum&&G.dif===CDDIF[0]&&m.hp<m.max*.5){m.sum=1;cdSay('Le Roi d\'os appelle ses gardes !','bad');for(let k=0;k<3;k++){const a=k*2.1,mm={id:G.mid++,ty:k?'min':'mag',room:m.room,x:m.x+Math.cos(a)*2.5,z:m.z+Math.sin(a)*2.5,hp:m.max*.08,max:m.max*.08,dmg:m.dmg*.45,cd:1.5,fz:0,dead:false,sl:0};mm.rx=mm.x;mm.rz=mm.z;if(cdWalk(mm.x,mm.z,G)){G.mon.push(mm);cdMonVis(G,mm)}}}
+    if(E.boss&&!m.sum&&G.dif===CDDIF[0]&&m.hp<m.max*.5){m.sum=1;cdSay(cdBossN(G)+' appelle ses gardes !','bad');for(let k=0;k<3;k++){const a=k*2.1,mm={id:G.mid++,ty:G.th.mi?cdMi(G,k):k?'min':'mag',room:m.room,x:m.x+Math.cos(a)*2.5,z:m.z+Math.sin(a)*2.5,hp:m.max*.08,max:m.max*.08,dmg:m.dmg*.45,cd:1.5,fz:0,dead:false,sl:0};mm.rx=mm.x;mm.rz=mm.z;if(cdWalk(mm.x,mm.z,G)){G.mon.push(mm);cdMonVis(G,mm)}}}
     const sp=E.sp*1.25*(E.boss&&m.hp<m.max*.25?1.35:1);
     if(d>E.rng*.9){let ax=dx,az=dz;/* chasing a hero out of the room: line up with the doorway first, so the monster does not rub against the wall */
       if(m.ag>0&&!tg.decoy&&!tg.ally&&G.map.rooms[m.room]&&cdRoomAt(G,tg.x,tg.z,5.5)!==m.room){const o=G.map.rooms[m.room],cx=cdRX(o),cz=cdRZ(o);if(cdRoomAt(G,m.x,m.z,5.5)===m.room){if(Math.abs(tg.x-cx)>=Math.abs(tg.z-cz)){if(Math.abs(m.z-cz)>.6){ax=Math.sign(tg.x-m.x)*.6;az=cz-m.z}}else if(Math.abs(m.x-cx)>.6){ax=cx-m.x;az=Math.sign(tg.z-m.z)*.6}}}
       const al=Math.hypot(ax,az)||1,s=sp*dt/al,nx=m.x+ax*s,nz=m.z+az*s;const ig=cdHit(m.x,m.z,G);if(cdWalk(nx,nz,G,ig)){m.x=nx;m.z=nz}else if(cdWalk(nx,m.z,G,ig))m.x=nx;else if(cdWalk(m.x,nz,G,ig))m.z=nz;else{const a=Math.random()*6.28,sx=m.x+Math.cos(a)*.15,sz=m.z+Math.sin(a)*.15;if(cdWalk(sx,sz,G,ig)){m.x=sx;m.z=sz}}m.mv=true}
     if((E.boss||m.el)&&!m.inv){if(m.cast){m.cast.t+=dt;if(m.cast.t>=m.cast.d){const c=m.cast;m.cast=null;
-        if(c.k==='march'){m.hp=Math.min(m.max,m.hp+m.max*.12);cdSay('Marche des morts : le Roi se soigne !','bad');for(let k=0;k<2;k++){const mm={id:G.mid++,ty:'min',room:m.room,x:m.x+(k?2:-2),z:m.z+1.5,hp:m.max*.06,max:m.max*.06,dmg:m.dmg*.4,cd:1.5,fz:0,dead:false,sl:0};mm.rx=mm.x;mm.rz=mm.z;if(cdWalk(mm.x,mm.z,G)){G.mon.push(mm);cdMonVis(G,mm)}}}
+        if(c.k==='march'){m.hp=Math.min(m.max,m.hp+m.max*.12);cdSay(G.th.bn?cdBossN(G)+' se soigne !':'Marche des morts : le Roi se soigne !','bad');for(let k=0;k<2;k++){const mm={id:G.mid++,ty:G.th.mi?cdMi(G,k):'min',room:m.room,x:m.x+(k?2:-2),z:m.z+1.5,hp:m.max*.06,max:m.max*.06,dmg:m.dmg*.4,cd:1.5,fz:0,dead:false,sl:0};mm.rx=mm.x;mm.rz=mm.z;if(cdWalk(mm.x,mm.z,G)){G.mon.push(mm);cdMonVis(G,mm)}}}
         else{cdSay('Hurlement !','bad');cdVfx('boom',m.x,m.z);for(const h of Object.values(G.heroes))if(!h.down&&(h.x-m.x)**2+(h.z-m.z)**2<42){if(h.me)cdHurt(m.dmg*3.5,m.id,1);else if(G.net)lvCast(G.net,'hit',{to:h.id,d:Math.round(m.dmg*3.5),k:1})}}}
         continue}
-      m.castT=(m.castT??(E.boss?9:7))-dt;if(m.castT<=0){m.castT=E.boss?13:11;m.cast={k:E.boss?'march':'howl',t:0,d:E.boss?2.8:2.2};cdSay((E.boss?'Le Roi incante':'Le champion incante')+' : interromps-le !','bad');sfx('boss')}}
+      m.castT=(m.castT??(E.boss?9:7))-dt;if(m.castT<=0){m.castT=E.boss?13:11;m.cast={k:E.boss?'march':'howl',t:0,d:E.boss?2.8:2.2};cdSay((E.boss?(G.th.bn?cdBossN(G)+' se prépare':'Le Roi incante'):'Le champion incante')+' : interromps-le !','bad');sfx('boss')}}
     m.cd-=dt;if(!(m.wu>0)&&d<=E.rng&&m.cd<=0){m.cd=E.boss?1.6:1.3+Math.random()*.4;m.wu=E.boss?.6:.42}if(m.wu>0){m.wu-=dt;if(m.wu>0)continue;m.wu=0;if(d>E.rng*1.35)continue;m.atk=1;if(tg.decoy||tg.ally)continue;const dmg=m.dmg*(.85+Math.random()*.3);
       if(E.bolt)cdProj(G,m.x,m.z,tg.x,tg.z,E.bolt,null);if(tg.id===cdId())setTimeout(()=>cdHurt(dmg,m.id),E.bolt?250:120);else if(G.net)lvCast(G.net,'hit',{to:tg.id,d:Math.round(dmg),m:m.id})}}
   if(G.af.has('volc')){G.volT=(G.volT??8)-dt;if(G.volT<=0){G.volT=7+Math.random()*3;for(const h of hs){const ri=cdRoomAt(G,h.x,h.z,5.5);if(ri<0||G.clr[ri])continue;const tl={id:G.tid++,x:h.x,z:h.z,r:1.6,t:0,d:1.6,dmg:h.max*.18};G.tele.push(tl);cdTeleVis(G,tl)}}}
@@ -463,7 +494,7 @@ function cdLoop(now){const G=CG;if(!G||G.over)return;const raw=(now-G.last)/1000
   if(me&&!me.down&&G.dashT>0){G.dashT-=dt;const s=15*dt,nx=me.x+G.dashX*s,nz=me.z+G.dashZ*s,ig=cdHit(me.x,me.z,G);if(cdWalk(nx,nz,G,ig)){me.x=nx;me.z=nz}else if(cdWalk(nx,me.z,G,ig))me.x=nx;else if(cdWalk(me.x,nz,G,ig))me.z=nz;else G.dashT=0}
   if(G.dashCd>0)G.dashCd-=dt;if(G.slowT>0)G.slowT-=dt;if(G.cmb&&G.t-G.cmbT>1){G.cmb=0;cdComboUi(G)}
   if(me&&!me.down&&!(G.dashT>0)){let ix=0,iz=0;if(G.joy){ix=G.joy.x;iz=G.joy.y}const K=G.keys;if(K.l)ix-=1;if(K.r)ix+=1;if(K.u)iz-=1;if(K.d)iz+=1;const il=Math.hypot(ix,iz);
-    me.mv=il>.15;if(me.mv){G.calm=!G.mon.some(m=>!m.dead&&(m.rx-me.x)**2+(m.rz-me.z)**2<144);const sp=4.7*(G.buf.spd>0?1.5:1)*(G.calm?1.45:1)*(G.slowT>0?.6:1)*(1+(me.ps||0))*Math.min(1,il)*dt;if(G.calm&&G.r&&Math.random()<dt*6)cdBurst(G,me.x,.12,me.z,0xd8c8a8,1,1);ix/=Math.max(1,il);iz/=Math.max(1,il);const nx=me.x+ix*sp,nz=me.z+iz*sp;
+    me.mv=il>.15;if(me.mv){G.calm=!G.mon.some(m=>!m.dead&&(m.rx-me.x)**2+(m.rz-me.z)**2<144);const sp=3.9*(G.buf.spd>0?1.4:1)*(G.calm?1.2:1)*(G.slowT>0?.6:1)*(1+(me.ps||0)*.5)*Math.min(1,il)*dt;if(G.calm&&G.r&&Math.random()<dt*6)cdBurst(G,me.x,.12,me.z,0xd8c8a8,1,1);ix/=Math.max(1,il);iz/=Math.max(1,il);const nx=me.x+ix*sp,nz=me.z+iz*sp;
       const ig=cdHit(me.x,me.z,G);if(cdWalk(nx,nz,G,ig)){me.x=nx;me.z=nz}else if(cdWalk(nx,me.z,G,ig))me.x=nx;else if(cdWalk(me.x,nz,G,ig))me.z=nz;me.ry=Math.atan2(ix,iz)}
     if(!G.mon.some(m=>!m.dead&&(m.rx-me.x)**2+(m.rz-me.z)**2<144)&&me.hp<me.max){me.hp=Math.min(me.max,me.hp+me.max*.06*dt);G.ooc=1}else G.ooc=0;
     me.atkCd-=dt*(G.buf.spd>0?1.5:1);if(me.atkCd<=0){const m=cdNear(G,me.x,me.z,me.rng);if(m){me.atkCd=(me.c==='guerrier'?.62:.75)/(1+.05*(G.frz&&G.frz.t>G.t?G.frz.n:0));cdStrike(G,false);
@@ -513,7 +544,7 @@ function cdDraw(G,dt){const r=G.r;if(!r)return;const me=cdMine(G),T=r.T;if(G.lid
     v.o.position.set(m.rx,0,m.rz);if(m.ry!=null&&G.host)v.o.rotation.y=m.ry;else if(me){const ty=Math.atan2(me.x-m.rx,me.z-m.rz);v.o.rotation.y+=((ty-v.o.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*8)}
     if(m.atk&&G.host){m.atkT=.55;if(!G.net)m.atk=0}if(m.atkT>0&&!m.atkS){m.atkS=1;if(v.acts.Atk){v.acts.Atk.reset();v.cur&&v.cur!==v.acts.Atk&&v.cur.fadeOut(.08);v.acts.Atk.fadeIn(.08).play();v.cur=v.acts.Atk}}
     m.atkT=Math.max(0,(m.atkT||0)-dt);if(m.atkT<=0)m.atkS=0;
-    m.riseY=Math.min(0,(m.riseY??0)+dt*4.2);v.o.position.y=m.riseY;
+    m.riseY=Math.min(0,(m.riseY??0)+dt*4.2);v.o.position.y=m.riseY+(v.fly?v.fly+.15*Math.sin(G.t*5+m.id):0);
     const hf=m.hpF??(m.max?m.hp/m.max:1);if(m.lhp!=null&&hf<m.lhp-.001)m.hitT=.22;m.lhp=hf;m.hitT=Math.max(0,(m.hitT||0)-dt);v.o.rotation.x=m.hitT>0?-.35*m.hitT/.22:0;
     if(!(m.atkT>0))cdAnim(v,m.mv?v.w:(Math.floor((G.t+m.id)/3.2)%3===2&&v.acts.Idle?'Idle':'Idle_Combat'));v.mx.update(m.fz>0?0:dt);
     if(m.fz>0!==!!m.fzv){m.fzv=m.fz>0;v.o.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){if(!o.userData.fzm){o.material=o.material.clone();o.userData.fzm=1}o.material.emissive.setHex(m.fzv?0x3a7cff:0)}})}}
@@ -545,7 +576,7 @@ function cdDraw(G,dt){const r=G.r;if(!r)return;const me=cdMine(G),T=r.T;if(G.lid
   for(const h of Object.values(G.heroes)){if(!h.bar)continue;const [sx,sy,ok]=pr(h.x,1.55,h.z);h.bar.style.transform=`translate(${sx}px,${sy}px)`;h.bar.style.display=ok?'':'none';h.bar.querySelector('i').style.setProperty('--f',h.me?h.hp/h.max:h.hpF);h.bar.classList.toggle('down',!!h.down)}
   for(const m of G.mon){if(!m.bar)continue;m.bar.classList.toggle('inv',!!(m.inv||m.iv));m.bar.classList.toggle('wu',!!(G.host?(m.wu>0||m.cw>0):m.wuS));{const cb=m.bar.querySelector('.cdcast');if(cb){const cp=G.host?(m.cast?Math.round(m.cast.t/m.cast.d*100)+(m.cast.k==='march'?1000:0):0):(m.cp|0);cb.style.display=cp?'':'none';if(cp){cb.firstChild.style.width=(cp%1000)+'%';cb.lastChild.textContent=(cp>=1000?'Marche des morts':'Hurlement')+' · INTERROMPS !'}}}const [sx,sy,ok]=pr(m.rx,CDMON[m.ty].boss?2.6:m.el?1.9:1.35,m.rz);m.bar.style.transform=`translate(${sx}px,${sy}px)`;m.bar.style.display=ok?'':'none';m.bar.querySelector('i').style.setProperty('--f',G.host?m.hp/m.max:(m.hpF??1));m.bar.classList.toggle('fz',m.fz>0)}
   for(let i=G.pops.length-1;i>=0;i--){const p=G.pops[i];p.t+=dt;const [sx,sy]=pr(p.x,1.6+p.t*1.2,p.z);p.el.style.transform=`translate(${sx+p.dx}px,${sy}px) scale(${p.t<.1?1.3:1})`;p.el.style.opacity=1-p.t/.9;if(p.t>.9){p.el.remove();G.pops.splice(i,1)}}
-  if(!G.uiT||G.t-G.uiT>.1){G.uiT=G.t;const ri=me?cdRoomAt(G,me.x,me.z,6.5):-1,o=ri>=0?G.map.rooms[ri]:null;$('cdroom').textContent=o?(o.t==='boss'?'Salle du Roi d\'os':o.t==='side'?'Salle au trésor':o.t==='start'?G.th.n:G.th.n+' · salle '+o.d):'Couloir';
+  if(!G.uiT||G.t-G.uiT>.1){G.uiT=G.t;const ri=me?cdRoomAt(G,me.x,me.z,6.5):-1,o=ri>=0?G.map.rooms[ri]:null;$('cdroom').textContent=o?(o.t==='boss'?(G.th.bn?'Salle du boss : '+CDMON[G.th.b].n:'Salle du Roi d\'os'):o.t==='side'?'Salle au trésor':o.t==='start'?G.th.n:G.th.n+' · salle '+o.d):'Couloir';
     $('cdteam').innerHTML=Object.values(G.heroes).map(h=>`<div class="${h.down?'down':''}"><b>${(CDROLE[h.role]||{}).ic||''} ${esc(h.n)}</b><i style="--f:${h.me?h.hp/h.max:h.hpF}"></i></div>`).join('');
     {const fb=$('cdfv');fb.firstElementChild.style.transform=`scaleX(${G.fv/100})`;fb.lastElementChild.textContent='Ferveur '+Math.floor(G.fv)+(G.fv>=50?' · palier 2':G.fv>=25?' · palier 1':'');fb.classList.toggle('full',G.fv>=100);$('cdcom').classList.toggle('on',G.fv>=100)}
     $('cdnrg').style.transform=`scaleX(${G.e/G.em})`;$('cdnrgt').textContent='⚡ '+Math.floor(G.e);
