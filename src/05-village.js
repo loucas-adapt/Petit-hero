@@ -544,9 +544,9 @@ async function heroModel(id){const g=await charModel(HERO3D[id]);await applyGear
 /* how each kind of object is held. Orientations are given in the hero's own frame (facing +Z, right side -X)
    and converted into the hand's frame using the Idle pose, so every class (knight, mage, rogue...) holds things the same way */
 const GRIP={up:{t:[0,.033,0],e:[.35,0,.25]},upl:{t:[0,.033,0],e:[.35,0,-.25]},xb:{t:[-.105,-.01,0],e:[.1,0,0]},sh:{t:[0,.017,.156],keep:[0,0,0,1]},
-  bk:{t:[0,.05,0],e:[0,0,-.2]},bko:{t:[0,.08,.05],e:[-.2,-.5,0],s:.8},pot:{t:[0,.02,0],e:[.15,0,-.15],s:.6},torch:{t:[0,.02,0],e:[.25,0,.2],s:.85},back:{bone:'hips',p:[-.36,.12,-.18],e:[-.45,0,.2],s:.8},club:{t:[0,.02,0],e:[.35,0,.25],s:.42}};
+  bk:{t:[0,.05,0],e:[0,0,-.2]},bko:{t:[0,.08,.05],e:[-.2,-.5,0],s:.8},pot:{t:[0,.02,0],e:[.15,0,-.15],s:.6},torch:{t:[0,.02,0],e:[.25,0,.2],s:.85},back:{bone:'hips',p:[-.36,.12,-.18],e:[-.45,0,.2],s:.8},club:{t:[0,.02,0],e:[.35,0,.25],s:.42},bone:{t:[0,.04,0],e:[.35,0,1.82],s:1.15}};
 const GRIPOF={wp_crossbow_1handed:'xb',wp_crossbow_2handed:'xb',w_Skeleton_Crossbow:'xb',wp_shield_badge:'sh',wp_shield_spikes_color:'sh',w_Skeleton_Shield_Small_A:'sh',wp_shield_round_color:'sh',
-  wp_spellbook_closed:'bk',wp_spellbook_open:'bko',dg_potion_green:'pot',dg_potion_brown:'pot',dg_torch:'torch',wp_quiver:'back',hw_post_skull:'club',hw_post_lantern:'club'};
+  wp_spellbook_closed:'bk',wp_spellbook_open:'bko',dg_potion_green:'pot',dg_potion_brown:'pot',dg_torch:'torch',wp_quiver:'back',hw_post_skull:'club',hw_post_lantern:'club',hw_bone_A:'bone',hw_bone_B:'bone',wp_shield_square:'sh',wp_shield_square_color:'sh',wp_shield_badge_color:'sh',wp_shield_round_barbarian:'sh',w_Skeleton_Shield_Small_B:'sh',w_Skeleton_Shield_Large_A:'sh',w_Skeleton_Shield_Large_B:'sh',w_Skeleton_Quiver:'back',wp_mug_full:'pot'};
 function gripPose(g){const T=G3.T,c=(g.animations||[]).find(a=>a.name==='Idle');if(c){const mx=new T.AnimationMixer(g.scene);mx.clipAction(c).play();mx.setTime(.2)}g.scene.updateMatrixWorld(true)}
 function grip(g,hand,m,name,left){const T=G3.T,G=GRIP[GRIPOF[name]||(left?'upl':'up')];let par=hand;
   if(G.bone)g.scene.traverse(o=>{if(o.name===G.bone)par=o});
@@ -557,7 +557,7 @@ function grip(g,hand,m,name,left){const T=G3.T,G=GRIP[GRIPOF[name]||(left?'upl':
 async function applyGear(g,H){
   gearInit();const eq=S.eqg,W=eqW(),wm=WMOD[W.k]&&WMOD[W.k][0],off=eq.off&&OFFH.find(o=>o.k===eq.off),A=ARM[eq.arm||0]||ARM[0];
   gripPose(g);let hr=null,hl=null;g.scene.traverse(o=>{if(/handslot/i.test(o.name)){if(o.name.toLowerCase().endsWith('r'))hr=hr||o;if(o.name.toLowerCase().endsWith('l'))hl=hl||o}});
-  if(wm&&hr){g.scene.traverse(o=>{if(PROPS.includes(o.name)&&!/Offhand|Shield|Spellbook|Mug/.test(o.name))o.visible=false});const m=await model(wm);grip(g,hr,m,wm,0)}
+  if(wm&&hr){g.scene.traverse(o=>{if(PROPS.includes(o.name)&&!/Offhand|Shield|Spellbook|Mug/.test(o.name))o.visible=false});const m=await model(wm);if(WMOD[W.k][3])pcTint(m,WMOD[W.k][3]);grip(g,hr,m,wm,0)}
   if(off&&hl){g.scene.traverse(o=>{if(/Offhand|Shield|Spellbook/.test(o.name))o.visible=false});const m=await model(off.m);if(off.tint)m.traverse(x=>{if(x.isMesh){x.material=x.material.clone();x.material.color.setRGB(x.material.color.r*off.tint[0],x.material.color.g*off.tint[1],x.material.color.b*off.tint[2])}});grip(g,hl,m,off.m,1)}
   g.scene.traverse(o=>{
     if(/_Cape$/.test(o.name)&&A.cape&&!(S.eqg.c&&pcLv('c',S.eqg.c)))o.visible=true;
@@ -708,9 +708,12 @@ const WMOD={fronde:['wp_sword_1handed','Épée courte',''],dague:['wp_dagger','D
   epee:['wp_sword_2handed_color','Épée royale',''],trident:['wp_staff','Bâton des marées','hue-rotate(150deg) saturate(2)'],zeus:['wp_sword_2handed','Épée de Zeus','sepia(.9) saturate(3.5) brightness(1.15) drop-shadow(0 0 5px #ffd23f)'],orbe:['wp_spellbook_open','Grimoire astral','hue-rotate(220deg) saturate(2)'],
   torche:['dg_torch','Torche ardente',''],lameos:['w_Skeleton_Blade','Lame d\'os',''],hacheos:['w_Skeleton_Axe','Hache d\'os',''],batonos:['w_Skeleton_Staff','Bâton d\'os','hue-rotate(250deg) saturate(2)'],
   arbaos:['w_Skeleton_Crossbow','Arbalète d\'os',''],baguetted:['wp_wand','Baguette dorée','sepia(1) saturate(4) brightness(1.2)'],berserk:['wp_axe_2handed','Hache du berserker','sepia(.6) hue-rotate(-40deg) saturate(3.5)'],batonastral:['wp_staff','Bâton des étoiles','hue-rotate(260deg) saturate(2.5) brightness(1.15)'],
-  masse:['hw_post_skull','Masse à crâne',''],lanterne:['hw_post_lantern','Lanterne des âmes','hue-rotate(160deg) saturate(1.5)']};
+  masse:['hw_post_skull','Masse à crâne',''],lanterne:['hw_post_lantern','Lanterne des âmes','hue-rotate(160deg) saturate(1.5)'],
+  gourdin:['hw_bone_A','Gourdin d\'os',''],femur:['hw_bone_B','Fémur du géant','sepia(.3) brightness(1.05)'],dagueg:['wp_dagger','Dague de givre','hue-rotate(170deg) saturate(2.2) brightness(1.15)',[.6,1.1,1.7]],
+  arbalg:['wp_crossbow_1handed','Arbalète de givre','hue-rotate(170deg) saturate(2) brightness(1.1)',[.6,1.1,1.7]],hachel:['wp_axe_1handed','Hache de lave','sepia(1) hue-rotate(-35deg) saturate(5)',[1.7,.5,.25]],
+  epeeo:['wp_sword_1handed','Épée d\'ombre','hue-rotate(250deg) saturate(2.4) brightness(.9)',[.55,.35,1.3]],bonroi:['w_Skeleton_Staff','Sceptre du Roi d\'os','sepia(1) saturate(3.5) brightness(1.2)',[1.5,1.15,.4]]};
 /* big scenery pieces used as weapons are scaled down to fit in the hand */
-const WSC={hw_post_skull:.42,hw_post_lantern:.4};
+const WSC={hw_post_skull:.42,hw_post_lantern:.4,hw_bone_A:1.15,hw_bone_B:1.3};
 WEAP.forEach(w=>{if(WMOD[w.k])w.n=WMOD[w.k][1]});
 const CMOD=[
   {c:'Knight',show:['1H_Sword'],hide:['Knight_Helmet','Knight_Cape'],n:'Écuyer',d:'Fidèle et toujours prêt'},
@@ -734,7 +737,7 @@ const CMOD=[
 COMPS.forEach((c,i)=>{if(CMOD[i]){c.n=CMOD[i].n;c.d=CMOD[i].d}});
 const WTH={},CTH={};let xtP=null;
 function weaponImg(w,locked){
-  if(WTH[w.k])return `<img class="wimg" src="${WTH[w.k]}" alt="" style="filter:${locked?'brightness(0) opacity(.3)':(WMOD[w.k][2]||'none')}">`;
+  if(WTH[w.k])return `<img class="wimg" src="${WTH[w.k]}" alt="" style="filter:${locked?'brightness(0) opacity(.3)':(WMOD[w.k][3]?'none':WMOD[w.k][2]||'none')}">`;
   return locked?icon(w.i,'#24122e33','#24122e33'):icon(w.i,w.col);
 }
 function compImg(i,locked){
@@ -744,17 +747,17 @@ function compImg(i,locked){
 function bakeExtraThumbs(){
   if(xtP)return xtP;
   xtP=(async()=>{
-    const ch=await cget('xth3');if(ch){Object.assign(CTH,ch.c);Object.assign(WTH,ch.w)}else{
+    const ch=await cget('xth4');if(ch){Object.assign(CTH,ch.c);Object.assign(WTH,ch.w)}else{
     await three();const T=G3.T,{R,sc}=heroRig(T);R.setSize(160,176);
     const cam=new T.PerspectiveCamera(28,160/176,.1,50);cam.position.set(0,1.75,6.4);cam.lookAt(0,1.1,0);
     for(let i=0;i<CMOD.length;i++){const g=await charModel(CMOD[i]),h=new T.Group();h.add(g.scene);h.rotation.y=.5;sc.add(h);
       const clip=g.animations.find(a=>a.name==='Idle');if(clip){const mx=new T.AnimationMixer(g.scene);mx.clipAction(clip).play();mx.setTime(.3)}
       R.render(sc,cam);CTH[i]=R.domElement.toDataURL('image/png');sc.remove(h)}
     R.setSize(140,140);const pc=new T.PerspectiveCamera(30,1,.1,50);
-    for(const [k,[m]] of Object.entries(WMOD)){const o=await model(m),g=new T.Group();g.add(o);g.rotation.set(.35,.5,-.75);sc.add(g);
+    for(const [k,[m,,,tn]] of Object.entries(WMOD)){const o=await model(m),g=new T.Group();if(tn)pcTint(o,tn);g.add(o);g.rotation.set(.35,.5,-.75);sc.add(g);
       const box=new T.Box3().setFromObject(g),c=box.getCenter(new T.Vector3()),sz=box.getSize(new T.Vector3()).length();
       pc.position.set(c.x,c.y+sz*.15,c.z+sz*1.25);pc.lookAt(c);R.render(sc,pc);WTH[k]=R.domElement.toDataURL('image/png');sc.remove(g)}
-    R.dispose();cset('xth3',{c:{...CTH},w:{...WTH}})}
+    R.dispose();cset('xth4',{c:{...CTH},w:{...WTH}})}
     tstep('xth');renderPets();full=true;if($('vill').classList.contains('on'))vSheetRender();
   })().catch(e=>{console.error(e);xtP=null});
   return xtP;
@@ -770,6 +773,7 @@ const ICONDEF={
   sk_frenesie:['dg_potion_brown','sepia(1) hue-rotate(-30deg) saturate(4)'],sk_tourbillon:['wp_sword_2handed'],sk_meteore:['rock_single_A','sepia(1) hue-rotate(-20deg) saturate(5) brightness(1.1)'],sk_pluie:['dg_coins'],
   sk_bouclier:['wp_shield_badge'],sk_rage:['wp_axe_2handed','sepia(.6) hue-rotate(-40deg) saturate(3)'],sk_brasier:['dg_torch'],sk_distorsion:['hw_lantern_standing','hue-rotate(200deg) saturate(1.8)'],
   sk_lame:['wp_dagger'],sk_midas:['dg_coin'],sk_jugement:['wp_sword_2handed_color','sepia(.7) saturate(3) brightness(1.15)'],sk_cri:['dg_banner_red'],sk_renaissance:['dg_torch','sepia(.5) saturate(3) brightness(1.15)'],
+  off_carre:['wp_shield_square'],off_nord:['wp_shield_round_barbarian'],off_oss:['w_Skeleton_Shield_Small_B'],off_ecu:['wp_shield_square_color'],off_chope:['wp_mug_full'],off_blasonr:['wp_shield_badge_color'],off_pavos:['w_Skeleton_Shield_Large_A'],off_remos:['w_Skeleton_Shield_Large_B'],off_carqos:['w_Skeleton_Quiver'],off_givreecu:['wp_shield_square_color',null,[.6,1.1,1.7]],
   off_rond:['w_Skeleton_Shield_Small_A'],off_livre:['wp_spellbook_closed'],off_parade:['wp_dagger'],off_torcheg:['dg_torch'],off_blason:['wp_shield_badge'],off_livreo:['wp_spellbook_open'],off_pointes:['wp_shield_spikes_color'],off_carquois:['wp_quiver'],off_potionv:['dg_potion_green'],off_egide:['wp_shield_badge','sepia(1) saturate(4) brightness(1.2)'],off_bois:['wp_shield_round_color'],off_os:['w_Skeleton_Shield_Small_A',null,[1.25,1.2,1.05]],off_glace:['wp_shield_round_color',null,[.6,1.1,1.6]],off_lave:['wp_shield_spikes_color',null,[1.6,.55,.3]],off_royal:['wp_shield_badge',null,[.55,.75,1.6]],
   sk_foudre:['wp_wand','sepia(1) saturate(4) brightness(1.3)'],sk_gel:['rock_single_C','sepia(1) hue-rotate(160deg) saturate(3) brightness(1.3)'],sk_horde:['wp_arrow_bundle'],sk_benediction:['dg_coins'],sk_spectre:['wp_sword_1handed','hue-rotate(180deg) saturate(2) brightness(1.3)'],sk_potion:['dg_potion_brown','sepia(1) hue-rotate(-30deg) saturate(4)'],
   sk_boucle:['wp_spellbook_open','hue-rotate(70deg) saturate(1.7)'],sk_eclipse:['hw_skull','brightness(.7) hue-rotate(220deg) saturate(2)'],sk_tresors:['dg_chest_gold'],

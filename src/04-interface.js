@@ -136,7 +136,15 @@ const WEAP=[
   {k:'berserk',n:'Hache du berserker',i:'battle-axe',r:3,dmg:12,rate:2.2,pat:'pierce',col:'#ff4d6d'},
   {k:'batonastral',n:'Bâton des étoiles',i:'wizard-staff',r:3,dmg:10,rate:3,pat:'three',col:'#c9b8ff'},
   {k:'masse',n:'Masse à crâne',i:'thor-hammer',r:2,dmg:8.5,rate:1.8,pat:'pierce',col:'#e9e2d0'},
-  {k:'lanterne',n:'Lanterne des âmes',i:'flame',r:2,dmg:3.8,rate:3,pat:'two',col:'#9fe0ff'}
+  {k:'lanterne',n:'Lanterne des âmes',i:'flame',r:2,dmg:3.8,rate:3,pat:'two',col:'#9fe0ff'},
+  /* 1.36: new weapons (KayKit Halloween bones, recoloured KayKit weapons) */
+  {k:'gourdin',n:'Gourdin d\'os',i:'thor-hammer',r:0,dmg:1.6,rate:2.4,pat:'one',col:'#e9e2d0'},
+  {k:'femur',n:'Fémur du géant',i:'thor-hammer',r:1,dmg:3.2,rate:2,pat:'pierce',col:'#e9e2d0'},
+  {k:'dagueg',n:'Dague de givre',i:'plain-dagger',r:1,dmg:2,rate:3,pat:'two',col:'#9fe0ff'},
+  {k:'arbalg',n:'Arbalète de givre',i:'crossbow',r:2,dmg:5,rate:2.6,pat:'two',col:'#9fe0ff'},
+  {k:'hachel',n:'Hache de lave',i:'war-axe',r:2,dmg:6.5,rate:2,pat:'pierce',col:'#ff7a3d'},
+  {k:'epeeo',n:'Épée d\'ombre',i:'energy-sword',r:3,dmg:13,rate:2.4,pat:'three',col:'#b07cff'},
+  {k:'bonroi',n:'Sceptre du Roi d\'os',i:'wizard-staff',r:3,dmg:11,rate:3,pat:'pierce',col:'#ffd23f'}
 ];
 const TAPW=[.1,.2,.4,.8];
 /* ---------- hero equipment (v1.2): left hand, armour, spell ---------- */
@@ -155,7 +163,18 @@ const OFFH=[
   {k:'os',n:'Bouclier d\'os',r:1,m:'w_Skeleton_Shield_Small_A',hp:.25,crit:.02,tint:[1.25,1.2,1.05],d:'PV en duel et critique'},
   {k:'glace',n:'Bouclier de glace',r:2,m:'wp_shield_round_color',hp:.45,cd:.05,tint:[.6,1.1,1.6],d:'PV en duel, capacités plus rapides'},
   {k:'lave',n:'Bouclier de lave',r:3,m:'wp_shield_spikes_color',hp:.6,thorn:.25,tint:[1.6,.55,.3],d:'PV en duel, renvoie 25 % des coups'},
-  {k:'royal',n:'Pavois royal',r:3,m:'wp_shield_badge',hp:.8,gold:.1,tint:[.55,.75,1.6],d:'PV en duel et or'}
+  {k:'royal',n:'Pavois royal',r:3,m:'wp_shield_badge',hp:.8,gold:.1,tint:[.55,.75,1.6],d:'PV en duel et or'},
+  /* 1.36: KayKit Adventurers and Skeletons pieces added to the game */
+  {k:'carre',n:'Bouclier carré',r:0,m:'wp_shield_square',hp:.22,d:'PV en duel'},
+  {k:'nord',n:'Bouclier du Nord',r:1,m:'wp_shield_round_barbarian',hp:.32,d:'PV en duel'},
+  {k:'oss',n:'Rondache d\'os',r:1,m:'w_Skeleton_Shield_Small_B',hp:.26,crit:.02,d:'PV en duel et critique'},
+  {k:'ecu',n:'Écu du chevalier',r:1,m:'wp_shield_square_color',hp:.3,cd:.03,d:'PV en duel, capacités plus rapides'},
+  {k:'chope',n:'Chope de taverne',r:2,m:'wp_mug_full',gold:.15,d:'or gagné'},
+  {k:'blasonr',n:'Blason royal',r:2,m:'wp_shield_badge_color',hp:.45,gold:.05,d:'PV en duel et or'},
+  {k:'pavos',n:'Grand pavois d\'os',r:2,m:'w_Skeleton_Shield_Large_A',hp:.5,thorn:.1,d:'PV en duel, renvoie 10 % des coups'},
+  {k:'remos',n:'Rempart d\'os',r:3,m:'w_Skeleton_Shield_Large_B',hp:.75,thorn:.2,d:'PV en duel, renvoie 20 % des coups'},
+  {k:'carqos',n:'Carquois d\'os',r:3,m:'w_Skeleton_Quiver',crit:.08,d:'chance de critique'},
+  {k:'givreecu',n:'Écu de givre',r:3,m:'wp_shield_square_color',hp:.7,cd:.08,tint:[.6,1.1,1.7],d:'PV en duel, capacités plus rapides'}
 ];
 const ARM=[
   {n:'Tenue de voyage',r:0,tap:0},

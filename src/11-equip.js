@@ -68,12 +68,17 @@ function pcImg(s,k,lock){const src=ICN['pc_'+s+'_'+k];return src?`<img class="i3
 /* ---------- loot ---------- */
 function pcRoll(L){const x=Math.random(),leg=Math.min(.1,.015+L*.004),epi=Math.min(.25,.06+L*.01),rar=.35,r=x<leg?3:x<leg+epi?2:x<leg+epi+rar?1:0;
   const s='hcg'[Math.floor(Math.random()*3)],li=PCS[s].list.filter(i=>i.r===r);return [s,pick(li.length?li:PCS[s].list).k]}
-/* one item for the dungeon bag: a piece (55 %), a weapon (25 %) or a left-hand item / armour (20 %) */
-function dgLoot(G,why){const L=G?G.L|0:1,x=Math.random();let it=null;
-  if(x<.55){const [s,k]=pcRoll(L+(why==='boss'?3:0));const l0=pcLv(s,k),o=pcGive(s,k);it={n:o.n,r:o.r,img:pcImg(s,k),t:PCS[s].n,eq:s+':'+k,nw:!l0}}
-  else if(x<.8){const w=rollWeapon(L*3+(why==='boss'?6:0)),l0=wLvl(w.k);giveWeapon(w);it={n:w.n,r:w.r,img:weaponImg(w),t:'Arme',eq:'w:'+w.k,nw:!l0}}
-  else{gearInit();if(Math.random()<.6){const r=Math.min(3,Math.floor(Math.random()*(2+L/6))),li=OFFH.filter(o=>o.r===r),o=pick(li.length?li:OFFH),l0=gLv('off',o.k);S.gear.off[o.k]=Math.min(10,l0+1);it={n:o.n,r:o.r,img:offImg(o),t:'Main gauche',eq:'o:'+o.k,nw:!l0}}
-    else{const r=Math.min(3,Math.floor(Math.random()*(2+L/6))),idx=ARM.map((a,i)=>i).filter(i=>i>0&&ARM[i].r===r),i=pick(idx.length?idx:[1]),l0=gLv('arm',i);S.gear.arm[i]=Math.min(10,l0+1);it={n:ARM[i].n,r:ARM[i].r,img:`<span class="garm" style="background:${ARM[i].tint?`rgb(${ARM[i].tint.map(v=>Math.min(255,Math.round(v*150))).join(',')})`:'#cfc6b4'}"></span>`,t:'Armure',eq:'a:'+i,nw:!l0}}}
+/* 1.36 loot odds: a harder dungeon (level, difficulty, mythic key) gives rarer items; the boss counts as 5 levels higher.
+   D=1 (level 1 normal): 66 / 27 / 7 / 1 %; D=14 (level 10 heroic): 38 / 34 / 23 / 5 %; D=33: 18 / 40 / 30 / 12 %; capped at 12 % legendary and 30 % epic */
+function cdLootD(G,why){return (G?Math.max(1,G.L|0):1)+4*Math.max(0,G&&G.dif?CDDIF.indexOf(G.dif):0)+2*((G&&G.K)|0)+(why==='boss'?5:0)}
+function cdLootP(D){const leg=Math.min(12,.6+.33*D),epi=Math.min(30,5.5+1.25*D),rar=Math.min(40,26+.55*D);return [100-leg-epi-rar,rar,epi,leg]}
+function cdLootR(G,why){const p=cdLootP(cdLootD(G,why));let x=Math.random()*100;for(let r=3;r>=1;r--){if(x<p[r])return r;x-=p[r]}return 0}
+/* one item for the dungeon bag: a piece (55 %), a weapon (25 %) or a left-hand item / armour (20 %), its rarity from cdLootR */
+function dgLoot(G,why){const L=G?G.L|0:1,x=Math.random(),R=cdLootR(G,why);let it=null;const byR=(li,f)=>{const a=li.filter(f);return a.length?a:li};
+  if(x<.55){const s='hcg'[Math.floor(Math.random()*3)],k=pick(byR(PCS[s].list,i=>i.r===R)).k;const l0=pcLv(s,k),o=pcGive(s,k);it={n:o.n,r:o.r,img:pcImg(s,k),t:PCS[s].n,eq:s+':'+k,nw:!l0}}
+  else if(x<.8){const w=pick(byR(WEAP,w=>w.r===R)),l0=wLvl(w.k);giveWeapon(w);it={n:w.n,r:w.r,img:weaponImg(w),t:'Arme',eq:'w:'+w.k,nw:!l0}}
+  else{gearInit();if(Math.random()<.6){const o=pick(byR(OFFH,o=>o.r===R)),l0=gLv('off',o.k);S.gear.off[o.k]=Math.min(10,l0+1);it={n:o.n,r:o.r,img:offImg(o),t:'Main gauche',eq:'o:'+o.k,nw:!l0}}
+    else{const idx=ARM.map((a,i)=>i).filter(i=>i>0&&ARM[i].r===R),i=pick(idx.length?idx:[1]),l0=gLv('arm',i);S.gear.arm[i]=Math.min(10,l0+1);it={n:ARM[i].n,r:ARM[i].r,img:`<span class="garm" style="background:${ARM[i].tint?`rgb(${ARM[i].tint.map(v=>Math.min(255,Math.round(v*150))).join(',')})`:'#cfc6b4'}"></span>`,t:'Armure',eq:'a:'+i,nw:!l0}}}
   dirty=true;full=true;if(G){G.bag=G.bag||[];G.bag.push(it);cdSay(`Butin : ${it.n} (${RAR[it.r].n})`,'good');try{const h=cdMine(G);if(h&&G.r)cdBurst(G,h.x,1.4,h.z,parseInt(RAR[it.r].c.slice(1),16),16,3)}catch(e){}}return it}
 /* ---------- hero bonuses, for the inventory comparison: eq = a trial equipment ---------- */
 function heroBon(tr){gearInit();pcInit();const E0={eq:S.def.eq,off:S.eqg.off,arm:S.eqg.arm,h:S.eqg.h,c:S.eqg.c,g:S.eqg.g};let r;

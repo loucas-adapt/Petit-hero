@@ -138,7 +138,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
   {const {p,ctx}=await game(base({vil:{hex:1,ex:1,b:[{t:'hall',q:0,r:0,l:3}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0}}}));const r=await p.evaluate(()=>__t.tdp());
     check('Tours : chemin sinueux d\'au moins 15 cases, sans case en double, sur l\'île, jusqu\'au château',r.every(x=>x[0]>=15&&x[1]&&x[2]&&x[3]==='0,0'),r);await ctx.close()}
   {const {p,ctx}=await game(base({}));const r=await p.evaluate(()=>__t.inv());
-    check('Inventaire : fenêtre plein écran, 15 boucliers et 15 sorts, équiper un sort depuis sa fiche',r[0]===15&&r[1]&&r[2]==='foudre'&&r[3]===15&&r[4]===15&&!r[5],r);await ctx.close()}
+    check('Inventaire : fenêtre plein écran, 25 boucliers et 15 sorts, équiper un sort depuis sa fiche',r[0]===15&&r[1]&&r[2]==='foudre'&&r[3]===25&&r[4]===15&&!r[5],r);await ctx.close()}
   {const {p,ctx}=await game(base({}));const r=await p.evaluate(()=>__t.story());
     check('Mode histoire : 40 villages valides (pas de bâtiments superposés, tout dans le terrain), qui s\'ouvrent l\'un après l\'autre, du château 1 au château 15',r[0]===40&&r[1]===0&&r[2]&&!r[3]&&r[4]&&r[5]===1&&r[6]===15,r);await ctx.close()}
   {const {p,ctx}=await game(base({vil:{hex:1,b:[{t:'hall',q:0,r:0,l:5}],raid:{lvl:3,next:Date.now()+3600e3,wins:0,losses:0}}}));

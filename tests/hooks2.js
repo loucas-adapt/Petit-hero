@@ -165,11 +165,13 @@ window.__t2={
     const me=G.heroes[cdId()];me.max=me.hp=1e9;for(let i=0;i<G.map.rooms.length;i++)G.clr[i]=1;const bi=G.map.rooms.findIndex(o=>o.t==='boss');delete G.clr[bi];const o=G.map.rooms[bi];me.x=cdRX(o);me.z=cdRZ(o)+2;for(let i=0;i<80&&!G.spawned[bi];i++)await w(100);
     for(let k=0;k<8&&!G.over;k++){for(const m of G.mon)if(!m.dead){m.inv=0;cdDmgMon(G,m.id,1e15,cdId())}await w(400)}for(let i=0;i<40&&!$('cdres');i++)await w(200);const d=$('cdres');
     const r=[G.over,CG===null,!!d,!!d&&/Victoire/.test(d.textContent),!!d&&/Butin du donjon/.test(d.textContent)&&d.querySelectorAll('.cdri').length>=1];if(d)d.querySelector('[data-cdresx].alt').click();r.push(!$('cdres'));document.querySelectorAll('[data-close]').forEach(b=>b.click());return r},
-  shot1:()=>{pcInit();pcGive('h','cornes');pcGive('c','braise');pcGive('g','or');pcGive('g','givre');S.eqg.h='cornes';S.eqg.c='braise';S.eqg.g='or';invOpen('g');setTimeout(()=>{ITRY='g:givre';inv3d()},2500)},
+  shot1:()=>{pcInit();pcGive('h','cornes');pcGive('c','braise');pcGive('g','or');pcGive('g','givre');S.eqg.h='cornes';S.eqg.c='braise';S.eqg.g='or';S.def.w.gourdin=1;S.def.eq='gourdin';S.gear.off.pavos=1;S.eqg.off='pavos';invOpen('o');setTimeout(()=>{ITRY='w:hachel';inv3d()},2500)},
+  shot3:()=>{ITRY=null;inv3d()},
   shot2:()=>{invClose();const it=[dgLoot(null),dgLoot(null),dgLoot(null)];cdResult({bag:it,t:132,kills:41,myd:58200,elk:2,loot:1,deaths:1,dif:{n:'Normal'},n:1,L:3},false,'Le donjon a eu raison de toi.','<div class="chips" style="justify-content:center"><span>🦴 +40 poussière d\'os</span></div>',3)},
   eqp:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const sv=JSON.stringify({g:S.gear,e:S.eqg,d:S.def.eq});const r=[];pcInit();S.gear.pc={h:{},c:{},g:{}};S.eqg.h=S.eqg.c=S.eqg.g=null;
     pcGive('h','fer');r.push(S.eqg.h==='fer'&&Math.abs(pcStat('hp')-.08)<1e-9);pcGive('h','fer');r.push(pcLv('h','fer')===2);pcGive('g','or');pcGive('c','royale');const b0=heroBon(),b1=heroBon({g:'or'}),b2=heroBon({g:null});r.push(b1.tap===b0.tap&&b2.tap<b0.tap);
     const it=dgLoot(null);r.push(!!(it&&it.n&&RAR[it.r]));
+    {const a=cdLootP(1),b=cdLootP(30);r.push(Math.abs(a.reduce((x,y)=>x+y)-100)<1e-9&&b[3]>a[3]&&b[2]>a[2]&&b[0]<a[0]&&a.every(v=>v>0));let n=0;for(let i=0;i<400;i++)if(cdLootR(null,'')===3)n++;r.push(n<40)}
     const g=await heroModel(curForm());let n=0;g.scene.traverse(o=>{if(o.userData&&o.userData.pc)n++});freeObj(g.scene);r.push(n>=4);
     invOpen('h');for(let i=0;i<60&&!($('inv3d').querySelector('canvas')&&I3&&I3.g);i++)await w(150);r.push(!!$('inv3d').querySelector('canvas')&&!!(I3&&I3.g),document.querySelectorAll('#invlist .invit').length===PCS.h.list.length+1);
     ITRY='g:or';inv3d();await w(100);r.push(!!document.querySelector('.i3try')&&/▲|▼/.test($('inv3ds').innerHTML)||!!document.querySelector('.i3try'));S.eqg.g=null;document.querySelector('[data-i3eq]').click();r.push(S.eqg.g==='or'&&ITRY===null);
