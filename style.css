@@ -1572,3 +1572,7 @@ body[data-qm=cd] #qhelp small,body[data-qm=duel] #qhelp small{display:none!impor
 .hlpk small{display:block;font-size:11px;opacity:.7}.hlpk kbd{display:inline-block;min-width:24px;padding:2px 6px;border:2px solid #24122e;border-bottom-width:4px;border-radius:7px;background:#fff;font:800 12px/1.2 inherit;text-align:center;margin:1px}
 #mbox>.big:last-of-type,#hlpov .hlpbox>.big[data-close]{position:sticky;bottom:-6px;z-index:2;box-shadow:0 -8px 14px -6px #f3dca6}
 @media (pointer:coarse){#cddash{width:66px;height:66px;font-size:115%}}
+
+/* 1.41: right-click target */
+.cdbar.foc{outline:3px solid #ffd23f;outline-offset:2px;border-radius:6px;box-shadow:0 0 10px #ffd23f}
+.cdbar.foc::before{content:'🎯';position:absolute;left:50%;top:-22px;transform:translateX(-50%);font-size:16px;filter:drop-shadow(0 1px 0 #24122e)}

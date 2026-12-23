@@ -181,6 +181,15 @@ window.__t2={
     esc();await w(100);r.push(!$('hlpov').classList.contains('on'));
     showModal('<h2>Test</h2><button class="big" data-close>OK</button>');await w(50);esc();await w(100);r.push(!$('modal').classList.contains('on'));
     helpShow('');await w(50);document.querySelector('#hlpov [data-nxopen]').click();await w(200);r.push(!$('hlpov').classList.contains('on')&&$('modal').classList.contains('on')&&/Que faire/.test($('mbox').textContent));esc();await w(100);return r},
+  shotf:()=>{const G=CG;if(!G)return;const h=cdMine(G);h.max=h.hp=1e9;document.getElementById('cdcoach')&&cdCoachEnd&&cdCoachEnd(G);for(const dx of [1.6,-1.8]){const m={id:G.mid++,ty:'war',room:0,x:h.x+dx,z:h.z-1,rx:h.x+dx,rz:h.z-1,hp:1e9,max:1e9,dmg:0,cd:99,fz:0,dead:false};G.mon.push(m);cdMonVis(G,m);if(dx>0)setTimeout(()=>cdFocus(G,m),1200)}},
+  cdfoc:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));for(let i=0;i<30&&(DU||playBusy()||CG);i++)await w(100);cdStart([cdProf()],1,0,null);for(let i=0;i<80&&!(CG&&CG.r&&CG.r.gates);i++)await w(250);const G=CG;if(!G)return ['busy'];
+    const h=cdMine(G);h.max=h.hp=1e9;const mk=(dx)=>{const m={id:G.mid++,ty:'war',room:0,x:h.x+dx,z:h.z,rx:h.x+dx,rz:h.z,hp:1e9,max:1e9,dmg:0,cd:99,fz:0,dead:false};G.mon.push(m);cdMonVis(G,m);return m};
+    const a=mk(.8),b=mk(1.4);await w(1500);const r=[cdTgt(G,h.x,h.z,3)===a];
+    const T=G.r.T,c=G.r.R.domElement.getBoundingClientRect(),v=new T.Vector3(b.rx,.8,b.rz).project(G.r.cam);
+    document.getElementById('cdg').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:c.left+(v.x+1)/2*c.width,clientY:c.top+(1-v.y)/2*c.height}));
+    r.push(G.foc===b.id,cdTgt(G,h.x,h.z,3)===b);const hb=b.hp,ha=a.hp;G.tapCd=0;cdStrike(G,true);r.push(b.hp<hb&&a.hp===ha);for(let i=0;i<40&&!(b.bar&&b.bar.classList.contains('foc'));i++)await w(150);r.push(!!b.bar&&b.bar.classList.contains('foc'));
+    cdFocus(G,b);r.push(G.foc==null&&cdTgt(G,h.x,h.z,3)===a);cdFocus(G,b);b.dead=true;await w(400);r.push(G.foc==null);
+    cdEnd(false,'');await w(800);document.querySelectorAll('[data-close],[data-cdresx]').forEach(x=>x.click());await w(300);return r},
   cdtrap:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];document.querySelectorAll('[data-close]').forEach(b=>b.click());for(let i=0;i<30&&(DU||playBusy()||CG);i++)await w(100);CD.D=0;CD.K=0;
     let sd=0;for(let q=1;q<200&&!sd;q++){const M=cdGen(q);if(M.rooms.some(o=>o.t==='secret'))sd=q}cdStart([cdProf()],2,0,null,'',sd);const G=CG;if(!G)return ['pas de partie'];for(let i=0;i<80&&!(G.r&&G.trp&&G.r.chests);i++)await w(100);await w(300);
     const me=G.heroes[cdId()];me.max=me.hp=1e6;const si=G.map.rooms.findIndex(o=>o.t==='secret'),se=G.map.edges.find(e=>e.sec);

@@ -6019,6 +6019,8 @@ function cdHurt(d,mid,k){const G=CG,h=G&&G.heroes[cdId()];if(!h||h.down||G.over|
 /* my attacks: the damage is applied by the host (or right away when I am the host) */
 function cdDeal(G,m,d){if(!m||m.dead)return;d*=affMul('ombre',.05);if(m.mk>G.t)d*=1.1;G.myd=(G.myd||0)+d;if(G.host)cdDmgMon(G,m.id,d,cdId());else{G.dq.push([m.id,Math.round(d)]);m.hpF=Math.max(0,(m.hpF??1)-d/Math.max(1,m.max>1?m.max:d*20))}}
 const cdMine=G=>G.heroes[cdId()];
+/* 1.41: right-click target. The hero's own hits and spells go to it first while it is in reach */
+function cdTgt(G,x,z,r){const f=G.foc!=null&&G.mon.find(m=>m.id===G.foc);if(f&&!f.dead&&(f.rx-x)**2+(f.rz-z)**2<r*r)return f;return cdNear(G,x,z,r)}
 function cdNear(G,x,z,r){let b=null,bd=r*r;for(const m of G.mon){if(m.dead)continue;const d=(m.rx-x)**2+(m.rz-z)**2;if(d<bd){bd=d;b=m}}return b}
 const cdMul=G=>(G.buf.dmg>0?2:1)*(G.buf.cri>0?1.4:1)*(G.buf.com>0?1.3:1);
 /* ===== Ferveur: manual play (rhythm hits, interrupts, dodges, revives) fills a gauge shared by the group; it powers the automatic roles ===== */
@@ -6028,7 +6030,7 @@ function cdFv(a,why,remote){const G=CG;if(!G||G.over)return;const was=G.fv;G.fv=
 function cdCommunion(remote){const G=CG;if(!G||G.over||(!remote&&G.fv<100))return;G.fv=0;G.buf.com=8;G.comImm=1;const h=cdMine(G);if(h)cdVfx('holy',h.x,h.z);cdSay('Communion ! L\'équipe est galvanisée','good');sfx('evolve');vib([30,30,60]);if(!remote&&G.net)lvCast(G.net,'com',{})}
 function cdIntr(n){const G=CG;if(!G)return;cdFv(20,'',1);cdSay(`Interrompu${n?' par '+n:''} ! +20 Ferveur`,'good');sfx('claim')}
 function cdHeroDmg(G){const h=cdMine(G);return h.dmg*cdMul(G)*(.9+Math.random()*.2)}
-function cdStrike(G,manual){const h=cdMine(G);if(!h||h.down)return;if(manual){G.tapN=(G.tapN||0)+1;cdSecHit(G,h)}const m=cdNear(G,h.x,h.z,h.rng+(manual?.6:0));if(!m){if(manual){h.atkT=.3;h.atkF=1;sfx('sword')}return}
+function cdStrike(G,manual){const h=cdMine(G);if(!h||h.down)return;if(manual){G.tapN=(G.tapN||0)+1;cdSecHit(G,h)}const m=cdTgt(G,h.x,h.z,h.rng+(manual?.6:0));if(!m){if(manual){h.atkT=.3;h.atkF=1;sfx('sword')}return}
   h.ry=Math.atan2(m.rx-h.x,m.rz-h.z);const cr=Math.random()<.12;let d=cdHeroDmg(G)*(manual?.8:1)*(cr?2:1);h.atkT=.3;h.atkF=1;if(cr)G.shk=Math.max(G.shk||0,.5);let fin=0;
   if(manual){G.cmb=G.t-(G.cmbT||-9)<1?(G.cmb||0)+1:1;G.cmbT=G.t;if(G.cmb>=3){G.cmb=0;fin=1;G.cmbN=(G.cmbN||0)+1;d*=2.5;G.shk=Math.max(G.shk||0,.75);cdPop(h.x,h.z,'COMBO !','crit');cdRing(G,m.rx,m.rz,0xffd23f,3,.35);if(!CDMON[m.ty].boss){if(G.host)cdCastHost(G,'stunm',m.rx,m.rz,cdId(),0,0,m.id,.9);else if(G.net)lvCast(G.net,'cast',{k:'stunm',x:m.rx,z:m.rz,id:cdId(),mid:m.id,t:.9})}}cdComboUi(G)}
   if(h.rng>3){const col=h.c==='mage'?0xb07cff:0xffe07a;cdProj(G,h.x,h.z,m.rx,m.rz,col,()=>{cdDeal(G,m,d);cdPop(m.rx,m.rz,fmt(Math.round(d)),cr?'crit':'');cdBurst(G,m.rx,1,m.rz,col,cr?10:5,2.5)});if(G.net&&Math.random()<.5)lvCast(G.net,'vfx',{k:'pj',x:+h.x.toFixed(1),z:+h.z.toFixed(1),x2:+m.rx.toFixed(1),z2:+m.rz.toFixed(1),c:col})}
@@ -6046,7 +6048,7 @@ function cdDrop(G,x,z,sure){if(!G.r||(!sure&&Math.random()>.14))return;model('dg
 function cdAoe(G,x,z,r,mul,col){const hd=cdHeroDmg(G);for(const m of G.mon)if(!m.dead&&(m.rx-x)**2+(m.rz-z)**2<r*r){const d=hd*mul;cdDeal(G,m,d);cdPop(m.rx,m.rz,fmt(Math.round(d)),'crit');cdBurst(G,m.rx,1,m.rz,col||0xffaa55,6,3)}}
 function cdHostCast(G,k,x,z,o){o=o||{};if(G.host)cdCastHost(G,k,x,z,cdId(),o.r||0,o.rad||0,o.mid||0,o.t||0);else lvCast(G.net,'cast',{k,x:+x.toFixed(2),z:+z.toFixed(2),id:cdId(),r:o.r||0,rad:o.rad||0,mid:o.mid||0,t:o.t||0})}
 function cdCast(j){const G=CG;if(!G||G.over)return;const c=G.deck[j],h=cdMine(G);if(!c||!h||h.down||G.stun>0)return;const cost=CEF[c.k]?CEF[c.k].c:3;if(G.e<cost){cdSay('Pas assez d\'énergie ⚡','bad');sfx('miss');return}
-  if((G.cast[j]||0)>0)return;G.e-=cost;G.cast[j]=2;const k=c.k,S2=CDSP[k],tg=cdNear(G,h.x,h.z,9),tx=tg?tg.rx:h.x,tz=tg?tg.rz:h.z;sfx('skill');vib(15);cdSay(S2.n+' !','good');
+  if((G.cast[j]||0)>0)return;G.e-=cost;G.cast[j]=2;const k=c.k,S2=CDSP[k],tg=cdTgt(G,h.x,h.z,9),tx=tg?tg.rx:h.x,tz=tg?tg.rz:h.z;sfx('skill');vib(15);cdSay(S2.n+' !','good');
   if(S2.team){if(G.net)lvCast(G.net,'fx',{k,id:cdId()});cdTeamFx(k,cdId());return}
   if(k==='galva'){h.hp=Math.min(h.max,h.hp+h.max*.4);G.buf.dmg=Math.max(G.buf.dmg,10);cdVfxL('heal',h.x,h.z)}
   else if(k==='saut'){const dx=Math.sin(h.ry),dz=Math.cos(h.ry);let nx=h.x+dx*4.5,nz=h.z+dz*4.5;if(!cdWalk(nx,nz,G)){nx=tx;nz=tz}if(cdWalk(nx,nz,G)){h.x=nx;h.z=nz}cdAoe(G,h.x,h.z,2.6,4);cdVfxL('boom',h.x,h.z)}
@@ -6057,8 +6059,8 @@ function cdCast(j){const G=CG;if(!G||G.over)return;const c=G.deck[j],h=cdMine(G)
   else if(k==='bombe'){cdAoe(G,tx,tz,3.5,6);cdVfxL('boom',tx,tz)}
   else if(k==='sort'){cdAoe(G,h.x,h.z,3.8,4,0xb07cff);cdVfxL('arcane',h.x,h.z)}}
 function cdClass(j){const G=CG;if(!G||G.over)return;const s=G.cls[j],h=cdMine(G);if(!s||!h||h.down||G.ccd[j]>0||G.stun>0)return;G.ccd[j]=s.cd;sfx('skill');vib(12);
-  const tg=cdNear(G,h.x,h.z,9),tx=tg?tg.rx:h.x+Math.sin(h.ry)*3,tz=tg?tg.rz:h.z+Math.cos(h.ry)*3,hd=()=>cdHeroDmg(G);cdSay(s.n+' !','good');
-  if(s.k==='charge'){const m=cdNear(G,h.x,h.z,8);if(!m){G.ccd[j]=1;return}const d=Math.hypot(m.rx-h.x,m.rz-h.z),nx=m.rx-(m.rx-h.x)/d*1,nz=m.rz-(m.rz-h.z)/d*1;cdTrail(G,h.x,h.z,nx,nz,0xffb060);if(cdWalk(nx,nz,G)){h.x=nx;h.z=nz}h.ry=Math.atan2(m.rx-h.x,m.rz-h.z);const dd=hd()*2.5;cdDeal(G,m,dd);cdPop(m.rx,m.rz,fmt(Math.round(dd)),'crit');cdHostCast(G,'stunm',m.rx,m.rz,{mid:m.id,t:1.5});cdBurst(G,m.rx,1,m.rz,0xffb060,12,4);h.atkT=.35}
+  const tg=cdTgt(G,h.x,h.z,9),tx=tg?tg.rx:h.x+Math.sin(h.ry)*3,tz=tg?tg.rz:h.z+Math.cos(h.ry)*3,hd=()=>cdHeroDmg(G);cdSay(s.n+' !','good');
+  if(s.k==='charge'){const m=cdTgt(G,h.x,h.z,8);if(!m){G.ccd[j]=1;return}const d=Math.hypot(m.rx-h.x,m.rz-h.z),nx=m.rx-(m.rx-h.x)/d*1,nz=m.rz-(m.rz-h.z)/d*1;cdTrail(G,h.x,h.z,nx,nz,0xffb060);if(cdWalk(nx,nz,G)){h.x=nx;h.z=nz}h.ry=Math.atan2(m.rx-h.x,m.rz-h.z);const dd=hd()*2.5;cdDeal(G,m,dd);cdPop(m.rx,m.rz,fmt(Math.round(dd)),'crit');cdHostCast(G,'stunm',m.rx,m.rz,{mid:m.id,t:1.5});cdBurst(G,m.rx,1,m.rz,0xffb060,12,4);h.atkT=.35}
   else if(s.k==='tourb'){cdAoe(G,h.x,h.z,2.9,2.6,0xffd0a0);G.spin=.5;cdVfxL('whirl',h.x,h.z)}
   else if(s.k==='cri'){if(G.net)lvCast(G.net,'fx',{k:'cri',id:cdId()});cdTeamFx('cri',cdId())}
   else if(s.k==='feu'){if(!tg){G.ccd[j]=.5;return}const d=hd()*5;cdProj(G,h.x,h.z,tg.rx,tg.rz,0xff7a2e,()=>{cdDeal(G,tg,d);cdPop(tg.rx,tg.rz,fmt(Math.round(d)),'crit');cdBurst(G,tg.rx,1,tg.rz,0xff7a2e,18,4);G.dots.push({m:tg,t:3,d:hd()*.6});G.r.impact.intensity=3;G.r.impact.position.set(tg.rx,1.2,tg.rz)},1.6);if(G.net)lvCast(G.net,'vfx',{k:'pf',x:+h.x.toFixed(1),z:+h.z.toFixed(1),x2:+tg.rx.toFixed(1),z2:+tg.rz.toFixed(1)});h.atkT=.4}
@@ -6067,7 +6069,7 @@ function cdClass(j){const G=CG;if(!G||G.over)return;const s=G.cls[j],h=cdMine(G)
   else if(s.k==='multi'){const ts=G.mon.filter(m=>!m.dead&&(m.rx-h.x)**2+(m.rz-h.z)**2<64).sort((a,b)=>((a.rx-h.x)**2+(a.rz-h.z)**2)-((b.rx-h.x)**2+(b.rz-h.z)**2)).slice(0,3);for(const m of ts){const d=hd()*2.2;cdProj(G,h.x,h.z,m.rx,m.rz,0xffe07a,()=>{cdDeal(G,m,d);cdPop(m.rx,m.rz,fmt(Math.round(d)),'crit');cdBurst(G,m.rx,1,m.rz,0xffe07a,6,3)})}h.atkT=.4}
   else if(s.k==='piege'){cdHostCast(G,'gel',tx,tz,{rad:2.6,t:4});cdVfxL('ice',tx,tz)}
   else if(s.k==='volee'){cdVfxL('arrows',tx,tz);setTimeout(()=>{if(CG===G)cdAoe(G,tx,tz,3.2,4,0xffe07a)},300)}
-  else if(s.k==='frappe'){const m=cdNear(G,h.x,h.z,h.rng+.8);if(!m){G.ccd[j]=.5;return}const d=hd()*4.5;cdDeal(G,m,d);cdHostCast(G,'stunm',m.rx,m.rz,{mid:m.id,t:.6});cdPop(m.rx,m.rz,fmt(Math.round(d)),'crit');cdSwing(G,h,0xffd23f,1.5);cdBurst(G,m.rx,1,m.rz,0xffd23f,16,4);h.atkT=.4;G.r.impact.intensity=2.5;G.r.impact.position.set(m.rx,1.2,m.rz)}
+  else if(s.k==='frappe'){const m=cdTgt(G,h.x,h.z,h.rng+.8);if(!m){G.ccd[j]=.5;return}const d=hd()*4.5;cdDeal(G,m,d);cdHostCast(G,'stunm',m.rx,m.rz,{mid:m.id,t:.6});cdPop(m.rx,m.rz,fmt(Math.round(d)),'crit');cdSwing(G,h,0xffd23f,1.5);cdBurst(G,m.rx,1,m.rz,0xffd23f,16,4);h.atkT=.4;G.r.impact.intensity=2.5;G.r.impact.position.set(m.rx,1.2,m.rz)}
   else if(s.k==='egide'){G.buf.ab=6;G.abs=h.max*.3;cdVfxL('shield',h.x,h.z)}
   else if(s.k==='lumiere'){if(G.net)lvCast(G.net,'fx',{k:'lumiere',id:cdId()});cdTeamFx('lumiere',cdId())}}
 function cdVfxL(k,x,z){cdVfx(k,x,z);const G=CG;if(G&&G.net)lvCast(G.net,'vfx',{k,x:+x.toFixed(1),z:+z.toFixed(1)})}
@@ -6191,7 +6193,7 @@ function cdLoop(now){const G=CG;if(!G||G.over)return;const raw=(now-G.last)/1000
     me.mv=il>.15;if(me.mv){G.calm=!G.mon.some(m=>!m.dead&&(m.rx-me.x)**2+(m.rz-me.z)**2<144);const sp=3.9*(G.buf.spd>0?1.4:1)*(G.calm?1.2:1)*(G.slowT>0?.6:1)*(1+(me.ps||0)*.5)*Math.min(1,il)*dt;if(G.calm&&G.r&&Math.random()<dt*6)cdBurst(G,me.x,.12,me.z,0xd8c8a8,1,1);ix/=Math.max(1,il);iz/=Math.max(1,il);const nx=me.x+ix*sp,nz=me.z+iz*sp;
       const ig=cdHit(me.x,me.z,G);if(cdWalk(nx,nz,G,ig)){me.x=nx;me.z=nz}else if(cdWalk(nx,me.z,G,ig))me.x=nx;else if(cdWalk(me.x,nz,G,ig))me.z=nz;me.ry=Math.atan2(ix,iz)}
     if(!G.mon.some(m=>!m.dead&&(m.rx-me.x)**2+(m.rz-me.z)**2<144)&&me.hp<me.max){me.hp=Math.min(me.max,me.hp+me.max*.06*dt);G.ooc=1}else G.ooc=0;
-    me.atkCd-=dt*(G.buf.spd>0?1.5:1);if(me.atkCd<=0){const m=cdNear(G,me.x,me.z,me.rng);if(m){me.atkCd=(me.c==='guerrier'?.62:.75)/(1+.05*(G.frz&&G.frz.t>G.t?G.frz.n:0));cdStrike(G,false);
+    me.atkCd-=dt*(G.buf.spd>0?1.5:1);if(me.atkCd<=0){const m=cdTgt(G,me.x,me.z,me.rng);if(m){me.atkCd=(me.c==='guerrier'?.62:.75)/(1+.05*(G.frz&&G.frz.t>G.t?G.frz.n:0));cdStrike(G,false);
       if(me.role==='dps'){if(cdTal(me,'dps',0))m.mk=G.t+4;if(cdTal(me,'dps',1)&&(G.host?m.hp/m.max:(m.hpF??1))<.2){const dx=cdHeroDmg(G);cdDeal(G,m,dx);cdPop(m.rx,m.rz,'Exécution '+fmt(Math.round(dx)),'crit')}
         if(cdTal(me,'dps',2)&&!(G.csT>G.t)&&(m.cast||m.cp)){G.csT=G.t+20;cdHostCast(G,'stunm',m.rx,m.rz,{mid:m.id,t:.3})}if(cdTal(me,'dps',3))G.frz={n:Math.min(5,(G.frz&&G.frz.t>G.t?G.frz.n:0)+1),t:G.t+6}}
       if(me.role==='dps'&&G.fv>=50){const m2=G.mon.find(q=>!q.dead&&q!==m&&(q.rx-me.x)**2+(q.rz-me.z)**2<(me.rng+1)**2);if(m2){const d2=cdHeroDmg(G)*.6;cdDeal(G,m2,d2);cdPop(m2.rx,m2.rz,fmt(Math.round(d2)),'al')}}}}
@@ -6361,6 +6363,16 @@ document.addEventListener('pointermove',e=>{const G=CG,j=G&&G.joy;if(!j||j.id!==
 document.addEventListener('keydown',e=>{const G=CG;if(!G)return;const a=kAct(e);if(!a)return;e.preventDefault();if(KDIR[a]){G.keys[KDIR[a]]=1;return}if(e.repeat&&a!=='main')return;
   if(a==='main'){if(G.tapCd<=0){G.tapCd=.2;cdStrike(G,true)}}else if(a[0]==='c'&&a.length===2)cdClass(+a[1]-1);else if(a==='pot')cdPotion();else if(a==='dash')cdDash();else if(a==='com')cdCommunion();else if(a[0]==='d')cdCast(+a[1]-1)});
   document.addEventListener('keyup',e=>{const G=CG;if(!G)return;const a=kAct(e);if(KDIR[a])G.keys[KDIR[a]]=0})}
+
+/* ---------- 1.41: right-click (PC) on an enemy = priority target; again, or on the ground, clears it ---------- */
+function cdPick(G,cx,cy,px){const c=G.r&&G.r.R&&G.r.R.domElement;if(!c)return null;const rc=c.getBoundingClientRect(),T=G.r.T,v=new T.Vector3();let b=null,bd=px*px;
+  for(const m of G.mon){if(m.dead)continue;const E=CDMON[m.ty]||{};v.set(m.rx,E.boss?1.4:.8,m.rz).project(G.r.cam);if(v.z>1)continue;
+    const sx=rc.left+(v.x+1)/2*rc.width,sy=rc.top+(1-v.y)/2*rc.height,d=(sx-cx)**2+(sy-cy)**2;if(d<bd){bd=d;b=m}}return b}
+function cdFocus(G,m){const o=G.foc!=null&&G.mon.find(x=>x.id===G.foc);if(o&&o.bar)o.bar.classList.remove('foc');
+  if(!m||m.id===G.foc){G.foc=null;return}G.foc=m.id;if(m.bar)m.bar.classList.add('foc');cdRing(G,m.rx,m.rz,0xffd23f,1.6,.3);sfx('ui');
+  if(!S.tuto.cdfoc){S.tuto.cdfoc=1;cdSay('🎯 Cible choisie : ton héros la frappe en premier. Clic droit à nouveau pour annuler.','')}}
+document.addEventListener('contextmenu',e=>{const G=CG;if(!G||G.over||!$('cdg')||!$('cdg').contains(e.target))return;e.preventDefault();cdFocus(G,cdPick(G,e.clientX,e.clientY,70))});
+setInterval(()=>{const G=CG;if(!G||G.foc==null)return;const f=G.mon.find(m=>m.id===G.foc);if(!f||f.dead)G.foc=null;else if(f.bar&&!f.bar.classList.contains('foc'))f.bar.classList.add('foc')},300);
 /* ---------- 1v1 duels (v1.14): your hero and allies against a real player, clicker style, over Supabase Realtime ----------
    Tap anywhere to hit (spam allowed), each tap fills the ultimate gauge; when full, the ultimate asks for a well-timed tap.
    Each player owns their own health: the attacker sends the damage, the defender applies it and sends back its health.
@@ -7008,7 +7020,7 @@ const HELP={
   atk:{n:'Attaquer un village',i:'🚩',l:['Éclaireur : le temps est arrêté, regarde les défenses.','Choisis une troupe en bas, puis touche l\'eau au bord de l\'île pour la poser.','Place aussi Lumi, puis touche « Lancer l\'attaque ».','Touche un bâtiment : Lumi et tes troupes le visent.','« Quitter » pendant l\'éclaireur : tu pars sans rien perdre.']},
   def:{n:'Défense',i:'🛡️',l:['Les monstres foncent sur ta porte : tes tours et tes soldats se battent tout seuls.','Touche une tour : elle tire 3 fois plus vite pendant 5 s, puis recharge.','Fais glisser pour regarder le champ de bataille.','Des victoires rapprochées font monter le combo : plus d\'or.']},
   td:{n:'Tours',i:'🗼',l:['Les squelettes suivent le chemin jusqu\'à ton château.','Touche une case libre à côté du chemin pour construire une tour.','Touche une tour pour l\'améliorer.','Chaque vague repoussée rapporte de la pierre ; un boss toutes les 10 vagues.']},
-  cd:{n:'Donjon',i:'🗝️',l:['Déplace-toi avec le joystick (clavier : ZQSD ou flèches).','Ton héros frappe tout seul ; « Frapper » (Espace) ajoute des coups.','3 coups de « Frapper » rapides = COMBO : ×2,5 et l\'ennemi est étourdi.','« Roulade » (Maj) : tu esquives tout pendant un instant.','Un « ! » rouge sur un ennemi : il va frapper, recule ou roule.','Évite les pièges, frappe les murs fragiles : ils cachent des salles secrètes.','Bats le boss de la dernière salle pour gagner.']},
+  cd:{n:'Donjon',i:'🗝️',l:['Déplace-toi avec le joystick (clavier : ZQSD ou flèches).','Ton héros frappe tout seul ; « Frapper » (Espace) ajoute des coups.','3 coups de « Frapper » rapides = COMBO : ×2,5 et l\'ennemi est étourdi.','« Roulade » (Maj) : tu esquives tout pendant un instant.','Un « ! » rouge sur un ennemi : il va frapper, recule ou roule.','Évite les pièges, frappe les murs fragiles : ils cachent des salles secrètes.','Sur ordinateur : clic droit sur un ennemi pour le cibler en priorité (🎯).','Bats le boss de la dernière salle pour gagner.']},
   duel:{n:'Duel',i:'🥊',l:['Tape en rythme : le combo monte jusqu\'à ×3. Trop vite, tu le perds.','Attaque lourde annoncée : glisse pour esquiver et contre-attaquer ×2.','Maintiens le doigt pour te protéger (−70 % de dégâts).','Touche les points faibles lumineux.','Ultime : vise au bon moment.']},
   story:{n:'Le mode histoire',i:'📜',l:['30 villages pris par l\'armée du Roi d\'os, à libérer dans l\'ordre.','Chaque étoile se gagne une seule fois ; rejouer rapporte un peu de pierre.','Prépare ton armée dans l\'onglet Amis (camps et laboratoire).']},
   lab:{n:'Le laboratoire',i:'⚗️',l:['Une recherche à la fois, payée en pierre.','Chaque niveau rend une troupe plus solide et plus forte.','Améliore le laboratoire pour débloquer les niveaux suivants.']},
