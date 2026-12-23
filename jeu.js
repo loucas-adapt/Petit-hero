@@ -5976,10 +5976,10 @@ async function cdSecWall(G,T,sc,e){const A=G.map.rooms[e.a],B=G.map.rooms[e.b],a
   const gl=new T.Sprite(new T.SpriteMaterial({map:G.r.glow,color:0xffd28a,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.25}));gl.scale.setScalar(1.6);gl.position.set(x,1.3,z);g.add(gl);
   sc.add(g);G.r.sw[e.b]={g,gl,x,z,hp:3};return g}
 function cdSecHit(G,h){if(!G.r||!G.r.sw)return;for(const [ri,s] of Object.entries(G.r.sw)){if(G.sec&&G.sec[ri])continue;if((h.x-s.x)**2+(h.z-s.z)**2>7.3)continue;
-  s.hp--;G.shk=Math.max(G.shk||0,.45);cdBurst(G,s.x,1,s.z,0xb8a890,14,3);sfx('crit');if(s.hp>0)cdPop(s.x,s.z,s.hp===2?'Craac !':'Il cède…','al');else cdSecOpen(G,+ri,1);return}}
+  s.hp--;vib(30);G.shk=Math.max(G.shk||0,.45);cdBurst(G,s.x,1,s.z,0xb8a890,14,3);sfx('crit');if(s.hp>0)cdPop(s.x,s.z,s.hp===2?'Craac !':'Il cède…','al');else cdSecOpen(G,+ri,1);return}}
 function cdSecOpen(G,ri,send){const o=G.map.rooms[ri];if(!o||o.t!=='secret')return;G.sec=G.sec||{};if(G.sec[ri])return;G.sec[ri]=1;G.secF=(G.secF||0)+1;
   const s=G.r&&G.r.sw&&G.r.sw[ri];if(s){cdBurst(G,s.x,1.2,s.z,0xd8c8a8,30,6);cdBurst(G,s.x,1,s.z,0xffd23f,14,4);s.g.visible=false}
-  cdSay('Un passage secret s\'ouvre !','good');sfx('door');if(send&&G.net)lvCast(G.net,'sec',{i:ri})}
+  cdSay('Un passage secret s\'ouvre !','good');sfx('door');vib([40,30,80]);if(send&&G.net)lvCast(G.net,'sec',{i:ri})}
 function cdSecNear(G,me){if(!G.r||!G.r.sw)return;G.secH=G.secH||{};for(const [ri,s] of Object.entries(G.r.sw)){if(G.secH[ri]||(G.sec&&G.sec[ri]))continue;if((me.x-s.x)**2+(me.z-s.z)**2<16){G.secH[ri]=1;cdSay('Ce mur sonne creux… frappe-le !','good')}}}
 /* host: the monsters of a room, tougher with the level and the group (but less than the group's strength) */
 /* 1.34: elites with a power, corridors with patrols and traps, combo, end-of-room moment */
@@ -7016,15 +7016,20 @@ const HELP={
 /* the first-time windows of the attack, the lab and the story use the same short texts */
 for(const k of ['atk','lab','story'])if(TUTO[k])TUTO[k]=[HELP[k].n,HELP[k].l];
 function helpK(){try{if(CG)return 'cd';if(DU)return 'duel';if(RS)return RS.td?'td':RS.war?'atk':'raid';if(D)return 'def';if($('vill').classList.contains('on'))return 'vil'}catch(e){}return ''}
-function helpHtml(k){const h=HELP[k];if(!h)return helpAllHtml();return `<h2>${h.i} ${h.n}</h2><ol class="hlpl">${h.l.map(x=>`<li>${x}</li>`).join('')}</ol>
-  <button class="big" data-close>Compris !</button><button class="big alt" data-helpall style="margin-top:6px">Toutes les aides</button>`}
-function helpAllHtml(){return `<h2>Comment jouer</h2><div class="hlpg">${Object.entries(HELP).map(([k,h])=>`<button data-helpk="${k}"><i>${h.i}</i>${h.n}</button>`).join('')}</div>
+const PCK=()=>matchMedia('(pointer:fine)').matches;
+/* 1.40: the keyboard page, read from the player's own keys (Settings → keyboard keys) */
+function keysHelpHtml(){const b=kBinds();return `<h2>⌨️ Clavier</h2><div class="hlpk">${KACT.map(([a,n,d])=>`<div><span><b>${n}</b>${d?`<small>${d}</small>`:''}</span><span>${b[a].map(k=>`<kbd>${esc(kName(k))}</kbd>`).join(' ')||'—'}</span></div>`).join('')}
+  <div><span><b>Fermer une fenêtre</b></span><span><kbd>Échap</kbd></span></div></div><p class="note">Change les touches dans Réglages → Touches du clavier.</p><button class="big" data-close>Compris !</button><button class="big alt" data-helpall style="margin-top:6px">Toutes les aides</button>`}
+function helpHtml(k){if(k==='keys')return keysHelpHtml();const h=HELP[k];if(!h)return helpAllHtml();return `<h2>${h.i} ${h.n}</h2><ol class="hlpl">${h.l.map(x=>`<li>${x}</li>`).join('')}</ol>
+  ${PCK()&&['cd','duel','def','td'].includes(k)?'<button class="vb2" data-helpk="keys" style="margin:-4px 0 10px">⌨️ Voir les touches du clavier</button>':''}<button class="big" data-close>Compris !</button><button class="big alt" data-helpall style="margin-top:6px">Toutes les aides</button>`}
+function helpAllHtml(){return `<h2>Comment jouer</h2><button class="big" data-nxopen style="margin:0 0 8px">🧭 Que faire maintenant ?</button><div class="hlpg">${Object.entries(HELP).map(([k,h])=>`<button data-helpk="${k}"><i>${h.i}</i>${h.n}</button>`).join('')}<button data-helpk="keys"><i>⌨️</i>Clavier</button></div>
   ${S.tut>=99?'<button class="big alt" data-tutredo style="margin-top:8px">Revoir le tutoriel de l\'aventure</button>':''}<button class="big" data-close style="margin-top:6px">Fermer</button>`}
 /* its own layer, above every mode screen (the dungeon and the duel sit above the usual window) and above the settings */
 function helpShow(k){sfx('ui');let o=$('hlpov');if(!o){o=document.createElement('div');o.id='hlpov';document.body.appendChild(o);
     o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]')){e.stopPropagation();o.classList.remove('on')}})}
   o.innerHTML=`<div class="box hlpbox">${k?helpHtml(k):helpAllHtml()}</div>`;o.classList.add('on')}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-helpk],[data-helpall],[data-howto],[data-tutredo],#qhelp');if(!b)return;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-helpk],[data-helpall],[data-howto],[data-tutredo],[data-nxopen],#qhelp');if(!b)return;
+  if(b.dataset.nxopen!==undefined){$('hlpov').classList.remove('on');nextShow();return}
   if(b.id==='qhelp'){const k=helpK();if(k){S.tuto=S.tuto||{};S.tuto['q_'+k]=1;dirty=true;b.classList.remove('nw')}helpShow(k);return}
   if(b.dataset.helpk){helpShow(b.dataset.helpk);return}
   if(b.dataset.tutredo!==undefined){$('modal').classList.remove('on');$('hlpov').classList.remove('on');S.tut=0;tutLast=-1;tabsLock();dirty=true;toast('Le tutoriel recommence','');return}
@@ -7050,4 +7055,15 @@ function cdCoach(G,me,dt){S.tuto=S.tuto||{};if(S.tuto.cdc)return cdCoachEnd(G);l
   if(st.ok(G,me,c)||(st.max&&c.t>st.max)){c.i++;if(c.i<CDCOACH.length)sfx('claim')}}
 function cdCoachEnd(G){if(G.coach&&G.coach.el){G.coach.el.remove();G.coach.el=null;document.querySelectorAll('.coachhi').forEach(x=>x.classList.remove('coachhi'))}}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-cdcskip]'))return;S.tuto=S.tuto||{};S.tuto.cdc=1;dirty=true;if(CG)cdCoachEnd(CG);sfx('ui')});
+
+/* ---------- 1.40: Échap closes the window on top; hover bubbles on PC ---------- */
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||KCAP)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
+  const ov=$('hlpov');if(ov&&ov.classList.contains('on')){ov.classList.remove('on');e.preventDefault();return}
+  if($('modal').classList.contains('on')){const c=$('mbox').querySelector('[data-close]');if(c){c.click();e.preventDefault()}return}
+  if(document.body.classList.contains('invfull')){invClose();e.preventDefault()}});
+const TIPS={'#gold':'Or : achète les améliorations de Lumi et de ses alliés','#stars':'Étoiles : font évoluer Lumi (onglet Évolution)','#lvlbox':'Niveau de Lumi',
+  '#vstone':'Pierre : paie les bâtiments, les remparts et le laboratoire','#vgold':'Or','#vstars':'Étoiles','#auto':'Attaque automatique',
+  '#cdhit':'Frapper','#cddash':'Roulade : esquive tous les coups un instant','#cdpot':'Potion : rend de la vie','#cdcom':'Communion','#cdmap':'Carte : touche une salle pour la signaler'};
+const TIPK={'#cdhit':'main','#cddash':'dash','#cdpot':'pot','#cdcom':'com'};
+setInterval(()=>{if(!PCK())return;const b=kBinds();for(const s in TIPS){const el=document.querySelector(s);if(!el||el.dataset.tip)continue;const k=TIPK[s]&&b[TIPK[s]][0];el.title=TIPS[s]+(k?` (${kName(k)})`:'');el.dataset.tip=1}},1500);
 }

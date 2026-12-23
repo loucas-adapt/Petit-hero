@@ -1566,3 +1566,9 @@ body[data-qm=cd] #qhelp small,body[data-qm=duel] #qhelp small{display:none!impor
 #hlpov .hlpbox{background:#fff1d6;color:#24122e;border:4px solid #24122e;box-shadow:0 6px 0 #24122e,inset 0 0 0 4px #e9cf9f;max-width:min(460px,94vw);max-height:88dvh;overflow:auto;font-size:15px}
 #hlpov .hlpbox h2{color:#24122e;margin:2px 0 6px}
 #hlpov .hlpl li::marker{color:#24122e}
+
+/* 1.40: keyboard page, the main button of a long window stays in sight, bigger dodge button on phones */
+.hlpk{text-align:left;margin:4px 0 10px}.hlpk>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed #24122e33}
+.hlpk small{display:block;font-size:11px;opacity:.7}.hlpk kbd{display:inline-block;min-width:24px;padding:2px 6px;border:2px solid #24122e;border-bottom-width:4px;border-radius:7px;background:#fff;font:800 12px/1.2 inherit;text-align:center;margin:1px}
+#mbox>.big:last-of-type,#hlpov .hlpbox>.big[data-close]{position:sticky;bottom:-6px;z-index:2;box-shadow:0 -8px 14px -6px #f3dca6}
+@media (pointer:coarse){#cddash{width:66px;height:66px;font-size:115%}}

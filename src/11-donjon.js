@@ -341,10 +341,10 @@ async function cdSecWall(G,T,sc,e){const A=G.map.rooms[e.a],B=G.map.rooms[e.b],a
   const gl=new T.Sprite(new T.SpriteMaterial({map:G.r.glow,color:0xffd28a,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.25}));gl.scale.setScalar(1.6);gl.position.set(x,1.3,z);g.add(gl);
   sc.add(g);G.r.sw[e.b]={g,gl,x,z,hp:3};return g}
 function cdSecHit(G,h){if(!G.r||!G.r.sw)return;for(const [ri,s] of Object.entries(G.r.sw)){if(G.sec&&G.sec[ri])continue;if((h.x-s.x)**2+(h.z-s.z)**2>7.3)continue;
-  s.hp--;G.shk=Math.max(G.shk||0,.45);cdBurst(G,s.x,1,s.z,0xb8a890,14,3);sfx('crit');if(s.hp>0)cdPop(s.x,s.z,s.hp===2?'Craac !':'Il cède…','al');else cdSecOpen(G,+ri,1);return}}
+  s.hp--;vib(30);G.shk=Math.max(G.shk||0,.45);cdBurst(G,s.x,1,s.z,0xb8a890,14,3);sfx('crit');if(s.hp>0)cdPop(s.x,s.z,s.hp===2?'Craac !':'Il cède…','al');else cdSecOpen(G,+ri,1);return}}
 function cdSecOpen(G,ri,send){const o=G.map.rooms[ri];if(!o||o.t!=='secret')return;G.sec=G.sec||{};if(G.sec[ri])return;G.sec[ri]=1;G.secF=(G.secF||0)+1;
   const s=G.r&&G.r.sw&&G.r.sw[ri];if(s){cdBurst(G,s.x,1.2,s.z,0xd8c8a8,30,6);cdBurst(G,s.x,1,s.z,0xffd23f,14,4);s.g.visible=false}
-  cdSay('Un passage secret s\'ouvre !','good');sfx('door');if(send&&G.net)lvCast(G.net,'sec',{i:ri})}
+  cdSay('Un passage secret s\'ouvre !','good');sfx('door');vib([40,30,80]);if(send&&G.net)lvCast(G.net,'sec',{i:ri})}
 function cdSecNear(G,me){if(!G.r||!G.r.sw)return;G.secH=G.secH||{};for(const [ri,s] of Object.entries(G.r.sw)){if(G.secH[ri]||(G.sec&&G.sec[ri]))continue;if((me.x-s.x)**2+(me.z-s.z)**2<16){G.secH[ri]=1;cdSay('Ce mur sonne creux… frappe-le !','good')}}}
 /* host: the monsters of a room, tougher with the level and the group (but less than the group's strength) */
 /* 1.34: elites with a power, corridors with patrols and traps, combo, end-of-room moment */

@@ -165,7 +165,7 @@ window.__t2={
     /* tutorial: a fast player still gets the village step */
     const t0=S.tut,z0=S.maxZone;S.tut=2;S.maxZone=7;const tv=S.tutV;S.tutV=0;tutTick();r.push(S.tut===TUT.findIndex(x=>x.un==='vil'));S.tutV=tv;S.tut=t0;S.maxZone=z0;tutTick();
     /* settings: "Comment jouer" lists every help */
-    document.querySelector('#gear').click();await w(300);document.querySelector('[data-howto]').click();await w(200);r.push(document.querySelectorAll('#hlpov.on [data-helpk]').length===Object.keys(HELP).length);
+    document.querySelector('#gear').click();await w(300);document.querySelector('[data-howto]').click();await w(200);r.push(document.querySelectorAll('#hlpov.on [data-helpk]').length===Object.keys(HELP).length+1);
     document.querySelector('#hlpov [data-helpk="td"]').click();await w(200);r.push(/Tours/.test($('hlpov').textContent)&&document.querySelectorAll('#hlpov .hlpl li').length===HELP.td.l.length);$('hlpov').click();document.querySelectorAll('[data-close]').forEach(b=>b.click());
     /* dungeon: "?" shown and opens the dungeon help; the guided steps advance and can be skipped */
     S.tuto=S.tuto||{};delete S.tuto.cdc;delete S.tuto.q_cd;CD.D=0;cdStart([cdProf()],1,0,null);const G=CG;for(let i=0;i<80&&!(G.r&&G.trp);i++)await w(100);await w(900);
@@ -175,6 +175,12 @@ window.__t2={
     G.tapN=3;await w(400);G.cmbN=1;await w(400);G.dashN=1;await w(400);r.push(G.coach.i===4);
     document.querySelector('[data-cdcskip]').click();await w(300);r.push(!$('cdcoach')&&!!S.tuto.cdc&&!document.querySelector('.coachhi'));
     cdEnd(false,'');await w(900);document.querySelectorAll('[data-close]').forEach(b=>b.click());const x=document.getElementById('cdres');if(x)x.remove();if(CG)CG=null;await w(600);r.push(!q.classList.contains('on'));return r},
+  aide2:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];const esc=()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    helpShow('');await w(100);r.push(!!document.querySelector('#hlpov.on [data-nxopen]')&&!!document.querySelector('#hlpov [data-helpk="keys"]'));
+    document.querySelector('#hlpov [data-helpk="keys"]').click();await w(100);r.push(document.querySelectorAll('#hlpov .hlpk>div').length===KACT.length+1&&/Espace/.test($('hlpov').textContent));
+    esc();await w(100);r.push(!$('hlpov').classList.contains('on'));
+    showModal('<h2>Test</h2><button class="big" data-close>OK</button>');await w(50);esc();await w(100);r.push(!$('modal').classList.contains('on'));
+    helpShow('');await w(50);document.querySelector('#hlpov [data-nxopen]').click();await w(200);r.push(!$('hlpov').classList.contains('on')&&$('modal').classList.contains('on')&&/Que faire/.test($('mbox').textContent));esc();await w(100);return r},
   cdtrap:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];document.querySelectorAll('[data-close]').forEach(b=>b.click());for(let i=0;i<30&&(DU||playBusy()||CG);i++)await w(100);CD.D=0;CD.K=0;
     let sd=0;for(let q=1;q<200&&!sd;q++){const M=cdGen(q);if(M.rooms.some(o=>o.t==='secret'))sd=q}cdStart([cdProf()],2,0,null,'',sd);const G=CG;if(!G)return ['pas de partie'];for(let i=0;i<80&&!(G.r&&G.trp&&G.r.chests);i++)await w(100);await w(300);
     const me=G.heroes[cdId()];me.max=me.hp=1e6;const si=G.map.rooms.findIndex(o=>o.t==='secret'),se=G.map.edges.find(e=>e.sec);
@@ -226,7 +232,7 @@ window.__t2={
     cdResult({bag:[it],t:65,kills:3,myd:1200,elk:1,loot:1,deaths:0,dif:{n:'Normal'},n:1,L:1},false,'test','',1);const d=$('cdres');r.push(!!d&&d.querySelectorAll('.cdri').length===1);d.querySelector('.alt').click();r.push(!$('cdres'));
     const o=JSON.parse(sv);S.gear=o.g;S.eqg=o.e;S.def.eq=o.d;HB=null;full=true;return r},
   cdg:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));for(let i=0;i<30&&DU;i++)await w(100);const pb=[!!DU,!!RS,!!D,!!CH,$('open').classList.contains('on')];cdStart([cdProf()],1,0,null);for(let i=0;i<80&&!(CG&&CG.r&&CG.r.gates);i++)await w(250);const G=CG;if(!G)return [false,'busy',...pb];if(!G.r||!G.r.gates){cdEnd(false,'');await w(800);return [false,'nobuild']}
-    const e0=G.map.edges[0],o1=G.map.rooms[e0.b],cx=cdRX(o1),cz=cdRZ(o1);const r=[G.map.rooms.length>=7&&G.map.rooms.some(o=>o.t==='side')&&G.map.rooms.some(o=>o.t==='boss')];G.heroes[cdId()].max=G.heroes[cdId()].hp=1e9;G.heroes[cdId()].x=cx;G.heroes[cdId()].z=cz;for(let i=0;i<40&&!G.spawned[e0.b];i++)await w(50);r.push(G.mon.some(m=>m.room===e0.b),!cdOpen(G,G.map.edges[1]));for(const m of G.mon.slice())if(m.room===e0.b)cdDmgMon(G,m.id,1e12,cdId());r.push(!!G.clr[e0.b]&&cdOpen(G,G.map.edges[1]));const hh=G.heroes[cdId()];const dbg=[hh.down,G.stun,G.over,hh.hp].join('/');G.stun=0;hh.role='dps';G.ccd=[0,0,0];cdClass(2);r.push(G.ccd[2]>0||dbg);
+    const e0=G.map.edges[0],o1=G.map.rooms[e0.b],cx=cdRX(o1),cz=cdRZ(o1);const r=[G.map.rooms.length>=7&&G.map.rooms.some(o=>o.t==='side')&&G.map.rooms.some(o=>o.t==='boss')];G.heroes[cdId()].max=G.heroes[cdId()].hp=1e9;G.heroes[cdId()].x=cx;G.heroes[cdId()].z=cz;for(let i=0;i<40&&!G.spawned[e0.b];i++)await w(50);const E1=G.map.edges.find(e=>e!==e0&&!e.sec&&e.a===e0.b)||G.map.edges.find(e=>e!==e0&&!e.sec);r.push(G.mon.some(m=>m.room===e0.b),!cdOpen(G,E1));for(const m of G.mon.slice())if(m.room===e0.b)cdDmgMon(G,m.id,1e12,cdId());r.push(!!G.clr[e0.b]&&cdOpen(G,E1));const hh=G.heroes[cdId()];const dbg=[hh.down,G.stun,G.over,hh.hp].join('/');G.stun=0;hh.role='dps';G.ccd=[0,0,0];cdClass(2);r.push(G.ccd[2]>0||dbg);
     const h=G.heroes[cdId()],h0=h.hp;G.buf.shd=5;cdHurt(100);r.push(Math.round(h0-h.hp)===50);G.buf.shd=0;cdTeamFx('soin',cdId());r.push(h.hp===h.max);
     const bm=G.mon.find(m=>!m.dead)||(()=>{const m={id:G.mid++,ty:'war',el:1,room:0,x:0,z:0,rx:0,rz:0,hp:100,max:100,dmg:1,cd:5,fz:0,dead:false};G.mon.push(m);return m})();bm.cast={k:'howl',t:0,d:2};G.fv=0;cdCastHost(G,'stunm',bm.x,bm.z,cdId(),0,0,bm.id,1);r.push(!bm.cast&&G.fv>=20);G.fv=100;cdCommunion();r.push(G.fv===0&&G.buf.com>0);
     {G.dashT=0;G.dashCd=0;const x0=h.x;cdDash();r.push(G.dashT>0&&G.dashCd>0);const hh=h.hp;cdHurt(500);r.push(h.hp===hh);{const t0=G.t;for(let i=0;i<100&&G.t-t0<.4;i++)await w(100)}r.push(!(G.dashT>0));
