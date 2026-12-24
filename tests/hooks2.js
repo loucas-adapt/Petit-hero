@@ -190,6 +190,13 @@ window.__t2={
     r.push(G.foc===b.id,cdTgt(G,h.x,h.z,3)===b);const hb=b.hp,ha=a.hp;G.tapCd=0;cdStrike(G,true);r.push(b.hp<hb&&a.hp===ha);for(let i=0;i<40&&!(b.bar&&b.bar.classList.contains('foc'));i++)await w(150);r.push(!!b.bar&&b.bar.classList.contains('foc'));
     cdFocus(G,b);r.push(G.foc==null&&cdTgt(G,h.x,h.z,3)===a);cdFocus(G,b);b.dead=true;await w(400);r.push(G.foc==null);
     cdEnd(false,'');await w(800);document.querySelectorAll('[data-close],[data-cdresx]').forEach(x=>x.click());await w(300);return r},
+  dkshot:()=>{const g=$('cdg');g.classList.add('dkm');CG.e=10;cdMine(CG).max=cdMine(CG).hp=1e9;const c=document.getElementById('cdcoach');if(c)cdCoachEnd(CG)},
+  cddk:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));for(let i=0;i<30&&(DU||playBusy()||CG);i++)await w(100);cdStart([cdProf()],1,0,null);for(let i=0;i<80&&!(CG&&CG.r&&CG.r.gates);i++)await w(250);const G=CG;if(!G)return ['busy'];
+    const g=$('cdg');g.classList.add('dkm');const vis=el=>getComputedStyle(el).display!=='none';const pd=el=>el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));
+    const r=[vis($('cddk'))&&!vis($('cdcards'))];G.e=10;await w(400);r.push(+$('cddk').lastChild.textContent>=1&&$('cddk').classList.contains('rdy'));
+    pd($('cddk'));await w(100);r.push(g.classList.contains('dk')&&vis($('cdcards')));const e0=G.e;pd(document.querySelector('#cdcards .cdc.rdy'));await w(300);r.push(G.e<e0&&!g.classList.contains('dk'));
+    pd($('cddk'));await w(100);pd($('cdhit'));await w(100);r.push(!g.classList.contains('dk'));g.classList.remove('dkm');r.push(!vis($('cddk'))&&vis($('cdcards')));
+    cdEnd(false,'');await w(800);document.querySelectorAll('[data-close],[data-cdresx]').forEach(x=>x.click());await w(300);return r},
   cdtrap:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const r=[];document.querySelectorAll('[data-close]').forEach(b=>b.click());for(let i=0;i<30&&(DU||playBusy()||CG);i++)await w(100);CD.D=0;CD.K=0;
     let sd=0;for(let q=1;q<200&&!sd;q++){const M=cdGen(q);if(M.rooms.some(o=>o.t==='secret'))sd=q}cdStart([cdProf()],2,0,null,'',sd);const G=CG;if(!G)return ['pas de partie'];for(let i=0;i<80&&!(G.r&&G.trp&&G.r.chests);i++)await w(100);await w(300);
     const me=G.heroes[cdId()];me.max=me.hp=1e6;const si=G.map.rooms.findIndex(o=>o.t==='secret'),se=G.map.edges.find(e=>e.sec);

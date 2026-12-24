@@ -1576,3 +1576,15 @@ body[data-qm=cd] #qhelp small,body[data-qm=duel] #qhelp small{display:none!impor
 /* 1.41: right-click target */
 .cdbar.foc{outline:3px solid #ffd23f;outline-offset:2px;border-radius:6px;box-shadow:0 0 10px #ffd23f}
 .cdbar.foc::before{content:'🎯';position:absolute;left:50%;top:-22px;transform:translateX(-50%);font-size:16px;filter:drop-shadow(0 1px 0 #24122e)}
+
+/* 1.42: phone deck button */
+#cddk{display:none}
+#cdg.dkm #cddk{display:grid;place-items:center;position:relative;pointer-events:auto;width:52px;height:52px;margin-bottom:2px;border-radius:14px;border:3px solid #fff;background:linear-gradient(#7a52b8,#3a2260);font-size:26px;padding:0;box-shadow:0 3px 0 #0006}
+#cdg.dkm #cddk.rdy{box-shadow:0 0 12px #ffd23f,0 3px 0 #0006;border-color:#ffd23f}
+#cdg.dkm #cddk b{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;border-radius:11px;background:#ffd23f;color:#24122e;font:900 13px/22px inherit;text-align:center;border:2px solid #24122e}
+#cdg.dkm #cddk b:empty{display:none}
+#cdg.dkm #cdcards{display:none;position:absolute;left:0;bottom:78px;flex-direction:column-reverse;gap:6px;overflow:visible;z-index:5}
+#cdg.dkm.dk #cdcards{display:flex;animation:pop .2s}
+#cdg.dkm.dk #cdcards .cdc{min-width:150px;max-width:190px;padding:7px 10px;font-size:15px;box-shadow:0 3px 0 #0008}
+#cdg.dkm .cdbot{right:auto;width:170px}
+#cdg.dkm.dk #cdpot{opacity:.2;pointer-events:none}

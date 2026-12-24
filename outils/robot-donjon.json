@@ -1,0 +1,72 @@
+{
+ "date": "2026-12-24",
+ "puissance": 0.6,
+ "res": [
+  {
+   "cls": "guerrier",
+   "L": 3,
+   "parties": 5,
+   "victoires": 5,
+   "taux": "100%",
+   "tempsMoyenVictoire": "78s",
+   "limiteOr": 162,
+   "chutesMoy": 0,
+   "pvMiniMoy": "59%",
+   "potionsMoy": 0.4,
+   "bloques": 0,
+   "blessures": {
+    "piège ou zone": "32%",
+    "Guerrier d'os": "21%",
+    "Mage d'os": "20%",
+    "Roi d'os": "13%",
+    "Sbire": "8%",
+    "Araignée géante": "3%"
+   },
+   "erreurs": []
+  },
+  {
+   "cls": "guerrier",
+   "L": 10,
+   "parties": 5,
+   "victoires": 2,
+   "taux": "40%",
+   "tempsMoyenVictoire": "90s",
+   "limiteOr": 190,
+   "chutesMoy": 1.4,
+   "pvMiniMoy": "5%",
+   "potionsMoy": 3.4,
+   "bloques": 0,
+   "blessures": {
+    "Guerrier d'os": "40%",
+    "Mage d'os": "27%",
+    "piège ou zone": "10%",
+    "Sbire": "6%",
+    "Roi d'os": "5%",
+    "Reine des araignées": "3%"
+   },
+   "erreurs": []
+  },
+  {
+   "cls": "mage",
+   "L": 6,
+   "parties": 5,
+   "victoires": 5,
+   "taux": "100%",
+   "tempsMoyenVictoire": "119s",
+   "limiteOr": 174,
+   "chutesMoy": 0,
+   "pvMiniMoy": "29%",
+   "potionsMoy": 1.4,
+   "bloques": 0,
+   "blessures": {
+    "piège ou zone": "38%",
+    "Mage d'os": "25%",
+    "Roi d'os": "17%",
+    "Guerrier d'os": "9%",
+    "Sbire": "6%",
+    "Reine des araignées": "3%"
+   },
+   "erreurs": []
+  }
+ ]
+}

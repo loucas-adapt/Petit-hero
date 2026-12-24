@@ -5839,12 +5839,12 @@ function cdStart(mem,L,th,net,hostId,seed){if(CG)return;if(DU||playBusy()){toast
     max:Math.round(400*(1+pw/40)*(1+.1*m.a)*(m.c==='guerrier'?1.3:1)*(1+.05*(m.ov|0))*(1+(+m.ph||0))),dmg:10*(1+pw/25)*(1+.04*(m.of|0))*(1+(+m.pd||0)),rng:m.c==='mage'?6:m.c==='rodeur'?7:1.6,atkCd:0,down:false,seen:Date.now(),vis:null}}
   const me=G.heroes[cdId()];me.hp=me.max;
   cdBuildUI(G);cdBuild(G).then(()=>{if(CG!==G)return;G.last=performance.now();requestAnimationFrame(cdLoop);cdHorror(true);sfx('boss');cdSay(G.th.n,'')}).catch(e=>{console.error(e);cdEnd(false,'Le donjon n\'a pas pu se charger.')})}
-function cdBuildUI(G){const d=document.createElement('div');d.id='cdg';const pc=matchMedia('(pointer:fine)').matches;
+function cdBuildUI(G){const d=document.createElement('div');d.id='cdg';const pc=matchMedia('(pointer:fine)').matches;if(!pc)d.className='dkm';
   d.innerHTML=`<div id="cdcv"></div><div id="cdbars"></div><div id="cdfx"></div>
   <div class="cdtop"><div id="cdteam"></div><div class="cdmid"><div id="cdroom">${G.th.n}</div><div id="cdtime"></div></div><div class="cdtr"><button id="cdx" aria-label="Quitter">✕</button><div id="cdmap"></div></div></div>
   <div id="cdmsg"></div><div id="cdjoy"><i></i></div>
   <div id="cdfv"><i></i><span>Ferveur 0</span></div><button id="cdcom">✦ Communion ✦</button>
-  <div class="cdbot"><div id="cdcards">${G.deck.map((c,j)=>`<button class="cdc" data-cdc="${j}"><b>${CDSP[c.k].n}</b><small>⚡${CEF[c.k]?CEF[c.k].c:3}</small>${pc?`<kbd>${j+4}</kbd>`:''}</button>`).join('')}</div>
+  <div class="cdbot"><button id="cddk" aria-label="Cartes du deck">🃏<b></b></button><div id="cdcards">${G.deck.map((c,j)=>`<button class="cdc" data-cdc="${j}"><b>${CDSP[c.k].n}</b><small>⚡${CEF[c.k]?CEF[c.k].c:3}</small>${pc?`<kbd>${j+4}</kbd>`:''}</button>`).join('')}</div>
   <div class="cdnrg"><i id="cdnrg"></i><span id="cdnrgt">⚡ 4</span></div></div>
   <div class="cdact">${G.cls.map((s,j)=>`<button class="cds cds${j}" data-cds="${j}" style="--p:0"><em>${s.ic}</em><small>${s.n}</small>${pc?`<kbd>${j+1}</kbd>`:''}</button>`).join('')}<button id="cdhit">Frapper${pc?'<kbd>espace</kbd>':''}</button><button id="cddash" style="--p:0" aria-label="Roulade"><em>💨</em>${pc?'<kbd>Maj</kbd>':''}</button></div>
   <button id="cdpot" style="--p:0"><em>🧪</em><b id="cdpotn">3</b>${pc?'<kbd>E</kbd>':''}</button>`;
@@ -5984,7 +5984,9 @@ function cdSecNear(G,me){if(!G.r||!G.r.sw)return;G.secH=G.secH||{};for(const [ri
 /* host: the monsters of a room, tougher with the level and the group (but less than the group's strength) */
 /* 1.34: elites with a power, corridors with patrols and traps, combo, end-of-room moment */
 const CDAFX=['fonce','double','glace'],CDAFN={fonce:{n:'Fonceur',t:[1.7,1,.5]},double:{n:'Dédoublé',t:[1.2,.8,1.7]},glace:{n:'Givrant',t:[.7,1.3,1.8]}};
-function cdBase(G,o){const rp=cdRec(G.L);return [55*(1+rp/25)*1.05**(G.L-1)*(1+.5*(G.n-1))*(1+.05*o.d)*G.dif.hp*G.km,6*(1+rp/40)*1.05**(G.L-1)*(1+.03*o.d)*G.dif.dmg*G.km]}
+/* 1.42 balance (dungeon robot): monsters barely hurt a hero at the advised power, so their hits grow with the level; the first dungeon stays gentle */
+const CDBAL={dm:L=>1.5+.15*Math.min(Math.max(0,L-1),6),hp:L=>1+.03*Math.min(Math.max(0,L-1),10)};
+function cdBase(G,o){const rp=cdRec(G.L);return [CDBAL.hp(G.L)*55*(1+rp/25)*1.05**(G.L-1)*(1+.5*(G.n-1))*(1+.05*o.d)*G.dif.hp*G.km,6*(1+rp/40)*1.05**(G.L-1)*(1+.03*o.d)*G.dif.dmg*G.km*CDBAL.dm(G.L)]}
 function cdCorr(G,h){const L=G.map.edges;for(let j=0;j<L.length;j++){const e=L[j];if(!cdOpen(G,e)||e.sec)continue;const on=e.ns?(Math.abs(h.x-e.x)<1.5&&Math.abs(h.z-e.z)<6.8):(Math.abs(h.z-e.z)<1.5&&Math.abs(h.x-e.x)<6.8);if(!on)continue;
   G.cor=G.cor||{};if(G.cor[j])return;G.cor[j]=1;const to=G.clr[e.a]?e.b:e.a;if(G.spawned[to])return;const o=G.map.rooms[to],tx=cdRX(o),tz=cdRZ(o),q=rng(G.sd+j*13)(),dl=Math.hypot(tx-h.x,tz-h.z)||1,ux=(tx-h.x)/dl,uz=(tz-h.z)/dl;
   if(q<.45){const [hb,db]=cdBase(G,o);for(let k=0;k<2;k++){const ty=G.th.pt?G.th.pt[k]:k?'rog':'min',E=CDMON[ty],x=h.x+ux*(3.6+k*.9)+(k?.5:-.5)*(e.ns?1:0),z=h.z+uz*(3.6+k*.9)+(k?.5:-.5)*(e.ns?0:1);if(!cdWalk(x,z,G))continue;const m={id:G.mid++,ty,room:to,x,z,rx:x,rz:z,hp:hb*E.hp*.8,max:hb*E.hp*.8,dmg:db*E.dmg,cd:.8,fz:0,dead:false,sl:0,ag:8};G.mon.push(m);cdMonVis(G,m)}cdSayAll(G,'Une patrouille dans le couloir !','bad')}
@@ -5995,7 +5997,7 @@ function cdClearFx(G,i){const o=G.map.rooms[i];if(!o||o.t==='boss')return;const 
 function cdRoomSpawn(G,i){if(G.spawned[i])return;G.spawned[i]=1;const o=G.map.rooms[i],cx=cdRX(o),cz=cdRZ(o),r=rng(G.sd+i*7),boss=o.t==='boss',side=o.t==='side';
   if(o.t==='secret'){G.clr[i]=1;for(let k=0;k<6;k++)cdCoin(G,cx+(Math.random()-.5)*4,cz+(Math.random()-.5)*4);cdSayAll(G,'Salle secrète : un trésor caché !','good');sfx('claim');return}
   let list=[];const th=G.th;if(boss)list=th.b?[th.b].concat(th.bs):['boss','min','mag','war'];else if(side)list=th.ch?[th.ch+'*'].concat(th.pt):['war*','min','rog'];else{const n=Math.min(8,2+Math.min(3,o.d)+Math.floor(G.L/4)+(G.dif.aff?1:0));const pool=th.p?th.p[Math.min(2,Math.max(0,o.d-1))]:o.d<2?['min','min','rog']:o.d<3?['min','rog','mag']:['min','rog','war','mag','war'];for(let k=0;k<n;k++){const t=pool[Math.floor(r()*pool.length)];list.push(t);if(CDMON[t].pack&&list.length<n+3&&r()<.6)list.push(t)}}
-  const rp=cdRec(G.L),hpB=55*(1+rp/25)*1.05**(G.L-1)*(1+.5*(G.n-1))*(1+.05*o.d)*G.dif.hp*G.km,dmB=6*(1+rp/40)*1.05**(G.L-1)*(1+.03*o.d)*G.dif.dmg*G.km;
+  const rp=cdRec(G.L),hpB=CDBAL.hp(G.L)*55*(1+rp/25)*1.05**(G.L-1)*(1+.5*(G.n-1))*(1+.05*o.d)*G.dif.hp*G.km,dmB=6*(1+rp/40)*1.05**(G.L-1)*(1+.03*o.d)*G.dif.dmg*G.km*CDBAL.dm(G.L);
   list.forEach((t0,k)=>{const el=t0.endsWith('*'),ty=t0.replace('*',''),E=CDMON[ty],a=r()*Math.PI*2,rr=k===0&&(boss||el)?0:1.5+r()*3;
     const af=(G.af.has('fort')&&!E.boss?1.4:1)*(G.af.has('tyr')&&E.boss?1.3:1),afx=!E.boss&&!el&&r()<.07+.025*Math.min(4,o.d)?CDAFX[Math.floor(r()*3)]:'',ak=afx?2.2:1,m={id:G.mid++,ty,el,af:afx,room:i,x:cx+Math.cos(a)*rr,z:cz+Math.sin(a)*rr,hp:hpB*E.hp*(el?4.5:ak)*af,max:hpB*E.hp*(el?4.5:ak)*af,dmg:dmB*E.dmg*(el?1.6:afx?1.2:1),cd:1+r(),fz:0,dead:false,sl:E.boss?(G.af.has('tyr')?3.8:5):el?6:0,sum:0};for(let t=0;t<12&&cdHit(m.x,m.z,G);t++){m.x=cx+(r()*7-3.5);m.z=cz+(r()*7-3.5)}m.rx=m.x;m.rz=m.z;G.mon.push(m);cdMonVis(G,m)});
   if(boss)cdSay(cdBossN(G)+' se réveille !','bad');else if(side)cdSay('Un champion garde ce trésor','bad');sfx('boss')}
@@ -6280,7 +6282,7 @@ function cdDraw(G,dt){const r=G.r;if(!r)return;const me=cdMine(G),T=r.T;if(G.lid
     $('cdteam').innerHTML=Object.values(G.heroes).map(h=>`<div class="${h.down?'down':''}"><b>${(CDROLE[h.role]||{}).ic||''} ${esc(h.n)}</b><i style="--f:${h.me?h.hp/h.max:h.hpF}"></i></div>`).join('');
     {const fb=$('cdfv');fb.firstElementChild.style.transform=`scaleX(${G.fv/100})`;fb.lastElementChild.textContent='Ferveur '+Math.floor(G.fv)+(G.fv>=50?' · palier 2':G.fv>=25?' · palier 1':'');fb.classList.toggle('full',G.fv>=100);$('cdcom').classList.toggle('on',G.fv>=100)}
     $('cdnrg').style.transform=`scaleX(${G.e/G.em})`;$('cdnrgt').textContent='⚡ '+Math.floor(G.e);
-    document.querySelectorAll('#cdcards .cdc').forEach((b,j)=>{const c=G.deck[j],cost=CEF[c.k]?CEF[c.k].c:3;b.disabled=G.e<cost||(G.cast[j]||0)>0||(me&&me.down);b.classList.toggle('rdy',!b.disabled)});
+    document.querySelectorAll('#cdcards .cdc').forEach((b,j)=>{const c=G.deck[j],cost=CEF[c.k]?CEF[c.k].c:3;b.disabled=G.e<cost||(G.cast[j]||0)>0||(me&&me.down);b.classList.toggle('rdy',!b.disabled)});{const k=$('cddk');if(k){const n=document.querySelectorAll('#cdcards .cdc.rdy').length;k.lastChild.textContent=n||'';k.classList.toggle('rdy',n>0)}}
     document.querySelectorAll('.cdact .cds').forEach((b,j)=>{const s=G.cls[j];b.style.setProperty('--p',G.ccd[j]/s.cd);b.classList.toggle('rdy',G.ccd[j]<=0);b.dataset.cd=G.ccd[j]>0?Math.ceil(G.ccd[j]):''});
     $('cdhit').classList.toggle('off',!!(me&&me.down));{const db=$('cddash');if(db){db.style.setProperty('--p',Math.max(0,G.dashCd||0)/2.2);db.classList.toggle('rdy',!(G.dashCd>0))}}const pb=$('cdpot');$('cdpotn').textContent=G.pot;pb.style.setProperty('--p',G.potCd/12);pb.classList.toggle('empty',G.pot<=0);pb.classList.toggle('low',!!(me&&!me.down&&me.hp<me.max*.4&&G.pot>0&&G.potCd<=0));const bf=$('cdcv');bf.classList.toggle('rage',G.buf.dmg>0||G.buf.cri>0);bf.classList.toggle('shd',G.buf.shd>0||G.buf.ab>0);cdMapDraw(G,ri);const lim=cdTimeS(G.L),s2=Math.floor(G.t),f=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');const te=$('cdtime');const lg=Math.floor(lim*.6);te.textContent=s2<=lg?`⏱ ${f(s2)} · or ${f(lg)}`:`⏱ ${f(s2)} / ${f(lim)}`;te.classList.toggle('gold',s2<=lg);te.classList.toggle('late',s2>lim)}}
 /* minimap: rooms you have seen, the one you are in, the boss and the chests */
@@ -6373,6 +6375,12 @@ function cdFocus(G,m){const o=G.foc!=null&&G.mon.find(x=>x.id===G.foc);if(o&&o.b
   if(!S.tuto.cdfoc){S.tuto.cdfoc=1;cdSay('🎯 Cible choisie : ton héros la frappe en premier. Clic droit à nouveau pour annuler.','')}}
 document.addEventListener('contextmenu',e=>{const G=CG;if(!G||G.over||!$('cdg')||!$('cdg').contains(e.target))return;e.preventDefault();cdFocus(G,cdPick(G,e.clientX,e.clientY,70))});
 setInterval(()=>{const G=CG;if(!G||G.foc==null)return;const f=G.mon.find(m=>m.id===G.foc);if(!f||f.dead)G.foc=null;else if(f.bar&&!f.bar.classList.contains('foc'))f.bar.classList.add('foc')},300);
+
+/* ---------- 1.42: on phones the deck cards sit behind one 🃏 button: a tap opens the hand above it, a card or a tap elsewhere closes it ---------- */
+function cdDk(on){const g=$('cdg');if(!g)return;g.classList.toggle('dk',on);clearTimeout(cdDk.t);if(on)cdDk.t=setTimeout(()=>cdDk(false),5000)}
+document.addEventListener('pointerdown',e=>{const g=$('cdg');if(!CG||!g||!g.classList.contains('dkm'))return;
+  if(e.target.closest('#cddk')){e.preventDefault();sfx('ui');cdDk(!g.classList.contains('dk'));return}
+  if(g.classList.contains('dk')){if(e.target.closest('[data-cdc]'))setTimeout(()=>cdDk(false),60);else cdDk(false)}},true);
 /* ---------- 1v1 duels (v1.14): your hero and allies against a real player, clicker style, over Supabase Realtime ----------
    Tap anywhere to hit (spam allowed), each tap fills the ultimate gauge; when full, the ultimate asks for a well-timed tap.
    Each player owns their own health: the attacker sends the damage, the defender applies it and sends back its health.
