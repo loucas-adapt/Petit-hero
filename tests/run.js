@@ -322,5 +322,17 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
       {const sk=document.getElementById('skills'),h=sk.innerHTML;sk.style.display='flex';sk.innerHTML=Array(7).fill('<button class="skill" style="width:58px;height:58px"></button>').join('');const b=document.getElementById('pvpb').getBoundingClientRect();a.push(![...sk.children].some(e=>{const x=e.getBoundingClientRect();return x.right>b.left&&x.left<b.right&&x.bottom>b.top&&x.top<b.bottom}));sk.innerHTML=h;sk.style.display=''}
       return a});
     check('1.45 : plus de raid après le niveau 20, objets plus forts pour sa classe (mage : baguette ×2, signature ×3), aucun tremblement en lançant un pouvoir, un clic dans le panneau (Récupérer) ne remonte plus en haut, les pouvoirs ne passent plus sous le bouton 1v1, 5 nouveaux entraînements dans le moteur de dégâts',r.every(Boolean),r);await ctx.close()}
+  /* 1.46: return summary, weekly siege, class talents, item sets, boss wind-up, no-shake option */
+  {const {p,ctx}=await game(base({path:['egg','lumi','mage','pyro'],lvl:200,tap:400}));await p.waitForTimeout(800);
+    const r=await p.evaluate(async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms)),E=__t2.ev,a=[];
+      a.push(E("(()=>{const t0=tapDmg();S.tal={arcanes:3};const ok=Math.abs(tapDmg()/t0-1.12)<1e-9&&dmgCheck('tap').ok&&dmgCheck('dps').ok;S.tal={arcanes:5,sagesse:5};const lock=/data-tal=\"embras\" disabled/.test(talHtml());S.tal.flux=5;const open=!/data-tal=\"embras\" disabled/.test(talHtml());S.tal={};return ok&&lock&&open&&talPts()===20})()"));
+      a.push(E("(()=>{S.def.w.orbe=1;S.def.eq='orbe';S.eqg=S.eqg||{};const o0=S.eqg.off;S.eqg.off='';const c0=cdMult();S.eqg.off='livre';const ok=eqSetOn()&&eqSetOn().n==='Savoir astral'&&Math.abs(cdMult()/c0-.85*1.0)<.2;S.eqg.off=o0;return !!ok})()"));
+      a.push(E("(()=>{const R=raidState();R.lvl=21;if(!/data-siegego/.test(siegeHtml()))return false;SIEGEON=true;raidMake(false);let k=0;while(RS&&!RS.over&&k++<3000)raidStep(.1);SIEGEON=false;const G=siegeSt();document.querySelectorAll('#modal [data-close]').forEach(b=>b.click());return G.lv+G.lives!==3||G.lv>0||G.lives===2})()"));
+      a.push(E("(()=>{const b=S.vil.b[0];b.bt=Date.now()-5000;b.nl=(b.l||0)+1;const L=awayList(Date.now()-3600e3);return L.some(x=>/Chantier terminé/.test(x[1]))})()"));
+      a.push(E("(()=>{BSP.end=Date.now()+2000;BSP.hit=false;S.cds={};useSkill(mySkills()[0]);const h=BSP.hit;BSP.end=0;return h})()"));
+      a.push(E("(()=>{S.opt.noshake=true;scene.classList.remove('shake');shake();const ok=!scene.classList.contains('shake');S.opt.noshake=false;return ok})()"));
+      document.querySelector('#tabs [data-t=hero]').click();await w(500);const sb=document.querySelector('[data-sub="hero:tal"]');a.push(!!sb);if(sb){sb.click();await w(1200);a.push(!!document.querySelector('#talbox [data-tal=arcanes]'))}
+      return a});
+    check('1.46 : talents de classe dans le moteur de dégâts (ultime après 15 points), ensemble d\'objets, siège de la semaine après le raid 20, résumé de retour avec les chantiers finis, coup spécial du boss contré par un pouvoir, option sans secousse',r.every(Boolean),r);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();

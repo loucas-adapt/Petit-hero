@@ -6,7 +6,7 @@
    dmgParts() lists the exact factors used by tapDmg() / dps(): their product is checked against the real value (tests and the panel). ===== */
 function dmgParts(kind){
   const L=[],m=(g,n,v)=>{if(isFinite(v)&&Math.abs(v-1)>1e-9)L.push({g,n,v})},boss=!!(M&&M.boss);
-  const G=[['Évolutions de Lumi (×2 par étape)',2**stage()],['Niveau de Lumi',lvlMult()],['Espèces maîtrisées',1+.01*mast()],['Os du donjon',cdOsMul()],['Entraînement : Puissance',1+.05*hTr('pow')]];
+  const G=[['Évolutions de Lumi (×2 par étape)',2**stage()],['Niveau de Lumi',lvlMult()],['Espèces maîtrisées',1+.01*mast()],['Os du donjon',cdOsMul()],['Entraînement : Puissance',1+.05*hTr('pow')],['Talents et ensemble d\'objets',1+talB('dmg')/100]];
   if(kind==='tap'){
     L.push({g:'Base',n:'Force des coups (achat « Coups »)',v:tapBase(),base:1});
     for(const [n,v] of G)m('Progression',n,v);

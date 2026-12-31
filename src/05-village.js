@@ -160,9 +160,11 @@ function migrateVil(){
   const spots=HEXES.filter(x=>hdist(...x)>=1);let k=0;
   old.filter(x=>x.t!=='hall'&&BLD[x.t]).sort((a,c)=>(a.t==='tree')-(c.t==='tree')).forEach(x=>{while(k<spots.length&&!hexFree(...spots[k]))k++;if(k>=spots.length)return;const [q,r]=spots[k++];const n=Object.assign({},x,{q,r});delete n.i;delete n.j;S.vil.b.push(n)});
 }
+/* chantiers finished before this page was opened are kept for the return summary */
+const AWT=Date.now(),AWF=[];
 function vTick(){try{labTick()}catch(e){}
   const now=Date.now();
-  for(const b of S.vil.b){if(b.bt&&now>=b.bt){b.l=b.nl||b.l+1;delete b.bt;delete b.nl;if(b.t==='mine'||b.t==='well'){b.ts=now;b.st=b.st||0}vToast(`${BLD[b.t].n} niveau ${b.l} terminé !`);if(!$('vill').classList.contains('on'))toast(`Village : ${BLD[b.t].n} niveau ${b.l} terminé`,'');sfx('claim');dirty=true}}
+  for(const b of S.vil.b){if(b.bt&&now>=b.bt&&!CLOCKBAD){if(b.bt<AWT)AWF.push(`${BLD[b.t].n} niv ${b.nl||b.l+1}`);b.l=b.nl||b.l+1;delete b.bt;delete b.nl;if(b.t==='mine'||b.t==='well'){b.ts=now;b.st=b.st||0}vToast(`${BLD[b.t].n} niveau ${b.l} terminé !`);if(!$('vill').classList.contains('on'))toast(`Village : ${BLD[b.t].n} niveau ${b.l} terminé`,'');sfx('claim');dirty=true}}
   for(const b of S.vil.b){
     if(b.t!=='mine'&&b.t!=='well')continue;
     const dt=b.dmg?0:Math.max(0,(now-(b.ts||now))/1000);b.ts=now;

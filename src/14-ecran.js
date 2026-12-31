@@ -2,7 +2,7 @@
    Groups are given by markers: an element that matches a marker starts a group, the next elements follow it.
    The chosen sub-tab is kept in S.ui.sub. A dot shows a group that has something to collect. ===== */
 const SUBT={
-  hero:[['ent','Entraîner',e=>e.classList.contains('ph')&&e.querySelector('#dmgsum')],['eq','Équipement',e=>e.id==='gearbox'],['fam','Familiers',e=>e.id==='fambox'],['duel','Duel',e=>e.id==='duelbox'],
+  hero:[['ent','Entraîner',e=>e.classList.contains('ph')&&e.querySelector('#dmgsum')],['tal','Talents',e=>e.id==='talbox'],['eq','Équipement',e=>e.id==='gearbox'],['fam','Familiers',e=>e.id==='fambox'],['duel','Duel',e=>e.id==='duelbox'],
     ['rel','Reliques',e=>e.tagName==='H4'&&/Reliques/.test(e.textContent)],['st','Stats',e=>e.tagName==='H4'&&/Statistiques/.test(e.textContent)]],
   mis:[['mis','Missions',e=>e.id==='chlist'],['sea','Saison',e=>e.id==='sealist'],['pt','Portail',e=>e.id==='ptlist'],['dg','Donjon',e=>e.id==='dglist'],['ev','Événements',e=>e.id==='xmlist'],['ach','Succès',e=>e.id==='achlist']],
   evo:[['evo','Évolution',e=>e.id==='evobox'],['tree','Arbre',e=>e.tagName==='H4'&&/Arbre/.test(e.textContent)],['aura','Aura',e=>e.tagName==='H4'&&/aura/i.test(e.textContent)],['reb','Renaissance',e=>e.id==='reb']]};

@@ -54,7 +54,7 @@ const heroRaidHp=(h=hallL())=>160*1.5**(h-1)*(1+.02*(S.lvl-1));
 const weekKey=()=>Math.floor((Date.now()/864e5+3)/7);
 const kingNext=()=>{const R=raidState();return R&&R.wk!==weekKey()};
 function raidMake(live){
-  const R=raidState(),L=R.lvl,king=R.wk!==weekKey(),n=Math.min(28,Math.round((3+Math.ceil(L*1.3))*(king?1.3:1))),hp=28*1.34**(L-1)*(wevOn('raid')?1.3:1),dps=5*1.3**(L-1);
+  const R=raidState(),L=SIEGEON?siegeL():R.lvl,king=!SIEGEON&&R.wk!==weekKey(),n=Math.min(28,Math.round((3+Math.ceil(L*1.3))*(king?1.3:1))),hp=28*1.34**(L-1)*(wevOn('raid')?1.3:1),dps=5*1.3**(L-1);
   const a0=Math.random()*Math.PI*2,ad=h=>{const [x,z]=hx(...h);let d=Math.atan2(x,z)-a0;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))};
   const ring=BORDER.slice();
   const edge=ring.sort((A,B)=>ad(A)-ad(B)).slice(0,Math.max(4,VR+2));
@@ -64,7 +64,7 @@ function raidMake(live){
   for(const e of en){[e.x,e.z]=hx(e.q,e.r)}
   const bl=S.vil.b.filter(b=>!isDeco(b.t)).map(b=>({b,t:b.t,q:b.q,r:b.r,l:b.l,hp:bHp(b),max:bHp(b),cd:Math.random(),dead:false}));
   const hb=bl.find(x=>x.t==='hall'),[hx0,hz0]=hb?hx(hb.q,hb.r):[0,0];
-  RS={L,king,en,bl,t:0,T:80,shots:[],live,over:false,field:null,stolen:0,res:null,
+  RS={siege:SIEGEON,L,king,en,bl,t:0,T:80,shots:[],live,over:false,field:null,stolen:0,res:null,
     hero:{x:hx0+.9,z:hz0+.9,hp:heroRaidHp(),max:heroRaidHp(),dps:heroRaidDps(),cd:0,dead:false,resp:0,tg:null,focus:null,hx0,hz0:hz0+.9,ry:0,kills:0}};
 }
 /* path cost of crossing a wall: a few tiles more than walking, never more, so troops break the wall in front of them

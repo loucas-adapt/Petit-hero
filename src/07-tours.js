@@ -216,6 +216,7 @@ function tdEnd(toAdv){const R=RS;if(!R||R.over)return;const quit=R.lives>0;if(qu
 function raidEnd(){
   const R=RS;if(R.over)return;R.over=true;
   if(R.war){warEnd(R);return}
+  if(R.siege){siegeEnd(R);return}
   const RR=raidState(),L=R.L,hall=R.bl.find(x=>x.t==='hall'),cnt=R.bl.filter(x=>x.t!=='wall'),dest=cnt.filter(x=>x.dead).length,f=cnt.length?dest/cnt.length:0;
   const stars=hall&&hall.dead?0:dest===0?3:f<.34?2:1,won=R.en.every(e=>e.dead);
   const base=dBase();let gold=0,st=0,pack=false,lost=0,stn=0;

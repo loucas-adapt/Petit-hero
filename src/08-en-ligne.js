@@ -238,7 +238,7 @@ function wkBoss(){if(!S.wkb||S.wkb.w!==weekId())S.wkb={w:weekId(),n:0};S.wkb.n++
 /* weekly counters, sent with the stats: they feed the clan quests and the weekly infinite ranking (no server change needed) */
 function wkc(){if(!S.wkc||S.wkc.w!==weekId())S.wkc={w:weekId(),d:0,r:0,i:0,a:0};return S.wkc}
 function wkAdd(k,n,max){const c=wkc();c[k]=max?Math.max(c[k]||0,n):(c[k]||0)+n;dirty=true}
-const myStats=()=>{const c=wkc(),dj=S.dj&&S.dj.d===dayKey()?S.dj.best:0;return {dj,dd:dayKey(),z:S.stats.zmax||S.maxZone,d:S.def.cleared||0,inf:(S.def.rec&&S.def.rec.inf)||0,lvl:S.lvl,w:weekId(),wb:S.wkb&&S.wkb.w===weekId()?S.wkb.n:0,wd:c.d,wr:c.r,wi:c.i,wa:c.a}};
+const myStats=()=>{const c=wkc(),dj=S.dj&&S.dj.d===dayKey()?S.dj.best:0;return {dj,dd:dayKey(),z:S.stats.zmax||S.maxZone,d:S.def.cleared||0,inf:(S.def.rec&&S.def.rec.inf)||0,lvl:S.lvl,w:weekId(),wb:S.wkb&&S.wkb.w===weekId()?S.wkb.n:0,wd:c.d,wr:c.r,wi:c.i,wa:c.a,ws:c.s||0}};
 /* clan quests: one more goal each week, after the 300 bosses */
 const CQ=[{k:'wd',n:'défenses gagnées',g:60},{k:'wr',n:'raids de squelettes repoussés',g:25},{k:'wi',n:'paliers en mode infini (meilleur de chacun)',g:40},{k:'wa',n:'attaques gagnées (histoire et en ligne)',g:30}];
 const cqNow=()=>CQ[((weekId()%CQ.length)+CQ.length)%CQ.length];
@@ -312,7 +312,7 @@ function notifPlan(){NTF.forEach(clearTimeout);NTF=[];if(!S.opt.notif||!('Notifi
   const say=(t,b)=>{if(!document.hidden)return;navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,icon:'icon-192.png',tag:'ph-'+t})).catch(()=>{try{new Notification(t,{body:b,icon:'icon-192.png'})}catch(e){}})};
   const now=Date.now(),at=(ms,t,b)=>{if(ms>0&&ms<2**31)NTF.push(setTimeout(()=>say(t,b),ms))};
   S.vil&&S.vil.b.filter(b=>b.bt).forEach(b=>at(b.bt-now,'Construction terminée',`${BLD[b.t].n} niveau ${b.nl} est prêt !`));
-  const R=S.vil&&S.vil.raid;if(R&&R.next)at(R.next-now,'Les squelettes attaquent !','Un raid arrive sur ton village.');
+  const R=S.vil&&S.vil.raid;if(R&&R.next&&!raidDone())at(R.next-now,'Les squelettes attaquent !','Un raid arrive sur ton village.');
   if(isXmas())at(new Date(new Date().setHours(24,0,5,0))-now,'Calendrier de l\'Avent','Une nouvelle case t\'attend.');
   if(S.labR&&S.labR.end)at(S.labR.end-now,'Recherche terminée',`${TRP[S.labR.k]?TRP[S.labR.k].n:'Ta troupe'} passe au niveau ${S.labR.to} !`);
   /* the first quarry to fill up, the end of the shield, and the next daily chest */
@@ -324,9 +324,9 @@ function notifPlan(){NTF.forEach(clearTimeout);NTF=[];if(!S.opt.notif||!('Notifi
 document.addEventListener('visibilitychange',()=>{if(document.hidden)notifPlan();else{NTF.forEach(clearTimeout);NTF=[]}});
 function lbHtml(){
   if(!ONL.v15)return '';const k=ONL.lb,ws=Date.now()-((Date.now()/864e5+3)%7)*864e5,ps=ONL.players||[];
-  const val=p=>k==='j'?((p.stats||{}).dd===dayKey()?(p.stats.dj||0):0):k==='i'?((p.stats||{}).w===weekId()?(p.stats.wi||0):0):k==='w'?(ONL.atk||[]).filter(a=>a.attacker===p.id&&Date.parse(a.created_at)>=ws).reduce((t,a)=>t+a.stars,0):k==='d'?((p.stats||{}).d||0):((p.stats||{}).z||0);
+  const val=p=>k==='j'?((p.stats||{}).dd===dayKey()?(p.stats.dj||0):0):k==='i'?((p.stats||{}).w===weekId()?(p.stats.wi||0):0):k==='s'?((p.stats||{}).w===weekId()?(p.stats.ws||0):0):k==='w'?(ONL.atk||[]).filter(a=>a.attacker===p.id&&Date.parse(a.created_at)>=ws).reduce((t,a)=>t+a.stars,0):k==='d'?((p.stats||{}).d||0):((p.stats||{}).z||0);
   const rows=ps.map(p=>({p,v:val(p)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,10);
-  return `<h4 style="margin:10px 0 4px">Classement</h4><div class="seg lbseg">${[['z','Zone max'],['d','Défense'],['j','Défi du jour'],['i','Infini (semaine)'],['w','Étoiles de guerre (semaine)']].map(([q,n])=>`<button class="${k===q?'on':''}" data-olb="${q}">${n}</button>`).join('')}</div>
+  return `<h4 style="margin:10px 0 4px">Classement</h4><div class="seg lbseg">${[['z','Zone max'],['d','Défense'],['j','Défi du jour'],['i','Infini (semaine)'],['s','Siège (semaine)'],['w','Étoiles de guerre (semaine)']].map(([q,n])=>`<button class="${k===q?'on':''}" data-olb="${q}">${n}</button>`).join('')}</div>
     ${rows.length?rows.map((x,i)=>`<div class="wrow ${x.p.id===S.acct.id?'me':''}"><b>${i+1}. ${x.p.name.replace(/</g,'')}</b><span>${x.v}</span></div>`).join(''):'<p class="note">Pas encore de scores ici.</p>'}`;
 }
 function clanHtml(){
@@ -487,7 +487,7 @@ function raidCheck(){if(VED)return;
   if(now-R.warn>60000){raidMake(false);let k=0;while(RS&&!RS.over&&k++<2000)raidStep(.1)}
 }
 async function raidStart(live){
-  if(RS||raidDone())return;if(!live||!V3){raidMake(false);let k=0;while(RS&&!RS.over&&k++<2000)raidStep(.1);return}
+  if(RS||(raidDone()&&!SIEGEON))return;if(!live||!V3){raidMake(false);let k=0;while(RS&&!RS.over&&k++<2000)raidStep(.1);return}
   vSheet='';vSel=-1;vMode=null;raidMake(true);RS.wait=true;vRender();
   $('vill').classList.add('raid');sfx('boss');vib(80);
   const ty=[...new Set(RS.en.map(e=>ETY[e.ty].m))];await Promise.all(ty.map(m=>loadGLB('ch_'+m).catch(()=>null)));heroVisLoad();vToast('Lumi part défendre le village ! Touche un squelette pour le cibler.');
@@ -740,7 +740,7 @@ function vSheetRender(){
     <div class="raidinfo"><div class="rbig">Niv ${Math.min(R.lvl,RAIDMAX)}</div><p class="note" style="margin:0">${raidDone()?'<b>Les 20 niveaux de raids sont vaincus : plus aucun raid ne viendra.</b>':`Prochain raid dans <b>${fmtT(s)}</b> (niveau ${R.lvl} / ${RAIDMAX}).`}<br>${R.wins||0} repoussé${(R.wins||0)>1?'s':''} · ${R.losses||0} perdu${(R.losses||0)>1?'s':''}</p></div>
     <p class="note">Les squelettes arrivent de l'eau et attaquent tes bâtiments. Lumi sort du Château pour les combattre (${fmt(heroRaidDps())} dégâts/s, ${fmt(heroRaidHp())} PV, plus fort avec un Château plus haut) : touche un squelette pour qu'il le cible. Tes tours et tes remparts l'aident. Gagne pour de la pierre, de l'or et des étoiles ; perds et ils pillent tes carrières et une partie de ta pierre.</p>
     <h4 style="margin:12px 0 6px">Squelettes</h4><div class="rtypes">${RTYPES.concat(['boss','liche']).map(k=>{const E=ETY[k],ok=!E.u||E.u<=R.lvl;return `<div class="${ok?'':'off'}"><b>${E.n}</b><small>${ok?E.d:'À partir du raid '+E.u}</small></div>`}).join('')}</div>
-    <button class="big" data-vraidgo style="margin-top:8px">Défendre maintenant</button>`;
+    ${raidDone()?siegeHtml():'<button class="big" data-vraidgo style="margin-top:8px">Défendre maintenant</button>'}`;
   }else if(vSheet==='shop'){
     const ex=S.vil.ex||0,ec=exCost(ex);
     h=`<div class="vs-h"><h3>Construire</h3><button class="vb2 vplanb" data-vedit>Éditer le village</button><button class="vb2 vplanb" data-vplans>Plans</button><button class="vx" data-vclose aria-label="Fermer">✕</button></div><div class="vexp"><div><b>Agrandir le terrain</b><small>Choisis où : une parcelle de 7 cases à la fois, sans limite. Chaque parcelle peut cacher une surprise ! (${HEXES.length} cases)</small></div><button class="buy" data-vexp data-c="${pcCost()}"><span>${STONE}${fmt(pcCost())}</span></button></div>${xchHtml()}<div class="seg" style="margin:6px 0"><button class="${vShopTab!=='d'?'on':''}" data-vstab="b">Bâtiments</button><button class="${vShopTab==='d'?'on':''}" data-vstab="d">Décorations (${vDeco()})</button></div>${vShopTab==='d'?'<p class="note">Chaque décoration donne +0,5 % d\'or dans l\'aventure (40 au maximum). Construites tout de suite, sans ouvrier.</p>':''}<div class="shop">`+BKEYS.filter(t=>t!=='hall'&&(vShopTab==='d'?isDeco(t):!isDeco(t))).map(t=>{

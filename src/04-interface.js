@@ -54,17 +54,32 @@ async function clockCheck(){
     if(CLOCKBAD){S.savedAt=Date.now();showModal(`<h2>L'heure de ton téléphone n'est pas bonne</h2><p>Elle a ${Math.round(Math.abs(off)/60000)} minutes ${off>0?'d\'avance':'de retard'}. Mets l'heure automatique dans les réglages du téléphone, puis réessaie.</p><button class="big" data-clock>Réessayer</button>`)}}catch(e){}
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-clock]')){$('modal').classList.remove('on');clockCheck()}});
+function awayList(from){const now=Date.now(),L=[];if(!S.vil)return L;
+  const fin=S.vil.b.filter(b=>b.bt&&b.bt<=now&&b.bt>from-1000).map(b=>`${BLD[b.t].n} niv ${b.nl||b.l+1}`).concat(AWF.splice(0));
+  if(fin.length)L.push(['🏗️',fin.length>1?fin.length+' chantiers terminés':'Chantier terminé',fin.join(', ')]);
+  const run=S.vil.b.filter(b=>b.bt&&b.bt>now);if(run.length)L.push(['⏳',run.length+' chantier'+(run.length>1?'s':'')+' en cours','prochain fini dans '+fmtT((Math.min(...run.map(b=>b.bt))-now)/1000)]);
+  if(S.labR&&S.labR.end&&S.labR.end<=now&&S.labR.end>from-1000)L.push(['⚗️','Recherche terminée',(TRP[S.labR.k]?TRP[S.labR.k].n:'Troupe')+' niveau '+S.labR.to]);
+  let st=0;for(const b of S.vil.b)if(b.t==='mine'&&b.l>0&&!b.dmg&&!b.bt)st+=Math.min(mineCap(b.l),(b.st||0)+mineRate(b.l)*Math.max(0,(now-(b.ts||now))/1000));
+  if(st>=1)L.push([STONE,fmt(Math.floor(st))+' pierres à récolter','dans tes carrières']);
+  if(S.exp&&S.exp.t1<=now)L.push(['🧭','Expédition rentrée','va chercher le butin dans Missions']);
+  try{const n=dmgList().length;if(n)L.push(['🔥',n+' bâtiment'+(n>1?'s':'')+' abîmé'+(n>1?'s':''),'répare-les au village'])}catch(e){}
+  try{if(S.shield>now)L.push(['🛡️','Bouclier actif','encore '+fmtT((S.shield-now)/1000)])}catch(e){}
+  try{const z=seaLeft();if(z<=3)L.push(['🏆','La saison finit bientôt',z>1?'dans '+z+' jours':'aujourd\'hui ou demain : récupère tes paliers'])}catch(e){}
+  return L}
 function offline(from){
   if(CLOCKBAD||Date.now()<(S.tmax||0)-120000){S.savedAt=Date.now();return}
   const secs=Math.min(6*3600,(Date.now()-(from||S.savedAt))/1000);
   if(secs<30)return;
   const d=COMPS.reduce((s,_,i)=>s+compDps(i),0)*glob()*soulMult()*(1+.3*rbT('allies'))*P().dps*(1+.15*rl('plume'));
-  if(d<=0){S.savedAt=Date.now();return}
-  const g=Math.floor(Math.min(d/hpOf(S.zone),1/(ADAPT.mon+.6))*secs*goldOf(S.zone)*goldMult()*offP());
-  if(g<1)return;
-  S.gold+=g;S.stats.earned+=g;save();
-  const h=Math.floor(secs/3600),mn=Math.floor(secs%3600/60);
-  showModal(`<div class="pic">${heroImg(curForm())}</div><h2>Bon retour !</h2><p>Pendant ton absence (${h?h+' h ':''}${mn} min), tes compagnons ont récolté</p><h2 style="display:flex;justify-content:center;gap:8px;align-items:center"><span style="width:30px;display:inline-block">${COIN}</span>${fmt(g)}</h2><p></p><button class="big" data-close>Récupérer</button>`);
+  const g=d>0?Math.floor(Math.min(d/hpOf(S.zone),1/(ADAPT.mon+.6))*secs*goldOf(S.zone)*goldMult()*offP()):0;
+  /* 1.46 return summary: everything that moved while the game was closed, read before the village tick finishes it */
+  let rs=[];try{rs=awayList(from||S.savedAt)}catch(e){}
+  if(g<1&&!rs.length){S.savedAt=Date.now();return}
+  if(g>0){S.gold+=g;S.stats.earned+=g}save();
+  const real=(Date.now()-(from||S.savedAt))/1000,h=Math.floor(real/3600),mn=Math.floor(real%3600/60),dd=Math.floor(h/24);
+  showModal(`<div class="pic">${heroImg(curForm())}</div><h2>Bon retour !</h2><p>Pendant ton absence (${dd?dd+' j '+(h%24)+' h':(h?h+' h ':'')+mn+' min'}) :</p>
+  <div class="awl">${g>0?`<div class="awr"><span class="awi">${COIN}</span><b>+${fmt(g)} or</b><small>récolté par tes compagnons${secs<real-60?' (6 h max)':''}</small></div>`:''}${rs.map(r=>`<div class="awr"><span class="awi">${r[0]}</span><b>${r[1]}</b><small>${r[2]||''}</small></div>`).join('')}</div>
+  <button class="big" data-close>Super !</button>`);
   full=true;
 }
 
@@ -153,13 +168,13 @@ const CLSW={mage:['baguette','orbe','batonos','baguetted','batonastral','lantern
   guerrier:['hache','marteau','epee','zeus','sabre','lameos','hacheos','berserk','masse','gourdin','femur','hachel','epeeo'],
   rodeur:['fronde','dague','arc','boomerang','arbalete','shuriken','arctonnerre','arbaos','dagueg','arbalg']};
 const CLSSIG={berserker:['berserk','hache','hachel','hacheos'],paladin:['marteau','zeus','masse'],pyro:['torche','lanterne','hachel'],chrono:['orbe','batonastral','baguetted'],assassin:['dague','dagueg','shuriken','epeeo'],chasseur:['arc','arctonnerre','arbalete','arbaos','arbalg']};
-const CLSO={mage:['livre','livreo'],guerrier:['rond','blason','pointes'],rodeur:['parade','carquois','torcheg']};
+const CLSO={mage:['livre','livreo'],guerrier:['rond','blason','pointes','bois','glace','lave','royal','carre','nord','ecu','blasonr','givreecu','egide'],rodeur:['parade','carquois','torcheg']};
 const CLSN={mage:'mage',guerrier:'guerrier',rodeur:'rôdeur'};
 const heroCls=()=>(S.path&&S.path[2])||'',heroSub=()=>(S.path&&S.path[3])||'';
 function clsAffW(k){const c=heroCls();if(!c||!CLSW[c])return 1;if((CLSSIG[heroSub()]||[]).includes(k))return 3;return CLSW[c].includes(k)?2:1}
 function clsAffO(k){const c=heroCls();return c&&CLSO[c]&&CLSO[c].includes(k)?1.5:1}
 function clsFor(k,o){for(const c in (o?CLSO:CLSW))if((o?CLSO:CLSW)[c].includes(k))return CLSN[c];return ''}
-function clsTxt(k,o){const a=o?clsAffO(k):clsAffW(k),f=clsFor(k,o);return a>1?` · <b class="clsok">★ ×${String(a).replace('.',',')} pour ta classe</b>`:f?` · pour ${f}`:''}
+function clsTxt(k,o){const a=o?clsAffO(k):clsAffW(k),f=clsFor(k,o);let s=a>1?` · <b class="clsok">★ ×${String(a).replace('.',',')} pour ta classe</b>`:f?` · pour ${f}`:'';try{s+=eqSetTxt(k,o)}catch(e){}return s}
 /* ---------- hero equipment (v1.2): left hand, armour, spell ---------- */
 const OFFH=[
   {k:'rond',n:'Bouclier rond',r:0,m:'w_Skeleton_Shield_Small_A',hp:.15,d:'PV en duel'},
