@@ -205,8 +205,10 @@ function colHtml(){
   if(colView==='packs'){let h=`<div class="packs"><div class="pk3d"><div class="pkb"><span>Lumi<br>et l\'Étoile</span><small>Paquet de 5 cartes</small></div></div>
     <div class="pkt"><b>${own} / ${CARDS.length} cartes</b><small>Rareté : ${RARC.map((r,i)=>`${r.n.toLowerCase()} +${RMULT[i]} %`).join(' · ')} par niveau.<br>${legCount()?`Légendaires : +${legCount()} % critique. `:''}${mythAuto()?`Mythiques : ${mythAuto()} coups auto/s. `:''}Bonus : or +${pct(cBonus('m'))} % · coups +${pct(cBonus('h'))} % · alliés +${pct(cBonus('a'))} % · défense +${pct(cBonus('w'))} % · boss +${pct(cBonus('r'))} % · tours +${pct(cBonus('v'))} % · recharge +${pct(cBonus('s'))} %${cBonus('x')?` · tout +${pct(cBonus('x'))} %`:''}</small>
     <div class="pkbtn">${S.epacks?`<button class="big epic" data-pk="epic">Paquet épique (${S.epacks})</button>`:''}${S.packs?`<button class="big" data-pk="free">Ouvrir (${S.packs} gratuit${S.packs>1?'s':''})</button>`:''}${S.packs>1?`<button class="big alt" data-pk="all">Tout ouvrir d'un coup</button>`:''}
+    <button class="buy" data-pk="star" ${S.stars<20?'disabled':''}><small>Acheter un paquet</small><span>${STAR}20</span></button>
+    <button class="buy" data-pk="gold" data-c="${pc}" ${S.gold<pc?'disabled':''}><small>Acheter un paquet</small><span>${COIN}${fmt(pc)}</span></button>
 </div>
-    <small class="note">Chances par carte : rare 18 %, épique 4 %, légendaire 0,6 %. Mythique : 0,1 % par paquet (environ 1 sur 1000). Légendaire garantie dans ${PITY-(S.pity||0)} paquet${PITY-(S.pity||0)>1?'s':''}. Les paquets ne s'achètent pas : les boss, les missions, la saison et les défenses les donnent. Les doublons font monter les cartes de niveau et donnent de la poussière d'étoile, qui sert à <b>améliorer</b> les cartes que tu as déjà.</small></div></div>`;
+    <small class="note">Chances par carte : rare 18 %, épique 4 %, légendaire 0,6 %. Mythique : 0,1 % par paquet (environ 1 sur 1000). Légendaire garantie dans ${PITY-(S.pity||0)} paquet${PITY-(S.pity||0)>1?'s':''}. Les paquets s'achètent avec de l'or ou des étoiles, et les boss, les missions, la saison et les défenses en donnent. Une carte précise ne s'achète pas : le contenu d'un paquet est toujours une surprise. Les doublons font monter les cartes de niveau et donnent de la poussière d'étoile, qui sert à <b>améliorer</b> les cartes que tu as déjà.</small></div></div>`;
   h+=`<div class="dustb"><i class="dusti"></i><b>${fmt(S.dust||0)}</b> poussière d'étoile<small>Touche une de tes cartes pour lui ajouter un exemplaire (amélioration)</small></div>`;return h+cobjHtml()}
   /* collection: category chips, search, sort, owned only */
   let h=`<div class="seg cseg">${[['all','Toutes'],['m','Monstres'],['h','Héros'],['a','Alliés'],['w','Armes'],['r','Reliques'],['v','Village'],['s','Capacités'],['x','Mythiques']].map(([k,n])=>`<button data-cc="${k}" class="${colCat===k?'on':''}">${n}</button>`).join('')}</div>`;
@@ -243,6 +245,9 @@ onPanel(e=>{
   if(k==='epic'&&S.epacks>0){S.epacks--;openPack(2)}
   else if(k==='free'&&S.packs>0){S.packs--;openPack()}
   else if(k==='all'&&S.packs>1)openAllPacks();
+  /* 1.45.1: packs can be bought again (random content); a chosen single card still cannot */
+  else if(k==='star'&&S.stars>=20){S.stars-=20;openPack()}
+  else if(k==='gold'){const c=packCost();if(S.gold<c)return;S.gold-=c;openPack()}
   dirty=true;
 });
 /* opens every free pack at once and shows a summary instead of one animation per pack */

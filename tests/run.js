@@ -280,7 +280,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
       a.push(E("(()=>{const n=Date.now();S.buffs={};buffAt('freeze',n+20000);buffAt('freeze',n+8000);buffAt('cri',n+20000);buffAt('cri',n+5000);return S.buffs.freeze>=n+19900&&S.buffs.cri>=n+19900})()"));
       a.push(E("(()=>{const a=tapDmg();S.cards.x_lumi=2;setC.t=0;cbC.t=0;const b=tapDmg();S.cards.x_lumi=1;setC.t=0;cbC.t=0;return Math.abs(b/a-1.2)<.01})()"));
       a.push(E("CRAFT[4]<99999"));
-      a.push(E("(()=>{colView='packs';return !/data-pk=\"(gold|star)\"/.test(colHtml())})()"));
+      a.push(E("(()=>{colView='packs';const h=colHtml();const g=S.gold,p=S.packs;return /data-pk=\"gold\"/.test(h)&&/data-pk=\"star\"/.test(h)})()"));
       a.push(E("(()=>{const d=S.dust,id=CARDS.find(c=>!cCount(c.id)).id,b=document.createElement('button');b.dataset.docraft=id;document.body.appendChild(b);craftH({target:b});b.remove();return cCount(id)===0&&S.dust===d})()"));
       document.querySelector('#tabs [data-t=inv]').click();await w(400);a.push(document.body.classList.contains('invfull')&&E('invC')==='eq');E('invClose()');await w(300);
       const t0=S.stats.taps;document.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}));await w(60);a.push(S.stats.taps===t0+1);
@@ -289,7 +289,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
       a.push(E("seaHtml().includes(seaTh()[0])&&seaRew(SEAT).ep===3"));
       a.push(E("moneyHtml().includes('Éclats')"));
       return a});
-    check('Refonte 1.43 : détail des dégâts exact, pouvoirs jamais raccourcis, mythiques +25 points/niveau, plus d\'achat de carte, onglet Inventaire, touches Espace/1-6 avec badges, saison à thème, monnaies expliquées',r.every(Boolean),r);await ctx.close()}
+    check('Refonte 1.43 : détail des dégâts exact, pouvoirs jamais raccourcis, mythiques +25 points/niveau, achat de paquets mais jamais d\'une carte seule, onglet Inventaire, touches Espace/1-6 avec badges, saison à thème, monnaies expliquées',r.every(Boolean),r);await ctx.close()}
   /* 1.44: sub-tabs (no long page), unified inventory, deck presets, shard synthesis, complete season, new regions */
   {const {p,ctx}=await game(base({cards:{h_lumi:3,a_0:4},stars:500,cde:{os:400,ecl:12,k:1,f:0,v:0,t:{tank:0,heal:0,dps:0}}}));
     await p.setViewportSize({width:1280,height:800});await p.waitForTimeout(1500);
@@ -318,7 +318,9 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
       a.push(E("(()=>{const t0=tapDmg(),c0=critD(),g0=goldMult(),k0=cdMult(),m0=comboCap();S.htr={pow:2,crd:1,gold:2,cd:10,rythme:5};const ok=Math.abs(tapDmg()/t0-1.1)<1e-9&&Math.abs(critD()/c0-1.1)<1e-9&&Math.abs(goldMult()/g0-1.1)<1e-9&&Math.abs(cdMult()/k0-.9)<1e-9&&comboCap()===m0+20&&dmgCheck('tap').ok&&dmgCheck('dps').ok;S.htr={};return ok})()"));
       a.push(E("(()=>{S.gold=1e12;document.querySelector('#tabs [data-t=hero]').click();renderPanel();const b=document.querySelector('[data-buy=\"tr:pow\"]');if(!b)return false;b.click();return hTr('pow')>=1})()"));
       a.push(E("(()=>{S.cds={};const k=mySkills()[0];scene.classList.remove('shake');useSkill(k);return !scene.classList.contains('shake')})()"));
+      document.querySelector('#tabs [data-t=mis]').click();await w(900);{const P=document.getElementById('panel');P.scrollTop=P.scrollHeight;await w(200);const y=P.scrollTop;document.getElementById('mislist').click();await w(300);a.push(y>0&&P.scrollTop===y)}
+      {const sk=document.getElementById('skills'),h=sk.innerHTML;sk.style.display='flex';sk.innerHTML=Array(7).fill('<button class="skill" style="width:58px;height:58px"></button>').join('');const b=document.getElementById('pvpb').getBoundingClientRect();a.push(![...sk.children].some(e=>{const x=e.getBoundingClientRect();return x.right>b.left&&x.left<b.right&&x.bottom>b.top&&x.top<b.bottom}));sk.innerHTML=h;sk.style.display=''}
       return a});
-    check('1.45 : plus de raid après le niveau 20, objets plus forts pour sa classe (mage : baguette ×2, signature ×3), aucun tremblement en lançant un pouvoir, 5 nouveaux entraînements dans le moteur de dégâts',r.every(Boolean),r);await ctx.close()}
+    check('1.45 : plus de raid après le niveau 20, objets plus forts pour sa classe (mage : baguette ×2, signature ×3), aucun tremblement en lançant un pouvoir, un clic dans le panneau (Récupérer) ne remonte plus en haut, les pouvoirs ne passent plus sous le bouton 1v1, 5 nouveaux entraînements dans le moteur de dégâts',r.every(Boolean),r);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();

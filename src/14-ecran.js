@@ -17,7 +17,8 @@ function subSet(t,k){S.ui=S.ui||{};S.ui.sub=S.ui.sub||{};S.ui.sub[t]=k;dirty=tru
 function subApply(t){const tab=$('t-'+t);if(!tab)return;let seg=tab.querySelector(':scope>.subseg');
   if(!seg){seg=document.createElement('div');seg.className='seg subseg';seg.innerHTML=SUBT[t].map(([k,n])=>`<button data-sub="${t}:${k}">${n}<i class="subdot"></i></button>`).join('');tab.prepend(seg)}
   subMark(t);const k=subGet(t);tab.dataset.sub=k;for(const e of tab.children)if(e.dataset.sg)e.toggleAttribute('data-hid',e.dataset.sg!==k);seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sub===t+':'+k))}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b)return;const [t,k]=b.dataset.sub.split(':');sfx('ui');subSet(t,k)});
+/* only the sub-tab buttons: the tab itself also carries data-sub (the group shown), a click inside it must not scroll back up */
+document.addEventListener('click',e=>{const b=e.target.closest('.subseg>button[data-sub]');if(!b)return;const [t,k]=b.dataset.sub.split(':');sfx('ui');subSet(t,k)});
 /* nodes are rebuilt by renderPanel: markers and dots are refreshed every second (cheap: a few dozen elements) */
 setInterval(()=>{for(const t in SUBT){const tab=$('t-'+t);if(!tab)continue;subApply(t);
   tab.querySelectorAll(':scope>.subseg button').forEach(b=>{const k=b.dataset.sub.split(':')[1];const has=[...tab.querySelectorAll(`:scope>[data-sg="${k}"]`)].some(g=>g.querySelector('.claim:not([disabled]),[data-sea],.mis.done'));b.classList.toggle('dot',has)})}},1000);

@@ -63,7 +63,7 @@ const MONEY=[
   ['⭐','Étoiles','Boss, missions, succès, saison','Évolutions de Lumi, couleurs d\'aura','tab:evo'],
   ['🪨','Pierre','Carrières du village, défenses, raids repoussés, attaques gagnées','Bâtiments, remparts, laboratoire, parcelles (gardée à la Renaissance)','tab:vil'],
   ['🌿','Essences (5 éléments)','Régions de l\'aventure selon leur élément, saison','Évolutions et Autel des essences (bonus permanents)','tab:evo'],
-  ['💫','Poussière d\'étoile','Doublons des paquets de cartes','Améliorer une carte que tu possèdes (+1 exemplaire) · plus d\'achat de carte inconnue','tab:best'],
+  ['💫','Poussière d\'étoile','Doublons des paquets de cartes','Améliorer une carte que tu possèdes (+1 exemplaire) · une carte seule ne s\'achète pas','tab:best'],
   ['👻','Âmes','Renaissance (plus tu vas loin, plus tu en gagnes)','+10 % de dégâts chacune pour toujours et talents de Renaissance','tab:evo'],
   ['🦴','Poussière d\'os','Chaque donjon en groupe (même perdu, un peu)','Améliorations du donjon','dg'],
   ['💠','Éclats','Donjon gagné : 1 + difficulté (Normal 0, Héroïque 1, Mythique 2) + trésors trouvés · ×2 en Mythique+ réussi','Talents de rôle Tank, Soin et Dégâts : 5, 10, 20 puis 40 éclats par palier, remboursés si tu réinitialises','dg'],

@@ -1653,3 +1653,5 @@ body[data-qm=cd] #qhelp small,body[data-qm=duel] #qhelp small{display:none!impor
 .seaobj>div.got{opacity:.6}.seaobj i{height:6px;border-radius:3px;background:linear-gradient(90deg,#7a4fd6 var(--p),#24122e1c var(--p))}.seaobj small{text-align:right;opacity:.75}.seaobj .claim{min-height:24px;font-size:12px;padding:1px 8px}
 .seaeto{margin:6px 0;font-size:12.5px;padding:5px 8px;border:1.5px dashed var(--line);border-radius:9px}.seaeto.on{border:1.5px solid #c46bff;background:#f3e8ff}.seaeto .claim{min-height:24px;font-size:12px;padding:1px 8px}
 .seamx{font-size:12px;margin-top:4px}.seamx table{width:100%;border-collapse:collapse;margin-top:4px}.seamx th,.seamx td{padding:3px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.seamx th{font-size:11px;text-transform:uppercase;opacity:.7}
+/* 1.45.1: the skill bar keeps clear of the 1v1 and fullscreen buttons (it wraps to a new row instead of sliding under them) */
+#skills{max-width:calc(100% - 132px)}
