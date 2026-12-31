@@ -196,7 +196,7 @@ function offImg(o){return `<span class="gi3">${i3('off_'+o.k,icon('round-shield'
 function gearHtml(){
   gearInit();const W=eqW(),o=S.eqg.off&&OFFH.find(x=>x.k===S.eqg.off),A=ARM[S.eqg.arm||0],sp=S.eqg.spl;
   const slot=(k,lab,img,name,sub)=>`<button class="gslot" data-gslot="${k}"><span class="gimg">${img}</span><b>${lab}</b><span>${name}</span><small>${sub}</small></button>`;
-  return `<div class="ph"><div><h2>Équipement</h2><p>Ce que porte Lumi se voit sur lui, en aventure comme en raid.</p></div><button class="vb2 invbtn" data-gslot="w">Inventaire</button></div><div class="gslots">
+  return `<div class="ph"><div><h2>Équipement</h2><p>Ce que porte Lumi se voit sur lui, en aventure comme en raid.</p></div></div><div class="gslots">
   ${slot('w','Arme',weaponImg(W),W.n,`Coups +${Math.round(eqTap()*100)} %`)}
   ${slot('o','Main gauche',o?offImg(o):'<span class="gnone">—</span>',o?o.n:'Rien',o?`+${Math.round(((o.hp||o.cd||o.crit||o.gold)||0)*(1+.15*(gLv('off',o.k)-1))*100)} % ${o.d}`:'Gagne-en sur les boss')}
   ${slot('a','Armure',`<span class="garm" style="background:${A.tint?`rgb(${A.tint.map(v=>Math.min(255,Math.round(v*150))).join(',')})`:'#cfc6b4'}"></span>`,A.n,`Coups +${Math.round(armTap()*100)} %`)}

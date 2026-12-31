@@ -13,7 +13,7 @@ function dmgParts(kind){
     m('Équipement','Armure',1+armTap());m('Équipement','Casque, cape et gants',1+pcStat('dmg'));m('Équipement','Arme portée',1+eqTap());m('Équipement','Relique Gant',1+.15*rl('gant'));
     m('Renaissance','Âmes (+10 % chacune)',soulMult());m('Renaissance','Talent Frappe',1+.3*rbT('frappe'));
     m('Forme','Bonus de la forme actuelle',P().tap);
-    m('Cartes','Collection : cartes Héros (additionnées)',1+cBonus('h'));m('Cartes','Deck : cartes Héros (additionnées)',1+deckB('h'));m('Cartes','Famille Héros complète',setB('h',1.5));m('Cartes','Collection globale (régions, mythes, village)',setMult());
+    m('Cartes','Collection : cartes Héros (additionnées)',1+cBonus('h'));m('Cartes','Deck : cartes Héros (additionnées)',1+deckB('h'));m('Cartes','Famille Héros complète',setB('h',1.5));m('Cartes','Collection globale (régions, mythes, village, saisons finies)',setMult());
     m('Famille','Famille choisie',1+famB('tap'));if(boss)m('Famille','Famille contre les boss',1+famB('boss'));
     m('Pouvoirs actifs','Frénésie',buff('frenesie')?3:1);m('Pouvoirs actifs','Rage',buff('rage')?5:1);
   }else{
@@ -49,11 +49,11 @@ setInterval(()=>{const st=$('stats');if(st&&!$('dmgdbtn')){const b=document.crea
 let cardsFromInv=false;
 {const b=document.querySelector('#tabs [data-t=inv]');if(b)b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();
   if(typeof INTRO!=='undefined'&&INTRO)return;if(S.opt&&S.opt.full)try{setFull(false)}catch(x){}
-  $('modal').classList.remove('on');invOpen();invC=((S.packs||0)+(S.epacks||0))>0||tabOpen('best')?'crd':'eq';if(!tabOpen('best'))invC='eq';setTimeout(invRefresh,70);
+  $('modal').classList.remove('on');invOpen();invC='eq';setTimeout(invRefresh,70);
   try{if(typeof tutTick==='function')setTimeout(tutTick,200)}catch(x){}})}
 /* opening the card window from the inventory */
 document.addEventListener('click',e=>{const g=e.target.closest('[data-igo="tab:best"]');if(g&&document.body.classList.contains('invfull'))cardsFromInv=true},true);
-$('cfclose').addEventListener('click',()=>{if(!cardsFromInv)return;cardsFromInv=false;setTimeout(()=>{try{invOpen();invC='crd';invRefresh()}catch(e){}},420)});
+$('cfclose').addEventListener('click',()=>{if(!cardsFromInv)return;cardsFromInv=false;setTimeout(()=>{try{invOpen();invC='eq';invRefresh()}catch(e){}},420)});
 /* the badge: packs waiting + new equipment */
 setInterval(()=>{const bd=$('invtbadge');if(!bd)return;let n=(S.packs||0)+(S.epacks||0);try{n+=invNewCount()}catch(e){}bd.textContent=n>0?(n>99?'99+':n):'';bd.style.display=n>0?'':'none'},1500);
 

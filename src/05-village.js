@@ -364,7 +364,7 @@ function idb(){return idbP||(idbP=new Promise(res=>{try{const q=indexedDB.open('
   q.onerror=()=>res(null)}catch(e){res(null)}}))}
 async function cget0(k){const db=await idb();if(!db)return null;return new Promise(r=>{try{const q=db.transaction('bake').objectStore('bake').get(BAKEV+k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
 /* images prepared in advance and shipped with the game (outils/precalcul.js): on a first visit the phone downloads them instead of rendering them in 3D */
-const PRE=['icn5','hth3','xth3','spr','bg','dgi2','vth7','crs3','pti'];
+const PRE=['icn5','hth3','xth3','spr','bg','dgi2','vth7','crs4','pti'];
 async function revive(v){if(v&&typeof v==='object'){if(v.__b)return await (await fetch(v.__b)).blob();if(Array.isArray(v))return Promise.all(v.map(revive));const o={};for(const k in v)o[k]=await revive(v[k]);return o}return v}
 /* precomputed images: one download per key, started early and in parallel on a first launch */
 const PREP={};
@@ -463,6 +463,8 @@ const BGDEF=[
   {g:[.95,.88,1],flat:0xf0e2ff,t:[1.2,1.12,1.4],pool:[['tree_single_A',3],['trees_A_small',3],['rock_single_C',2],['building_tower_A_blue',1]],far:['mountain_A_grass_trees','hills_A_trees'],n:20,last:1},
   {g:[.45,.62,.36],pool:[['qn_willow_1',3],['qn_willow_2',2],['qn_lilypad',3],['waterplant_A',3],['hw_tree_dead_medium',2],['qn_bush_1',2],['qn_treestump_moss',1]],far:['hills_A_trees','mountain_A_grass_trees'],n:24,last:1},
   {g:[.85,.6,.36],flat:0xc98a4e,t:[1.1,.8,.6],pool:[['qn_palmtree_1',3],['qn_palmtree_2',2],['qn_plant_1',3],['qn_plant_3',2],['rock_single_A',2],['rock_single_C',2],['qn_bushberries_1',1]],far:['mountain_B_grass','hills_A_trees'],n:22,last:1},
+  {g:[.9,.96,1.05],flat:0xeef6fc,t:[1.25,1.35,1.5],pool:[['q_pine_snow',4],['q_tree_snow',3],['q_rock_snow',3],['q_bush_snow',2],['q_igloo',1],['q_snowman',1]],far:['mountain_B_grass','mountain_A_grass_trees'],n:22,last:1},
+  {g:[.4,.2,.18],flat:0x4a2420,t:[.7,.38,.32],pool:[['rock_single_A',3],['rock_single_C',3],['hw_skull',2],['hw_ribcage',2],['hw_bone_A',2],['hw_tree_dead_medium',2],['dg_chest_gold',1],['dg_coin_stack',1]],far:['mountain_B_grass'],n:20,last:1},
 ];
 function bakeBackdrops(){
   if(bgP)return bgP;

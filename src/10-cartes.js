@@ -53,8 +53,8 @@ function deckHtml(){const ids=deckIds(),n=deckSlots(),nx=DECKU[n];
   const sum=Object.keys(DECKD).filter(k=>k!=='x').map(k=>[k,deckB(k)]).filter(x=>x[1]>0).map(([k,v])=>`+${Math.round(v*100)} % ${DECKD[k].replace(/ \(.*\)/,'')}`).join(' · ');
   return `<h4>Mon deck</h4><div class="deck">${sl}</div><p class="note">${sum||'Touche une carte de ta collection puis « Mettre dans le deck ». Chaque carte du deck agit fort dans son mode : monstres en aventure, armes en défense, bâtiments au village…'}${nx?` · Emplacement suivant à ${nx} cartes différentes.`:''}</p>`}
 const vDmgB=()=>S.vil&&S.vil.b?1+.04*(sumL('forge')+sumL('barracks')+sumL('archer')+sumL('mage')+sumL('cata')):1;
-const setMult=()=>{const now=Date.now();if(now-setC.t>3000){setC={t:now,v:(1+.1*bioSets())*(1+cBonus('x'))*vDmgB()*setB('x',2)}}return setC.v};
-function cardPower(c,l){if(c.r===3)return `<br><b class="cpow">Pouvoir légendaire : +1 % de chance de critique</b>`;if(c.r===4)return `<br><b class="cpow myth">Pouvoir mythique : ${Math.max(1,l)} coup${l>1?'s':''} automatique${l>1?'s':''} par seconde</b>`;return ''}
+const setMult=()=>{const now=Date.now();if(now-setC.t>3000){setC={t:now,v:(1+.1*bioSets())*(1+cBonus('x'))*vDmgB()*setB('x',2)*(1+.02*((S.seaH||[]).length))*seaModB('dmg')}}return setC.v};
+function cardPower(c,l){if(c.r===3)return `<br><b class="cpow">Pouvoir légendaire : +1 % de chance de critique</b>`;if(c.r===4)return `<br><b class="cpow myth">Pouvoir mythique : +${25*Math.max(1,l)} % de tous les dégâts et ${Math.max(1,l)} coup${l>1?'s':''} automatique${l>1?'s':''} par seconde</b>`;return ''}
 function cardArt(c){
   if(c.cat==='x'){const b=CBYID[c.ref];return `<span class="xart" style="filter:${c.f}">${b?cardArt(b):''}</span>`}
   if(c.cat==='w'){const w=WEAP.find(x=>x.k===c.k);return WTH[c.k]?`<img src="${WTH[c.k]}" alt="" style="filter:${(WMOD[c.k]&&WMOD[c.k][2])||'none'}">`:icon(w.i,w.col)}

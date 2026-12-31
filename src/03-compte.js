@@ -283,6 +283,8 @@ const FAMS=[
 const famB=k=>{const f=FAMS.find(x=>x.k===S.fam);if(!f)return 0;if(f.bk==='all')return k==='gold'?.15:k==='dps'?.1:0;return f.bk===k?f.v:0};
 const DGMON={spider:{n:'Araignée géante',m:'q_spider',h:1},rat:{n:'Rat des égouts',m:'q_rat',h:1},snake:{n:'Serpent des cavernes',m:'q_snake',h:.9},wasp:{n:'Guêpe royale',m:'q_wasp',h:.9,fly:1},
   frog:{n:'Crapaud venimeux',m:'q_frog',h:1},raptor:{n:'Raptor',m:'q_raptor',h:1.05},trex:{n:'Tyran des profondeurs',m:'q_trex',h:1.25}};
+/* 1.43.1 creatures of the new regions (the dragon has no idle: it hovers with its walk) */
+const ADMON={wolf:{m:'q_wolf',h:.95},husky:{m:'q_husky',h:.9},fox:{m:'q_fox',h:.8},deer:{m:'q_deer',h:1.1},dragon:{m:'q_dragon',h:1.35,a:'Walk'}};
 const DGTH=[{k:'crypte',n:'Crypte'}];
 const dgTheme=()=>DGTH[(dgGet().lvl-1)%DGTH.length];
 let CRS=null,crP=null;
@@ -290,7 +292,7 @@ for(const [k,d] of Object.entries(DGMON)){SPEC['dg_'+k]={n:d.n,bi:0,boss:false,s
 function bakeCreatures(){
   if(crP)return crP;
   crP=(async()=>{
-    const ch=await cget('crs3');if(ch){CRS=await decMap(ch);crApply();return CRS}
+    const ch=await cget('crs4');if(ch){CRS=await decMap(ch);crApply();return CRS}
     await three();const T=G3.T,out={};
     const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.outputEncoding=T.sRGBEncoding;R.setClearColor(0,0);
     const sc=new T.Scene();sc.add(new T.HemisphereLight(0xeaf4ff,0x55463a,.8));const l=new T.DirectionalLight(0xfff0d8,1.05);l.position.set(-3,6,5);sc.add(l);
@@ -303,8 +305,8 @@ function bakeCreatures(){
     const pcam=new T.PerspectiveCamera(28,1,.1,50);pcam.position.set(0,1.5,7.2);pcam.lookAt(0,.75,0);
     for(const f of FAMS){const g=await loadGLB(f.m);fit(g,3.6*(f.s||1));out['fa_'+f.k]=sheet(T,R,sc,pcam,g,'Idle',6,110,96,.9);out['fw_'+f.k]=sheet(T,R,sc,pcam,g,'Attack',6,110,96,.9);const t=document.createElement('canvas');t.width=110;t.height=96;t.getContext('2d').drawImage(out['fa_'+f.k].cv,0,0,110,96,0,0,110,96);out['fa_'+f.k].thumb=t.toDataURL('image/png')}
     /* dungeon monsters, framed like the skeletons of the adventure */
-    for(const [k,d] of Object.entries(DGMON)){const g=await loadGLB(d.m);fit(g,2.5*d.h);const s2=sheet(T,R,sc,cam,g,'Idle',8,220,240,-Math.PI/3);const t=document.createElement('canvas');t.width=220;t.height=240;t.getContext('2d').drawImage(s2.cv,0,0,220,240,0,0,220,240);s2.thumb=t.toDataURL('image/png');out['ad_'+k]=s2}
-    R.dispose();CRS=out;cset('crs3',encMap(out));crApply();return out;
+    for(const [k,d] of Object.entries(Object.assign({},DGMON,ADMON))){const g=await loadGLB(d.m);fit(g,2.5*d.h);const s2=sheet(T,R,sc,cam,g,d.a||'Idle',8,220,240,-Math.PI/3);const t=document.createElement('canvas');t.width=220;t.height=240;t.getContext('2d').drawImage(s2.cv,0,0,220,240,0,0,220,240);s2.thumb=t.toDataURL('image/png');out['ad_'+k]=s2}
+    R.dispose();CRS=out;cset('crs4',encMap(out));crApply();return out;
   })().catch(e=>{console.error(e);crP=null;return null});
   return crP;
 }

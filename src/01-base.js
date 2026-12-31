@@ -88,7 +88,18 @@ const BIOMES=[
   {n:'Vallée des Tyrans',el:'feu',sky:'#ffcf8a',far:'#c07a3e',near:'#8f5a2e',gr:'#5e3a1c',sun:'#fff0b0',mc:['#ff9f1c','#ff4d6d','#9be26b','#ffd23f'],
    mons:['vt-1','vt-2','vt-3','vt-4','vt-5','vt-6','vt-7','vt-8'],boss:['vt-b1','vt-b2'],
    sks:['raptor','snake','wasp','raptor','rat','war','rog','spider','trex','raptor'],scl:[1,1.1,1.05,1.15,1.1,1.05,1,1.15,1.45,1.6],
-   names:['Raptor','Serpent des laves','Guêpe ardente','Raptor chasseur','Rat des cendres','Guerrier de la vallée','Pilleur d\'os','Araignée de feu','Tyran','Grand raptor']}
+   names:['Raptor','Serpent des laves','Guêpe ardente','Raptor chasseur','Rat des cendres','Guerrier de la vallée','Pilleur d\'os','Araignée de feu','Tyran','Grand raptor']},
+  /* 1.43.1: two new regions (zones 121-140) with creatures new to the adventure (Quaternius CC0 models: wolf, husky, fox, deer, dragon) */
+  {n:'Toundra boréale',el:'glace',sky:'#d7ecff',far:'#f4fbff',near:'#bcd9ee',gr:'#7fa9c8',sun:'#ffffff',mc:['#5b7cff','#33b6a6','#ff6fa8','#8f6bff'],
+   mons:['tb-1','tb-2','tb-3','tb-4','tb-5','tb-6','tb-7','tb-8'],boss:['tb-b1','tb-b2'],
+   sks:['wolf','husky','fox','deer','wolf','min','war','mag','wolf','dragon'],scl:[1,1,.9,1.05,1.1,1,1.05,1,1.5,1.45],
+   tnt:['saturate(.4) brightness(1.25)','none','saturate(0) brightness(1.5)','hue-rotate(170deg) saturate(.7) brightness(1.2)','hue-rotate(190deg) saturate(1.6)','sepia(.6) hue-rotate(150deg) saturate(2.4)','sepia(.6) hue-rotate(150deg) saturate(2.4)','sepia(.6) hue-rotate(150deg) saturate(2.4)','saturate(0) brightness(1.6) drop-shadow(0 0 6px #9ff4ff)','hue-rotate(160deg) saturate(1.4) brightness(1.15)'],
+   names:['Loup des neiges','Husky sauvage','Renard polaire','Renne givré','Loup du blizzard','Sbire gelé','Garde de glace','Mage du givre','Fenrir','Dragon de givre']},
+  {n:'Repaire du dragon',el:'feu',sky:'#3a1520',far:'#6e2730',near:'#4a1c24',gr:'#2a1014',sun:'#ff9a4a',mc:['#ff9f1c','#ffd23f','#ff4d6d','#c46bff'],
+   mons:['rd-1','rd-2','rd-3','rd-4','rd-5','rd-6','rd-7','rd-8'],boss:['rd-b1','rd-b2'],
+   sks:['dragon','raptor','wasp','snake','spider','war','rog','mag','dragon','trex'],scl:[.85,1.1,1.05,1.1,1.1,1.05,1,1.05,1.6,1.55],
+   tnt:['saturate(1.3)','hue-rotate(-30deg) saturate(1.8)','hue-rotate(-20deg) saturate(2)','hue-rotate(-40deg) saturate(2)','sepia(.5) hue-rotate(-30deg) saturate(2.6)','sepia(.8) hue-rotate(-40deg) saturate(3)','sepia(.8) hue-rotate(-40deg) saturate(3)','sepia(.8) hue-rotate(-40deg) saturate(3)','hue-rotate(-25deg) saturate(1.6) drop-shadow(0 0 8px #ff7a3d)','sepia(.4) hue-rotate(-30deg) saturate(2.2)'],
+   names:['Dragonnet','Raptor des braises','Guêpe de cendre','Vipère de lave','Araignée de braise','Chevalier du dragon','Pillard du repaire','Prêtre du feu','Dragon ancestral','Tyran cuirassé']}
 ];
 const SPEC={};
 const SKT=['min','min','rog','war','mag','min','rog','war','war','mag'];
@@ -96,7 +107,7 @@ const SKN=['Sbire','Squelette errant','Voleur d\'os','Garde squelette','Mage d\'
 const SKSUF=[' des prés',' sylvestre',' des sables',' givré',' maudit',' ardent',' astral',' abyssal',' de l\'ombre',' céleste'];
 const SKTINT=['none','sepia(.5) hue-rotate(50deg) saturate(2.2)','sepia(.7) hue-rotate(-10deg) saturate(1.8)','sepia(.6) hue-rotate(150deg) saturate(2.4)','sepia(.6) hue-rotate(220deg) saturate(2.6)','sepia(.8) hue-rotate(-40deg) saturate(3)','sepia(.6) hue-rotate(260deg) saturate(3) brightness(1.05)','sepia(.6) hue-rotate(170deg) saturate(3.2) brightness(.95)','sepia(.7) hue-rotate(280deg) saturate(2.6) brightness(.8)','sepia(.4) hue-rotate(10deg) saturate(1.6) brightness(1.25)'];
 const SKSC=[1,1.05,1,1.05,1,.85,1.05,1.12,1.25,1.25];
-BIOMES.forEach((b,bi)=>{b.mons.concat(b.boss).forEach((m,i)=>{SPEC[m]={n:b.sks?b.names[i]:SKN[i]+SKSUF[bi],bi,boss:i>=8,sk:b.sks?b.sks[i]:SKT[i],tint:b.sks?'none':SKTINT[bi],scl:b.sks?b.scl[i]:SKSC[i],col:i>=8?['#ff4d6d','#8f6bff'][i-8]:b.mc[i%b.mc.length]}})});
+BIOMES.forEach((b,bi)=>{b.mons.concat(b.boss).forEach((m,i)=>{SPEC[m]={n:b.sks?b.names[i]:SKN[i]+SKSUF[bi],bi,boss:i>=8,sk:b.sks?b.sks[i]:SKT[i],tint:b.sks?(b.tnt?b.tnt[i]:'none'):SKTINT[bi],scl:b.sks?b.scl[i]:SKSC[i],col:i>=8?['#ff4d6d','#8f6bff'][i-8]:b.mc[i%b.mc.length]}})});
 const ALLSPEC=Object.keys(SPEC);
 
 const SKILLS={
@@ -332,6 +343,8 @@ function buffAt(n,t){if(!S.buffs)S.buffs={};if(!(+S.buffs[n]>t))S.buffs[n]=t;ret
    every permanent bonus (cards, gear, souls…) was eaten by the monster: +60 % and +60 % changed nothing.
    Now it is only a floor against instant kills (0.25 s, boss 3 s): below it, every bonus counts in full. */
 const ADAPT={mon:.25,boss:3};
+/* 1.43.1: what kills a monster without tapping (allies + mythic auto hits); the floor of the monster HP uses it, so allies always finish a monster */
+function idlePow(){NOBUF=true;try{const c=critC(),m=1+c*(critD()-1);return (CH&&CH.c.noAllies?3*tapDmg():dps())*m}catch(e){return 0}finally{NOBUF=false}}
 function powerNow(){NOBUF=true;try{const c=critC(),m=1+c*(critD()-1);return ((CH&&CH.c.noAllies?0:dps())+3*tapDmg())*m}catch(e){return 0}finally{NOBUF=false}}
 /* timed challenges keep enough room: a third of the time per monster at most, less again when the rule itself slows you down */
 function adaptT(boss){if(!CH)return boss?ADAPT.boss:ADAPT.mon;const c=CH.c,hard=c.af==='armor'||c.af==='agile'||c.af==='regen'||c.weakOnly?.5:1;
@@ -350,7 +363,7 @@ const dps=()=>COMPS.reduce((s,_,i)=>s+compDps(i),0)*dpsMult()*(1+.08*vSum('taver
 const critC=()=>buff('lame')||buff('eclipse')||buff('potion')?1:Math.min(.9,.05+.01*S.crit+P().critC+.01*rl('oeil')+.01*legCount()+gearStat('crit'));
 const critD=()=>5*P().critD;
 const vHallB=()=>S.vil&&S.vil.b?1+.1*(hallL()-1):1;
-const goldMult=()=>(1+famB('gold'))*(1+.06*vSum('market'))*(1+.005*Math.min(40,vDeco()))*vHallB()*(buff('benediction')?3:1)*(1+gearStat('gold'))*soulGold()*(1+.3*rbT('or'))*affMul('astral',.04)*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'))*(1+deckB('m'))*(1+.25*bioSets());
+const goldMult=()=>seaModB('gold')*(1+famB('gold'))*(1+.06*vSum('market'))*(1+.005*Math.min(40,vDeco()))*vHallB()*(buff('benediction')?3:1)*(1+gearStat('gold'))*soulGold()*(1+.3*rbT('or'))*affMul('astral',.04)*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'))*(1+deckB('m'))*(1+.25*bioSets());
 const comboCap=()=>Math.round(100*(P().combo-1)*(1+.1*rl('totem')));
 const cdMult=()=>P().cd*(1-.04*rl('cristal'))/(1+cBonus('s'))/(1+deckB('s'))/setB('s',1.25)*(1-Math.min(.4,gearStat('cd')));
 const bossTime=()=>30+P().bossTime+.5*affL('glace')+2*rl('sablier')+3*rbT('vite');
@@ -471,7 +484,7 @@ function spawn(){
   const rare=!boss&&z>=3&&Math.random()<.025;
   const af=CH&&CH.c.af?CH.c.af:boss?(z>=25?pick(AFX.filter(a=>a.k!=='giant')).k:null):!rare&&z>=6&&Math.random()<.28?pick(AFX).k:null;
   const h0=hpOf(z)*(af==='giant'?3:1)*(rare?2:1)*(CH&&CH.c.hpM||1);
-  const ad=Math.max(1,adaptT(boss)*powerNow()*(af==='giant'?2:1)/h0),hp=Math.ceil(h0*ad);
+  const ad=Math.max(1,adaptT(boss)*idlePow()*(af==='giant'?2:1)/h0),hp=Math.ceil(h0*ad);
   M={sp,hp,max:hp,boss,rare,af,ad,t:boss?(CH?CH.c.T:bossTime()):0,dead:false};
   const col=SPEC[sp].col;
   const el=$('mon');

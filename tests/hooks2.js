@@ -8,7 +8,7 @@ window.__t2={
   q13:()=>{S.comp=S.comp||[];S.comp[0]=Math.max(1,S.comp[0]|0);const d=expDay(),r=[d.length===3,expHtml().includes('data-expgo')];const sto=S.stone||0;
     document.body.insertAdjacentHTML('beforeend',`<button id="exx" data-expgo="${d[0].di}:${d[0].ti}:0"></button>`);document.getElementById('exx').click();document.getElementById('exx').remove();r.push(!!S.exp);S.exp.t1=Date.now()-1;
     document.body.insertAdjacentHTML('beforeend','<button id="exy" data-expok></button>');document.getElementById('exy').click();document.getElementById('exy').remove();document.querySelectorAll('[data-close]').forEach(x=>x.click());r.push(!S.exp);return r},
-  q14:()=>[BIOMES.length===12,SPEC['ms-b1'].sk==='frog',SPEC['vt-b1'].n==='Tyran',biome(105).n==='Marais sauvage',biome(115).n==='Vallée des Tyrans',BGDEF.length===12],
+  q14:()=>[BIOMES.length===14,SPEC['ms-b1'].sk==='frog',SPEC['vt-b1'].n==='Tyran',biome(105).n==='Marais sauvage',biome(115).n==='Vallée des Tyrans',BGDEF.length===BIOMES.length],
   defRun:async()=>{const b0=S.vil.b;S.vil.b=[{t:'hall',q:0,r:0,l:6}];let k=0;const H=[[2,0],[-2,0],[0,2],[0,-2],[2,-2],[-2,2],[1,1],[-1,-1],[3,0],[-3,0],[0,3],[0,-3]];
     for(const t of ['archer','mage','cata','frost','ballista','storm'])for(let i=0;i<2;i++){const h=H[k++];S.vil.b.push({t,q:h[0],r:h[1],l:5,sp:i})}
     S.def.lvl=8;startDef({});await new Promise(f=>setTimeout(f,2500));if(document.getElementById('perks').classList.contains('on'))document.querySelector('#perkl [data-perk]').click();
@@ -260,6 +260,7 @@ window.__t2={
      r.push(CDAFX.length===3&&cdBase(G,G.map.rooms[0]).every(x=>x>0));G.cor={};cdCorr(G,h);r.push(true);q.dead=true}
     G.e=9;const db2=[G.heroes[cdId()].down,G.stun,G.deck.length,JSON.stringify(G.cast)].join('/');cdCast(0);r.push(G.e<9||db2);cdEnd(false,'test');await w(900);r.push(CG===null&&!document.getElementById('cdg'));document.querySelectorAll('[data-close]').forEach(b=>b.click());return r},
   cov:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));const g0=S.gold;let n=0;const h0=window.hud;const cnt=()=>n++;
+    if(document.body.classList.contains('cardsfull')){cardsFromInv=false;$('cfclose').click();await w(700)}
     const a=[!advCovered()];$('duel').classList.add('on');a.push(advCovered());await w(1500);const g1=S.gold;$('duel').classList.remove('on');a.push(g1>=g0);return a},
   ved:async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms));S.vil.b.push({t:'archer',q:1,r:0,l:2},{t:'mine',q:-1,r:0,l:1,st:0,ts:Date.now()});const n1=S.vil.b.length,p1=JSON.stringify(S.vil.b.map(b=>[b.t,b.q,b.r]));
     vEdStart();const r=[S.vil.b.length===1&&VED.box.length===n1-1&&!!S.vil.ebox];
