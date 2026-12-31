@@ -147,6 +147,19 @@ const WEAP=[
   {k:'bonroi',n:'Sceptre du Roi d\'os',i:'wizard-staff',r:3,dmg:11,rate:3,pat:'pierce',col:'#ffd23f'}
 ];
 const TAPW=[.1,.2,.4,.8];
+/* 1.45 class affinity: an item made for Lumi's class works better (weapon ×2, item of the left hand ×1.5), and the signature
+   weapon of the specialisation even more (×3): a mage wants a wand or a sceptre, a berserker the berserker's axe. No malus otherwise. */
+const CLSW={mage:['baguette','orbe','batonos','baguetted','batonastral','lanterne','bonroi','trident','torche'],
+  guerrier:['hache','marteau','epee','zeus','sabre','lameos','hacheos','berserk','masse','gourdin','femur','hachel','epeeo'],
+  rodeur:['fronde','dague','arc','boomerang','arbalete','shuriken','arctonnerre','arbaos','dagueg','arbalg']};
+const CLSSIG={berserker:['berserk','hache','hachel','hacheos'],paladin:['marteau','zeus','masse'],pyro:['torche','lanterne','hachel'],chrono:['orbe','batonastral','baguetted'],assassin:['dague','dagueg','shuriken','epeeo'],chasseur:['arc','arctonnerre','arbalete','arbaos','arbalg']};
+const CLSO={mage:['livre','livreo'],guerrier:['rond','blason','pointes'],rodeur:['parade','carquois','torcheg']};
+const CLSN={mage:'mage',guerrier:'guerrier',rodeur:'rôdeur'};
+const heroCls=()=>(S.path&&S.path[2])||'',heroSub=()=>(S.path&&S.path[3])||'';
+function clsAffW(k){const c=heroCls();if(!c||!CLSW[c])return 1;if((CLSSIG[heroSub()]||[]).includes(k))return 3;return CLSW[c].includes(k)?2:1}
+function clsAffO(k){const c=heroCls();return c&&CLSO[c]&&CLSO[c].includes(k)?1.5:1}
+function clsFor(k,o){for(const c in (o?CLSO:CLSW))if((o?CLSO:CLSW)[c].includes(k))return CLSN[c];return ''}
+function clsTxt(k,o){const a=o?clsAffO(k):clsAffW(k),f=clsFor(k,o);return a>1?` · <b class="clsok">★ ×${String(a).replace('.',',')} pour ta classe</b>`:f?` · pour ${f}`:''}
 /* ---------- hero equipment (v1.2): left hand, armour, spell ---------- */
 const OFFH=[
   {k:'rond',n:'Bouclier rond',r:0,m:'w_Skeleton_Shield_Small_A',hp:.15,d:'PV en duel'},
@@ -189,7 +202,7 @@ const ARM=[
 const SPELLS=['foudre','tourbillon','pluie','gel','benediction','bouclier','lame','horde','spectre','meteore','rage','tresors','potion','boucle','eclipse'],SPR_R={foudre:0,tourbillon:0,pluie:0,gel:1,benediction:1,bouclier:1,lame:1,horde:2,spectre:2,meteore:2,rage:2,tresors:2,potion:3,boucle:3,eclipse:3};
 function gearInit(){if(!S.gear)S.gear={off:{},arm:{0:1},spl:{}};if(!S.eqg)S.eqg={off:null,arm:0,spl:null};if(!S.gear.arm[0])S.gear.arm[0]=1}
 const gLv=(t,k)=>(S.gear&&S.gear[t]&&S.gear[t][k])||0;
-const gearStat=st=>{const o=S.eqg&&S.eqg.off&&OFFH.find(x=>x.k===S.eqg.off);return o&&o[st]?o[st]*(1+.15*(gLv('off',o.k)-1)):0};
+const gearStat=st=>{const o=S.eqg&&S.eqg.off&&OFFH.find(x=>x.k===S.eqg.off);return o&&o[st]?o[st]*(1+.15*(gLv('off',o.k)-1))*clsAffO(o.k):0};
 const armTap=()=>{const a=S.eqg?S.eqg.arm||0:0;return ARM[a]?ARM[a].tap*(1+.1*(gLv('arm',a)-1)):0};
 const heroKey=()=>curForm()+'|'+((S.def&&S.def.eq)||'')+'|'+((S.eqg&&S.eqg.off)||'')+'|'+((S.eqg&&S.eqg.arm)||0)+'|'+((S.eqg&&S.eqg.h)||'')+((S.eqg&&S.eqg.c)||'')+((S.eqg&&S.eqg.g)||'');
 function offImg(o){return `<span class="gi3">${i3('off_'+o.k,icon('round-shield','#cfd6de'))}</span>`}
@@ -205,12 +218,12 @@ function gearHtml(){
 }
 /* ---------- inventory: weapons, shields (left hand), spells and armours, shown like the cards ---------- */
 let invT='w',invQ='',invSort='p',invOwn=false;
-const offVal=o=>((o.hp||o.cd||o.crit||o.gold)||0)*(1+.15*(Math.max(1,gLv('off',o.k))-1));
+const offVal=o=>((o.hp||o.cd||o.crit||o.gold)||0)*(1+.15*(Math.max(1,gLv('off',o.k))-1))*clsAffO(o.k);
 function invItems(){gearInit();pcInit();
   if('hcg'.includes(invT)&&invT.length===1){const s=invT;return [{k:'',n:'Rien',r:0,l:1,v:0,vd:PCS[s].sd,on:!S.eqg[s],img:'<span class="gnone">—</span>',eq:s+':',sub:'Aucun '+PCS[s].n.toLowerCase()}].concat(PCS[s].list.map(it=>{const l=pcLv(s,it.k);return {k:it.k,n:it.n,r:it.r,l,v:l?pcVal(s,it,l):0,vd:PCS[s].sd,on:S.eqg[s]===it.k,img:pcImg(s,it.k,!l),eq:s+':'+it.k,sub:`+${Math.round(pcVal(s,it,l)*100)} % ${PCS[s].sd}`}}))}
   if(invT==='r')return RELICS.map(o=>({k:o.k,n:o.n,r:Math.min(3,Math.floor(rl(o.k)/4)),l:rl(o.k),on:false,rel:1,img:icon(o.i,'#ffd23f'),eq:'r:'+o.k,sub:o.d+(rl(o.k)>1?` (×${rl(o.k)})`:'')+' · toujours active'}));
-  if(invT==='w')return WEAP.map(w=>({k:w.k,n:w.n,r:w.r,l:wLvl(w.k),v:wLvl(w.k)?wDmg(w):0,on:S.def.eq===w.k,img:weaponImg(w,!wLvl(w.k)),eq:'w:'+w.k,sub:`Défense ×${w.dmg} · ${PATN[w.pat]}`}));
-  if(invT==='o')return OFFH.map(o=>({k:o.k,n:o.n,r:o.r,l:gLv('off',o.k),v:gLv('off',o.k)?offVal(o):0,vd:o.d,on:S.eqg.off===o.k,img:offImg(o),eq:'o:'+o.k,sub:`+${Math.round(offVal(o)*100)} % ${o.d}`}));
+  if(invT==='w')return WEAP.map(w=>({k:w.k,n:w.n,r:w.r,l:wLvl(w.k),v:wLvl(w.k)?wDmg(w):0,on:S.def.eq===w.k,img:weaponImg(w,!wLvl(w.k)),eq:'w:'+w.k,sub:`Défense ×${w.dmg} · ${PATN[w.pat]}${clsTxt(w.k)}`}));
+  if(invT==='o')return OFFH.map(o=>({k:o.k,n:o.n,r:o.r,l:gLv('off',o.k),v:gLv('off',o.k)?offVal(o):0,vd:o.d,on:S.eqg.off===o.k,img:offImg(o),eq:'o:'+o.k,sub:`+${Math.round(offVal(o)*100)} % ${o.d}${clsTxt(o.k,1)}`}));
   if(invT==='s')return SPELLS.filter(k=>SKILLS[k]).map(k=>({k,n:SKILLS[k].n,r:SPR_R[k]||0,l:gLv('spl',k),on:S.eqg.spl===k,img:i3('sk_'+k,icon(SKILLS[k].i,'#fff')),eq:'s:'+k,sub:SKILLS[k].d||''}));
   return ARM.map((a,i)=>({k:String(i),n:a.n,r:a.r,l:gLv('arm',i),v:gLv('arm',i)?a.tap*(1+.1*(gLv('arm',i)-1)):0,on:(S.eqg.arm||0)===i,img:`<span class="garm" style="background:${a.tint?`rgb(${a.tint.map(v=>Math.min(255,Math.round(v*150))).join(',')})`:'#cfc6b4'}"></span>`,eq:'a:'+i,sub:`Coups +${Math.round(a.tap*100)} %`}))}
 function invHtml(){const all=invItems(),q=fold(invQ.trim());
@@ -281,8 +294,8 @@ function giveGear(why){
 const PATN={one:'tir simple',two:'tir double',three:'tir en éventail',pierce:'transperce 3 monstres'};
 const wLvl=k=>S.def.w[k]||0;
 const eqW=()=>WEAP.find(w=>w.k===S.def.eq&&wLvl(w.k))||WEAP[0];
-const eqTap=()=>{const w=eqW();return TAPW[w.r]*Math.max(1,wLvl(w.k))};
-const wDmg=w=>w.dmg*(1+.25*(Math.max(1,wLvl(w.k))-1));
+const eqTap=()=>{const w=eqW();return TAPW[w.r]*Math.max(1,wLvl(w.k))*clsAffW(w.k)};
+const wDmg=w=>w.dmg*(1+.25*(Math.max(1,wLvl(w.k))-1))*(1+(clsAffW(w.k)-1)/2);
 function rollWeapon(L){
   const leg=Math.min(.08,.01+L*.003),epi=Math.min(.22,.05+L*.009),rar=.32;
   const x=Math.random(),r=x<leg?3:x<leg+epi?2:x<leg+epi+rar?1:0;

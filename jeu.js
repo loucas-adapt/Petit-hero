@@ -354,7 +354,14 @@ function adaptT(boss){if(!CH)return boss?ADAPT.boss:ADAPT.mon;const c=CH.c,hard=
 const disc=()=>Object.keys(S.best).length;
 const mast=()=>Object.keys(S.best).filter(k=>S.best[k]>=(SPEC[k]&&SPEC[k].boss?3:25)).length;
 const lvlMult=()=>1+0.06*(S.lvl-1);
-const glob=()=>2**stage()*lvlMult()*(1+0.01*mast())*cdOsMul();
+/* 1.45 hero training beyond the strike: power (all damage), critical blow, focus (power recharge), gold sense, rhythm (combo) */
+const HTR={pow:{n:'Puissance',i:'battle-axe',c:'#ff8a5e',b:400,r:1.16,max:1e9,d:l=>`+${5*l} % de tous les dégâts (coups et alliés)`},
+  crd:{n:'Coup dévastateur',i:'zeus-sword',c:'#ffd23f',b:900,r:1.5,max:40,d:l=>`Dégâts critiques +${10*l} %`},
+  cd:{n:'Concentration',i:'hourglass',c:'#7cf5ff',b:1500,r:1.6,max:30,d:l=>`Recharge des pouvoirs −${l} %`},
+  gold:{n:'Flair de l\'or',i:'coins-pile',c:'#ffd23f',b:300,r:1.17,max:1e9,d:l=>`+${5*l} % d'or`},
+  rythme:{n:'Rythme',i:'lightning-helix',c:'#ff6fa8',b:600,r:1.45,max:25,d:l=>`Combo maximum +${4*l} %`}};
+const hTr=k=>(S.htr&&S.htr[k])||0;
+const glob=()=>2**stage()*lvlMult()*(1+0.01*mast())*cdOsMul()*(1+.05*hTr('pow'));
 const tapBase=()=>(1+S.tap)*2**Math.floor(S.tap/25);
 const tapDmg=()=>tapBase()*glob()*(1+armTap())*(1+pcStat('dmg'))*soulMult()*(1+.3*rbT('frappe'))*P().tap*(1+.15*rl('gant'))*(1+eqTap())*(1+cBonus('h'))*(1+deckB('h'))*setB('h',1.5)*setMult()*(buff('frenesie')?3:1)*(buff('rage')?5:1)*(1+famB('tap'))*(M&&M.boss?1+famB('boss'):1);
 function compDps(i,l=S.comp[i]){if(!l)return 0;const m=[10,25,50,100,200].filter(x=>l>=x).length;return COMPS[i].dps*l*2**m}
@@ -363,11 +370,11 @@ const vSum=t=>S&&S.vil&&Array.isArray(S.vil.b)?S.vil.b.filter(b=>b.t===t).reduce
 const vDeco=()=>S&&S.vil&&Array.isArray(S.vil.b)?S.vil.b.filter(b=>b.t==='tree'||(b.t.startsWith('d_'))).length:0;
 const dps=()=>COMPS.reduce((s,_,i)=>s+compDps(i),0)*dpsMult()*(1+.08*vSum('tavern'))*(1+famB('dps'))*(M&&M.boss?1+famB('boss'):1)+(S.cards?tapDmg()*mythAuto():0);
 const critC=()=>buff('lame')||buff('eclipse')||buff('potion')?1:Math.min(.9,.05+.01*S.crit+P().critC+.01*rl('oeil')+.01*legCount()+gearStat('crit'));
-const critD=()=>5*P().critD;
+const critD=()=>5*P().critD*(1+.1*hTr('crd'));
 const vHallB=()=>S.vil&&S.vil.b?1+.1*(hallL()-1):1;
-const goldMult=()=>seaModB('gold')*(1+famB('gold'))*(1+.06*vSum('market'))*(1+.005*Math.min(40,vDeco()))*vHallB()*(buff('benediction')?3:1)*(1+gearStat('gold'))*soulGold()*(1+.3*rbT('or'))*affMul('astral',.04)*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'))*(1+deckB('m'))*(1+.25*bioSets());
-const comboCap=()=>Math.round(100*(P().combo-1)*(1+.1*rl('totem')));
-const cdMult=()=>P().cd*(1-.04*rl('cristal'))/(1+cBonus('s'))/(1+deckB('s'))/setB('s',1.25)*(1-Math.min(.4,gearStat('cd')));
+const goldMult=()=>(1+.05*hTr('gold'))*seaModB('gold')*(1+famB('gold'))*(1+.06*vSum('market'))*(1+.005*Math.min(40,vDeco()))*vHallB()*(buff('benediction')?3:1)*(1+gearStat('gold'))*soulGold()*(1+.3*rbT('or'))*affMul('astral',.04)*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'))*(1+deckB('m'))*(1+.25*bioSets());
+const comboCap=()=>Math.round(100*(P().combo-1)*(1+.1*rl('totem')))+4*hTr('rythme');
+const cdMult=()=>P().cd*(1-.04*rl('cristal'))/(1+cBonus('s'))/(1+deckB('s'))/setB('s',1.25)*(1-Math.min(.4,gearStat('cd')))*(1-.01*Math.min(30,hTr('cd')));
 const bossTime=()=>30+P().bossTime+.5*affL('glace')+2*rl('sablier')+3*rbT('vite');
 const essMult=()=>P().ess*(1+.15*rl('corne'));
 const chestMult=()=>P().chest*(1+.1*rl('cle'));
@@ -883,25 +890,25 @@ function useSkill(k){
   requestAnimationFrame(()=>{fl.style.transition='opacity .5s';fl.style.opacity=0});
   sfx('skill');
   const [x,y]=monCenter();
-  if(k==='tourbillon'){const h=$('hero');h.classList.remove('spin');void h.offsetWidth;h.classList.add('spin');setTimeout(()=>h.classList.remove('spin'),520);if(!M.dead)hit(tapDmg()*40*(M.boss?P().bossDmg:1),true,true);shake()}
+  if(k==='tourbillon'){const h=$('hero');h.classList.remove('spin');void h.offsetWidth;h.classList.add('spin');setTimeout(()=>h.classList.remove('spin'),520);if(!M.dead)hit(tapDmg()*40*(M.boss?P().bossDmg:1),true,true)}
   const SL=1+.2*((S.gear&&S.gear.spl&&S.gear.spl[k]||1)-1);
-  if(k==='foudre'){if(!M.dead)hit(tapDmg()*60*SL*(M.boss?P().bossDmg:1),true,true);sfx('boom');shake();const fl2=$('flash');fl2.style.background='#bfe8ff'}
+  if(k==='foudre'){if(!M.dead)hit(tapDmg()*60*SL*(M.boss?P().bossDmg:1),true,true);sfx('boom');const fl2=$('flash');fl2.style.background='#bfe8ff'}
   if(k==='gel'){buffAt('freeze',now+8000*SL);if(!M.dead)hit(tapDmg()*20*SL,true,true)}
-  if(k==='meteore')meteor(()=>{if(M&&!M.dead)hit((dps()*45+tapDmg()*10)*(M.boss?P().bossDmg:1),true,true);sfx('boom');shake()});
+  if(k==='meteore')meteor(()=>{if(M&&!M.dead)hit((dps()*45+tapDmg()*10)*(M.boss?P().bossDmg:1),true,true);sfx('boom')});
   if(k==='bouclier'&&M.boss){M.t+=20;floatText('+20 s',x,y,'crit')}
   if(k==='rage')combo=comboCap();
   if(k==='distorsion'){for(const o in S.cds)if(o!=='distorsion')S.cds[o]=0;buffAt('freeze',now+10000)}
   if(k==='midas'){S.midas=15;toast('Les 15 prochains monstres valent ×8 en or','')}
-  if(k==='jugement'){sfx('boom');shake();if(!M.dead){if(M.boss)hit(M.max*.25,true,true);else{S.judge=4;hit(M.hp,true,true)}}}
+  if(k==='jugement'){sfx('boom');if(!M.dead){if(M.boss)hit(M.max*.25,true,true);else{S.judge=4;hit(M.hp,true,true)}}}
   if(k==='boucle')buffAt('freeze',now+20000);
   if(k==='tresors'){chestQ+=3;spawnChest()}
   /* ascension and legend skills combine the effects of the earlier ones */
   const bf=(ks,ms)=>ks.forEach(b=>buffAt(b,now+ms));
   if(k==='aube')bf(['frenesie','cri'],20000);
-  if(k==='apotheose'){bf(['frenesie','cri','spectre'],25000);if(!M.dead)hit(tapDmg()*100*(M.boss?P().bossDmg:1),true,true);shake()}
-  if(k==='seisme'){combo=comboCap();bf(['rage'],15000);if(!M.dead)hit(tapDmg()*150*(M.boss?P().bossDmg:1),true,true);sfx('boom');shake()}
+  if(k==='apotheose'){bf(['frenesie','cri','spectre'],25000);if(!M.dead)hit(tapDmg()*100*(M.boss?P().bossDmg:1),true,true)}
+  if(k==='seisme'){combo=comboCap();bf(['rage'],15000);if(!M.dead)hit(tapDmg()*150*(M.boss?P().bossDmg:1),true,true);sfx('boom')}
   if(k==='armee')bf(['horde','cri'],20000);
-  if(k==='soleil')for(let i=0;i<3;i++)setTimeout(()=>meteor(()=>{if(M&&!M.dead)hit(dps()*60*(M.boss?P().bossDmg:1),true,true);sfx('boom');shake()}),i*250);
+  if(k==='soleil')for(let i=0;i<3;i++)setTimeout(()=>meteor(()=>{if(M&&!M.dead)hit(dps()*60*(M.boss?P().bossDmg:1),true,true);sfx('boom')}),i*250);
   if(k==='tombe')bf(['brasier','renaissance'],20000);
   if(k==='eternite'){for(const o in S.cds)if(o!=='eternite')S.cds[o]=0;buffAt('freeze',now+25000)}
   if(k==='cosmos'){bf(['boucle'],20000);buffAt('freeze',now+20000);meteor(()=>{if(M&&!M.dead)hit(dps()*40,true,true);sfx('boom')})}
@@ -930,6 +937,8 @@ function heroRows(){
   <div class="row"><div class="ic">${i3('ui_crit',icon('crystal-eye','#ffd23f'))}</div>
     <div class="tx"><b>Œil critique</b><span class="lv">niv ${S.crit}</span><small>${Math.round(critC()*100)} % de chance, dégâts ×${critD()}${S.crit<25?'':' (max)'}</small></div>
     ${S.crit<25?`<button class="buy" data-buy="crit" data-n="${cn}" data-c="${cc}"><span>${COIN}${fmt(cc)}</span>${cn>1?`<small>×${cn}</small>`:''}</button>`:''}</div>
+  ${Object.entries(HTR).map(([k,T])=>{const l=hTr(k),mx=l>=T.max,n=Math.max(1,Math.min(T.max-l,mult||Math.max(1,maxN(T.b,T.r,l,S.gold)))),c=costN(T.b,T.r,l,n);
+    return `<div class="row"><div class="ic" style="background:${T.c}">${icon(T.i,'#fff')}</div><div class="tx"><b>${T.n}</b><span class="lv">niv ${l}${T.max<1e9?' / '+T.max:''}</span><small>${l?T.d(l):'Pas encore entraîné'}${mx?' (max)':` · prochain : ${T.d(l+1)}`}</small></div>${mx?'':`<button class="buy" data-buy="tr:${k}" data-n="${n}" data-c="${c}"><span>${COIN}${fmt(c)}</span>${n>1?`<small>×${n}</small>`:''}</button>`}</div>`}).join('')}
   <div class="row"><div class="ic" style="background:${RAR[eqW().r].c}">${weaponImg(eqW())}</div><div class="tx"><b>Arme : ${eqW().n}</b><small>Coups +${Math.round(eqTap()*100)} %. Trouve de meilleures armes en défendant le village.</small></div></div>
   <div class="row"><div class="ic" style="background:#ff5d73">${i3('ui_combo',icon('lightning-helix','#ffd23f'))}</div>
     <div class="tx"><b>Combo et points faibles</b><small>Tape vite : jusqu'à ×${(1+comboCap()/100).toFixed(1)} de dégâts. Une cible lumineuse touchée fait ×${critD()*2}.</small></div></div>`;
@@ -1097,11 +1106,13 @@ onPanel(e=>{
     const id=b.dataset.buy;let c,n=1,i=-1;
     if(id==='tap'){n=Math.max(1,Math.min(1000,Math.floor(+b.dataset.n)||1));c=costN(TAPC.b,TAPC.r,S.tap,n)}
     else if(id==='crit'){if(S.crit>=25)return;n=Math.max(1,Math.min(25-S.crit,Math.floor(+b.dataset.n)||1));c=costN(CRITC.b,CRITC.r,S.crit,n)}
+    else if(id.startsWith('tr:')){const k=id.slice(3),T=HTR[k];if(!T)return;const l=hTr(k);if(l>=T.max)return;n=Math.max(1,Math.min(T.max-l,1000,Math.floor(+b.dataset.n)||1));c=costN(T.b,T.r,l,n)}
     else{i=+id.slice(1);if(!COMPS[i]||(i>0&&!S.comp[i-1]&&!S.comp[i]))return;n=Math.max(1,Math.min(1000,Math.floor(+b.dataset.n)||1));c=costN(COMPS[i].c,COMPR,S.comp[i],n)}
     if(!(c>0)||S.gold<c)return;
     S.gold-=c;sfx('buy');
     if(id==='tap'){S.tap+=n;S.stats.buys+=n}
     else if(id==='crit'){S.crit+=n;S.stats.buys+=n}
+    else if(id.startsWith('tr:')){S.htr=S.htr||{};S.htr[id.slice(3)]=hTr(id.slice(3))+n;S.stats.buys+=n}
     else{S.comp[i]+=n;S.stats.buys+=n;renderPets()}
     full=true;
   }
@@ -1205,7 +1216,7 @@ const TUT=[
   {t:'Ton village est débloqué ! Ouvre-le : le bouton « ? » y explique tout.',el:'#tabs [data-t=vil]',ok:()=>S.tutV,un:'vil'},
   {t:'Tu as un paquet de cartes ! Ouvre l\'Inventaire, rubrique Cartes : chaque carte donne un bonus permanent.',el:'#tabs [data-t=inv]',ok:()=>tabNow==='best'||document.body.classList.contains('invfull'),un:'best'}
 ];
-const VER='1.0 bêta',NEWS=['Bienvenue dans la première version de Lumi et l\'Étoile ! Le jeu est encore en développement : de nouvelles choses arrivent régulièrement','1.44 : écran sans long défilement (sous-onglets Missions, Saison, Portail, Donjon, Événements, Succès) · Inventaire unifié avec tes decks en direct et 3 préréglages en 1 clic','Saison complète : modificateur du mois, 5 objectifs, Passe Étoile gratuit, Héritage +2 % par saison finie · Synthèse d\'éclats (os → éclats → poussière) · 2 nouvelles régions : Toundra boréale et Repaire du dragon','Nouveau : tous tes bonus comptent vraiment (les monstres ne grandissent plus avec tes dégâts) · 📊 Détail des dégâts sous les statistiques · un pouvoir ne raccourcit plus jamais un autre','Inventaire dans la barre : tes cartes y sont rangées · plus d\'achat de carte, la poussière améliore celles que tu as · les mythiques montent enfin de niveau (+25 % de tous les dégâts par niveau)','PC : Espace frappe, 1 à 6 lancent les pouvoirs (touches affichées) · saisons à thème chaque mois avec un mode vedette · « À quoi servent mes monnaies ? » dans l\'Inventaire','Aventure : tape sur les monstres, fais évoluer Lumi, recrute des alliés, explore les donjons et le portail des Terres sauvages','Village : agrandis ton île parcelle par parcelle, construis, monte tes bâtiments jusqu\'au niveau 15, relie-les par des chemins et défends-les contre les raids','Armée : compose tes troupes (chevaliers, voleuses, barbares, mages, artificiers, dragons), améliore-les au laboratoire et attaque des joueurs de ta force','Cartes : collectionne-les, construis ton deck et ton deck de combat, complète les familles','Noël : calendrier de l\'Avent et pack d\'apparences exclusif pour ceux qui jouent pendant les fêtes'];
+const VER='1.0 bêta',NEWS=['Bienvenue dans la première version de Lumi et l\'Étoile ! Le jeu est encore en développement : de nouvelles choses arrivent régulièrement','1.45 : 5 nouveaux entraînements (Puissance, Coup dévastateur, Concentration, Flair de l\'or, Rythme) · les objets de ta classe sont plus forts (arme ×2, signature de ta spécialité ×3) · les raids du village s\'arrêtent après le niveau 20 · plus de tremblement d\'écran en lançant un sort','1.44 : écran sans long défilement (sous-onglets Missions, Saison, Portail, Donjon, Événements, Succès) · Inventaire unifié avec tes decks en direct et 3 préréglages en 1 clic','Saison complète : modificateur du mois, 5 objectifs, Passe Étoile gratuit, Héritage +2 % par saison finie · Synthèse d\'éclats (os → éclats → poussière) · 2 nouvelles régions : Toundra boréale et Repaire du dragon','Nouveau : tous tes bonus comptent vraiment (les monstres ne grandissent plus avec tes dégâts) · 📊 Détail des dégâts sous les statistiques · un pouvoir ne raccourcit plus jamais un autre','Inventaire dans la barre : tes cartes y sont rangées · plus d\'achat de carte, la poussière améliore celles que tu as · les mythiques montent enfin de niveau (+25 % de tous les dégâts par niveau)','PC : Espace frappe, 1 à 6 lancent les pouvoirs (touches affichées) · saisons à thème chaque mois avec un mode vedette · « À quoi servent mes monnaies ? » dans l\'Inventaire','Aventure : tape sur les monstres, fais évoluer Lumi, recrute des alliés, explore les donjons et le portail des Terres sauvages','Village : agrandis ton île parcelle par parcelle, construis, monte tes bâtiments jusqu\'au niveau 15, relie-les par des chemins et défends-les contre les raids','Armée : compose tes troupes (chevaliers, voleuses, barbares, mages, artificiers, dragons), améliore-les au laboratoire et attaque des joueurs de ta force','Cartes : collectionne-les, construis ton deck et ton deck de combat, complète les familles','Noël : calendrier de l\'Avent et pack d\'apparences exclusif pour ceux qui jouent pendant les fêtes'];
 /* the "what's new" window opens by itself only for big updates (a new first number: 2.x → 3.0); small updates are listed in the settings */
 const newsHtml=()=>`<h2>Quoi de neuf ?</h2><p style="text-align:left">${NEWS.map(n=>'• '+n).join('<br>')}</p><button class="big" data-close>C'est parti !</button>`;
 /* legal notice, reachable from the title screen */
@@ -1796,6 +1807,19 @@ const WEAP=[
   {k:'bonroi',n:'Sceptre du Roi d\'os',i:'wizard-staff',r:3,dmg:11,rate:3,pat:'pierce',col:'#ffd23f'}
 ];
 const TAPW=[.1,.2,.4,.8];
+/* 1.45 class affinity: an item made for Lumi's class works better (weapon ×2, item of the left hand ×1.5), and the signature
+   weapon of the specialisation even more (×3): a mage wants a wand or a sceptre, a berserker the berserker's axe. No malus otherwise. */
+const CLSW={mage:['baguette','orbe','batonos','baguetted','batonastral','lanterne','bonroi','trident','torche'],
+  guerrier:['hache','marteau','epee','zeus','sabre','lameos','hacheos','berserk','masse','gourdin','femur','hachel','epeeo'],
+  rodeur:['fronde','dague','arc','boomerang','arbalete','shuriken','arctonnerre','arbaos','dagueg','arbalg']};
+const CLSSIG={berserker:['berserk','hache','hachel','hacheos'],paladin:['marteau','zeus','masse'],pyro:['torche','lanterne','hachel'],chrono:['orbe','batonastral','baguetted'],assassin:['dague','dagueg','shuriken','epeeo'],chasseur:['arc','arctonnerre','arbalete','arbaos','arbalg']};
+const CLSO={mage:['livre','livreo'],guerrier:['rond','blason','pointes'],rodeur:['parade','carquois','torcheg']};
+const CLSN={mage:'mage',guerrier:'guerrier',rodeur:'rôdeur'};
+const heroCls=()=>(S.path&&S.path[2])||'',heroSub=()=>(S.path&&S.path[3])||'';
+function clsAffW(k){const c=heroCls();if(!c||!CLSW[c])return 1;if((CLSSIG[heroSub()]||[]).includes(k))return 3;return CLSW[c].includes(k)?2:1}
+function clsAffO(k){const c=heroCls();return c&&CLSO[c]&&CLSO[c].includes(k)?1.5:1}
+function clsFor(k,o){for(const c in (o?CLSO:CLSW))if((o?CLSO:CLSW)[c].includes(k))return CLSN[c];return ''}
+function clsTxt(k,o){const a=o?clsAffO(k):clsAffW(k),f=clsFor(k,o);return a>1?` · <b class="clsok">★ ×${String(a).replace('.',',')} pour ta classe</b>`:f?` · pour ${f}`:''}
 /* ---------- hero equipment (v1.2): left hand, armour, spell ---------- */
 const OFFH=[
   {k:'rond',n:'Bouclier rond',r:0,m:'w_Skeleton_Shield_Small_A',hp:.15,d:'PV en duel'},
@@ -1838,7 +1862,7 @@ const ARM=[
 const SPELLS=['foudre','tourbillon','pluie','gel','benediction','bouclier','lame','horde','spectre','meteore','rage','tresors','potion','boucle','eclipse'],SPR_R={foudre:0,tourbillon:0,pluie:0,gel:1,benediction:1,bouclier:1,lame:1,horde:2,spectre:2,meteore:2,rage:2,tresors:2,potion:3,boucle:3,eclipse:3};
 function gearInit(){if(!S.gear)S.gear={off:{},arm:{0:1},spl:{}};if(!S.eqg)S.eqg={off:null,arm:0,spl:null};if(!S.gear.arm[0])S.gear.arm[0]=1}
 const gLv=(t,k)=>(S.gear&&S.gear[t]&&S.gear[t][k])||0;
-const gearStat=st=>{const o=S.eqg&&S.eqg.off&&OFFH.find(x=>x.k===S.eqg.off);return o&&o[st]?o[st]*(1+.15*(gLv('off',o.k)-1)):0};
+const gearStat=st=>{const o=S.eqg&&S.eqg.off&&OFFH.find(x=>x.k===S.eqg.off);return o&&o[st]?o[st]*(1+.15*(gLv('off',o.k)-1))*clsAffO(o.k):0};
 const armTap=()=>{const a=S.eqg?S.eqg.arm||0:0;return ARM[a]?ARM[a].tap*(1+.1*(gLv('arm',a)-1)):0};
 const heroKey=()=>curForm()+'|'+((S.def&&S.def.eq)||'')+'|'+((S.eqg&&S.eqg.off)||'')+'|'+((S.eqg&&S.eqg.arm)||0)+'|'+((S.eqg&&S.eqg.h)||'')+((S.eqg&&S.eqg.c)||'')+((S.eqg&&S.eqg.g)||'');
 function offImg(o){return `<span class="gi3">${i3('off_'+o.k,icon('round-shield','#cfd6de'))}</span>`}
@@ -1854,12 +1878,12 @@ function gearHtml(){
 }
 /* ---------- inventory: weapons, shields (left hand), spells and armours, shown like the cards ---------- */
 let invT='w',invQ='',invSort='p',invOwn=false;
-const offVal=o=>((o.hp||o.cd||o.crit||o.gold)||0)*(1+.15*(Math.max(1,gLv('off',o.k))-1));
+const offVal=o=>((o.hp||o.cd||o.crit||o.gold)||0)*(1+.15*(Math.max(1,gLv('off',o.k))-1))*clsAffO(o.k);
 function invItems(){gearInit();pcInit();
   if('hcg'.includes(invT)&&invT.length===1){const s=invT;return [{k:'',n:'Rien',r:0,l:1,v:0,vd:PCS[s].sd,on:!S.eqg[s],img:'<span class="gnone">—</span>',eq:s+':',sub:'Aucun '+PCS[s].n.toLowerCase()}].concat(PCS[s].list.map(it=>{const l=pcLv(s,it.k);return {k:it.k,n:it.n,r:it.r,l,v:l?pcVal(s,it,l):0,vd:PCS[s].sd,on:S.eqg[s]===it.k,img:pcImg(s,it.k,!l),eq:s+':'+it.k,sub:`+${Math.round(pcVal(s,it,l)*100)} % ${PCS[s].sd}`}}))}
   if(invT==='r')return RELICS.map(o=>({k:o.k,n:o.n,r:Math.min(3,Math.floor(rl(o.k)/4)),l:rl(o.k),on:false,rel:1,img:icon(o.i,'#ffd23f'),eq:'r:'+o.k,sub:o.d+(rl(o.k)>1?` (×${rl(o.k)})`:'')+' · toujours active'}));
-  if(invT==='w')return WEAP.map(w=>({k:w.k,n:w.n,r:w.r,l:wLvl(w.k),v:wLvl(w.k)?wDmg(w):0,on:S.def.eq===w.k,img:weaponImg(w,!wLvl(w.k)),eq:'w:'+w.k,sub:`Défense ×${w.dmg} · ${PATN[w.pat]}`}));
-  if(invT==='o')return OFFH.map(o=>({k:o.k,n:o.n,r:o.r,l:gLv('off',o.k),v:gLv('off',o.k)?offVal(o):0,vd:o.d,on:S.eqg.off===o.k,img:offImg(o),eq:'o:'+o.k,sub:`+${Math.round(offVal(o)*100)} % ${o.d}`}));
+  if(invT==='w')return WEAP.map(w=>({k:w.k,n:w.n,r:w.r,l:wLvl(w.k),v:wLvl(w.k)?wDmg(w):0,on:S.def.eq===w.k,img:weaponImg(w,!wLvl(w.k)),eq:'w:'+w.k,sub:`Défense ×${w.dmg} · ${PATN[w.pat]}${clsTxt(w.k)}`}));
+  if(invT==='o')return OFFH.map(o=>({k:o.k,n:o.n,r:o.r,l:gLv('off',o.k),v:gLv('off',o.k)?offVal(o):0,vd:o.d,on:S.eqg.off===o.k,img:offImg(o),eq:'o:'+o.k,sub:`+${Math.round(offVal(o)*100)} % ${o.d}${clsTxt(o.k,1)}`}));
   if(invT==='s')return SPELLS.filter(k=>SKILLS[k]).map(k=>({k,n:SKILLS[k].n,r:SPR_R[k]||0,l:gLv('spl',k),on:S.eqg.spl===k,img:i3('sk_'+k,icon(SKILLS[k].i,'#fff')),eq:'s:'+k,sub:SKILLS[k].d||''}));
   return ARM.map((a,i)=>({k:String(i),n:a.n,r:a.r,l:gLv('arm',i),v:gLv('arm',i)?a.tap*(1+.1*(gLv('arm',i)-1)):0,on:(S.eqg.arm||0)===i,img:`<span class="garm" style="background:${a.tint?`rgb(${a.tint.map(v=>Math.min(255,Math.round(v*150))).join(',')})`:'#cfc6b4'}"></span>`,eq:'a:'+i,sub:`Coups +${Math.round(a.tap*100)} %`}))}
 function invHtml(){const all=invItems(),q=fold(invQ.trim());
@@ -1930,8 +1954,8 @@ function giveGear(why){
 const PATN={one:'tir simple',two:'tir double',three:'tir en éventail',pierce:'transperce 3 monstres'};
 const wLvl=k=>S.def.w[k]||0;
 const eqW=()=>WEAP.find(w=>w.k===S.def.eq&&wLvl(w.k))||WEAP[0];
-const eqTap=()=>{const w=eqW();return TAPW[w.r]*Math.max(1,wLvl(w.k))};
-const wDmg=w=>w.dmg*(1+.25*(Math.max(1,wLvl(w.k))-1));
+const eqTap=()=>{const w=eqW();return TAPW[w.r]*Math.max(1,wLvl(w.k))*clsAffW(w.k)};
+const wDmg=w=>w.dmg*(1+.25*(Math.max(1,wLvl(w.k))-1))*(1+(clsAffW(w.k)-1)/2);
 function rollWeapon(L){
   const leg=Math.min(.08,.01+L*.003),epi=Math.min(.22,.05+L*.009),rar=.32;
   const x=Math.random(),r=x<leg?3:x<leg+epi?2:x<leg+epi+rar?1:0;
@@ -3963,8 +3987,10 @@ function raidReport(r){
   <p class="note">${r.stars>=2?'Le prochain raid sera plus fort. Améliore tes tours et tes remparts !':'Les squelettes ont pillé tes mines. Construis des remparts autour du village et améliore tes tours d\'archer, de mage et à catapulte.'}</p>
   <button class="big alt" data-rplay style="margin-bottom:8px">Revoir le raid</button><button class="big" data-close>D'accord</button>`);
 }
+/* 1.45: automatic raids stop after level 20 is beaten: the village is safe for good */
+const RAIDMAX=20,raidDone=()=>{const R=S.vil&&S.vil.raid;return !!R&&R.lvl>RAIDMAX};
 function raidCheck(){if(VED)return;
-  const R=raidState();if(!R||!tabOpen('vil')||RS)return;
+  const R=raidState();if(!R||!tabOpen('vil')||RS||raidDone())return;
   const now=Date.now();
   if(R.report&&!$('modal').classList.contains('on')&&$('title').classList.contains('off')){const r=R.report;delete R.report;raidReport(r);return}
   if(now<R.next)return;
@@ -3973,7 +3999,7 @@ function raidCheck(){if(VED)return;
   if(now-R.warn>60000){raidMake(false);let k=0;while(RS&&!RS.over&&k++<2000)raidStep(.1)}
 }
 async function raidStart(live){
-  if(RS)return;if(!live||!V3){raidMake(false);let k=0;while(RS&&!RS.over&&k++<2000)raidStep(.1);return}
+  if(RS||raidDone())return;if(!live||!V3){raidMake(false);let k=0;while(RS&&!RS.over&&k++<2000)raidStep(.1);return}
   vSheet='';vSel=-1;vMode=null;raidMake(true);RS.wait=true;vRender();
   $('vill').classList.add('raid');sfx('boss');vib(80);
   const ty=[...new Set(RS.en.map(e=>ETY[e.ty].m))];await Promise.all(ty.map(m=>loadGLB('ch_'+m).catch(()=>null)));heroVisLoad();vToast('Lumi part défendre le village ! Touche un squelette pour le cibler.');
@@ -4057,6 +4083,7 @@ function raidFrame(dt){
   setH($('vraidhud'),R.over?'':`<b>${R.king?'Raid du Roi':'Raid niveau '+R.L}</b><span>${left} squelette${left>1?'s':''}</span><span>${R.wait?'Ils arrivent…':`${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}`}</span>`);
 }
 function raidBtn(){const R=raidState();if(!R)return;const b=$('vraidb');for(const id of ['vwarb','vdgb','vstb','vptb','vtdb','vmodeb'])$(id).style.display=raidLive()||vMode?'none':'';$('vupall').style.display=$('vcolall').style.display=$('vnext').style.display=raidLive()||vMode||vSheet?'none':'';if(raidLive()||vMode){b.style.display='none';return}b.style.display='';
+  if(raidDone()){const h=`${i3('vb_raid','')}<span>Raids<br><b>finis</b></span>`;b.classList.remove('soon');if(b._h!==h){b._h=h;b.innerHTML=h}return}
   {const s=Math.max(0,(R.next-Date.now())/1000),tt=s>=3600?Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.max(1,Math.floor(s/60))+' min',h=`${i3('vb_raid','')}<span>Raid<br><b>${tt}</b></span>`;b.classList.toggle('soon',s<600);if(b._h!==h){b._h=h;b.innerHTML=h}return}
   const s=Math.max(0,(R.next-Date.now())/1000);const t=`Raid niv ${R.lvl} dans ${fmtT(s)} · Défendre maintenant`;if(b.textContent!==t)b.textContent=t}
 function vLight(){
@@ -4221,8 +4248,8 @@ function vSheetRender(){
   }else if(vSheet==='raid'){
     const R=raidState(),s=Math.max(0,(R.next-Date.now())/1000);
     h=`<div class="vs-h"><h3>Raids de squelettes</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div>
-    ${kingNext()?'<p class="kingtag">Cette semaine : le prochain raid est le <b>Raid du Roi</b> (plus de squelettes et un boss). Gagne-le pour un paquet épique.</p>':'<p class="note">Raid du Roi de la semaine déjà vaincu. Le prochain arrive lundi.</p>'}
-    <div class="raidinfo"><div class="rbig">Niv ${R.lvl}</div><p class="note" style="margin:0">Prochain raid dans <b>${fmtT(s)}</b>.<br>${R.wins||0} repoussé${(R.wins||0)>1?'s':''} · ${R.losses||0} perdu${(R.losses||0)>1?'s':''}</p></div>
+    ${raidDone()?'':kingNext()?'<p class="kingtag">Cette semaine : le prochain raid est le <b>Raid du Roi</b> (plus de squelettes et un boss). Gagne-le pour un paquet épique.</p>':'<p class="note">Raid du Roi de la semaine déjà vaincu. Le prochain arrive lundi.</p>'}
+    <div class="raidinfo"><div class="rbig">Niv ${Math.min(R.lvl,RAIDMAX)}</div><p class="note" style="margin:0">${raidDone()?'<b>Les 20 niveaux de raids sont vaincus : plus aucun raid ne viendra.</b>':`Prochain raid dans <b>${fmtT(s)}</b> (niveau ${R.lvl} / ${RAIDMAX}).`}<br>${R.wins||0} repoussé${(R.wins||0)>1?'s':''} · ${R.losses||0} perdu${(R.losses||0)>1?'s':''}</p></div>
     <p class="note">Les squelettes arrivent de l'eau et attaquent tes bâtiments. Lumi sort du Château pour les combattre (${fmt(heroRaidDps())} dégâts/s, ${fmt(heroRaidHp())} PV, plus fort avec un Château plus haut) : touche un squelette pour qu'il le cible. Tes tours et tes remparts l'aident. Gagne pour de la pierre, de l'or et des étoiles ; perds et ils pillent tes carrières et une partie de ta pierre.</p>
     <h4 style="margin:12px 0 6px">Squelettes</h4><div class="rtypes">${RTYPES.concat(['boss','liche']).map(k=>{const E=ETY[k],ok=!E.u||E.u<=R.lvl;return `<div class="${ok?'':'off'}"><b>${E.n}</b><small>${ok?E.d:'À partir du raid '+E.u}</small></div>`}).join('')}</div>
     <button class="big" data-vraidgo style="margin-top:8px">Défendre maintenant</button>`;
@@ -6121,12 +6148,12 @@ function cdRing(G,x,z,col,s,d,y){const T=G.r.T,m=new T.Mesh(new T.RingGeometry(.
 function cdVfx(k,x,z,x2,z2,c){const G=CG;if(!G||!G.r)return;
   if(k==='pj'||k==='pf'){if(isFinite(x2))cdProj(G,x,z,x2,z2,k==='pf'?0xff7a2e:(+c||0xffe07a),()=>cdBurst(G,x2,1,z2,k==='pf'?0xff7a2e:(+c||0xffe07a),k==='pf'?14:5,3),k==='pf'?1.6:1);return}
   const col={heal:0x7cff9a,shield:0x9ff4ff,buff:0xffd23f,boom:0xff7a2e,ice:0x9fe0ff,arrows:0xffe07a,decoy:0xff5bb8,holy:0xfff0a0,arcane:0xb07cff,whirl:0xffd0a0,meteor:0xff5b2e}[k]||0xffffff;
-  if(k==='meteor'){const s=cdSpr(G,col,1.1);s.position.set(x+3,9,z-2);G.fx.push({o:s,t:0,d:.38,pj3:[x+3,9,z-2,x,0,z],col,hit:()=>{cdBurst(G,x,.4,z,col,20,5);cdRing(G,x,z,col,7,.5);G.r.impact.intensity=4;G.r.impact.position.set(x,1,z);sfx('boom');shake()}});return}
+  if(k==='meteor'){const s=cdSpr(G,col,1.1);s.position.set(x+3,9,z-2);G.fx.push({o:s,t:0,d:.38,pj3:[x+3,9,z-2,x,0,z],col,hit:()=>{cdBurst(G,x,.4,z,col,20,5);cdRing(G,x,z,col,7,.5);G.r.impact.intensity=4;G.r.impact.position.set(x,1,z);sfx('boom')}});return}
   cdRing(G,x,z,col,k==='boom'||k==='arrows'?7:k==='ice'?9:k==='whirl'?6:4,k==='boom'?.5:.7);
   if(k==='heal'||k==='holy'||k==='shield'||k==='buff'){for(let i=0;i<14;i++){const s=cdSpr(G,col,.3);const a=i/14*Math.PI*2;s.position.set(x+Math.cos(a)*.7,.2,z+Math.sin(a)*.7);G.fx.push({o:s,t:-i*.02,d:.9,v:[0,2.2,0],fade:1})}}
   else if(k==='arrows'){for(let i=0;i<14;i++){const ax=x+(Math.random()-.5)*5,az=z+(Math.random()-.5)*5,s=cdSpr(G,col,.3);s.position.set(ax,6,az);G.fx.push({o:s,t:-Math.random()*.3,d:.35,v:[0,-17,0],fade:1})}}
   else cdBurst(G,x,.6,z,col,k==='boom'?24:k==='ice'?18:12,k==='boom'?6:4);
-  if(k==='boom'){sfx('boom');shake();G.r.impact.intensity=4;G.r.impact.position.set(x,1,z)}else if(k==='ice')sfx('weak')}
+  if(k==='boom'){sfx('boom');G.r.impact.intensity=4;G.r.impact.position.set(x,1,z)}else if(k==='ice')sfx('weak')}
 /* boss and champion: red runes on the ground before a heavy slam; step out of them */
 /* boss tiers: Standard = 1 phase; Héroïque = shield transition at 60 % (kill the 4 guards) then phase 2; Mythique = phase 3 at 30 %.
    Phase mechanics by boss: runes to stand on (forced placement), an anvil mark to carry away from the group */
@@ -7121,7 +7148,7 @@ setInterval(()=>{if(!PCK())return;const b=kBinds();for(const s in TIPS){const el
    dmgParts() lists the exact factors used by tapDmg() / dps(): their product is checked against the real value (tests and the panel). ===== */
 function dmgParts(kind){
   const L=[],m=(g,n,v)=>{if(isFinite(v)&&Math.abs(v-1)>1e-9)L.push({g,n,v})},boss=!!(M&&M.boss);
-  const G=[['Évolutions de Lumi (×2 par étape)',2**stage()],['Niveau de Lumi',lvlMult()],['Espèces maîtrisées',1+.01*mast()],['Os du donjon',cdOsMul()]];
+  const G=[['Évolutions de Lumi (×2 par étape)',2**stage()],['Niveau de Lumi',lvlMult()],['Espèces maîtrisées',1+.01*mast()],['Os du donjon',cdOsMul()],['Entraînement : Puissance',1+.05*hTr('pow')]];
   if(kind==='tap'){
     L.push({g:'Base',n:'Force des coups (achat « Coups »)',v:tapBase(),base:1});
     for(const [n,v] of G)m('Progression',n,v);

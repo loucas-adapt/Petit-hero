@@ -475,8 +475,10 @@ function raidReport(r){
   <p class="note">${r.stars>=2?'Le prochain raid sera plus fort. Améliore tes tours et tes remparts !':'Les squelettes ont pillé tes mines. Construis des remparts autour du village et améliore tes tours d\'archer, de mage et à catapulte.'}</p>
   <button class="big alt" data-rplay style="margin-bottom:8px">Revoir le raid</button><button class="big" data-close>D'accord</button>`);
 }
+/* 1.45: automatic raids stop after level 20 is beaten: the village is safe for good */
+const RAIDMAX=20,raidDone=()=>{const R=S.vil&&S.vil.raid;return !!R&&R.lvl>RAIDMAX};
 function raidCheck(){if(VED)return;
-  const R=raidState();if(!R||!tabOpen('vil')||RS)return;
+  const R=raidState();if(!R||!tabOpen('vil')||RS||raidDone())return;
   const now=Date.now();
   if(R.report&&!$('modal').classList.contains('on')&&$('title').classList.contains('off')){const r=R.report;delete R.report;raidReport(r);return}
   if(now<R.next)return;
@@ -485,7 +487,7 @@ function raidCheck(){if(VED)return;
   if(now-R.warn>60000){raidMake(false);let k=0;while(RS&&!RS.over&&k++<2000)raidStep(.1)}
 }
 async function raidStart(live){
-  if(RS)return;if(!live||!V3){raidMake(false);let k=0;while(RS&&!RS.over&&k++<2000)raidStep(.1);return}
+  if(RS||raidDone())return;if(!live||!V3){raidMake(false);let k=0;while(RS&&!RS.over&&k++<2000)raidStep(.1);return}
   vSheet='';vSel=-1;vMode=null;raidMake(true);RS.wait=true;vRender();
   $('vill').classList.add('raid');sfx('boss');vib(80);
   const ty=[...new Set(RS.en.map(e=>ETY[e.ty].m))];await Promise.all(ty.map(m=>loadGLB('ch_'+m).catch(()=>null)));heroVisLoad();vToast('Lumi part défendre le village ! Touche un squelette pour le cibler.');
@@ -569,6 +571,7 @@ function raidFrame(dt){
   setH($('vraidhud'),R.over?'':`<b>${R.king?'Raid du Roi':'Raid niveau '+R.L}</b><span>${left} squelette${left>1?'s':''}</span><span>${R.wait?'Ils arrivent…':`${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}`}</span>`);
 }
 function raidBtn(){const R=raidState();if(!R)return;const b=$('vraidb');for(const id of ['vwarb','vdgb','vstb','vptb','vtdb','vmodeb'])$(id).style.display=raidLive()||vMode?'none':'';$('vupall').style.display=$('vcolall').style.display=$('vnext').style.display=raidLive()||vMode||vSheet?'none':'';if(raidLive()||vMode){b.style.display='none';return}b.style.display='';
+  if(raidDone()){const h=`${i3('vb_raid','')}<span>Raids<br><b>finis</b></span>`;b.classList.remove('soon');if(b._h!==h){b._h=h;b.innerHTML=h}return}
   {const s=Math.max(0,(R.next-Date.now())/1000),tt=s>=3600?Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.max(1,Math.floor(s/60))+' min',h=`${i3('vb_raid','')}<span>Raid<br><b>${tt}</b></span>`;b.classList.toggle('soon',s<600);if(b._h!==h){b._h=h;b.innerHTML=h}return}
   const s=Math.max(0,(R.next-Date.now())/1000);const t=`Raid niv ${R.lvl} dans ${fmtT(s)} · Défendre maintenant`;if(b.textContent!==t)b.textContent=t}
 function vLight(){
@@ -733,8 +736,8 @@ function vSheetRender(){
   }else if(vSheet==='raid'){
     const R=raidState(),s=Math.max(0,(R.next-Date.now())/1000);
     h=`<div class="vs-h"><h3>Raids de squelettes</h3><button class="vx" data-vclose aria-label="Fermer">✕</button></div>
-    ${kingNext()?'<p class="kingtag">Cette semaine : le prochain raid est le <b>Raid du Roi</b> (plus de squelettes et un boss). Gagne-le pour un paquet épique.</p>':'<p class="note">Raid du Roi de la semaine déjà vaincu. Le prochain arrive lundi.</p>'}
-    <div class="raidinfo"><div class="rbig">Niv ${R.lvl}</div><p class="note" style="margin:0">Prochain raid dans <b>${fmtT(s)}</b>.<br>${R.wins||0} repoussé${(R.wins||0)>1?'s':''} · ${R.losses||0} perdu${(R.losses||0)>1?'s':''}</p></div>
+    ${raidDone()?'':kingNext()?'<p class="kingtag">Cette semaine : le prochain raid est le <b>Raid du Roi</b> (plus de squelettes et un boss). Gagne-le pour un paquet épique.</p>':'<p class="note">Raid du Roi de la semaine déjà vaincu. Le prochain arrive lundi.</p>'}
+    <div class="raidinfo"><div class="rbig">Niv ${Math.min(R.lvl,RAIDMAX)}</div><p class="note" style="margin:0">${raidDone()?'<b>Les 20 niveaux de raids sont vaincus : plus aucun raid ne viendra.</b>':`Prochain raid dans <b>${fmtT(s)}</b> (niveau ${R.lvl} / ${RAIDMAX}).`}<br>${R.wins||0} repoussé${(R.wins||0)>1?'s':''} · ${R.losses||0} perdu${(R.losses||0)>1?'s':''}</p></div>
     <p class="note">Les squelettes arrivent de l'eau et attaquent tes bâtiments. Lumi sort du Château pour les combattre (${fmt(heroRaidDps())} dégâts/s, ${fmt(heroRaidHp())} PV, plus fort avec un Château plus haut) : touche un squelette pour qu'il le cible. Tes tours et tes remparts l'aident. Gagne pour de la pierre, de l'or et des étoiles ; perds et ils pillent tes carrières et une partie de ta pierre.</p>
     <h4 style="margin:12px 0 6px">Squelettes</h4><div class="rtypes">${RTYPES.concat(['boss','liche']).map(k=>{const E=ETY[k],ok=!E.u||E.u<=R.lvl;return `<div class="${ok?'':'off'}"><b>${E.n}</b><small>${ok?E.d:'À partir du raid '+E.u}</small></div>`}).join('')}</div>
     <button class="big" data-vraidgo style="margin-top:8px">Défendre maintenant</button>`;

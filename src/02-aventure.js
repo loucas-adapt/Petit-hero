@@ -244,25 +244,25 @@ function useSkill(k){
   requestAnimationFrame(()=>{fl.style.transition='opacity .5s';fl.style.opacity=0});
   sfx('skill');
   const [x,y]=monCenter();
-  if(k==='tourbillon'){const h=$('hero');h.classList.remove('spin');void h.offsetWidth;h.classList.add('spin');setTimeout(()=>h.classList.remove('spin'),520);if(!M.dead)hit(tapDmg()*40*(M.boss?P().bossDmg:1),true,true);shake()}
+  if(k==='tourbillon'){const h=$('hero');h.classList.remove('spin');void h.offsetWidth;h.classList.add('spin');setTimeout(()=>h.classList.remove('spin'),520);if(!M.dead)hit(tapDmg()*40*(M.boss?P().bossDmg:1),true,true)}
   const SL=1+.2*((S.gear&&S.gear.spl&&S.gear.spl[k]||1)-1);
-  if(k==='foudre'){if(!M.dead)hit(tapDmg()*60*SL*(M.boss?P().bossDmg:1),true,true);sfx('boom');shake();const fl2=$('flash');fl2.style.background='#bfe8ff'}
+  if(k==='foudre'){if(!M.dead)hit(tapDmg()*60*SL*(M.boss?P().bossDmg:1),true,true);sfx('boom');const fl2=$('flash');fl2.style.background='#bfe8ff'}
   if(k==='gel'){buffAt('freeze',now+8000*SL);if(!M.dead)hit(tapDmg()*20*SL,true,true)}
-  if(k==='meteore')meteor(()=>{if(M&&!M.dead)hit((dps()*45+tapDmg()*10)*(M.boss?P().bossDmg:1),true,true);sfx('boom');shake()});
+  if(k==='meteore')meteor(()=>{if(M&&!M.dead)hit((dps()*45+tapDmg()*10)*(M.boss?P().bossDmg:1),true,true);sfx('boom')});
   if(k==='bouclier'&&M.boss){M.t+=20;floatText('+20 s',x,y,'crit')}
   if(k==='rage')combo=comboCap();
   if(k==='distorsion'){for(const o in S.cds)if(o!=='distorsion')S.cds[o]=0;buffAt('freeze',now+10000)}
   if(k==='midas'){S.midas=15;toast('Les 15 prochains monstres valent ×8 en or','')}
-  if(k==='jugement'){sfx('boom');shake();if(!M.dead){if(M.boss)hit(M.max*.25,true,true);else{S.judge=4;hit(M.hp,true,true)}}}
+  if(k==='jugement'){sfx('boom');if(!M.dead){if(M.boss)hit(M.max*.25,true,true);else{S.judge=4;hit(M.hp,true,true)}}}
   if(k==='boucle')buffAt('freeze',now+20000);
   if(k==='tresors'){chestQ+=3;spawnChest()}
   /* ascension and legend skills combine the effects of the earlier ones */
   const bf=(ks,ms)=>ks.forEach(b=>buffAt(b,now+ms));
   if(k==='aube')bf(['frenesie','cri'],20000);
-  if(k==='apotheose'){bf(['frenesie','cri','spectre'],25000);if(!M.dead)hit(tapDmg()*100*(M.boss?P().bossDmg:1),true,true);shake()}
-  if(k==='seisme'){combo=comboCap();bf(['rage'],15000);if(!M.dead)hit(tapDmg()*150*(M.boss?P().bossDmg:1),true,true);sfx('boom');shake()}
+  if(k==='apotheose'){bf(['frenesie','cri','spectre'],25000);if(!M.dead)hit(tapDmg()*100*(M.boss?P().bossDmg:1),true,true)}
+  if(k==='seisme'){combo=comboCap();bf(['rage'],15000);if(!M.dead)hit(tapDmg()*150*(M.boss?P().bossDmg:1),true,true);sfx('boom')}
   if(k==='armee')bf(['horde','cri'],20000);
-  if(k==='soleil')for(let i=0;i<3;i++)setTimeout(()=>meteor(()=>{if(M&&!M.dead)hit(dps()*60*(M.boss?P().bossDmg:1),true,true);sfx('boom');shake()}),i*250);
+  if(k==='soleil')for(let i=0;i<3;i++)setTimeout(()=>meteor(()=>{if(M&&!M.dead)hit(dps()*60*(M.boss?P().bossDmg:1),true,true);sfx('boom')}),i*250);
   if(k==='tombe')bf(['brasier','renaissance'],20000);
   if(k==='eternite'){for(const o in S.cds)if(o!=='eternite')S.cds[o]=0;buffAt('freeze',now+25000)}
   if(k==='cosmos'){bf(['boucle'],20000);buffAt('freeze',now+20000);meteor(()=>{if(M&&!M.dead)hit(dps()*40,true,true);sfx('boom')})}
@@ -291,6 +291,8 @@ function heroRows(){
   <div class="row"><div class="ic">${i3('ui_crit',icon('crystal-eye','#ffd23f'))}</div>
     <div class="tx"><b>Œil critique</b><span class="lv">niv ${S.crit}</span><small>${Math.round(critC()*100)} % de chance, dégâts ×${critD()}${S.crit<25?'':' (max)'}</small></div>
     ${S.crit<25?`<button class="buy" data-buy="crit" data-n="${cn}" data-c="${cc}"><span>${COIN}${fmt(cc)}</span>${cn>1?`<small>×${cn}</small>`:''}</button>`:''}</div>
+  ${Object.entries(HTR).map(([k,T])=>{const l=hTr(k),mx=l>=T.max,n=Math.max(1,Math.min(T.max-l,mult||Math.max(1,maxN(T.b,T.r,l,S.gold)))),c=costN(T.b,T.r,l,n);
+    return `<div class="row"><div class="ic" style="background:${T.c}">${icon(T.i,'#fff')}</div><div class="tx"><b>${T.n}</b><span class="lv">niv ${l}${T.max<1e9?' / '+T.max:''}</span><small>${l?T.d(l):'Pas encore entraîné'}${mx?' (max)':` · prochain : ${T.d(l+1)}`}</small></div>${mx?'':`<button class="buy" data-buy="tr:${k}" data-n="${n}" data-c="${c}"><span>${COIN}${fmt(c)}</span>${n>1?`<small>×${n}</small>`:''}</button>`}</div>`}).join('')}
   <div class="row"><div class="ic" style="background:${RAR[eqW().r].c}">${weaponImg(eqW())}</div><div class="tx"><b>Arme : ${eqW().n}</b><small>Coups +${Math.round(eqTap()*100)} %. Trouve de meilleures armes en défendant le village.</small></div></div>
   <div class="row"><div class="ic" style="background:#ff5d73">${i3('ui_combo',icon('lightning-helix','#ffd23f'))}</div>
     <div class="tx"><b>Combo et points faibles</b><small>Tape vite : jusqu'à ×${(1+comboCap()/100).toFixed(1)} de dégâts. Une cible lumineuse touchée fait ×${critD()*2}.</small></div></div>`;
@@ -458,11 +460,13 @@ onPanel(e=>{
     const id=b.dataset.buy;let c,n=1,i=-1;
     if(id==='tap'){n=Math.max(1,Math.min(1000,Math.floor(+b.dataset.n)||1));c=costN(TAPC.b,TAPC.r,S.tap,n)}
     else if(id==='crit'){if(S.crit>=25)return;n=Math.max(1,Math.min(25-S.crit,Math.floor(+b.dataset.n)||1));c=costN(CRITC.b,CRITC.r,S.crit,n)}
+    else if(id.startsWith('tr:')){const k=id.slice(3),T=HTR[k];if(!T)return;const l=hTr(k);if(l>=T.max)return;n=Math.max(1,Math.min(T.max-l,1000,Math.floor(+b.dataset.n)||1));c=costN(T.b,T.r,l,n)}
     else{i=+id.slice(1);if(!COMPS[i]||(i>0&&!S.comp[i-1]&&!S.comp[i]))return;n=Math.max(1,Math.min(1000,Math.floor(+b.dataset.n)||1));c=costN(COMPS[i].c,COMPR,S.comp[i],n)}
     if(!(c>0)||S.gold<c)return;
     S.gold-=c;sfx('buy');
     if(id==='tap'){S.tap+=n;S.stats.buys+=n}
     else if(id==='crit'){S.crit+=n;S.stats.buys+=n}
+    else if(id.startsWith('tr:')){S.htr=S.htr||{};S.htr[id.slice(3)]=hTr(id.slice(3))+n;S.stats.buys+=n}
     else{S.comp[i]+=n;S.stats.buys+=n;renderPets()}
     full=true;
   }
@@ -566,7 +570,7 @@ const TUT=[
   {t:'Ton village est débloqué ! Ouvre-le : le bouton « ? » y explique tout.',el:'#tabs [data-t=vil]',ok:()=>S.tutV,un:'vil'},
   {t:'Tu as un paquet de cartes ! Ouvre l\'Inventaire, rubrique Cartes : chaque carte donne un bonus permanent.',el:'#tabs [data-t=inv]',ok:()=>tabNow==='best'||document.body.classList.contains('invfull'),un:'best'}
 ];
-const VER='1.0 bêta',NEWS=['Bienvenue dans la première version de Lumi et l\'Étoile ! Le jeu est encore en développement : de nouvelles choses arrivent régulièrement','1.44 : écran sans long défilement (sous-onglets Missions, Saison, Portail, Donjon, Événements, Succès) · Inventaire unifié avec tes decks en direct et 3 préréglages en 1 clic','Saison complète : modificateur du mois, 5 objectifs, Passe Étoile gratuit, Héritage +2 % par saison finie · Synthèse d\'éclats (os → éclats → poussière) · 2 nouvelles régions : Toundra boréale et Repaire du dragon','Nouveau : tous tes bonus comptent vraiment (les monstres ne grandissent plus avec tes dégâts) · 📊 Détail des dégâts sous les statistiques · un pouvoir ne raccourcit plus jamais un autre','Inventaire dans la barre : tes cartes y sont rangées · plus d\'achat de carte, la poussière améliore celles que tu as · les mythiques montent enfin de niveau (+25 % de tous les dégâts par niveau)','PC : Espace frappe, 1 à 6 lancent les pouvoirs (touches affichées) · saisons à thème chaque mois avec un mode vedette · « À quoi servent mes monnaies ? » dans l\'Inventaire','Aventure : tape sur les monstres, fais évoluer Lumi, recrute des alliés, explore les donjons et le portail des Terres sauvages','Village : agrandis ton île parcelle par parcelle, construis, monte tes bâtiments jusqu\'au niveau 15, relie-les par des chemins et défends-les contre les raids','Armée : compose tes troupes (chevaliers, voleuses, barbares, mages, artificiers, dragons), améliore-les au laboratoire et attaque des joueurs de ta force','Cartes : collectionne-les, construis ton deck et ton deck de combat, complète les familles','Noël : calendrier de l\'Avent et pack d\'apparences exclusif pour ceux qui jouent pendant les fêtes'];
+const VER='1.0 bêta',NEWS=['Bienvenue dans la première version de Lumi et l\'Étoile ! Le jeu est encore en développement : de nouvelles choses arrivent régulièrement','1.45 : 5 nouveaux entraînements (Puissance, Coup dévastateur, Concentration, Flair de l\'or, Rythme) · les objets de ta classe sont plus forts (arme ×2, signature de ta spécialité ×3) · les raids du village s\'arrêtent après le niveau 20 · plus de tremblement d\'écran en lançant un sort','1.44 : écran sans long défilement (sous-onglets Missions, Saison, Portail, Donjon, Événements, Succès) · Inventaire unifié avec tes decks en direct et 3 préréglages en 1 clic','Saison complète : modificateur du mois, 5 objectifs, Passe Étoile gratuit, Héritage +2 % par saison finie · Synthèse d\'éclats (os → éclats → poussière) · 2 nouvelles régions : Toundra boréale et Repaire du dragon','Nouveau : tous tes bonus comptent vraiment (les monstres ne grandissent plus avec tes dégâts) · 📊 Détail des dégâts sous les statistiques · un pouvoir ne raccourcit plus jamais un autre','Inventaire dans la barre : tes cartes y sont rangées · plus d\'achat de carte, la poussière améliore celles que tu as · les mythiques montent enfin de niveau (+25 % de tous les dégâts par niveau)','PC : Espace frappe, 1 à 6 lancent les pouvoirs (touches affichées) · saisons à thème chaque mois avec un mode vedette · « À quoi servent mes monnaies ? » dans l\'Inventaire','Aventure : tape sur les monstres, fais évoluer Lumi, recrute des alliés, explore les donjons et le portail des Terres sauvages','Village : agrandis ton île parcelle par parcelle, construis, monte tes bâtiments jusqu\'au niveau 15, relie-les par des chemins et défends-les contre les raids','Armée : compose tes troupes (chevaliers, voleuses, barbares, mages, artificiers, dragons), améliore-les au laboratoire et attaque des joueurs de ta force','Cartes : collectionne-les, construis ton deck et ton deck de combat, complète les familles','Noël : calendrier de l\'Avent et pack d\'apparences exclusif pour ceux qui jouent pendant les fêtes'];
 /* the "what's new" window opens by itself only for big updates (a new first number: 2.x → 3.0); small updates are listed in the settings */
 const newsHtml=()=>`<h2>Quoi de neuf ?</h2><p style="text-align:left">${NEWS.map(n=>'• '+n).join('<br>')}</p><button class="big" data-close>C'est parti !</button>`;
 /* legal notice, reachable from the title screen */

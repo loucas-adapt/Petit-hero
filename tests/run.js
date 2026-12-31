@@ -309,5 +309,16 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
       document.querySelector('[data-invnav=eq]').click();await w(1000);a.push(document.body.classList.contains('invfull')&&E('invC')==='eq');
       return a});
     check('Refonte 1.44 : sous-onglets sans long défilement, saison complète (objectifs, modificateur, Passe Étoile), synthèse d\'éclats, préréglages de decks, nouvelles régions, alliés qui tuent seuls, Inventaire unifié avec decks en direct',r.every(Boolean),r);await ctx.close()}
+  /* 1.45: raids stop after level 20, class affinity of items, no shake on powers, new hero training */
+  {const {p,ctx}=await game(base({path:['egg','lumi','mage','pyro']}));await p.waitForTimeout(800);
+    const r=await p.evaluate(async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms)),S=__t.S(),E=__t2.ev,a=[];
+      a.push(E("(()=>{const R=raidState();R.lvl=21;R.next=0;raidCheck();return !RS&&raidDone()})()"));
+      a.push(E("clsAffW('baguette')===2&&clsAffW('torche')===3&&clsAffW('berserk')===1&&clsAffO('livre')===1.5"));
+      a.push(E("(()=>{S.path=['egg','lumi','guerrier','berserker'];const x=clsAffW('berserk');S.path=['egg','lumi','mage','pyro'];return x===3})()"));
+      a.push(E("(()=>{const t0=tapDmg(),c0=critD(),g0=goldMult(),k0=cdMult(),m0=comboCap();S.htr={pow:2,crd:1,gold:2,cd:10,rythme:5};const ok=Math.abs(tapDmg()/t0-1.1)<1e-9&&Math.abs(critD()/c0-1.1)<1e-9&&Math.abs(goldMult()/g0-1.1)<1e-9&&Math.abs(cdMult()/k0-.9)<1e-9&&comboCap()===m0+20&&dmgCheck('tap').ok&&dmgCheck('dps').ok;S.htr={};return ok})()"));
+      a.push(E("(()=>{S.gold=1e12;document.querySelector('#tabs [data-t=hero]').click();renderPanel();const b=document.querySelector('[data-buy=\"tr:pow\"]');if(!b)return false;b.click();return hTr('pow')>=1})()"));
+      a.push(E("(()=>{S.cds={};const k=mySkills()[0];scene.classList.remove('shake');useSkill(k);return !scene.classList.contains('shake')})()"));
+      return a});
+    check('1.45 : plus de raid après le niveau 20, objets plus forts pour sa classe (mage : baguette ×2, signature ×3), aucun tremblement en lançant un pouvoir, 5 nouveaux entraînements dans le moteur de dégâts',r.every(Boolean),r);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();

@@ -464,12 +464,12 @@ function cdRing(G,x,z,col,s,d,y){const T=G.r.T,m=new T.Mesh(new T.RingGeometry(.
 function cdVfx(k,x,z,x2,z2,c){const G=CG;if(!G||!G.r)return;
   if(k==='pj'||k==='pf'){if(isFinite(x2))cdProj(G,x,z,x2,z2,k==='pf'?0xff7a2e:(+c||0xffe07a),()=>cdBurst(G,x2,1,z2,k==='pf'?0xff7a2e:(+c||0xffe07a),k==='pf'?14:5,3),k==='pf'?1.6:1);return}
   const col={heal:0x7cff9a,shield:0x9ff4ff,buff:0xffd23f,boom:0xff7a2e,ice:0x9fe0ff,arrows:0xffe07a,decoy:0xff5bb8,holy:0xfff0a0,arcane:0xb07cff,whirl:0xffd0a0,meteor:0xff5b2e}[k]||0xffffff;
-  if(k==='meteor'){const s=cdSpr(G,col,1.1);s.position.set(x+3,9,z-2);G.fx.push({o:s,t:0,d:.38,pj3:[x+3,9,z-2,x,0,z],col,hit:()=>{cdBurst(G,x,.4,z,col,20,5);cdRing(G,x,z,col,7,.5);G.r.impact.intensity=4;G.r.impact.position.set(x,1,z);sfx('boom');shake()}});return}
+  if(k==='meteor'){const s=cdSpr(G,col,1.1);s.position.set(x+3,9,z-2);G.fx.push({o:s,t:0,d:.38,pj3:[x+3,9,z-2,x,0,z],col,hit:()=>{cdBurst(G,x,.4,z,col,20,5);cdRing(G,x,z,col,7,.5);G.r.impact.intensity=4;G.r.impact.position.set(x,1,z);sfx('boom')}});return}
   cdRing(G,x,z,col,k==='boom'||k==='arrows'?7:k==='ice'?9:k==='whirl'?6:4,k==='boom'?.5:.7);
   if(k==='heal'||k==='holy'||k==='shield'||k==='buff'){for(let i=0;i<14;i++){const s=cdSpr(G,col,.3);const a=i/14*Math.PI*2;s.position.set(x+Math.cos(a)*.7,.2,z+Math.sin(a)*.7);G.fx.push({o:s,t:-i*.02,d:.9,v:[0,2.2,0],fade:1})}}
   else if(k==='arrows'){for(let i=0;i<14;i++){const ax=x+(Math.random()-.5)*5,az=z+(Math.random()-.5)*5,s=cdSpr(G,col,.3);s.position.set(ax,6,az);G.fx.push({o:s,t:-Math.random()*.3,d:.35,v:[0,-17,0],fade:1})}}
   else cdBurst(G,x,.6,z,col,k==='boom'?24:k==='ice'?18:12,k==='boom'?6:4);
-  if(k==='boom'){sfx('boom');shake();G.r.impact.intensity=4;G.r.impact.position.set(x,1,z)}else if(k==='ice')sfx('weak')}
+  if(k==='boom'){sfx('boom');G.r.impact.intensity=4;G.r.impact.position.set(x,1,z)}else if(k==='ice')sfx('weak')}
 /* boss and champion: red runes on the ground before a heavy slam; step out of them */
 /* boss tiers: Standard = 1 phase; Héroïque = shield transition at 60 % (kill the 4 guards) then phase 2; Mythique = phase 3 at 30 %.
    Phase mechanics by boss: runes to stand on (forced placement), an anvil mark to carry away from the group */
