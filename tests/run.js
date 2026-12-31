@@ -149,7 +149,7 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     check('Son : par défaut le jeu se mélange à la musique du téléphone (Spotify continue), sinon il reprend la main avec son ambiance',r[0]==='ambient'&&!r[1]&&!r[2]&&r[3]==='playback'&&r[4]&&r[5]&&!r[6],r);await ctx.close()}
   {const {p,ctx}=await game(base({tap:400,comp:[200,200,200,200,200,200]}));
     const r=await p.evaluate(()=>__t.adapt());
-    check('Aventure : un héros trop fort face à une petite zone, les monstres s\'adaptent (au moins 1,5 s de ses dégâts) ; patience +50 % d\'âmes après 5 h',r[0]>10&&r[1]>=1.49&&Math.abs(r[2]-1.5)<.01&&r[3]===Math.floor(r[4]*1.5),r);await ctx.close()}
+    check('Aventure : un héros trop fort face à une petite zone, plancher seulement (0,25 s de ses dégâts, les bonus comptent en entier) ; patience +50 % d\'âmes après 5 h',r[0]>1&&r[1]>=.249&&r[1]<.3&&Math.abs(r[2]-1.5)<.01&&r[3]===Math.floor(r[4]*1.5),r);await ctx.close()}
   {const {p,ctx}=await game(base({gold:1e30}));
     const r=await p.evaluate(()=>__t.land());
     check('Terrain : acheter une parcelle ajoute des cases, château jusqu\'au niveau 15, pack de Noël seulement pendant les fêtes',r[1]>r[0]&&r[2]===1&&r[3]===15&&r[4],r);
@@ -272,5 +272,23 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
     const r=await p.evaluate(async()=>{const vis=id=>getComputedStyle(document.getElementById(id)).display!=='none';const a=[vis('vmodeb'),!vis('vdgb')&&!vis('vstb')];document.getElementById('vmodeb').click();await new Promise(f=>setTimeout(f,400));
       a.push(document.querySelectorAll('#mbox [data-mgo]').length===8);document.querySelectorAll('[data-close]').forEach(b=>b.click());__t.S().opt.dark=true;await new Promise(f=>setTimeout(f,1700));a.push(document.body.classList.contains('dark'));__t.S().opt.dark=false;await new Promise(f=>setTimeout(f,1700));a.push(!document.body.classList.contains('dark'));return a});
     check('Interface : un seul bouton « Aventures » (8 choix dont le duel 1v1 et le donjon en groupe) au lieu de quatre, mode sombre qui s\'active et se retire',r.every(Boolean),r);await ctx.close()}
+  /* 1.43 refonte: damage detail equals the real damage, powers never shorten, mythics level up, no card buying, inventory tab, adventure keys, themed season */
+  {const {p,ctx}=await game(base({cards:{h_lumi:3,h_guerrier:2,a_0:4,x_lumi:1,m_rat:2},dust:5000,packs:2,stars:500}));
+    await p.setViewportSize({width:1280,height:800});await p.waitForTimeout(1200);
+    const r=await p.evaluate(async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms)),S=__t.S(),E=__t2.ev,a=[];
+      a.push(E("dmgCheck('tap').ok"),E("dmgCheck('dps').ok"));
+      a.push(E("(()=>{const n=Date.now();S.buffs={};buffAt('freeze',n+20000);buffAt('freeze',n+8000);buffAt('cri',n+20000);buffAt('cri',n+5000);return S.buffs.freeze>=n+19900&&S.buffs.cri>=n+19900})()"));
+      a.push(E("(()=>{const a=tapDmg();S.cards.x_lumi=2;setC.t=0;cbC.t=0;const b=tapDmg();S.cards.x_lumi=1;setC.t=0;cbC.t=0;return Math.abs(b/a-1.2)<.01})()"));
+      a.push(E("CRAFT[4]<99999"));
+      a.push(E("(()=>{colView='packs';return !/data-pk=\"(gold|star)\"/.test(colHtml())})()"));
+      a.push(E("(()=>{const d=S.dust,id=CARDS.find(c=>!cCount(c.id)).id,b=document.createElement('button');b.dataset.docraft=id;document.body.appendChild(b);craftH({target:b});b.remove();return cCount(id)===0&&S.dust===d})()"));
+      document.querySelector('#tabs [data-t=inv]').click();await w(400);a.push(document.body.classList.contains('invfull')&&E('invC')==='crd');E('invClose()');await w(300);
+      const t0=S.stats.taps;document.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}));await w(60);a.push(S.stats.taps===t0+1);
+      const k=E('mySkills()[0]');S.cds={};document.dispatchEvent(new KeyboardEvent('keydown',{key:'1',bubbles:true}));await w(60);a.push(S.cds[k]>Date.now());
+      await w(1100);a.push(document.querySelectorAll('#skills .sk kbd').length>0);
+      a.push(E("seaHtml().includes(seaTh()[0])&&seaRew(SEAT).ep===3"));
+      a.push(E("moneyHtml().includes('Éclats')"));
+      return a});
+    check('Refonte 1.43 : détail des dégâts exact, pouvoirs jamais raccourcis, mythiques +25 points/niveau, plus d\'achat de carte, onglet Inventaire, touches Espace/1-6 avec badges, saison à thème, monnaies expliquées',r.every(Boolean),r);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();

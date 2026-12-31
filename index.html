@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Lumi et l'Étoile est un jeu incrémental (clicker, idle game) pour téléphone : on tape sur plus de 70 monstres, on défend son village avec une troupe de renards qui traverse des portes à bonus et ramasse des armes, on vise leurs points faibles, on enchaîne les combos et on ouvre des coffres volants. On construit et améliore son village en vue isométrique (palissades, tours d'archer, tours de mage, catapultes, mines d'or) à la manière d'un jeu de construction de base. Lumi, un héros en 3D, commence simple recrue et évolue selon un arbre à embranchements (guerrier, mage, rôdeur, puis paladin, pyromancien, assassin…) avec des capacités, des reliques, des compagnons, des missions, un bestiaire, des effets sonores et une musique chiptune. Décors plats et colorés : prairie, forêt, désert, glacier, crypte, volcan et cosmos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1.42.0">
+<link rel="stylesheet" href="style.css?v=1.43.0">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#7a4a26">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -114,7 +114,8 @@
     <button data-t="mis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l2 2 4-4M8 16h8"/></svg>Missions<span class="badge" id="misbadge"></span></button>
     <button data-t="evo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6L12 16.4 6.6 19.4l1.3-6L3.4 9.3l6-.7z"/></svg>Évolution<span class="badge" id="evobadge">!</span></button>
     <button data-t="vil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 21V11l5-4 5 4v10M13 21V13l4-3 4 3v8M2 21h20M7 21v-4h2v4"/></svg>Village</button>
-    <button data-t="best"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21V5M9 8h6"/></svg>Cartes<span class="badge" id="pkbadge"></span></button>
+    <button data-t="best" class="tabhid" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21V5M9 8h6"/></svg>Cartes<span class="badge" id="pkbadge"></span></button>
+    <button data-t="inv" aria-label="Inventaire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/><path d="M9 12h6"/></svg>Inventaire<span class="badge" id="invtbadge"></span></button>
   </nav>
 
 <div id="vill" aria-label="Village">
@@ -160,7 +161,7 @@
 </div>
 <div id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
 
-<script src="jeu.js?v=1.42.0"></script>
+<script src="jeu.js?v=1.43.0"></script>
 
 </body>
 </html>

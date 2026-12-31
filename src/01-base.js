@@ -326,10 +326,12 @@ function P(){
   return p;
 }
 let NOBUF=false;const buff=n=>!NOBUF&&Date.now()<(S.buffs[n]||0);
-/* the adventure adapts to Lumi: a monster always takes at least a few seconds of your usual damage
-   (companions + about 3 taps a second, crits counted, short-lived powers left out), so a strong hero cannot sweep everything.
-   Weaker heroes never see it: then the zone's own HP is higher. */
-const ADAPT={mon:1.5,boss:12};
+/* 1.43: a power only ever extends an effect: casting Gel (8 s) during Boucle (20 s) used to cut the freeze to 8 s */
+function buffAt(n,t){if(!S.buffs)S.buffs={};if(!(+S.buffs[n]>t))S.buffs[n]=t;return S.buffs[n]}
+/* 1.43: the adventure used to raise a monster's HP to 1.5 s (boss 12 s) of Lumi's current damage, so for a strong hero
+   every permanent bonus (cards, gear, souls…) was eaten by the monster: +60 % and +60 % changed nothing.
+   Now it is only a floor against instant kills (0.25 s, boss 3 s): below it, every bonus counts in full. */
+const ADAPT={mon:.25,boss:3};
 function powerNow(){NOBUF=true;try{const c=critC(),m=1+c*(critD()-1);return ((CH&&CH.c.noAllies?0:dps())+3*tapDmg())*m}catch(e){return 0}finally{NOBUF=false}}
 /* timed challenges keep enough room: a third of the time per monster at most, less again when the rule itself slows you down */
 function adaptT(boss){if(!CH)return boss?ADAPT.boss:ADAPT.mon;const c=CH.c,hard=c.af==='armor'||c.af==='agile'||c.af==='regen'||c.weakOnly?.5:1;

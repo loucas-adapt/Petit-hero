@@ -21,10 +21,10 @@ function invView(c){
     ${invRow(STAR,'Étoiles',nf(S.stars),'Évolutions de Lumi, paquets','tab:evo','Évoluer')}
     ${invRow(STONE,'Pierre',nf(S.stone),'Bâtiments, remparts et laboratoire du village','tab:vil','Village')}
     ${[['nature','🌿','Nature'],['feu','🔥','Feu'],['glace','❄️','Glace'],['ombre','🌑','Ombre'],['astral','✨','Astral']].map(([k,i,n])=>invRow(i,'Essence '+n,nf(e[k]),'Évolutions et Autel des essences (niv '+affL(k)+' : '+AFF[k].n+')','tab:evo','Autel')).join('')}
-    ${invRow('💫','Poussière d\'étoile',nf(S.dust),'Fabrique les cartes qui te manquent','tab:best','Cartes')}
+    ${invRow('💫','Poussière d\'étoile',nf(S.dust),'Améliore les cartes que tu possèdes','tab:best','Cartes')}
     ${invRow(SOUL,'Âmes',nf(S.reb&&S.reb.souls),'Talents de Renaissance, gardés pour toujours','tab:evo','Renaissance')}
     ${invRow('🦴','Os',nf(ce.os),'Monnaie du donjon en groupe','dg','Donjon')}
-    ${invRow('💠','Éclats',nf(ce.ecl),'Talents de rôle du donjon (Tank, Healer, DPS)','dg','Donjon')}
+    ${invRow('💠','Éclats',nf(ce.ecl),'Gagnés en réussissant un donjon · talents de rôle Tank, Soin, Dégâts (5, 10, 20, 40)','dg','Donjon')}
     ${invRow('🗝️','Clé mythique',ce.k?'+'+ce.k:'—','Niveau de ta clé Mythique+','dg','Donjon')}</div>`}
   if(c==='crd'){const own=ownN(),dk=deckIds(),cd=typeof cdeckGet==='function'?cdeckGet():[],nm=id=>esc((CBYID[id]||{}).n||'?');
     return `<div class="invrows">
@@ -34,7 +34,7 @@ function invView(c){
     <div class="invchips">${dk.map(id=>`<span>${nm(id)}</span>`).join('')||'<span class="no">Vide : choisis tes cartes</span>'}</div>
     <h3 class="invh">Deck de combat <small>${cd.length} / ${typeof CDECK!=='undefined'?CDECK:3}</small></h3><p class="note">Les sorts que tu lances dans le donjon en groupe.</p>
     <div class="invchips">${cd.map(id=>`<span>${nm(id)}</span>`).join('')||'<span class="no">Vide : des sorts par défaut sont utilisés</span>'}</div>
-    <button class="big" data-igo="tab:best" style="margin-top:10px">Ouvrir la fenêtre Cartes</button>`}
+    <button class="big" data-igo="tab:best" style="margin-top:10px">🃏 Ouvrir ma collection de cartes</button>`}
   /* rewards waiting: packs, missions and daily quests, the daily chest */
   const np=(S.packs||0)+(S.epacks||0),mb=$('misbadge'),nm=mb&&mb.style.display!=='none'?+mb.textContent||0:0,ch=typeof chestReady==='function'&&chestReady();
   const rows=[np&&invRow('📦','Paquets de cartes',np,'Ouvre-les tous d\'un coup dans Cartes','tab:best','Ouvrir'),nm&&invRow('📜','Missions et quêtes du jour',nm,'Récompenses prêtes à récupérer','tab:mis','Récupérer'),ch&&invRow('🎁','Coffre du jour','prêt','Une récompense chaque jour','chest','Ouvrir'),S.cde&&S.cde.k&&invRow('🗝️','Clé mythique',`+${S.cde.k}`,'Prête pour un donjon Mythique+','dg','Donjon')].filter(Boolean);

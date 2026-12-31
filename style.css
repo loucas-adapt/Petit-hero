@@ -1588,3 +1588,38 @@ body[data-qm=cd] #qhelp small,body[data-qm=duel] #qhelp small{display:none!impor
 #cdg.dkm.dk #cdcards .cdc{min-width:150px;max-width:190px;padding:7px 10px;font-size:15px;box-shadow:0 3px 0 #0008}
 #cdg.dkm .cdbot{right:auto;width:170px}
 #cdg.dkm.dk #cdpot{opacity:.2;pointer-events:none}
+/* 1.43: hidden Cards tab (reached through the inventory), key badges on powers, damage detail, money guide */
+#tabs button.tabhid{display:none!important}
+#skills .sk{position:relative}#skills .sk kbd{position:absolute;right:-5px;bottom:-5px;min-width:16px;padding:0 3px;border-radius:5px;background:#fff;color:#24122e;border:2px solid #24122e;font:800 10px/14px system-ui,sans-serif;pointer-events:none}
+#dmgdbtn{margin:6px 0 0;width:100%}
+.dmt{width:100%;border-collapse:collapse;font-size:13px;margin:2px 0 8px;text-align:left}.dmt td{padding:3px 4px;border-bottom:1px dashed #24122e22}.dmt td+td{text-align:right;font-weight:800;white-space:nowrap}
+.dmt .dg th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;opacity:.65;padding:6px 4px 1px}
+.dmh{display:flex;justify-content:space-between;margin:8px 0 2px;font-size:15px}.dmr{text-align:left;background:#fff7;border-radius:8px;padding:6px 8px}
+.mny{display:grid;gap:6px;text-align:left;margin:6px 0 10px}.mny>div{display:flex;gap:8px;align-items:flex-start;background:#fff8;border-radius:10px;padding:6px 8px}.mny>div.on{outline:3px solid #ffd23f}
+.mny i{font-style:normal;font-size:22px;line-height:1}.mny small{display:block;font-size:12px;line-height:1.3}.mny u{text-decoration:none;font-weight:800}
+.mnyb{width:100%;margin:0 0 8px}
+/* 1.43 Compact UI: numbers and actions first. Less padding and margin, thinner shadows, fewer pulses.
+   One density scale for PC (fine pointer) and a lighter one for phones. */
+:root{--gap:6px;--pad:6px}
+#panel{padding:8px 8px 12px}
+.row{padding:4px 5px 4px 6px;margin-bottom:6px;gap:7px;border-width:2px;box-shadow:0 2px 0 var(--ink),inset 0 1px 0 #fff}
+.mis{padding:7px 8px;margin-bottom:7px;border-width:2px;box-shadow:0 2px 0 var(--ink),inset 0 1px 0 #fff}
+.ph{margin-bottom:6px}
+.note{margin-top:2px;line-height:1.3}
+.big{min-height:44px;margin-top:6px}
+.claim{min-height:38px;padding:4px 11px 6px;animation:none}
+.buy{min-height:42px}
+#modal .box{padding:12px 14px}
+.seaf{font-size:12.5px;font-weight:700;margin:2px 0 0;opacity:.85}
+@media (pointer:fine){
+  #panel{padding:6px 8px 10px}
+  h2{font-size:22px;margin-bottom:2px}
+  .row{padding:3px 5px;margin-bottom:5px;border-radius:10px}.mis{padding:6px 8px;margin-bottom:6px;border-radius:10px}
+  .note{font-size:12.5px}.chips span{font-size:12px;padding:0 6px 0 3px}
+  .big{min-height:38px;font-size:16px;border-radius:11px}.buy{min-height:38px;min-width:80px;border-radius:10px}.claim{min-height:34px;font-size:15px}
+  #tabs button{padding:3px 0 2px}
+  #modal .box{padding:10px 14px}
+}
+/* screen-eating effects: softer white flash, no repeating shine on buttons */
+#flash{background:#fff8}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}

@@ -1,5 +1,6 @@
 /* hooks for the newer tests (inserted into the game's block, like the hooks of run.js) */
 window.__t2={
+  ev:s=>eval(s),
   q4:()=>{const g=S.gold,r=[];S.def.adj=1;r.push(trL('dmg')===0);const c=trCost('dmg');S.gold=c*3;document.getElementById('vill').insertAdjacentHTML('beforeend','<button id="trx" data-tres="dmg"></button>');document.getElementById('trx').click();document.getElementById('trx').remove();r.push(trL('dmg')===1,trB('dmg')===1.05,trCost('dmg')>c);S.gold=g;delete S.tres;return r},
   q11:()=>{D={txt:[],fx:[],t:1};dTxt('Taupe !',100,100,'#fff',18);dTxt('Taupe !',110,110,'#fff',18);const r=[D.txt.length===1,D.txt[0].n===2];D=null;return r},
   q12:async()=>{RS={spect:1,en:[],bl:[],shots:[]};helpModal('<h2>aide test</h2><button data-close>ok</button>');await new Promise(f=>setTimeout(f,600));const a=document.getElementById('modal').classList.contains('on');RS=null;await new Promise(f=>setTimeout(f,3000));const b=document.getElementById('modal').classList.contains('on')&&/aide test/.test(document.getElementById('mbox').textContent);document.querySelectorAll('[data-close]').forEach(x=>x.click());return [!a,b]},

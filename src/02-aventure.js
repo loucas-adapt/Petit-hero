@@ -239,7 +239,7 @@ function useSkill(k){
   if(now<(S.cds[k]||0)||!M)return;
   audio();
   S.cds[k]=now+sk.cd*1000*cdMult();S.stats.skills++;
-  if(sk.dur)S.buffs[k]=now+sk.dur*1000;
+  if(sk.dur)buffAt(k,now+sk.dur*1000);
   const fl=$('flash');fl.style.transition='none';fl.style.opacity=.5;fl.style.background=k==='eclipse'?'#2a1f3d':k==='brasier'||k==='renaissance'?'#ff9f1c':'#fff';
   requestAnimationFrame(()=>{fl.style.transition='opacity .5s';fl.style.opacity=0});
   sfx('skill');
@@ -247,25 +247,25 @@ function useSkill(k){
   if(k==='tourbillon'){const h=$('hero');h.classList.remove('spin');void h.offsetWidth;h.classList.add('spin');setTimeout(()=>h.classList.remove('spin'),520);if(!M.dead)hit(tapDmg()*40*(M.boss?P().bossDmg:1),true,true);shake()}
   const SL=1+.2*((S.gear&&S.gear.spl&&S.gear.spl[k]||1)-1);
   if(k==='foudre'){if(!M.dead)hit(tapDmg()*60*SL*(M.boss?P().bossDmg:1),true,true);sfx('boom');shake();const fl2=$('flash');fl2.style.background='#bfe8ff'}
-  if(k==='gel'){S.buffs.freeze=now+8000*SL;if(!M.dead)hit(tapDmg()*20*SL,true,true)}
+  if(k==='gel'){buffAt('freeze',now+8000*SL);if(!M.dead)hit(tapDmg()*20*SL,true,true)}
   if(k==='meteore')meteor(()=>{if(M&&!M.dead)hit((dps()*45+tapDmg()*10)*(M.boss?P().bossDmg:1),true,true);sfx('boom');shake()});
   if(k==='bouclier'&&M.boss){M.t+=20;floatText('+20 s',x,y,'crit')}
   if(k==='rage')combo=comboCap();
-  if(k==='distorsion'){for(const o in S.cds)if(o!=='distorsion')S.cds[o]=0;S.buffs.freeze=now+10000}
+  if(k==='distorsion'){for(const o in S.cds)if(o!=='distorsion')S.cds[o]=0;buffAt('freeze',now+10000)}
   if(k==='midas'){S.midas=15;toast('Les 15 prochains monstres valent ×8 en or','')}
   if(k==='jugement'){sfx('boom');shake();if(!M.dead){if(M.boss)hit(M.max*.25,true,true);else{S.judge=4;hit(M.hp,true,true)}}}
-  if(k==='boucle')S.buffs.freeze=now+20000;
+  if(k==='boucle')buffAt('freeze',now+20000);
   if(k==='tresors'){chestQ+=3;spawnChest()}
   /* ascension and legend skills combine the effects of the earlier ones */
-  const bf=(ks,ms)=>ks.forEach(b=>{S.buffs[b]=Math.max(S.buffs[b]||0,now+ms)});
+  const bf=(ks,ms)=>ks.forEach(b=>buffAt(b,now+ms));
   if(k==='aube')bf(['frenesie','cri'],20000);
   if(k==='apotheose'){bf(['frenesie','cri','spectre'],25000);if(!M.dead)hit(tapDmg()*100*(M.boss?P().bossDmg:1),true,true);shake()}
   if(k==='seisme'){combo=comboCap();bf(['rage'],15000);if(!M.dead)hit(tapDmg()*150*(M.boss?P().bossDmg:1),true,true);sfx('boom');shake()}
   if(k==='armee')bf(['horde','cri'],20000);
   if(k==='soleil')for(let i=0;i<3;i++)setTimeout(()=>meteor(()=>{if(M&&!M.dead)hit(dps()*60*(M.boss?P().bossDmg:1),true,true);sfx('boom');shake()}),i*250);
   if(k==='tombe')bf(['brasier','renaissance'],20000);
-  if(k==='eternite'){for(const o in S.cds)if(o!=='eternite')S.cds[o]=0;S.buffs.freeze=now+25000}
-  if(k==='cosmos'){bf(['boucle'],20000);S.buffs.freeze=now+20000;meteor(()=>{if(M&&!M.dead)hit(dps()*40,true,true);sfx('boom')})}
+  if(k==='eternite'){for(const o in S.cds)if(o!=='eternite')S.cds[o]=0;buffAt('freeze',now+25000)}
+  if(k==='cosmos'){bf(['boucle'],20000);buffAt('freeze',now+20000);meteor(()=>{if(M&&!M.dead)hit(dps()*40,true,true);sfx('boom')})}
   if(k==='neant')bf(['eclipse','lame'],20000);
   if(k==='hantise')bf(['eclipse','lame','spectre'],25000);
   if(k==='eldorado'){bf(['benediction'],30000);chestQ+=2;spawnChest()}
@@ -352,18 +352,23 @@ function achClaim(k){const a=ACH.find(x=>x.k===k);if(!a)return;if(!S.ach)S.ach={
   const r=ACHR[c];S.ach[k]=c+1;S.stars+=r.st;if(r.pk)givePack('grâce au succès');if(r.ep){S.epacks=(S.epacks||0)+1;toast('Paquet épique gagné !','')}seaAdd(10);sfx('relic');full=true;dirty=true}
 /* ---------- monthly season: free pass with 30 tiers ---------- */
 const SEAT=30,SEAP=100,MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+/* 1.43: each month has its theme: a featured mode whose season points count double, and a big themed reward at tier 30 */
+const SEATH=[['Festival d\'hiver','❄️','def','Défense'],['Lune des loups','🐺','dg','Donjon'],['Éveil du printemps','🌱','adv','Aventure'],['Tempête d\'avril','⚡','tw','Tours'],['Floraison','🌸','adv','Aventure'],['Soleil de minuit','☀️','dg','Donjon'],['Vagues d\'été','🌊','def','Défense'],['Moisson d\'or','🌾','tw','Tours'],['Retour des héros','🛡️','dg','Donjon'],['Nuit des citrouilles','🎃','def','Défense'],['Brumes d\'automne','🍂','adv','Aventure'],['Étoiles de Noël','🎄','tw','Tours']];
+const seaLeft=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()+1,1).getDate()&&Math.ceil((new Date(d.getFullYear(),d.getMonth()+1,1)-d)/864e5)};
+const seaTh=()=>SEATH[new Date().getMonth()];
+const seaCtx=()=>(typeof CG!=='undefined'&&CG)?'dg':(typeof RS!=='undefined'&&RS&&RS.td)?'tw':D?'def':'adv';
 const seaId=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
 function seaGet(){if(!S.sea||S.sea.id!==seaId())S.sea={id:seaId(),pts:0,got:0};return S.sea}
-function seaAdd(n){const z=seaGet(),b=Math.floor(z.pts/SEAP);z.pts+=n;if(Math.floor(z.pts/SEAP)>b&&b<SEAT)toast('Palier de saison atteint !','');dirty=true}
-function seaRew(i){return i%10===0?{ep:1}:i%5===0?{pk:1}:i%2===0?{st:10}:{ess:3+Math.floor(i/3)}}
-function seaRewTxt(r){return r.ep?`${mpk(1)} Paquet épique`:r.pk?`${mpk()} Paquet`:r.st?`${STAR} ${r.st}`:`${elIcon(biome(S.maxZone).el)} ${r.ess} essences`}
+function seaAdd(n){const z=seaGet(),b=Math.floor(z.pts/SEAP);try{if(seaCtx()===seaTh()[2])n*=2}catch(e){}z.pts+=n;if(Math.floor(z.pts/SEAP)>b&&b<SEAT)toast('Palier de saison atteint !','');dirty=true}
+function seaRew(i){return i===SEAT?{ep:3,st:100}:i%10===0?{ep:1}:i%5===0?{pk:1}:i%2===0?{st:10}:{ess:3+Math.floor(i/3)}}
+function seaRewTxt(r){return r.ep>1?`${mpk(1)} ${r.ep} paquets épiques + ${STAR} ${r.st} (grand prix ${seaTh()[1]})`:r.ep?`${mpk(1)} Paquet épique`:r.pk?`${mpk()} Paquet`:r.st?`${STAR} ${r.st}`:`${elIcon(biome(S.maxZone).el)} ${r.ess} essences`}
 function seaHtml(){const z=seaGet(),tier=Math.min(SEAT,Math.floor(z.pts/SEAP)),pend=tier-z.got,nx=z.got+1;
-  return `<div class="ph"><div><h2>Saison de ${MOIS[new Date().getMonth()]}</h2><p>Palier ${tier} / ${SEAT} · ${z.pts % SEAP} / ${SEAP} points</p></div></div>
+  return `<div class="ph"><div><h2>${seaTh()[1]} ${seaTh()[0]}</h2><p>Saison de ${MOIS[new Date().getMonth()]} · palier ${tier} / ${SEAT} · ${z.pts % SEAP} / ${SEAP} points · fin dans ${seaLeft()} j</p><p class="seaf">Mode vedette : <b>${seaTh()[3]}</b> (points ×2) · Grand prix palier ${SEAT} : 3 paquets épiques + ${STAR}100${(S.seaH||[]).length?` · saisons finies : ${S.seaH.length}`:''}</p></div></div>
   <div class="mis ${pend?'done':''}"><div class="bar"><i style="width:${tier>=SEAT?100:(z.pts%SEAP)/SEAP*100}%"></i></div>
   <div class="ft"><div class="chips">${nx<=SEAT?`<span>Palier ${nx} : ${seaRewTxt(seaRew(nx))}</span>`:'<span>Saison terminée, bravo !</span>'}</div>${pend?`<button class="claim" data-sea>Récupérer (${pend})</button>`:''}</div>
   <p class="note" style="margin:6px 0 0">Gagne des points avec les missions, les quêtes du jour, les succès, les vagues de défense, les nouveaux boss, les vagues des Tours, les étoiles du mode histoire, les attaques en ligne gagnées et les raids repoussés. Tout recommence le 1er du mois.</p></div>`}
 function seaClaim(){const z=seaGet(),tier=Math.min(SEAT,Math.floor(z.pts/SEAP));while(z.got<tier){z.got++;const r=seaRew(z.got);
-  if(r.ep){S.epacks=(S.epacks||0)+1}else if(r.pk)S.packs=(S.packs||0)+1;else if(r.st)S.stars+=r.st;else{const el=biome(S.maxZone).el;S.ess[el]+=r.ess;S.stats.essG+=r.ess}}
+  if(r.ep){S.epacks=(S.epacks||0)+r.ep;if(r.st)S.stars+=r.st;if(z.got===SEAT){S.seaH=S.seaH||[];if(!S.seaH.includes(z.id))S.seaH.push(z.id)}}else if(r.pk)S.packs=(S.packs||0)+1;else if(r.st)S.stars+=r.st;else{const el=biome(S.maxZone).el;S.ess[el]+=r.ess;S.stats.essG+=r.ess}}
   toast('Récompenses de saison récupérées !','');sfx('relic');full=true;dirty=true}
 /* a boss beaten for the first time always gives its own card when it is missing */
 function bossCard(sp){const id='m_'+sp;if(typeof CBYID==='undefined'||!CBYID[id]||cCount(id))return;S.cards[id]=1;toast('Nouvelle carte : '+CBYID[id].n,'');full=true}
@@ -558,9 +563,9 @@ const TUT=[
   {t:'Ouvre l\'onglet Évolution : ton héros y devient plus fort.',el:'#tabs [data-t=evo]',ok:()=>tabNow==='evo',un:'evo'},
   {t:'Continue l\'aventure jusqu\'à la zone 5 pour débloquer ton village.',el:null,ok:()=>S.maxZone>=5,quiet:1},
   {t:'Ton village est débloqué ! Ouvre-le : le bouton « ? » y explique tout.',el:'#tabs [data-t=vil]',ok:()=>S.tutV,un:'vil'},
-  {t:'Tu as un paquet de cartes ! Ouvre l\'onglet Cartes : chaque carte donne un bonus permanent.',el:'#tabs [data-t=best]',ok:()=>tabNow==='best',un:'best'}
+  {t:'Tu as un paquet de cartes ! Ouvre l\'Inventaire, rubrique Cartes : chaque carte donne un bonus permanent.',el:'#tabs [data-t=inv]',ok:()=>tabNow==='best'||document.body.classList.contains('invfull'),un:'best'}
 ];
-const VER='1.0 bêta',NEWS=['Bienvenue dans la première version de Lumi et l\'Étoile ! Le jeu est encore en développement : de nouvelles choses arrivent régulièrement','Aventure : tape sur les monstres, fais évoluer Lumi, recrute des alliés, explore les donjons et le portail des Terres sauvages','Village : agrandis ton île parcelle par parcelle, construis, monte tes bâtiments jusqu\'au niveau 15, relie-les par des chemins et défends-les contre les raids','Armée : compose tes troupes (chevaliers, voleuses, barbares, mages, artificiers, dragons), améliore-les au laboratoire et attaque des joueurs de ta force','Cartes : collectionne-les, construis ton deck et ton deck de combat, complète les familles','Noël : calendrier de l\'Avent et pack d\'apparences exclusif pour ceux qui jouent pendant les fêtes'];
+const VER='1.0 bêta',NEWS=['Bienvenue dans la première version de Lumi et l\'Étoile ! Le jeu est encore en développement : de nouvelles choses arrivent régulièrement','Nouveau : tous tes bonus comptent vraiment (les monstres ne grandissent plus avec tes dégâts) · 📊 Détail des dégâts sous les statistiques · un pouvoir ne raccourcit plus jamais un autre','Inventaire dans la barre : tes cartes y sont rangées · plus d\'achat de carte, la poussière améliore celles que tu as · les mythiques montent enfin de niveau (+25 % de tous les dégâts par niveau)','PC : Espace frappe, 1 à 6 lancent les pouvoirs (touches affichées) · saisons à thème chaque mois avec un mode vedette · « À quoi servent mes monnaies ? » dans l\'Inventaire','Aventure : tape sur les monstres, fais évoluer Lumi, recrute des alliés, explore les donjons et le portail des Terres sauvages','Village : agrandis ton île parcelle par parcelle, construis, monte tes bâtiments jusqu\'au niveau 15, relie-les par des chemins et défends-les contre les raids','Armée : compose tes troupes (chevaliers, voleuses, barbares, mages, artificiers, dragons), améliore-les au laboratoire et attaque des joueurs de ta force','Cartes : collectionne-les, construis ton deck et ton deck de combat, complète les familles','Noël : calendrier de l\'Avent et pack d\'apparences exclusif pour ceux qui jouent pendant les fêtes'];
 /* the "what's new" window opens by itself only for big updates (a new first number: 2.x → 3.0); small updates are listed in the settings */
 const newsHtml=()=>`<h2>Quoi de neuf ?</h2><p style="text-align:left">${NEWS.map(n=>'• '+n).join('<br>')}</p><button class="big" data-close>C'est parti !</button>`;
 /* legal notice, reachable from the title screen */
