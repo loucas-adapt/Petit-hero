@@ -341,9 +341,9 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
             a.push(E("(()=>{const st=loopSt();st.pb=1;spawn();const p=!!M.prey,g=S.gold;hit(M.hp*2,false);const okb=p&&S.gold>g&&!st.pb;st.pd=1;spawn();const gd=!!M.guard&&$('mon').classList.contains('lpguard'),s0=S.stars;hit(M.hp*2,false);const okd=gd&&S.stars>=s0+3&&!st.pd;loopDone(LOOPS[2]);const ch=document.querySelector('.lpchest'),d1=S.dust||0;for(let i=0;i<3;i++)ch.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));return okb&&okd&&(S.dust||0)>=d1+10&&!document.getElementById('loops')})()"));
       a.push(E("(()=>{const st=loopSt();st.b=.95;st.pb=0;lpSay();return /proie/i.test($('lphint').textContent)})()"));
       a.push(E("(()=>{S.zone=151;applyBiome();const c1=$('bgvar').className+$('bgl').style.transform;S.zone=152;applyBiome();const c2=$('bgvar').className+$('bgl').style.transform;S.zone=157;applyBiome();return c1!==c2})()"));
-      a.push(E("cdMult()>=.15"));
+      a.push(E("(()=>{const v=skCd(SKILLS.meteore,.01);return v>=4&&v<=4.1&&skCd(SKILLS.jugement,.01)===5&&Object.values(SKILLS).every(s=>skCd(s)>=4&&Math.abs(skCd(s,.5)-Math.max(4,s.cd*.5))<1e-9||skCd(s,.5)>=4)})()"));
       a.push(E("/data-cdmenu/.test(dgHtml())&&!!document.getElementById('cdgb')&&!/Donjon en groupe/.test(dvHtml())"));
       return a});
-    check('1.47 : zones après 100 rééquilibrées (robot : zone 170 en 15 h), 4 boucles en actions (coup étoile 2 s, proie 1 min, coffre fuyard 3 min, gardien 10 min) et annonce de la prochaine, fond différent à chaque zone, donjon en groupe dans Missions et sur l\'écran, recharge jamais sous 15 %',r.every(Boolean),r);await ctx.close()}
+    check('1.47 : zones après 100 rééquilibrées (robot : zone 170 en 15 h), 4 boucles en actions (coup étoile 2 s, proie 1 min, coffre fuyard 3 min, gardien 10 min) et annonce de la prochaine, fond différent à chaque zone, donjon en groupe dans Missions et sur l\'écran, recharge jamais sous 4 à 5 s',r.every(Boolean),r);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();

@@ -17,7 +17,7 @@ function hud(){
   const bar=$('skills');if(!SKB||SKB.bar!==bar.firstElementChild||SKB.n!==bar.childElementCount)SKB={bar:bar.firstElementChild,n:bar.childElementCount,b:[...document.querySelectorAll('.sk')].map(b=>({b,k:b.dataset.sk,cd:b.querySelector('.cd'),t:b.querySelector('b')}))};
   for(const o of SKB.b){const {b,k}=o,sk=SKILLS[k];if(!sk)continue;const rem=(S.cds[k]||0)-now,act=buff(k);
     b.classList.toggle('act',act);
-    setP(o.cd,'--p',rem>0&&!act?Math.min(100,rem/(sk.cd*1000*cdMult())*100).toFixed(1)+'%':'0%');
+    setP(o.cd,'--p',rem>0&&!act?Math.min(100,rem/(skCd(sk)*1000)*100).toFixed(1)+'%':'0%');
     setT(o.t,act?Math.ceil(((S.buffs[k]||0)-now)/1000)+' s':rem>0?Math.ceil(rem/1000)+' s':sk.s);
     if(b.disabled!==rem>0)b.disabled=rem>0;
   }

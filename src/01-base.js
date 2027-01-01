@@ -372,8 +372,9 @@ const critD=()=>5*P().critD*(1+.1*hTr('crd'))*(1+talB('critD')/100);
 const vHallB=()=>S.vil&&S.vil.b?1+.1*(hallL()-1):1;
 const goldMult=()=>(1+.05*hTr('gold'))*(1+talB('gold')/100)*seaModB('gold')*(1+famB('gold'))*(1+.06*vSum('market'))*(1+.005*Math.min(40,vDeco()))*vHallB()*(buff('benediction')?3:1)*(1+gearStat('gold'))*soulGold()*(1+.3*rbT('or'))*affMul('astral',.04)*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'))*(1+deckB('m'))*(1+.25*bioSets());
 const comboCap=()=>Math.round(100*(P().combo-1)*(1+.1*rl('totem')))+4*hTr('rythme')+Math.round(talB('combo'));
-/* 1.47: every recharge bonus together never goes under 15 % of the base recharge (powers were almost permanent late in the game) */
-const cdMult=()=>Math.max(.15,cdMult0());
+/* 1.47.3: a power's recharge never goes under 4 s (light powers) to 5 s (the big ones, 180 s at the start), whatever the bonuses */
+const cdMult=()=>cdMult0();
+const skCd=(s,m=cdMult0())=>Math.max(4+Math.max(0,s.cd-40)/140,s.cd*m);
 const cdMult0=()=>P().cd*(1-.04*rl('cristal'))/(1+cBonus('s'))/(1+deckB('s'))/setB('s',1.25)*(1-Math.min(.4,gearStat('cd')))*(1-.01*Math.min(30,hTr('cd')))*Math.max(.5,1+talB('cd')/100);
 const bossTime=()=>30+P().bossTime+.5*affL('glace')+2*rl('sablier')+3*rbT('vite');
 const essMult=()=>P().ess*(1+.15*rl('corne'));
