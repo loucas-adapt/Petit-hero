@@ -24,7 +24,7 @@ cdBuildUI=(f=>function(G){f(G);try{const pc=matchMedia('(pointer:fine)').matches
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest&&e.target.closest('#cdg .cdc,#cdg .cds');cdTip(b||null)},true);
 function cdTipWhy(sel){const b=document.querySelector(sel);if(!b)return;cdTip(b);clearTimeout(cdTipWhy.t);cdTipWhy.t=setTimeout(()=>cdTip(null),1600)}
 /* banner when a spell goes off */
-function cdCastBanner(ic,n,d,cls){const el=$('cdcastb');if(!el)return;el.innerHTML=`<em>${ic}</em><b>${esc(n)}</b><small>${esc(d)}</small>`;el.className='on '+(cls||'');clearTimeout(cdCastBanner.t);cdCastBanner.t=setTimeout(()=>{el.className=''},1700)}
+function cdCastBanner(ic,n,d,cls){const el=$('cdcastb');if(!el)return;{const m=$('cdmsg');if(m&&m.textContent.indexOf(n)===0){m.className='';clearTimeout(cdSay.t)}}el.innerHTML=`<em>${ic}</em><b>${esc(n)}</b><small>${esc(d)}</small>`;el.className='on '+(cls||'');clearTimeout(cdCastBanner.t);cdCastBanner.t=setTimeout(()=>{el.className=''},1700)}
 cdCast=(f=>function(j){const G=CG,e0=G&&G.e;const r=f.apply(this,arguments);try{if(G&&G.e<e0-.01){const c=G.deck[j],x=CDSPX[c.k]||['✦',''];cdCastBanner(x[0],CDSP[c.k].n,CDSP[c.k].d,'kc');cdTip(null)}else if(G&&!G.over&&G.deck[j])cdTipWhy(`#cdcards .cdc[data-cdc="${j}"]`)}catch(e){}return r})(cdCast);
 cdClass=(f=>function(j){const G=CG,c0=G&&G.ccd[j];const r=f.apply(this,arguments);try{if(G&&!(c0>0)&&G.ccd[j]>0){const s=G.cls[j];cdCastBanner(s.ic,s.n,s.d,'kl');cdTip(null)}else if(G&&!G.over&&c0>0)cdTipWhy(`.cdact .cds[data-cds="${j}"]`)}catch(e){}return r})(cdClass);
 /* active effects with their time left */
