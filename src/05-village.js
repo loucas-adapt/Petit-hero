@@ -366,7 +366,7 @@ function idb(){return idbP||(idbP=new Promise(res=>{try{const q=indexedDB.open('
   q.onerror=()=>res(null)}catch(e){res(null)}}))}
 async function cget0(k){const db=await idb();if(!db)return null;return new Promise(r=>{try{const q=db.transaction('bake').objectStore('bake').get(BAKEV+k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
 /* images prepared in advance and shipped with the game (outils/precalcul.js): on a first visit the phone downloads them instead of rendering them in 3D */
-const PRE=['icn5','hth3','xth3','spr','bg','dgi2','vth7','crs4','pti'];
+const PRE=['icn5','hth3','xth3','spr','bg','dgi2','vth7','crs5','pti'];
 async function revive(v){if(v&&typeof v==='object'){if(v.__b)return await (await fetch(v.__b)).blob();if(Array.isArray(v))return Promise.all(v.map(revive));const o={};for(const k in v)o[k]=await revive(v[k]);return o}return v}
 /* precomputed images: one download per key, started early and in parallel on a first launch */
 const PREP={};
