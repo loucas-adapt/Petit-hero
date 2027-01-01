@@ -8,7 +8,9 @@ function lvConn(){if(LV.ws&&LV.ws.readyState<2)return;if(typeof WebSocket==='und
     ws.onopen=()=>{LV.open=true;for(const t of Object.keys(LV.cb))lvJoinSend(t);LV.q.splice(0).forEach(m=>ws.send(m));clearInterval(LV.hb);LV.hb=setInterval(()=>lvSend({topic:'phoenix',event:'heartbeat',payload:{}}),25000)};
     ws.onmessage=m=>{let d;try{d=JSON.parse(m.data)}catch(e){return}if(d.event==='broadcast'&&LV.cb[d.topic]&&d.payload)try{LV.cb[d.topic](d.payload.event,d.payload.payload||{})}catch(e){console.error(e)}};
     ws.onclose=()=>{LV.open=false;clearInterval(LV.hb);if(Object.keys(LV.cb).length)setTimeout(lvConn,5000)}}catch(e){}}
-function lvSend(o){o.ref=String(++LV.ref);const s=JSON.stringify(o);if(LV.open&&LV.ws.readyState===1)LV.ws.send(s);else{if(LV.q.length<40)LV.q.push(s);lvConn()}}
+function lvSend(o){o.ref=String(++LV.ref);const s=JSON.stringify(o);if(LV.open&&LV.ws.readyState===1)LV.ws.send(s);else{
+  /* 1.47.4: positions and snapshots are only worth their last value: they are not kept while the connection comes back */
+  const ev=o.payload&&o.payload.event;if(ev!=='p'&&ev!=='s'&&LV.q.length<40)LV.q.push(s);lvConn()}}
 function lvJoinSend(t){lvSend({topic:t,event:'phx_join',payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false}}})}
 function lvJoin(id,cb){const t='realtime:atk-'+id;LV.cb[t]=cb||(()=>{});if(LV.open)lvJoinSend(t);else lvConn();return t}
 function lvLeave(t){if(!t||!LV.cb[t])return;delete LV.cb[t];if(LV.open)lvSend({topic:t,event:'phx_leave',payload:{}})}

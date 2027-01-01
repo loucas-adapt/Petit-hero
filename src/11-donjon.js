@@ -127,7 +127,7 @@ function cdMsg(ev,p){if(!p||typeof p!=='object')return;
     if(ev==='go'&&!CD.host&&Array.isArray(p.m)){const m=p.m.map(cdOkProf).filter(Boolean);if(!m.some(x=>x.id===cdId()))return;CD.mem=m;CD.L=Math.max(1,p.L|0);CD.D=Math.max(0,Math.min(2,p.D|0));CD.K=Math.max(0,Math.min(60,p.K|0));cdStart(m,CD.L,+p.th|0,CD.room,p.host,p.sd>>>0);return}
     return}
   if(!CG||CG.net!==CD.room||CG.over)return;const G=CG;
-  if(ev==='p'){const h=G.heroes[p.id];if(!h||p.id===cdId())return;h.seen=Date.now();h.tx=+p.x||0;h.tz=+p.z||0;h.ry=+p.r||0;h.hpF=Math.max(0,Math.min(1,+p.h||0));h.down=!!p.dn;h.mv=!!p.mv;if(p.a)h.atkT=.35;h.bf=p.b|0;return}
+  if(ev==='p'){const h=G.heroes[p.id];if(!h||p.id===cdId())return;if(p.n!=null){if((p.n|0)<=(h.pn||0)&&(h.pn||0)-(p.n|0)<1e6)return;h.pn=p.n|0}h.seen=Date.now();h.rt=performance.now();h.vx=Math.max(-12,Math.min(12,+p.vx||0));h.vz=Math.max(-12,Math.min(12,+p.vz||0));h.tx=+p.x||0;h.tz=+p.z||0;h.ry=+p.r||0;h.hpF=Math.max(0,Math.min(1,+p.h||0));h.down=!!p.dn;h.mv=!!p.mv;if(p.a)h.atkT=.35;h.bf=p.b|0;return}
   if(ev==='s'&&!G.host){G.seenH=Date.now();cdApplySnap(G,p);return}
   if(ev==='hit'&&p.to===cdId()){cdHurt(+p.d||0,p.m,p.k);return}
   if(ev==='dmg'&&G.host&&Array.isArray(p.l)){for(const [id,d] of p.l.slice(0,40)){const v=Math.min(+d||0,1e15);G.rxd=(G.rxd||0)+v;cdDmgMon(G,id|0,v,p.id)}return}
@@ -590,7 +590,9 @@ function cdLoop(now){const G=CG;if(!G||G.over)return;const raw=(now-G.last)/1000
     else if(me){const dx=me.x+1-a.x,dz=me.z+1-a.z,d=Math.hypot(dx,dz);a.mv=d>1;if(d>1){a.x+=dx/d*3*dt;a.z+=dz/d*3*dt;a.ry=Math.atan2(dx,dz)}}
     if(a.t<=0&&a.vis){freeObj(a.vis.o);a.vis=null}}
   if(G.host)cdHostStep(G,dt);if(G.over)return;
-  if(G.net){G.pT-=dt;if(G.pT<=0&&me){G.pT=.1;lvCast(G.net,'p',{id:cdId(),x:+me.x.toFixed(2),z:+me.z.toFixed(2),r:+me.ry.toFixed(2),h:+(me.hp/me.max).toFixed(3),dn:me.down?1:0,mv:me.mv?1:0,a:me.atkF?1:0,b:(G.buf.dmg>0?1:0)|(G.buf.shd>0||G.buf.ab>0?2:0)|(G.buf.spd>0?4:0)});me.atkF=0}
+  if(G.net){G.pT-=dt;if(G.pT<=0&&me){const moved=Math.hypot(me.x-(G.lpx??me.x),me.z-(G.lpz??me.z))>.01;const el=Math.max(.03,G.t-(G.lpt??G.t-.1));const vx=moved?(me.x-G.lpx)/el:0,vz=moved?(me.z-G.lpz)/el:0;
+    if(!moved&&!me.atkF&&G.t-(G.lpt??-9)<.4){G.pT=.066}else{
+    G.pT=.066;G.lpx=me.x;G.lpz=me.z;G.lpt=G.t;G.pn=(G.pn||0)+1;lvCast(G.net,'p',{id:cdId(),n:G.pn,vx:+vx.toFixed(2),vz:+vz.toFixed(2),x:+me.x.toFixed(2),z:+me.z.toFixed(2),r:+me.ry.toFixed(2),h:+(me.hp/me.max).toFixed(3),dn:me.down?1:0,mv:me.mv?1:0,a:me.atkF?1:0,b:(G.buf.dmg>0?1:0)|(G.buf.shd>0||G.buf.ab>0?2:0)|(G.buf.spd>0?4:0)});me.atkF=0}}
     G.dqT-=dt;if(G.dqT<=0&&G.dq.length&&!G.host){G.dqT=.15;const agg={};for(const [id,d] of G.dq)agg[id]=(agg[id]||0)+d;G.dq=[];lvCast(G.net,'dmg',{id:cdId(),l:Object.entries(agg).map(([id,d])=>[+id,d])})}
     if(G.host){G.sT-=dt;if(G.sT<=0){G.sT=.1;lvCast(G.net,'s',{c:Object.keys(G.clr).map(Number),sp:Object.keys(G.spawned).map(Number),m:G.mon.filter(m=>!m.dead).map(m=>[m.id,m.ty,Math.round(m.x*10),Math.round(m.z*10),Math.round(m.hp/m.max*1000),(m.fz>0?1:0)|(m.atk?2:0)|(m.el?4:0)|(m.chg?8:0)|(m.inv?16:0)|(m.wu>0||m.cw>0?32:0)|(m.af?(m.af==='fonce'?64:m.af==='double'?128:256):0),m.cast?Math.round(m.cast.t/m.cast.d*100)+(m.cast.k==='march'?1000:0):0]),
         tl:G.tele.map(t=>[t.id,Math.round(t.x*10),Math.round(t.z*10),Math.round(t.r*10),Math.round(t.t*10),Math.round(t.d*10),t.k|0])});for(const m of G.mon)m.atk=0}
@@ -600,7 +602,9 @@ function cdLoop(now){const G=CG;if(!G||G.over)return;const raw=(now-G.last)/1000
     if(!G.host)for(const h of Object.values(G.heroes)){const ri=cdRoomAt(G,h.x,h.z,5.2);if(ri>=0)G.seen[ri]=1}}
   cdDraw(G,dt);requestAnimationFrame(cdLoop)}
 function cdDraw(G,dt){const r=G.r;if(!r)return;const me=cdMine(G),T=r.T;if(G.lids)for(const l of G.lids)if(l.t<1){l.t=Math.min(1,l.t+dt*2.2);l.o.rotation.x=-1.9*(1-(1-l.t)**3)}
-  for(const h of Object.values(G.heroes)){if(!h.me){const k=Math.min(1,dt*10);h.x+=(h.tx-h.x)*k;h.z+=(h.tz-h.z)*k}const v=h.vis;if(!v)continue;v.o.position.set(h.x,0,h.z);
+  for(const h of Object.values(G.heroes)){if(!h.me){/* 1.47.4: the ally is drawn where he is now (last position + speed × (time since it came + 0.08 s for the trip), at most 0.32 s ahead), not where he was */
+    const age=h.rt?Math.min(.32,.08+(performance.now()-h.rt)/1000):0,px=h.tx+(h.mv?(h.vx||0)*age:0),pz=h.tz+(h.mv?(h.vz||0)*age:0),d=Math.hypot(px-h.x,pz-h.z);
+    if(d>4){h.x=px;h.z=pz}else{const k=Math.min(1,dt*24);h.x+=(px-h.x)*k;h.z+=(pz-h.z)*k}}const v=h.vis;if(!v)continue;v.o.position.set(h.x,0,h.z);
     const spin=h.me&&G.spin>0;v.o.rotation.y=spin?v.o.rotation.y+dt*28:v.o.rotation.y+((h.ry-v.o.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*12);v.o.rotation.z=h.down?Math.PI/2:0;v.o.position.y=h.down?.3:0;if(h.me){if(G.dashT>0){G.rollA=(G.rollA||0)+dt*25;v.o.rotation.x=G.rollA;v.o.position.y=.35;if(Math.random()<.4)cdBurst(G,h.x,.15,h.z,0xd8c8a8,2,1.5)}else if(v.o.rotation.x){v.o.rotation.x=0}}
     h.atkT=Math.max(0,(h.atkT||0)-dt);cdAnim(v,h.down?'Idle':h.atkT>0&&v.atk?v.atk:h.mv?'Walking_A':'Idle');v.mx.update(dt*(G.buf.spd>0&&h.me?1.4:1)*(h.me&&G.calm&&h.mv?1.45:1));
     if(v.halo){v.halo.material.opacity=.32+.12*Math.sin(G.t*2.4+h.x);v.ring.rotation.z+=dt*.8;v.ring.material.opacity=.4+.15*Math.sin(G.t*3)}
