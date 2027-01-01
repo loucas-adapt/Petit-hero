@@ -1044,7 +1044,9 @@ function vTapHex(idx,q,r){
       if(!hexFreeFor(q,r,t)){sfx('miss');return}
       if(S.stone<c||bCount(t)>=bMax(t)){vMode=null;vRender();return}
       if(!isDeco(t)&&t!=='wall'&&busyB()>=maxB()){vToast('Tes ouvriers sont tous occupés');sfx('miss');vMode=null;vRender();return}
-      S.stone-=c;const nb=isDeco(t)||t==='wall'?{t,q,r,l:1}:{t,q,r,l:0,nl:1,bt:Date.now()+bTime(t,1)*1000};nb.sp=c;if(t==='mine'||t==='well'){nb.st=0;nb.ts=Date.now()}S.vil.b.push(nb);S.stats.buys++;sfx('build');vib(10);V3&&(V3.popKey=bKey(nb));
+      /* 1.47.5: a new building starts at the level of the castle minus one (at least 1, never above its own limit): it is built in the time of a level 1 */
+      const L0=isDeco(t)?1:Math.max(1,Math.min(bCap(t),hallL()-1));
+      S.stone-=c;const nb=isDeco(t)||t==='wall'?{t,q,r,l:L0}:{t,q,r,l:L0-1,nl:L0,bt:Date.now()+bTime(t,1)*1000};nb.sp=c;if(t==='mine'||t==='well'){nb.st=0;nb.ts=Date.now()}S.vil.b.push(nb);S.stats.buys++;sfx('build');vib(10);V3&&(V3.popKey=bKey(nb));
       if(!(t==='wall'||isDeco(t))||bCount(t)>=bMax(t)||S.stone<c)vMode=null;
     }else{const b=S.vil.b[vMode.idx];if(b&&hexFreeFor(q,r,b.t,b)){b.q=q;b.r=r;sfx('ui');V3&&(V3.popKey=bKey(b))}vMode=null}
     dirty=true;vRender();return;

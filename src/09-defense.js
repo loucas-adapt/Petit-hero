@@ -689,6 +689,8 @@ function dDraw(){
 function dLoop(now){
   if(!D)return;
   if(D.over){D=null;return}
+  /* 1.47.5 (phone heat): never more than 60 images a second, even on 120 Hz screens */
+  if(now-(D.lf||0)<14){requestAnimationFrame(dLoop);return}D.lf=now;
   const raw=Math.max(0,(now-dLast)/1000),dt=Math.max(0,Math.min(.05,raw));dLast=now;if(!D.paused&&raw<.5)dResTick(raw);
   if(!D.paused){try{for(let k=0;k<gSpd()&&D&&!D.over&&!D.paused;k++)dUpdate(dt)}catch(e){console.error(e)}}
   if(D&&!D.over)dDraw();

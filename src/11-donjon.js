@@ -553,7 +553,7 @@ function cdQuality(G,raw){const q=G.q,r=G.r;if(!q||!r||!r.R)return;q.ema=q.ema*.
     else if(q.t2){q.t2=0;tor(9)}
     else if(q.nosh&&!q.lite){q.nosh=0;r.R.shadowMap.enabled=true;r.R.shadowMap.needsUpdate=true;mat()}
     else if(q.pr<q.prMax){q.pr=Math.min(q.prMax,q.pr+.25);r.R.setPixelRatio(q.pr)}}}
-function cdLoop(now){const G=CG;if(!G||G.over)return;const raw=(now-G.last)/1000;if(G.slo>0)G.slo-=raw;const dt=Math.min(.05,raw)*(G.slo>0?.35:1);G.last=now;if(raw<.5)cdQuality(G,raw);G.t+=dt;const me=cdMine(G);G.stun=Math.max(0,(G.stun||0)-dt);
+function cdLoop(now){const G=CG;if(!G||G.over)return;/* 1.47.5 (phone heat): never more than 60 images a second, even on 120 Hz screens */if(now-(G.lf||0)<14){requestAnimationFrame(cdLoop);return}G.lf=now;const raw=(now-G.last)/1000;if(G.slo>0)G.slo-=raw;const dt=Math.min(.05,raw)*(G.slo>0?.35:1);G.last=now;if(raw<.5)cdQuality(G,raw);G.t+=dt;const me=cdMine(G);G.stun=Math.max(0,(G.stun||0)-dt);
   if(me&&!me.down&&G.dashT>0){G.dashT-=dt;const s=15*dt,nx=me.x+G.dashX*s,nz=me.z+G.dashZ*s,ig=cdHit(me.x,me.z,G);if(cdWalk(nx,nz,G,ig)){me.x=nx;me.z=nz}else if(cdWalk(nx,me.z,G,ig))me.x=nx;else if(cdWalk(me.x,nz,G,ig))me.z=nz;else G.dashT=0}
   if(G.dashCd>0)G.dashCd-=dt;if(G.slowT>0)G.slowT-=dt;if(G.cmb&&G.t-G.cmbT>1){G.cmb=0;cdComboUi(G)}
   if(me&&!me.down&&!(G.dashT>0)){let ix=0,iz=0;if(G.joy){ix=G.joy.x;iz=G.joy.y}const K=G.keys;if(K.l)ix-=1;if(K.r)ix+=1;if(K.u)iz-=1;if(K.d)iz+=1;const il=Math.hypot(ix,iz);

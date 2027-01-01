@@ -84,11 +84,13 @@ function offline(from){
 }
 
 /* ---------- loop ---------- */
-let dirty=true,full=true,last=performance.now(),saveT=0,panelT=0,vT=0,covAcc=0;
+let dirty=true,full=true,last=performance.now(),saveT=0,panelT=0,vT=0,covAcc=0,hudT=0;
 /* the adventure is covered by another screen (village, defense, duel, group dungeon, cards, pack): it keeps earning, but is computed
    only 4 times a second and nothing of it is drawn, so the screen in front gets the phone's power (battery, smoothness) */
 const advCovered=()=>$('vill').classList.contains('on')||$('def').classList.contains('on')||$('open').classList.contains('on')||$('duel').classList.contains('on')||!!document.getElementById('cdg')||document.body.classList.contains('cardsfull');
 function loop(now){
+  /* 1.47.5 (phone heat): the adventure is worked out and drawn 30 times a second, not 60: its pictures have 8 steps and the fight counts real time */
+  if(now-last<31){requestAnimationFrame(loop);return}
   const cov=advCovered();let raw=Math.min(1,(now-last)/1000);last=now;
   if(cov){covAcc+=raw;if(covAcc<.25){requestAnimationFrame(loop);return}raw=Math.min(2,covAcc);covAcc=0}else covAcc=0;
   /* test mode, only on the copy used for testing (the page sets PH_TEST): gold, stars and dust never run out */
@@ -114,7 +116,9 @@ function loop(now){
     if(!chestEl&&(chestQ>0||t>nextChest)&&S.maxZone>=2){if(chestQ>0)chestQ--;spawnChest();nextChest=t+rnd(45000,95000)/chestMult()}
     /* the adventure is not drawn while something covers it (village, defense, cards, pack): the fight goes on, only the drawing stops (battery) */
     const covered=cov;
-    if(!covered){monFrame();heroFrame();petFrame(performance.now());tutTick()}hud();
+    if(!covered){monFrame();heroFrame();petFrame(performance.now());tutTick()}
+    /* the counters and buttons are refreshed 10 times a second (it was every frame) */
+    if(t-hudT>95||full){hudT=t;hud()}
     panelT+=raw;
     /* the cards window is the panel itself, shown full screen: it is always kept up to date */
     if(!covered||document.body.classList.contains('cardsfull')){if(full){renderPanel();full=false;panelT=0}else if(panelT>.5){panelT=0;renderPanel()}}

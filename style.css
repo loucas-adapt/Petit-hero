@@ -1680,8 +1680,9 @@ body[data-qm=cd] #qhelp small,body[data-qm=duel] #qhelp small{display:none!impor
 .lpchest b{position:absolute;right:-4px;top:-6px;background:#ff5e5e;color:#fff;border-radius:50%;width:22px;height:22px;font-size:13px;line-height:22px;border:2px solid #2b1a3a}
 .lpchest.hop{translate:0 -14px;transition:translate .1s}.lpchest.got{animation:none;transform:scale(1.5);opacity:0;transition:.35s}
 @keyframes lprun{0%{left:-70px}45%{left:45%}55%{left:48%}100%{left:calc(100% + 10px)}}@keyframes lpwob{to{transform:rotate(8deg) translateY(-4px)}}
-#mon.lpprey{filter:drop-shadow(0 0 10px #ff8a5e) drop-shadow(0 0 4px #fff)}
-#mon.lpguard{filter:drop-shadow(0 0 14px #c38bff) saturate(1.3);transform:scale(1.15)}
+#mon.lpprey::after,#mon.lpguard::after{content:'';position:absolute;left:5%;right:5%;top:10%;bottom:0;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,#ff8a5e88,transparent);pointer-events:none}
+#mon.lpguard::after{background:radial-gradient(closest-side,#c38bffaa,transparent)}
+#mon.lpguard{transform:scale(1.15)}
 #mon.lpguard::before{content:'👑';position:absolute;left:50%;top:-8%;transform:translateX(-50%);font-size:34px;z-index:2}
 /* 1.47 background variety: time of day and weather over the panorama (behind the fighters) */
 #bgvar{position:absolute;inset:0;pointer-events:none;z-index:0;transition:background .6s}
@@ -1689,16 +1690,22 @@ body[data-qm=cd] #qhelp small,body[data-qm=duel] #qhelp small{display:none!impor
 #bgvar.t-crepus{background:linear-gradient(#7a3fa066,#ff7a5a33 60%,#20103033)}
 #bgvar.t-nuit{background:linear-gradient(#0a1440aa,#10204a77 60%,#05081a66)}
 #bgvar.t-brume{background:linear-gradient(transparent 30%,#ffffff66 75%,#ffffff88)}
-#bgvar::after{content:'';position:absolute;inset:0;opacity:.85}
+#bgvar{overflow:hidden}
+#bgvar::after{content:'';position:absolute;left:-80px;right:-80px;top:-80px;bottom:-80px;opacity:.85;will-change:transform}
 #bgvar.w-pluie::after{background:repeating-linear-gradient(105deg,transparent 0 14px,#cfe6ff55 14px 15px);background-size:60px 60px;animation:wxrain .5s linear infinite}
-#bgvar.w-neige::after{background-image:radial-gradient(#fff 1.5px,transparent 2px),radial-gradient(#fff 1px,transparent 1.5px);background-size:46px 46px,27px 27px;animation:wxsnow 6s linear infinite}
-#bgvar.w-braises::after{background-image:radial-gradient(#ffb03a 1.5px,transparent 2.5px),radial-gradient(#ff6a2a 1px,transparent 2px);background-size:53px 53px,31px 31px;animation:wxember 5s linear infinite}
+#bgvar.w-neige::after{background-image:radial-gradient(#fff 1.5px,transparent 2px),radial-gradient(#fff 1px,transparent 1.5px);background-size:54px 54px,27px 27px;animation:wxsnow 6s linear infinite}
+#bgvar.w-braises::after{background-image:radial-gradient(#ffb03a 1.5px,transparent 2.5px),radial-gradient(#ff6a2a 1px,transparent 2px);background-size:62px 62px,31px 31px;animation:wxember 5s linear infinite}
 #bgvar.w-lucioles::after{background-image:radial-gradient(#fff6a0 2px,transparent 3.5px);background-size:70px 57px;animation:wxfly 4s ease-in-out infinite alternate}
-#bgvar.w-feuilles::after{background-image:radial-gradient(ellipse 4px 2px,#d98a2a 80%,transparent),radial-gradient(ellipse 3px 2px,#a8c23a 80%,transparent);background-size:83px 61px,59px 47px;animation:wxleaf 7s linear infinite}
-#bgvar.w-sable::after{background:linear-gradient(90deg,transparent,#e8c88a44,transparent);background-size:200% 100%;animation:wxsand 3s linear infinite}
-#bgvar.w-brume::after{background:linear-gradient(90deg,#ffffff00,#ffffff55,#ffffff00);background-size:200% 100%;animation:wxsand 9s linear infinite}
+#bgvar.w-feuilles::after{background-image:radial-gradient(ellipse 4px 2px,#d98a2a 80%,transparent),radial-gradient(ellipse 3px 2px,#a8c23a 80%,transparent);background-size:80px 60px,40px 60px;animation:wxleaf 7s linear infinite}
+#bgvar.w-sable::after{background:linear-gradient(90deg,transparent,#e8c88a44,transparent);background-size:50% 100%;animation:wxsand 3s linear infinite}
+#bgvar.w-brume::after{background:linear-gradient(90deg,#ffffff00,#ffffff55,#ffffff00);background-size:50% 100%;animation:wxsand 9s linear infinite}
 #bgvar.w-etoiles::after{background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#cfe0ff 1.5px,transparent 2px);background-size:37px 41px,71px 67px;animation:wxfly 3s ease-in-out infinite alternate}
-@keyframes wxrain{to{background-position:-20px 60px}}@keyframes wxsnow{to{background-position:20px 46px,-10px 27px}}@keyframes wxember{to{background-position:10px -53px,-8px -31px}}
-@keyframes wxfly{to{opacity:.35;background-position:8px -6px}}@keyframes wxleaf{to{background-position:40px 61px,-30px 47px}}@keyframes wxsand{to{background-position:-200% 0}}
+@keyframes wxrain{to{transform:translate(0,60px)}}@keyframes wxsnow{to{transform:translate(0,54px)}}@keyframes wxember{to{transform:translate(0,-62px)}}
+@keyframes wxfly{to{opacity:.35;transform:translate(8px,-6px)}}@keyframes wxleaf{to{transform:translate(80px,60px)}}@keyframes wxsand{to{transform:translateX(-50%)}}
 body.lowfx #bgvar::after{animation:none}
 #bgl{position:absolute;top:0;bottom:0;left:-14%;right:-14%;z-index:0;pointer-events:none;background-size:cover;background-position:50% 100%}
+/* 1.47.5 (phone heat): the 1v1 button glows with a light layer that only fades in and out, instead of a shadow repainted at every frame */
+#pvpb{animation:none!important}
+#pvpb::after{content:'';position:absolute;inset:-3px;border-radius:14px;box-shadow:0 0 12px #ff5b6d;opacity:0;pointer-events:none;animation:pvpg2 2s ease-in-out infinite}
+@keyframes pvpg2{50%{opacity:1}}
+body.lowfx #pvpb::after{animation:none}
