@@ -1721,3 +1721,22 @@ body.lowfx #pvpb::after{animation:none}
 .cdtr{display:flex;flex-direction:column;background:rgba(255,255,255,.5);border-radius:8px;padding:4px 6px;font-size:12px}
 .cdtr i{font-style:normal;letter-spacing:2px}.cdtr small{opacity:.75}
 .cdtrowin{color:#8a5a00}
+/* 1.48.1 dungeon spells: icons, effect line, bubble, banner, active effects, spell book */
+.cdc em{font-style:normal;font-size:16px;line-height:1}
+.cdc .cdfx1{font-size:9.5px;line-height:1.1;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cds .cdfx1{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;font-size:8.5px;white-space:nowrap;background:#000b;color:#fff;border-radius:6px;padding:1px 4px;pointer-events:none}
+#cdtip{position:fixed;z-index:60;background:#1c1230f2;color:#fff;border:2px solid #ffd23f;border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.3;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s}
+#cdtip.on{opacity:1;transform:none}#cdtip b{display:block;font-size:14px}#cdtip small{display:block;color:#ffd23f;margin:2px 0}#cdtip p{margin:4px 0}
+#cdtip i{font-style:normal;font-weight:700;font-size:11px}#cdtip .no{color:#ff9a8a}#cdtip .ok{color:#8aff9a}
+#cdcastb{position:absolute;left:50%;top:22%;transform:translate(-50%,-6px) scale(.9);opacity:0;pointer-events:none;z-index:40;background:#1c1230e6;color:#fff;border:2px solid #b98bff;border-radius:14px;padding:6px 14px;text-align:center;transition:opacity .2s,transform .2s;max-width:86vw}
+#cdcastb.on{opacity:1;transform:translate(-50%,0) scale(1)}#cdcastb.kl{border-color:#ffd23f}
+#cdcastb em{font-style:normal;font-size:22px;display:block}#cdcastb b{font-family:"Luckiest Guy",system-ui;font-size:18px;display:block}#cdcastb small{font-size:12px;opacity:.9}
+#cdbuffs{position:absolute;right:8px;top:150px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;pointer-events:none;z-index:6}
+#cdbuffs span{background:#000a;color:#fff;border-radius:8px;padding:2px 7px;font-size:11px;width:max-content}#cdbuffs b{color:#ffd23f}
+#cdbook{position:absolute;right:10px;bottom:262px;z-index:7;width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:linear-gradient(#5b3d8a,#2d1c44);color:#fff;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;pointer-events:auto;padding:0}
+#cdbook small{font-size:8px}
+#cdbookp{position:absolute;inset:0;z-index:70;background:#0009;display:flex;align-items:center;justify-content:center;pointer-events:auto}
+#cdbookp .cdbw{background:#fff7e6;color:#2a1a10;border-radius:16px;padding:12px 14px;max-width:420px;width:92vw;max-height:84vh;overflow:auto}
+#cdbookp h3{margin:0 0 6px}#cdbookp h4{margin:10px 0 4px}
+.cdbk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:4px 0}.cdbk em{font-style:normal;font-size:20px;width:26px;text-align:center}.cdbk small{color:#7a5a30}
