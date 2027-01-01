@@ -1714,3 +1714,10 @@ body.lowfx #pvpb::after{animation:none}
 #vinf b{font-size:20px;line-height:1}
 #vinf small{font-size:10px;opacity:.9}
 #vinf.lock{opacity:.55;filter:grayscale(.6)}
+/* 1.48 dungeon trophies */
+#cdtro{margin:6px 0 10px;background:rgba(0,0,0,.06);border-radius:12px;padding:6px 10px}
+#cdtro summary{font-weight:800;cursor:pointer}
+.cdtrs{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.cdtr{display:flex;flex-direction:column;background:rgba(255,255,255,.5);border-radius:8px;padding:4px 6px;font-size:12px}
+.cdtr i{font-style:normal;letter-spacing:2px}.cdtr small{opacity:.75}
+.cdtrowin{color:#8a5a00}
