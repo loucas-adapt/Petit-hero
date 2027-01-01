@@ -74,3 +74,13 @@ function bgVary(){let o=$('bgvar');if(!o){o=document.createElement('div');o.id='
   l.style.display='';l.style.backgroundImage=scene.style.backgroundImage;l.style.transform=`translateX(${sh}%) scaleX(${fl})`;
   o.className=[tod&&'t-'+tod,wx&&'w-'+wx].filter(Boolean).join(' ')}
 {const ab=applyBiome;applyBiome=function(){const r=ab.apply(this,arguments);try{bgVary()}catch(e){}return r}}
+
+/* ===== 1.47.7 The infinite defense has its own button beside « Défendre » (it was only offered at the end of a defense won past wave 30):
+   locked, it says how many waves are left before it opens ===== */
+function infBtn(){const d=$('vdef');if(!d)return;let b=$('vinf');if(!b){b=document.createElement('button');b.id='vinf';b.className='vbb';d.after(b)}
+  const ok=S.def.cleared>=INFU,rec=(S.def.rec&&S.def.rec.inf)||0,h=ok?`<b>∞</b>Infini<small>${rec?'record '+rec:'nouveau'}</small>`:`<b>∞</b>Infini<small>vague ${INFU}</small>`;
+  if(b._h!==h){b._h=h;b.innerHTML=h}b.classList.toggle('lock',!ok)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#vinf');if(!b)return;e.stopPropagation();
+  if(S.def.cleared>=INFU){if(typeof raidLive==='function'&&raidLive())return;vSheet='';vMode=null;sfx('ui');startDef({inf:1});return}
+  sfx('miss');vToast(`Mode infini : repousse la vague ${INFU} pour le débloquer (encore ${INFU-S.def.cleared} vague${INFU-S.def.cleared>1?'s':''})`)},true);
+setInterval(()=>{try{if($('vill').classList.contains('on'))infBtn()}catch(e){}},1000);

@@ -1709,3 +1709,8 @@ body.lowfx #bgvar::after{animation:none}
 #pvpb::after{content:'';position:absolute;inset:-3px;border-radius:14px;box-shadow:0 0 12px #ff5b6d;opacity:0;pointer-events:none;animation:pvpg2 2s ease-in-out infinite}
 @keyframes pvpg2{50%{opacity:1}}
 body.lowfx #pvpb::after{animation:none}
+/* 1.47.7 infinite defense button beside « Défendre » */
+#vinf{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+#vinf b{font-size:20px;line-height:1}
+#vinf small{font-size:10px;opacity:.9}
+#vinf.lock{opacity:.55;filter:grayscale(.6)}

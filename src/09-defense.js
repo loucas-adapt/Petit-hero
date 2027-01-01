@@ -720,7 +720,7 @@ function endDef(win){
     <p>${win?`Vague ${L} repoussée avec ${D.n} soldats et ${D.kills} monstres vaincus.${D.bestC>=10?` Meilleur combo ×${D.bestC} : +${Math.round(Math.min(D.bestC,100)/2)} % d'or.`:''}`:'Améliore tes tours, tes palissades et ta caserne, ramasse de meilleures armes, puis réessaie.'}</p>
     <div class="chips" style="justify-content:center;margin-bottom:10px"><span>${STONE}+${fmt(stn)}</span><span>${COIN}${fmt(g)}</span>${stars?`<span>${STAR}${stars}</span>`:''}${ess?`<span>${elIcon(el)}${ess}</span>`:''}<span><i class="dusti"></i>${dust}</span></div>
     ${loot?`<div class="loot">${loot}</div>`:'<p class="note">Aucune caisse ouverte cette fois.</p>'}
-    ${S.def.cleared>=INFU?`<button class="big alt" data-dinf style="margin-bottom:8px">Mode infini (record : palier ${rec.inf})</button>`:''}<button class="big" data-close>Retour au village</button>`);
+    ${S.def.cleared>=INFU?`<button class="big alt" data-dinf style="margin-bottom:8px">Mode infini (record : palier ${rec.inf})</button>`:`<p class="note">∞ Mode infini : se débloque après la vague ${INFU} (encore ${INFU-S.def.cleared}).</p>`}<button class="big" data-close>Retour au village</button>`);
   $('def').classList.remove('on');full=true;dirty=true;save();if($('vill').classList.contains('on'))vRender();
 }
 
