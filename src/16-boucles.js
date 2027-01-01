@@ -23,8 +23,8 @@ function loopDone(L){const st=loopSt();st.n[L.k]=(st.n[L.k]||0)+1;
   if(L.k==='d'){st.pd=1;lpSay(1);return}}
 function lpReward(k){const st=loopSt();let t='';
   if(k==='b'){const g=loopG()*8;S.gold+=g;S.stats.earned+=g;try{seaAdd(1)}catch(e){}lpCoins(18);t=`Proie abattue : +${fmt(g)} or`}
-  if(k==='c'){const s=2+Math.floor(Math.random()*3),d=5+Math.floor(Math.random()*11),pk=Math.random()<.25;S.stars+=s;S.dust=(S.dust||0)+d;if(pk)S.packs=(S.packs||0)+1;t=`Coffre fuyard attrapé : +${s} étoiles, +${d} poussière${pk?', +1 paquet':''}`}
-  if(k==='d'){const ep=(st.n.d||0)%3===0;S.stars+=10;S.dust=(S.dust||0)+50;if(ep)S.epacks=(S.epacks||0)+1;else S.packs=(S.packs||0)+1;try{seaAdd(5)}catch(e){}lpCoins(30);t=`Gardien vaincu ! Grand trésor : +10 étoiles, +50 poussière, +1 paquet${ep?' épique':''}`}
+  if(k==='c'){const s=Math.random()<.34?1:0,d=10+Math.floor(Math.random()*11),pk=Math.random()<.1;S.stars+=s;S.dust=(S.dust||0)+d;if(pk)S.packs=(S.packs||0)+1;t=`Coffre fuyard attrapé : ${s?'+1 étoile, ':''}+${d} poussière${pk?', +1 paquet':''}`}
+  if(k==='d'){const ep=(st.n.d||0)%5===0;S.stars+=3;S.dust=(S.dust||0)+50;if(ep)S.epacks=(S.epacks||0)+1;else S.packs=(S.packs||0)+1;try{seaAdd(5)}catch(e){}lpCoins(30);t=`Gardien vaincu ! Grand trésor : +3 étoiles, +50 poussière, +1 paquet${ep?' épique':''}`}
   sfx(k==='d'?'relic':'chest');vib(k==='d'?70:30);toast(t,'');dirty=true;lpSay(1)}
 function lpCoins(n){if(document.body.classList.contains('lowfx'))n=Math.min(n,4);const [x,y]=monCenter();
   for(let i=0;i<n;i++){const c=document.createElement('i');c.className='lpcoin';c.textContent='🪙';c.style.left=x+'px';c.style.top=y+'px';

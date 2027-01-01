@@ -470,7 +470,7 @@ function compSVG(){return PH}
 function newMission(exclude){
   const pool=MT.filter(m=>!exclude.includes(m.k)&&(!m.need||m.need()));
   const m=pick(pool),target=Math.max(1,m.base());
-  const stars=1+(['bosses','zone','chests','species'].includes(m.k)?1:0);
+  const stars=(['bosses','zone','chests','species'].includes(m.k)?1:0)+(Math.random()<.4?1:0);
   const b=BIOMES[Math.floor((S.maxZone-1)/10)%BIOMES.length];
   return{k:m.k,target,start:m.abs?0:S.stats[m.k],stars,gold:Math.ceil(goldOf(S.maxZone)*goldMult()*rnd(6,12)),xp:Math.ceil(xpNeed(S.lvl)*0.25),
     el:Math.random()<.45?b.el:null,en:1+(Math.random()<.4?1:0)};
@@ -629,7 +629,8 @@ function kill(){
     const amt=Math.max(1,Math.round((bossD?2+Math.round(Math.random()):M.rare?2:1)*(bossD||M.rare?essMult():1)));
     S.ess[el]+=amt;S.stats.essG+=amt;toast(`+${amt} essence ${EL[el].n}`,elIcon(el));
   }
-  if(M.boss){S.stats.bosses++;wkBoss();sfx('bosskill');vib(60);if(bossD){seaAdd(5);bossCard(M.sp);if(Math.random()<.35)giveRelic();if(S.zone%10===0||Math.random()<.06+.03*rbT('cartes'))givePack('sur le boss');if(Math.random()<.1)giveGear('sur le boss')}}
+  if(M.boss){S.stats.bosses++;wkBoss();sfx('bosskill');vib(60);if(bossD){seaAdd(5);bossCard(M.sp);if(Math.random()<.35)giveRelic();/* 1.47.2: the pack of every 10th zone is for a zone never reached before (after a Rebirth, only every 50th zone gives it again) */
+    if((S.zone%10===0&&(S.zone>(S.stats.zpk||0)||S.zone%50===0))||Math.random()<.06+.03*rbT('cartes')){if(S.zone%10===0)S.stats.zpk=Math.max(S.stats.zpk||0,S.zone);givePack('sur le boss')};if(Math.random()<.1)giveGear('sur le boss')}}
   else sfx('coin');
   gainXp(xpOf(z)*(M.rare?5:1));
   if(CH)chKill();
