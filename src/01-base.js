@@ -362,7 +362,7 @@ const hTr=k=>(S.htr&&S.htr[k])||0;
 const glob=()=>2**stage()*lvlMult()*(1+0.01*mast())*cdOsMul()*(1+.05*hTr('pow'))*(1+talB('dmg')/100);
 const tapBase=()=>(1+S.tap)*2**Math.floor(S.tap/25);
 const tapDmg=()=>tapBase()*glob()*(1+armTap())*(1+pcStat('dmg'))*soulMult()*(1+.3*rbT('frappe'))*P().tap*(1+.15*rl('gant'))*(1+eqTap())*(1+cBonus('h'))*(1+deckB('h'))*setB('h',1.5)*setMult()*(buff('frenesie')?3:1)*(buff('rage')?5:1)*(1+famB('tap'))*(M&&M.boss?1+famB('boss'):1);
-function compDps(i,l=S.comp[i]){if(!l)return 0;const m=[10,25,50,100,200].filter(x=>l>=x).length;return COMPS[i].dps*l*2**m}
+function compDps(i,l=S.comp[i]){if(!l)return 0;/* 1.47: after 200, one more ×2 every 100 levels */const m=[10,25,50,100,200].filter(x=>l>=x).length+(l>=300?Math.floor((l-200)/100):0);return COMPS[i].dps*l*2**m}
 const dpsMult=()=>glob()*soulMult()*(1+.3*rbT('allies'))*P().dps*(1+.15*rl('plume'))*(1+cBonus('a'))*(1+deckB('a'))*setB('a',1.5)*setMult()*(buff('frenesie')?3:1)*(buff('cri')?10:1)*(buff('renaissance')?6:1)*(buff('horde')?4:1);
 const vSum=t=>S&&S.vil&&Array.isArray(S.vil.b)?S.vil.b.filter(b=>b.t===t).reduce((a,b)=>a+b.l,0):0;
 const vDeco=()=>S&&S.vil&&Array.isArray(S.vil.b)?S.vil.b.filter(b=>b.t==='tree'||(b.t.startsWith('d_'))).length:0;
@@ -372,7 +372,9 @@ const critD=()=>5*P().critD*(1+.1*hTr('crd'))*(1+talB('critD')/100);
 const vHallB=()=>S.vil&&S.vil.b?1+.1*(hallL()-1):1;
 const goldMult=()=>(1+.05*hTr('gold'))*(1+talB('gold')/100)*seaModB('gold')*(1+famB('gold'))*(1+.06*vSum('market'))*(1+.005*Math.min(40,vDeco()))*vHallB()*(buff('benediction')?3:1)*(1+gearStat('gold'))*soulGold()*(1+.3*rbT('or'))*affMul('astral',.04)*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'))*(1+deckB('m'))*(1+.25*bioSets());
 const comboCap=()=>Math.round(100*(P().combo-1)*(1+.1*rl('totem')))+4*hTr('rythme')+Math.round(talB('combo'));
-const cdMult=()=>P().cd*(1-.04*rl('cristal'))/(1+cBonus('s'))/(1+deckB('s'))/setB('s',1.25)*(1-Math.min(.4,gearStat('cd')))*(1-.01*Math.min(30,hTr('cd')))*Math.max(.5,1+talB('cd')/100);
+/* 1.47: every recharge bonus together never goes under 15 % of the base recharge (powers were almost permanent late in the game) */
+const cdMult=()=>Math.max(.15,cdMult0());
+const cdMult0=()=>P().cd*(1-.04*rl('cristal'))/(1+cBonus('s'))/(1+deckB('s'))/setB('s',1.25)*(1-Math.min(.4,gearStat('cd')))*(1-.01*Math.min(30,hTr('cd')))*Math.max(.5,1+talB('cd')/100);
 const bossTime=()=>30+P().bossTime+.5*affL('glace')+2*rl('sablier')+3*rbT('vite');
 const essMult=()=>P().ess*(1+.15*rl('corne'));
 const chestMult=()=>P().chest*(1+.1*rl('cle'));
@@ -380,8 +382,11 @@ const isBoss=z=>z%5===0;
 const KPZ=10;
 /* balance (v24): monster HP grows a bit faster than gold, so the game gets harder and the Renaissance matters */
 /* balance (1.7): a gentler climb over the first 25 zones so new players are not stuck, same pace afterwards; bosses ×8 */
-const hpOf=z=>Math.ceil(10*1.6**(Math.min(z,25)-1)*1.66**Math.max(0,z-25)*(isBoss(z)?8:1));
-const goldOf=z=>Math.ceil(10*1.52**(z-1)*(isBoss(z)?16:1)/8)+1;
+/* 1.47 late zones: life grows more slowly after zone 100, then 120, so a steady player reaches zones 170-180 instead of a wall at 135-140
+   (measured with outils/robot.js); gold grows a little more slowly after 120 so numbers do not explode. Zones up to 100 are unchanged. */
+const zcl=(z,a,b)=>Math.max(0,Math.min(z,b)-a);
+const hpOf=z=>Math.ceil(10*1.6**(Math.min(z,25)-1)*1.66**zcl(z,25,100)*1.55**zcl(z,100,120)*1.36**Math.max(0,z-120)*(isBoss(z)?8:1));
+const goldOf=z=>Math.ceil(10*1.52**(Math.min(z,120)-1)*1.4**Math.max(0,z-120)*(isBoss(z)?16:1)/8)+1;
 const COMPR=1.14;
 const xpNeed=l=>Math.floor(8*l**1.55);
 const xpOf=z=>(1+Math.floor(z*0.6))*(isBoss(z)?5:1);

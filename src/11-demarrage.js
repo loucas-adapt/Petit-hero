@@ -101,10 +101,9 @@ requestAnimationFrame(loop);
     n=0;t0=now;mx=0;mn=1e9}requestAnimationFrame(f)};requestAnimationFrame(f)}
 
 /* 1.12: the village's adventure buttons are gathered behind one "Aventures" button (the right column was a wall of six) */
-function modesShow(){const it=[['vstb','Histoire','Libère les villages du Roi d\'os'],['vdgb','Donjon','Salles et trésors, 3 entrées par jour'],['vptb','Portail','Les Terres sauvages'],['vtdb','Tours','Vagues sans fin, record à battre']];
-  showModal(`<h2>Aventures</h2><div class="mgrid">${it.map(([id,n,d])=>{const e=$(id),ic=e?e.querySelector('svg').outerHTML:'';return `<button class="mgb" data-mgo="${id}">${ic}<b>${n}</b><small>${d}</small></button>`}).join('')}
+function modesShow(){const it=[['vstb','Histoire','Libère les villages du Roi d\'os'],['vdgb','Donjon','Salles et trésors, 3 entrées par jour'],['cdg','Donjon en groupe','Seul ou à 4, en direct'],['vptb','Portail','Les Terres sauvages'],['vtdb','Tours','Vagues sans fin, record à battre']];
+  showModal(`<h2>Aventures</h2><div class="mgrid">${it.map(([id,n,d])=>{const e=$(id),ic=e?e.querySelector('svg').outerHTML:'<span class="mgi">🗝️</span>';return `<button class="mgb" data-mgo="${id}">${ic}<b>${n}</b><small>${d}</small></button>`}).join('')}
     <button class="mgb" data-mgo="dj">${$('vwarb')?$('vwarb').querySelector('svg').outerHTML:''}<b>Défi du jour</b><small>Même village pour tous</small></button>
-    <button class="mgb" data-mgo="cdg"><span class="mgi">🗝️</span><b>Donjon en groupe</b><small>Seul ou à 4, en direct</small></button>
     <button class="mgb" data-mgo="pvp"><span class="mgi">⚔️</span><b>Duel 1v1</b><small>Contre un vrai joueur</small></button>
     <button class="mgb" data-mgo="exp"><span class="mgi">🧭</span><b>Expéditions</b><small>Tes compagnons explorent</small></button></div><button class="big alt" data-close style="margin-top:8px">Fermer</button>`);sfx('ui')}
 $('vmodeb').addEventListener('click',e=>{e.stopPropagation();modesShow()});

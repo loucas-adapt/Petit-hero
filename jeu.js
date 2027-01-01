@@ -364,7 +364,7 @@ const hTr=k=>(S.htr&&S.htr[k])||0;
 const glob=()=>2**stage()*lvlMult()*(1+0.01*mast())*cdOsMul()*(1+.05*hTr('pow'))*(1+talB('dmg')/100);
 const tapBase=()=>(1+S.tap)*2**Math.floor(S.tap/25);
 const tapDmg=()=>tapBase()*glob()*(1+armTap())*(1+pcStat('dmg'))*soulMult()*(1+.3*rbT('frappe'))*P().tap*(1+.15*rl('gant'))*(1+eqTap())*(1+cBonus('h'))*(1+deckB('h'))*setB('h',1.5)*setMult()*(buff('frenesie')?3:1)*(buff('rage')?5:1)*(1+famB('tap'))*(M&&M.boss?1+famB('boss'):1);
-function compDps(i,l=S.comp[i]){if(!l)return 0;const m=[10,25,50,100,200].filter(x=>l>=x).length;return COMPS[i].dps*l*2**m}
+function compDps(i,l=S.comp[i]){if(!l)return 0;/* 1.47: after 200, one more ×2 every 100 levels */const m=[10,25,50,100,200].filter(x=>l>=x).length+(l>=300?Math.floor((l-200)/100):0);return COMPS[i].dps*l*2**m}
 const dpsMult=()=>glob()*soulMult()*(1+.3*rbT('allies'))*P().dps*(1+.15*rl('plume'))*(1+cBonus('a'))*(1+deckB('a'))*setB('a',1.5)*setMult()*(buff('frenesie')?3:1)*(buff('cri')?10:1)*(buff('renaissance')?6:1)*(buff('horde')?4:1);
 const vSum=t=>S&&S.vil&&Array.isArray(S.vil.b)?S.vil.b.filter(b=>b.t===t).reduce((a,b)=>a+b.l,0):0;
 const vDeco=()=>S&&S.vil&&Array.isArray(S.vil.b)?S.vil.b.filter(b=>b.t==='tree'||(b.t.startsWith('d_'))).length:0;
@@ -374,7 +374,9 @@ const critD=()=>5*P().critD*(1+.1*hTr('crd'))*(1+talB('critD')/100);
 const vHallB=()=>S.vil&&S.vil.b?1+.1*(hallL()-1):1;
 const goldMult=()=>(1+.05*hTr('gold'))*(1+talB('gold')/100)*seaModB('gold')*(1+famB('gold'))*(1+.06*vSum('market'))*(1+.005*Math.min(40,vDeco()))*vHallB()*(buff('benediction')?3:1)*(1+gearStat('gold'))*soulGold()*(1+.3*rbT('or'))*affMul('astral',.04)*P().gold*(1+.1*rl('piece'))*(1+.02*disc())*(1+cBonus('m'))*(1+deckB('m'))*(1+.25*bioSets());
 const comboCap=()=>Math.round(100*(P().combo-1)*(1+.1*rl('totem')))+4*hTr('rythme')+Math.round(talB('combo'));
-const cdMult=()=>P().cd*(1-.04*rl('cristal'))/(1+cBonus('s'))/(1+deckB('s'))/setB('s',1.25)*(1-Math.min(.4,gearStat('cd')))*(1-.01*Math.min(30,hTr('cd')))*Math.max(.5,1+talB('cd')/100);
+/* 1.47: every recharge bonus together never goes under 15 % of the base recharge (powers were almost permanent late in the game) */
+const cdMult=()=>Math.max(.15,cdMult0());
+const cdMult0=()=>P().cd*(1-.04*rl('cristal'))/(1+cBonus('s'))/(1+deckB('s'))/setB('s',1.25)*(1-Math.min(.4,gearStat('cd')))*(1-.01*Math.min(30,hTr('cd')))*Math.max(.5,1+talB('cd')/100);
 const bossTime=()=>30+P().bossTime+.5*affL('glace')+2*rl('sablier')+3*rbT('vite');
 const essMult=()=>P().ess*(1+.15*rl('corne'));
 const chestMult=()=>P().chest*(1+.1*rl('cle'));
@@ -382,8 +384,11 @@ const isBoss=z=>z%5===0;
 const KPZ=10;
 /* balance (v24): monster HP grows a bit faster than gold, so the game gets harder and the Renaissance matters */
 /* balance (1.7): a gentler climb over the first 25 zones so new players are not stuck, same pace afterwards; bosses ×8 */
-const hpOf=z=>Math.ceil(10*1.6**(Math.min(z,25)-1)*1.66**Math.max(0,z-25)*(isBoss(z)?8:1));
-const goldOf=z=>Math.ceil(10*1.52**(z-1)*(isBoss(z)?16:1)/8)+1;
+/* 1.47 late zones: life grows more slowly after zone 100, then 120, so a steady player reaches zones 170-180 instead of a wall at 135-140
+   (measured with outils/robot.js); gold grows a little more slowly after 120 so numbers do not explode. Zones up to 100 are unchanged. */
+const zcl=(z,a,b)=>Math.max(0,Math.min(z,b)-a);
+const hpOf=z=>Math.ceil(10*1.6**(Math.min(z,25)-1)*1.66**zcl(z,25,100)*1.55**zcl(z,100,120)*1.36**Math.max(0,z-120)*(isBoss(z)?8:1));
+const goldOf=z=>Math.ceil(10*1.52**(Math.min(z,120)-1)*1.4**Math.max(0,z-120)*(isBoss(z)?16:1)/8)+1;
 const COMPR=1.14;
 const xpNeed=l=>Math.floor(8*l**1.55);
 const xpOf=z=>(1+Math.floor(z*0.6))*(isBoss(z)?5:1);
@@ -810,7 +815,10 @@ function ptHtml(){
 function ptIntro(){if(S.ptIntro||S.maxZone<PTUNLOCK)return;S.ptIntro=1;dirty=true;bakePortal().then(()=>{
   helpModal(`${PTI?`<div class="plimg" style="background-image:url(${PTI[3]})"></div>`:''}<h2>Un portail s'est ouvert !</h2><p class="plx">Un éclat de l'Étoile est tombé près du village et a ouvert un passage vers les <b>Terres sauvages</b>, un monde oublié où vivent des créatures que personne n'a jamais vues : crapauds géants, araignées, raptors… et le terrible Tyran.</p>
     <p class="plx">Traverse le portail depuis le village (bouton « Portail ») ou l'onglet Missions. Chaque zone libérée ouvre la suivante.</p><button class="big" data-close>En route !</button>`);sfx('xmas')})}
-function dgHtml(){
+/* 1.47: the group dungeon is found where the dungeon is (Missions > Donjons), not only behind the village's Aventures button */
+const cdCard=()=>`<div class="cdcard"><span class="mgi">🗝️</span><div><b>Donjon en groupe</b><small>En 3D, seul ou jusqu'à 4 amis en direct, salle après salle jusqu'au Roi d'os. Ton deck de cartes sert de sorts.</small></div><button class="big" data-cdmenu>Jouer</button></div>`;
+function dgHtml(){return cdCard()+dgHtml0()}
+function dgHtml0(){
   if(S.maxZone<DGUNLOCK)return `<div class="ph"><div><h2>Donjon</h2><p>Débloqué à la zone ${DGUNLOCK}.</p></div></div>`;
   const g=dgGet(),left=DGRUNS-g.runs;
   return `<div class="ph"><div><h2>Donjon</h2><p>5 salles de squelettes, un boss au bout · ${left} entrée${left>1?'s':''} aujourd'hui</p></div></div>
@@ -960,7 +968,7 @@ function compRows(){
     const n=mult||Math.max(1,maxN(c.c,COMPR,l,S.gold));
     const cost=costN(c.c,COMPR,l,n);
     const next=(compDps(i,l+n)-compDps(i,l))*dpsMult();
-    const ms=[10,25,50,100,200].find(x=>x>l);
+    const ms=[10,25,50,100,200].find(x=>x>l)||(Math.floor(l/100)+1)*100;
     return `<div class="row"><div class="ic">${compImg(i)}</div>
       <div class="tx"><b>${c.n}</b><span class="lv">niv ${l}</span><small>${l?fmt(compDps(i)*dpsMult())+' / s':c.d}${ms?` · ×2 au niv ${ms}`:''}</small></div>
       <button class="buy" data-buy="c${i}" data-n="${n}" data-c="${cost}"><small>${l?'+'+fmt(next)+'/s':'Recruter'}</small><span>${COIN}${fmt(cost)}</span>${n>1?`<small>×${n}</small>`:''}</button></div>`;
@@ -1216,7 +1224,7 @@ const TUT=[
   {t:'Ton village est débloqué ! Ouvre-le : le bouton « ? » y explique tout.',el:'#tabs [data-t=vil]',ok:()=>S.tutV,un:'vil'},
   {t:'Tu as un paquet de cartes ! Ouvre l\'Inventaire, rubrique Cartes : chaque carte donne un bonus permanent.',el:'#tabs [data-t=inv]',ok:()=>tabNow==='best'||document.body.classList.contains('invfull'),un:'best'}
 ];
-const VER='1.0 bêta',NEWS=['Bienvenue dans la première version de Lumi et l\'Étoile ! Le jeu est encore en développement : de nouvelles choses arrivent régulièrement','1.46 : talents de classe (1 point tous les 10 niveaux, talent ultime de spécialité) · siège de la semaine après le raid 20, avec classement · résumé de retour (chantiers, pierre, expédition…) · ensembles d\'objets (arme + main gauche) · les boss préparent un coup spécial : contre-le avec un pouvoir · option « Aucune secousse » · date de la dernière sauvegarde du compte','1.45.1 : les paquets de cartes s\'achètent de nouveau (or ou étoiles), les cartes seules non · récupérer une récompense ne remonte plus en haut de la page · le bouton 1v1 ne cache plus de pouvoir','1.45 : 5 nouveaux entraînements (Puissance, Coup dévastateur, Concentration, Flair de l\'or, Rythme) · les objets de ta classe sont plus forts (arme ×2, signature de ta spécialité ×3) · les raids du village s\'arrêtent après le niveau 20 · plus de tremblement d\'écran en lançant un sort','1.44 : écran sans long défilement (sous-onglets Missions, Saison, Portail, Donjon, Événements, Succès) · Inventaire unifié avec tes decks en direct et 3 préréglages en 1 clic','Saison complète : modificateur du mois, 5 objectifs, Passe Étoile gratuit, Héritage +2 % par saison finie · Synthèse d\'éclats (os → éclats → poussière) · 2 nouvelles régions : Toundra boréale et Repaire du dragon','Nouveau : tous tes bonus comptent vraiment (les monstres ne grandissent plus avec tes dégâts) · 📊 Détail des dégâts sous les statistiques · un pouvoir ne raccourcit plus jamais un autre','Inventaire dans la barre : tes cartes y sont rangées · plus d\'achat de carte, la poussière améliore celles que tu as · les mythiques montent enfin de niveau (+25 % de tous les dégâts par niveau)','PC : Espace frappe, 1 à 6 lancent les pouvoirs (touches affichées) · saisons à thème chaque mois avec un mode vedette · « À quoi servent mes monnaies ? » dans l\'Inventaire','Aventure : tape sur les monstres, fais évoluer Lumi, recrute des alliés, explore les donjons et le portail des Terres sauvages','Village : agrandis ton île parcelle par parcelle, construis, monte tes bâtiments jusqu\'au niveau 15, relie-les par des chemins et défends-les contre les raids','Armée : compose tes troupes (chevaliers, voleuses, barbares, mages, artificiers, dragons), améliore-les au laboratoire et attaque des joueurs de ta force','Cartes : collectionne-les, construis ton deck et ton deck de combat, complète les familles','Noël : calendrier de l\'Avent et pack d\'apparences exclusif pour ceux qui jouent pendant les fêtes'];
+const VER='1.0 bêta',NEWS=['Bienvenue dans la première version de Lumi et l\'Étoile ! Le jeu est encore en développement : de nouvelles choses arrivent régulièrement','1.47 : 4 boucles de récompenses sur l\'écran d\'aventure (Étincelle 2 s, Chasse 1 min, Coffre 3 min, Grand trésor 10 min) · chaque zone a son fond (moment de la journée, météo, décor) · zones après 100 rééquilibrées · donjon en groupe dans Missions › Donjons et bouton « Groupe » · garder un pouvoir appuyé ne le relance plus sans fin · premier chargement plus rapide','1.46 : talents de classe (1 point tous les 10 niveaux, talent ultime de spécialité) · siège de la semaine après le raid 20, avec classement · résumé de retour (chantiers, pierre, expédition…) · ensembles d\'objets (arme + main gauche) · les boss préparent un coup spécial : contre-le avec un pouvoir · option « Aucune secousse » · date de la dernière sauvegarde du compte','1.45.1 : les paquets de cartes s\'achètent de nouveau (or ou étoiles), les cartes seules non · récupérer une récompense ne remonte plus en haut de la page · le bouton 1v1 ne cache plus de pouvoir','1.45 : 5 nouveaux entraînements (Puissance, Coup dévastateur, Concentration, Flair de l\'or, Rythme) · les objets de ta classe sont plus forts (arme ×2, signature de ta spécialité ×3) · les raids du village s\'arrêtent après le niveau 20 · plus de tremblement d\'écran en lançant un sort','1.44 : écran sans long défilement (sous-onglets Missions, Saison, Portail, Donjon, Événements, Succès) · Inventaire unifié avec tes decks en direct et 3 préréglages en 1 clic','Saison complète : modificateur du mois, 5 objectifs, Passe Étoile gratuit, Héritage +2 % par saison finie · Synthèse d\'éclats (os → éclats → poussière) · 2 nouvelles régions : Toundra boréale et Repaire du dragon','Nouveau : tous tes bonus comptent vraiment (les monstres ne grandissent plus avec tes dégâts) · 📊 Détail des dégâts sous les statistiques · un pouvoir ne raccourcit plus jamais un autre','Inventaire dans la barre : tes cartes y sont rangées · plus d\'achat de carte, la poussière améliore celles que tu as · les mythiques montent enfin de niveau (+25 % de tous les dégâts par niveau)','PC : Espace frappe, 1 à 6 lancent les pouvoirs (touches affichées) · saisons à thème chaque mois avec un mode vedette · « À quoi servent mes monnaies ? » dans l\'Inventaire','Aventure : tape sur les monstres, fais évoluer Lumi, recrute des alliés, explore les donjons et le portail des Terres sauvages','Village : agrandis ton île parcelle par parcelle, construis, monte tes bâtiments jusqu\'au niveau 15, relie-les par des chemins et défends-les contre les raids','Armée : compose tes troupes (chevaliers, voleuses, barbares, mages, artificiers, dragons), améliore-les au laboratoire et attaque des joueurs de ta force','Cartes : collectionne-les, construis ton deck et ton deck de combat, complète les familles','Noël : calendrier de l\'Avent et pack d\'apparences exclusif pour ceux qui jouent pendant les fêtes'];
 /* the "what's new" window opens by itself only for big updates (a new first number: 2.x → 3.0); small updates are listed in the settings */
 const newsHtml=()=>`<h2>Quoi de neuf ?</h2><p style="text-align:left">${NEWS.map(n=>'• '+n).join('<br>')}</p><button class="big" data-close>C'est parti !</button>`;
 /* legal notice, reachable from the title screen */
@@ -2357,7 +2365,9 @@ async function revive(v){if(v&&typeof v==='object'){if(v.__b)return await (await
 /* precomputed images: one download per key, started early and in parallel on a first launch */
 const PREP={};
 const preFetch=k=>PREP[k]||(PREP[k]=fetch('pre/'+BAKEV+k+'.json').then(r=>r.ok?r.json():null).catch(()=>null));
-async function preGet(k){if(!PRE.includes(k))return null;try{const j=await preFetch(k);delete PREP[k];return j?await revive(j):null}catch(e){return null}}
+/* 1.47: two callers of the same key share one download (the backgrounds were downloaded twice at first launch) */
+const PRR={};
+async function preGet(k){if(!PRE.includes(k))return null;if(!PRR[k]){PRR[k]=preFetch(k).then(j=>{delete PREP[k];return j?revive(j):null}).catch(()=>null);setTimeout(()=>{delete PRR[k]},60000)}try{return await PRR[k]}catch(e){return null}}
 async function cget(k){let v=await cget0(k);if(v)return v;v=await preGet(k);if(v){cset(k,v);return v}firstBake=true;return null}
 /* the value is fully prepared before the transaction opens: a transaction left waiting closes by itself and the save was silently lost */
 async function cset(k,v){try{const val=await v,db=await idb();if(!db)return;const tx=db.transaction('bake','readwrite');tx.onabort=tx.onerror=()=>console.warn('cache',k,tx.error&&tx.error.name);tx.objectStore('bake').put(val,BAKEV+k)}catch(e){console.warn('cache',k,e&&e.name)}}
@@ -5613,10 +5623,9 @@ requestAnimationFrame(loop);
     n=0;t0=now;mx=0;mn=1e9}requestAnimationFrame(f)};requestAnimationFrame(f)}
 
 /* 1.12: the village's adventure buttons are gathered behind one "Aventures" button (the right column was a wall of six) */
-function modesShow(){const it=[['vstb','Histoire','Libère les villages du Roi d\'os'],['vdgb','Donjon','Salles et trésors, 3 entrées par jour'],['vptb','Portail','Les Terres sauvages'],['vtdb','Tours','Vagues sans fin, record à battre']];
-  showModal(`<h2>Aventures</h2><div class="mgrid">${it.map(([id,n,d])=>{const e=$(id),ic=e?e.querySelector('svg').outerHTML:'';return `<button class="mgb" data-mgo="${id}">${ic}<b>${n}</b><small>${d}</small></button>`}).join('')}
+function modesShow(){const it=[['vstb','Histoire','Libère les villages du Roi d\'os'],['vdgb','Donjon','Salles et trésors, 3 entrées par jour'],['cdg','Donjon en groupe','Seul ou à 4, en direct'],['vptb','Portail','Les Terres sauvages'],['vtdb','Tours','Vagues sans fin, record à battre']];
+  showModal(`<h2>Aventures</h2><div class="mgrid">${it.map(([id,n,d])=>{const e=$(id),ic=e?e.querySelector('svg').outerHTML:'<span class="mgi">🗝️</span>';return `<button class="mgb" data-mgo="${id}">${ic}<b>${n}</b><small>${d}</small></button>`}).join('')}
     <button class="mgb" data-mgo="dj">${$('vwarb')?$('vwarb').querySelector('svg').outerHTML:''}<b>Défi du jour</b><small>Même village pour tous</small></button>
-    <button class="mgb" data-mgo="cdg"><span class="mgi">🗝️</span><b>Donjon en groupe</b><small>Seul ou à 4, en direct</small></button>
     <button class="mgb" data-mgo="pvp"><span class="mgi">⚔️</span><b>Duel 1v1</b><small>Contre un vrai joueur</small></button>
     <button class="mgb" data-mgo="exp"><span class="mgi">🧭</span><b>Expéditions</b><small>Tes compagnons explorent</small></button></div><button class="big alt" data-close style="margin-top:8px">Fermer</button>`);sfx('ui')}
 $('vmodeb').addEventListener('click',e=>{e.stopPropagation();modesShow()});
@@ -6711,7 +6720,7 @@ function dvMenu(){if(DU)return;dvListen();const first=!S.dvHow;S.dvHow=1;
   <button class="big" data-dvs>Trouver un adversaire</button><div class="vbtns"><button class="vb2" data-dvt>Entraînement</button><button class="vb2" data-close>Fermer</button></div>${dvFriends()}
   <details class="dvhow"${first?' open':''}><summary>Comment jouer ?</summary><div class="dvrules"><div><i>👆</i><span><b>Tape en rythme</b> : combo jusqu'à ×3. Trop vite, tu perds le combo et ton endurance.</span></div><div><i>↔️</i><span><b>Attaque lourde annoncée</b> : glisse pour esquiver et contre-attaquer ×2.</span></div><div><i>✋</i><span><b>Maintiens le doigt</b> pour te protéger (−70 % de dégâts).</span></div><div><i>🎯</i><span>Touche les <b>points faibles</b> lumineux.</span></div><div><i>🐾</i><span>Tes <b>alliés</b> : soin, bouclier, étourdir, poison, vol d'ultime.</span></div><div><i>⚡</i><span><b>Ultime</b> : vise au bon moment. Contre celui de l'adversaire en glissant dans le sens de la flèche.</span></div></div></details>`);sfx('ui')}
 function dvHtml(){return `<div class="ph"><div><h2>Duel 1 contre 1</h2><p>Affronte un vrai joueur en direct avec ton héros et tes alliés : tape vite, remplis ta jauge et place ton ultime au bon moment !</p></div></div>
-  <div class="duelb"><div class="drow"><span>Puissance <b>${duelPow()}</b> · Alliés <b>${dAlN()}</b></span><button class="big" data-dvs>Trouver un adversaire</button></div>${dvFriends()}<button class="vb2" data-dvt>Entraînement</button></div><div class="ph"><div><h2>Donjon en groupe</h2><p>Avance dans un donjon en 3D avec tes amis, salle après salle, jusqu'au Roi d'os. Tes cartes du deck sont tes sorts.</p></div></div><button class="big" data-cdmenu style="margin-bottom:18px">Entrer dans le donjon</button>`}
+  <div class="duelb"><div class="drow"><span>Puissance <b>${duelPow()}</b> · Alliés <b>${dAlN()}</b></span><button class="big" data-dvs>Trouver un adversaire</button></div>${dvFriends()}<button class="vb2" data-dvt>Entraînement</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dvs],[data-dvf],[data-dvx],[data-dvok],[data-dvno],[data-dvt],[data-dvm],[data-dvadx]');if(!b)return;
   const ad=$('dvad');if(ad&&b.closest('#dvad'))ad.classList.remove('on');
   if(b.dataset.dvs!==undefined){$('modal').classList.remove('on');dvSeek()}
@@ -7248,7 +7257,8 @@ let advKT=0;
 document.addEventListener('keydown',e=>{if(!advKeyOk())return;const a=kAct(e,'A');if(!a)return;e.preventDefault();
   if(a==='A_atk'){if(e.repeat&&performance.now()-advKT<90)return;advKT=performance.now();const r=$('mon').getBoundingClientRect();try{tap({target:$('mon'),clientX:r.left+r.width/2,clientY:r.top+r.height/2})}catch(x){}return}
   if(a==='A_auto'){$('auto').click();return}
-  const i=+a.slice(3)-1,k=mySkills()[i];if(k)useSkill(k)});
+  /* 1.47: a power key held down casts once: the key's auto-repeat used to recast it at every end of recharge, without end */
+  if(e.repeat)return;const i=+a.slice(3)-1,k=mySkills()[i];if(k)useSkill(k)});
 function skKeys(){if(!matchMedia('(pointer:fine)').matches)return;const b=kBinds();document.querySelectorAll('#skills .sk').forEach((el,i)=>{const k=(b['A_p'+(i+1)]||[])[0];let t=el.querySelector('kbd');
   if(!k){if(t)t.remove();return}if(!t){t=document.createElement('kbd');el.appendChild(t)}const n=kName(k);if(t.textContent!==n)t.textContent=n;el.title=SKILLS[el.dataset.sk].n+' ('+n+')'})}
 setInterval(skKeys,1000);
@@ -7258,7 +7268,7 @@ setInterval(skKeys,1000);
 const SUBT={
   hero:[['ent','Entraîner',e=>e.classList.contains('ph')&&e.querySelector('#dmgsum')],['tal','Talents',e=>e.id==='talbox'],['eq','Équipement',e=>e.id==='gearbox'],['fam','Familiers',e=>e.id==='fambox'],['duel','Duel',e=>e.id==='duelbox'],
     ['rel','Reliques',e=>e.tagName==='H4'&&/Reliques/.test(e.textContent)],['st','Stats',e=>e.tagName==='H4'&&/Statistiques/.test(e.textContent)]],
-  mis:[['mis','Missions',e=>e.id==='chlist'],['sea','Saison',e=>e.id==='sealist'],['pt','Portail',e=>e.id==='ptlist'],['dg','Donjon',e=>e.id==='dglist'],['ev','Événements',e=>e.id==='xmlist'],['ach','Succès',e=>e.id==='achlist']],
+  mis:[['mis','Missions',e=>e.id==='chlist'],['sea','Saison',e=>e.id==='sealist'],['pt','Portail',e=>e.id==='ptlist'],['dg','Donjons',e=>e.id==='dglist'],['ev','Événements',e=>e.id==='xmlist'],['ach','Succès',e=>e.id==='achlist']],
   evo:[['evo','Évolution',e=>e.id==='evobox'],['tree','Arbre',e=>e.tagName==='H4'&&/Arbre/.test(e.textContent)],['aura','Aura',e=>e.tagName==='H4'&&/aura/i.test(e.textContent)],['reb','Renaissance',e=>e.id==='reb']]};
 /* the order in the page is not the order of the groups: the first child goes in the group of the first marker met before it, or the first group */
 function subMark(t){const tab=$('t-'+t);if(!tab||!SUBT[t])return;const L=SUBT[t];let cur=null;const kids=[...tab.children].filter(e=>!e.classList.contains('subseg'));
@@ -7421,4 +7431,48 @@ setInterval(()=>{try{if(document.hidden||!M||!M.boss||M.dead||(typeof CH!=='unde
   if(BSP.end&&BSP.hit){BSP.end=0;BSP.next=now+7000;bspBan(true,'Contré ! Le boss perd 8 % de sa vie');setTimeout(()=>bspBan(false),1200);hit(M.max*.08,false,false);return}
   if(BSP.end&&now>=BSP.end){BSP.end=0;BSP.next=now+7000;M.hp=Math.min(M.max,M.hp+M.max*.08);drawHp();bspBan(true,'Le boss se soigne…');setTimeout(()=>bspBan(false),1200)}}catch(e){}},200);
 {const us=useSkill;useSkill=function(k){const c0=S.cds&&S.cds[k],r=us.apply(this,arguments);if(BSP.end&&Date.now()<BSP.end&&S.cds&&S.cds[k]!==c0)BSP.hit=true;return r}}
+/* ===== 1.47 Four nested loops in the adventure, each inside the next: 2 s, 1 min, 3 min and 10 min.
+   They only fill while the adventure is on screen; they start staggered so something is always nearly done. ===== */
+const LOOPS=[
+  {k:'a',n:'Étincelle',i:'✨',T:2,c:'#ffd23f'},
+  {k:'b',n:'Chasse',i:'🎯',T:60,c:'#ff8a5e'},
+  {k:'c',n:'Coffre',i:'🎁',T:180,c:'#7cf5ff'},
+  {k:'d',n:'Grand trésor',i:'👑',T:600,c:'#c38bff'}];
+function loopSt(){if(!S.loop)S.loop={a:0,b:.6,c:.35,d:.8,n:{a:0,b:0,c:0,d:0}};if(!S.loop.n)S.loop.n={a:0,b:0,c:0,d:0};return S.loop}
+const loopOn=()=>!document.hidden&&$('title').classList.contains('off')&&!$('vill').classList.contains('on')&&!document.body.classList.contains('invfull')&&!document.body.classList.contains('cardsfull')&&!(typeof D!=='undefined'&&D&&!D.over&&$('def')&&$('def').classList.contains('on'))&&!!M;
+/* income of one ordinary kill here, the unit of the gold rewards */
+const loopG=()=>Math.max(1,Math.floor(goldOf(S.zone)*goldMult()));
+function loopDone(L){const st=loopSt();st.n[L.k]=(st.n[L.k]||0)+1;let t='';
+  if(L.k==='a'){if(M&&!M.dead)hit(tapDmg()*5,false,false);const g=Math.ceil(loopG()*.3);S.gold+=g;S.stats.earned+=g;loopFx('a','+'+fmt(g));return}
+  if(L.k==='b'){const g=loopG()*8;S.gold+=g;S.stats.earned+=g;try{seaAdd(1)}catch(e){}t=`Chasse finie : +${fmt(g)} or`}
+  if(L.k==='c'){const s=2+Math.floor(Math.random()*3),d=5+Math.floor(Math.random()*11),pk=Math.random()<.25;S.stars+=s;S.dust=(S.dust||0)+d;if(pk)S.packs=(S.packs||0)+1;t=`Coffre ouvert : +${s} étoiles, +${d} poussière${pk?', +1 paquet':''}`}
+  if(L.k==='d'){const ep=st.n.d%3===0;S.stars+=10;S.dust=(S.dust||0)+50;if(ep)S.epacks=(S.epacks||0)+1;else S.packs=(S.packs||0)+1;try{seaAdd(5)}catch(e){}t=`Grand trésor : +10 étoiles, +50 poussière, +1 paquet${ep?' épique':''} !`}
+  sfx(L.k==='d'?'relic':'claim');vib(L.k==='d'?60:25);toast(t,'');loopFx(L.k);dirty=true}
+function loopFx(k,txt){const e=document.querySelector(`#loops [data-lp="${k}"]`);if(!e)return;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');
+  if(txt){const f=document.createElement('i');f.className='lpg';f.textContent=txt;e.appendChild(f);setTimeout(()=>f.remove(),900)}}
+function loopHud(){let h=$('loops');if(!h){h=document.createElement('div');h.id='loops';h.innerHTML=LOOPS.map(L=>`<div class="lp" data-lp="${L.k}" style="--lc:${L.c}" title="${L.n}"><span>${L.i}</span><div class="lpb"><i></i></div><small></small></div>`).join('');scene.appendChild(h)}
+  const st=loopSt();let best=null;
+  for(const L of LOOPS){const v=st[L.k],e=h.querySelector(`[data-lp="${L.k}"]`);e.querySelector('.lpb>i').style.width=Math.min(100,v*100)+'%';
+    const left=Math.ceil((1-v)*L.T);e.querySelector('small').textContent=L.k==='a'?'':left>=60?Math.ceil(left/60)+' min':left+' s';if(L.k!=='a'&&(!best||v>st[best.k]))best=L}
+  h.querySelectorAll('.lp').forEach(e=>e.classList.toggle('near',!!best&&e.dataset.lp===best.k&&st[best.k]>=.8))}
+let loopT=performance.now();
+setInterval(()=>{const now=performance.now(),dt=Math.min(1,(now-loopT)/1000);loopT=now;document.body.classList.toggle('lowfx',!!(S.opt&&S.opt.lowfx));if(!loopOn()){try{loopHud()}catch(e){}return}
+  const st=loopSt();for(const L of LOOPS){st[L.k]+=dt/L.T;if(st[L.k]>=1){st[L.k]-=1;try{loopDone(L)}catch(e){console.error(e)}}}
+  try{loopHud()}catch(e){}},100);
+/* taps and kills push the two short loops a little: playing actively is faster than waiting */
+{const h0=hit;hit=function(a,fromTap,crit,wk){const alive=M&&!M.dead,r=h0.apply(this,arguments);try{const st=loopSt();if(fromTap)st.a=Math.min(.999,st.a+.04);if(alive&&M&&M.dead)st.b=Math.min(.999,st.b+2/60)}catch(e){}return r}}
+
+/* ===== 1.47 Backgrounds differ from one zone to the next inside the same biome: another part of the panorama,
+   a time of day (dawn, day, dusk, night, mist) and a weather that suits the biome. The same zone always looks the same. ===== */
+const BGTOD=['','aube','','crepus','','nuit','brume','','aube','crepus'];
+const BGWX={nature:['','pluie','lucioles','feuilles'],feu:['','braises','sable',''],glace:['','neige','neige','brume'],ombre:['','brume','lucioles',''],astral:['','etoiles','etoiles','lucioles']};
+function bgVary(){let o=$('bgvar');if(!o){o=document.createElement('div');o.id='bgvar';scene.prepend(o)}
+  const z=S.zone,v=(z-1)%10,c=Math.floor((z-1)/(10*BIOMES.length)),b=biome();
+  let l=$('bgl');if(!l){l=document.createElement('div');l.id='bgl';scene.prepend(l)}
+  if(!scene.classList.contains('b3d')||(CH&&CH.dg)){o.className='';l.style.display='none';return}
+  /* the panorama is drawn again on a wider layer: each zone shows another part of it, mirrored one zone in two */
+  const sh=[0,-9,9,-5,5,-12,12,-3,7,-7][(v+c*3)%10],fl=(v+c)%2?-1:1,tod=BGTOD[(v+c*4)%10],wx=(BGWX[b.el]||[''])[(v*7+c)%4];
+  l.style.display='';l.style.backgroundImage=scene.style.backgroundImage;l.style.transform=`translateX(${sh}%) scaleX(${fl})`;
+  o.className=[tod&&'t-'+tod,wx&&'w-'+wx].filter(Boolean).join(' ')}
+{const ab=applyBiome;applyBiome=function(){const r=ab.apply(this,arguments);try{bgVary()}catch(e){}return r}}
 }

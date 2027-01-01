@@ -371,7 +371,9 @@ async function revive(v){if(v&&typeof v==='object'){if(v.__b)return await (await
 /* precomputed images: one download per key, started early and in parallel on a first launch */
 const PREP={};
 const preFetch=k=>PREP[k]||(PREP[k]=fetch('pre/'+BAKEV+k+'.json').then(r=>r.ok?r.json():null).catch(()=>null));
-async function preGet(k){if(!PRE.includes(k))return null;try{const j=await preFetch(k);delete PREP[k];return j?await revive(j):null}catch(e){return null}}
+/* 1.47: two callers of the same key share one download (the backgrounds were downloaded twice at first launch) */
+const PRR={};
+async function preGet(k){if(!PRE.includes(k))return null;if(!PRR[k]){PRR[k]=preFetch(k).then(j=>{delete PREP[k];return j?revive(j):null}).catch(()=>null);setTimeout(()=>{delete PRR[k]},60000)}try{return await PRR[k]}catch(e){return null}}
 async function cget(k){let v=await cget0(k);if(v)return v;v=await preGet(k);if(v){cset(k,v);return v}firstBake=true;return null}
 /* the value is fully prepared before the transaction opens: a transaction left waiting closes by itself and the save was silently lost */
 async function cset(k,v){try{const val=await v,db=await idb();if(!db)return;const tx=db.transaction('bake','readwrite');tx.onabort=tx.onerror=()=>console.warn('cache',k,tx.error&&tx.error.name);tx.objectStore('bake').put(val,BAKEV+k)}catch(e){console.warn('cache',k,e&&e.name)}}

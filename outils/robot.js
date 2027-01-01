@@ -18,7 +18,15 @@ const BOT=`;window.__bot=(st)=>{const B={st,log:[],stars:0,lastStars:null,packsO
  function buyHero(budget){let n=0;while(n++<60){const opts=[];const c0=costN(TAPC.b,TAPC.r,S.tap,1);opts.push(['tap',c0,tapDmg()/(1+S.tap)*st.taps*1.2]);
    if(S.crit<25)opts.push(['crit',costN(CRITC.b,CRITC.r,S.crit,1),tapDmg()*st.taps*.05*4]);
    COMPS.forEach((c,i)=>{if(i>0&&!S.comp[i-1]&&!S.comp[i])return;const l=S.comp[i],m=[10,25,50,100,200].includes(l+1)?2:1;opts.push(['c'+i,costN(c.c,COMPR,l,1),(compDps(i,l+1)-compDps(i,l))*dpsMult()*m])});
-   opts.sort((a,b)=>b[2]/b[1]-a[2]/a[1]);const o=opts[0];if(!o||o[1]>S.gold-budget)break;act('buy',o[0]);if(S.gold>=0&&o[1]>S.gold+o[1]-1&&false)break}}
+   opts.sort((a,b)=>b[2]/b[1]-a[2]/a[1]);const o=opts[0];if(!o||o[1]>S.gold-budget)break;
+   /* 1.47: buys like a player with the ×Max button: as many levels of the best choice as half the gold allows */
+   const lv=o[0]==='tap'?S.tap:o[0]==='crit'?S.crit:S.comp[+o[0].slice(1)],bb=o[0]==='tap'?TAPC:o[0]==='crit'?CRITC:{b:COMPS[+o[0].slice(1)].c,r:COMPR};
+   let nn=Math.max(1,Math.min(1000,maxN(bb.b,bb.r,lv,(S.gold-budget)*.5)));if(o[0]==='crit')nn=Math.min(nn,25-S.crit);
+   const bt=document.createElement('button');bt.dataset.buy=o[0];bt.dataset.n=nn;$('panel').appendChild(bt);bt.click();bt.remove()}
+   /* new hero training and talents (1.45/1.46): a share of the gold on Puissance and Flair de l'or, the rest follows */
+   try{for(const k of ['pow','gold','crd','cd','rythme']){const T=HTR[k],l=hTr(k);if(l>=T.max)continue;const n=Math.min(T.max-l,1000,maxN(T.b,T.r,l,S.gold*(k==='pow'?.25:.08)));if(n>0){const bt=document.createElement('button');bt.dataset.buy='tr:'+k;bt.dataset.n=n;$('panel').appendChild(bt);bt.click();bt.remove()}}}catch(e){}
+   try{const {L,cap}=talList();const pri=['dmg','crit','critD','gold','combo','cd'];for(const k of pri)for(const t of L)if(t[2]===k)while(talR(t[0])<TALMAX&&talPts()-talUsed()>0){S.tal=S.tal||{};S.tal[t[0]]=talR(t[0])+1}
+     if(cap&&!talR(cap[0])&&talUsed()>=TALCAP&&talPts()-talUsed()>0)S.tal[cap[0]]=1}catch(e){}}
  const PRI=['mine','market','archer','tavern','mage','windmill','cata','watermill','barracks','forge','well','lumbermill','blacksmith','church','tower'];
  function village(){if(!S.vil||!tabOpen('vil'))return;S.vil.b.forEach(b=>{if((b.t==='mine'||b.t==='well')&&(b.st||0)>=1)vCollect(b)});
    const free=()=>maxB()-busyB();
@@ -54,7 +62,7 @@ const BOT=`;window.__bot=(st)=>{const B={st,log:[],stars:0,lastStars:null,packsO
   if(S.maxZone>B.lastZ){B.lastZ=S.maxZone;B.lastZt=Date.now()}
   if(Date.now()-B.lastZt>15*60e3&&soulsFor()>0&&rebGood&&rebGood()){doRebirth();B.reb++;B.lastZt=Date.now();B.lastZ=0}
  }catch(e){B.err=(B.err||0)+1;B.lastErr=String(e&&e.stack||e).slice(0,300)}},1000);
- function snap(){const h=S.vil?S.vil.b.find(b=>b.t==='hall'):null;return {min:sec/60,zone:S.maxZone,lvl:S.lvl,form:curForm(),stars:B.stars,starsNow:S.stars,
+ function snap(){const h=S.vil?S.vil.b.find(b=>b.t==='hall'):null;const ge=S.stats.earned||0,gpm=(ge-(B.ge0||0))/10;B.ge0=ge;const cn=Math.min(costN(TAPC.b,TAPC.r,S.tap,1),...COMPS.map((c,i)=>costN(c.c,COMPR,S.comp[i],1)));return {gold:S.gold,gpm,cheap:cn,kill:M&&!M.dead?M.max/Math.max(1,dps()+tapDmg()*3):0,bank:S.gold/Math.max(1,cn),min:sec/60,zone:S.maxZone,lvl:S.lvl,form:curForm(),stars:B.stars,starsNow:S.stars,
    hall:h?h.l:0,vil:S.vil?S.vil.b.filter(b=>!isDeco(b.t)&&b.t!=='wall').reduce((a,b)=>a+b.l,0):0,cards:ownN(),deck:deckIds().length,packs:S.stats.packs||0,
    def:S.def.cleared||0,defRuns:B.defR,defWins:S.stats.defwins||0,raids:(S.vil&&S.vil.raid?S.vil.raid.wins+'/'+(S.vil.raid.wins+S.vil.raid.losses):'-'),reb:B.reb,dust:S.dust||0,stone:Math.round(S.stone||0),mis:S.missions.map(m=>m.k+':'+Math.floor(mprog(m))+'/'+m.target).join(' '),gold:S.gold,tap:tapDmg(),dps:dps()}}
  function defStart(){try{startDef({});B.defR++}catch(e){B.defErr=String(e).slice(0,200)}}

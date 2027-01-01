@@ -334,5 +334,16 @@ function check(name,ok,info){console.log((ok?'OK   ':'ÉCHEC ')+name+(info!==und
       document.querySelector('#tabs [data-t=hero]').click();await w(500);const sb=document.querySelector('[data-sub="hero:tal"]');a.push(!!sb);if(sb){sb.click();await w(1200);a.push(!!document.querySelector('#talbox [data-tal=arcanes]'))}
       return a});
     check('1.46 : talents de classe dans le moteur de dégâts (ultime après 15 points), ensemble d\'objets, siège de la semaine après le raid 20, résumé de retour avec les chantiers finis, coup spécial du boss contré par un pouvoir, option sans secousse',r.every(Boolean),r);await ctx.close()}
+  /* 1.47: late zones rebalanced, nested loops, backgrounds that differ by zone, group dungeon easy to find, recharge floor */
+  {const {p,ctx}=await game(base({zone:157,maxZone:160,lvl:220}));await p.waitForTimeout(1500);
+    const r=await p.evaluate(async()=>{const w=ms=>new Promise(f=>setTimeout(f,ms)),E=__t2.ev,a=[];
+      a.push(E("Math.abs(hpOf(61)/(10*1.6**24*1.66**36)-1)<1e-9&&hpOf(171)<10*1.6**24*1.66**146/1e4&&Math.abs(goldOf(51)/(10*1.52**50/8)-1)<1e-6"));
+      a.push(E("(()=>{const st=loopSt(),g=S.gold,st0=S.stars,pk=(S.packs||0)+(S.epacks||0);loopDone(LOOPS[1]);const ok1=S.gold>g;loopDone(LOOPS[3]);return ok1&&S.stars>=st0+10&&(S.packs||0)+(S.epacks||0)>pk&&document.querySelectorAll('#loops .lp').length===4})()"));
+      await w(1500);a.push(E("(()=>{const v=loopSt();return v.a>0||v.n.a>0})()"));
+      a.push(E("(()=>{S.zone=151;applyBiome();const c1=$('bgvar').className+$('bgl').style.transform;S.zone=152;applyBiome();const c2=$('bgvar').className+$('bgl').style.transform;S.zone=157;applyBiome();return c1!==c2})()"));
+      a.push(E("cdMult()>=.15"));
+      a.push(E("/data-cdmenu/.test(dgHtml())&&!!document.getElementById('cdgb')&&!/Donjon en groupe/.test(dvHtml())"));
+      return a});
+    check('1.47 : zones après 100 rééquilibrées (robot : zone 170 en 15 h), 4 boucles (2 s, 1 min, 3 min, 10 min) avec récompenses, fond différent à chaque zone, donjon en groupe dans Missions et sur l\'écran, recharge jamais sous 15 %',r.every(Boolean),r);await ctx.close()}
   await browser.close();console.log(fails?`${fails} test(s) en échec`:'Tous les tests sont passés');process.exit(fails?1:0);
 })();

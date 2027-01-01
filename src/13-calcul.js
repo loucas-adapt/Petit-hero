@@ -83,7 +83,8 @@ let advKT=0;
 document.addEventListener('keydown',e=>{if(!advKeyOk())return;const a=kAct(e,'A');if(!a)return;e.preventDefault();
   if(a==='A_atk'){if(e.repeat&&performance.now()-advKT<90)return;advKT=performance.now();const r=$('mon').getBoundingClientRect();try{tap({target:$('mon'),clientX:r.left+r.width/2,clientY:r.top+r.height/2})}catch(x){}return}
   if(a==='A_auto'){$('auto').click();return}
-  const i=+a.slice(3)-1,k=mySkills()[i];if(k)useSkill(k)});
+  /* 1.47: a power key held down casts once: the key's auto-repeat used to recast it at every end of recharge, without end */
+  if(e.repeat)return;const i=+a.slice(3)-1,k=mySkills()[i];if(k)useSkill(k)});
 function skKeys(){if(!matchMedia('(pointer:fine)').matches)return;const b=kBinds();document.querySelectorAll('#skills .sk').forEach((el,i)=>{const k=(b['A_p'+(i+1)]||[])[0];let t=el.querySelector('kbd');
   if(!k){if(t)t.remove();return}if(!t){t=document.createElement('kbd');el.appendChild(t)}const n=kName(k);if(t.textContent!==n)t.textContent=n;el.title=SKILLS[el.dataset.sk].n+' ('+n+')'})}
 setInterval(skKeys,1000);
